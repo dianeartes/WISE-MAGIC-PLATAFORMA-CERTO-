@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+:root {
+  --wm-dark-purple: #21072F;
+  --wm-deep-purple: #310B48;
+  --wm-vibrant-purple: #7219B6;
+  --wm-pink: #E615A8;
+  --wm-magenta: #F02BC2;
+  --wm-lilac: #BA66F2;
+  --wm-soft-lavender: #F2E5FF;
+  --wm-text-dark: #33243E;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #33243E;
+}
+
+/* ==========================================================================
+   ACESSIBILIDADE: CONTROLE REAL DO TAMANHO DAS LETRAS INTERNAS (PC & CELULAR)
+   Aumenta os textos internos de verdade (cards, inputs, tabelas, crachás e labels)
+   sem deformar a tela nem estufar o espaçamento do layout.
+   ========================================================================== */
+
+/* ==========================================================================
+   ACESSIBILIDADE: CONTROLE REAL DO TAMANHO DAS LETRAS INTERNAS (PC & CELULAR)
+   Utiliza diretamente as variáveis de escala do Tailwind v4 (--text-*)
+   garantindo que text-xs, text-sm, text-base, sm:text-sm, md:text-base, etc.
+   aumentem de verdade em todos os cards, formulários, tabelas e cabeçalhos!
+   ========================================================================== */
+
+/* 1. MODO NORMAL (Padrão) */
+html.text-scale-normal {
+  font-size: 16px;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.45rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.125rem;
+  --text-4xl: 2.5rem;
+}
+html.text-scale-normal [class*="text-[8px]"],
+html.text-scale-normal [class*="text-[9px]"] {
+  font-size: 11.5px !important;
+}
+html.text-scale-normal [class*="text-[10px]"] {
+  font-size: 12px !important;
+}
+
+/* 2. MODO GRANDE (A+) - Aumento Nítido e Confortável */
+html.text-scale-large {
+  font-size: 16px;
+  --text-xs: 0.95rem;   /* ~15.2px */
+  --text-sm: 1.15rem;   /* ~18.4px */
+  --text-base: 1.3rem;  /* ~20.8px */
+  --text-lg: 1.5rem;    /* ~24px */
+  --text-xl: 1.75rem;   /* ~28px */
+  --text-2xl: 2.15rem;  /* ~34.4px */
+  --text-3xl: 2.65rem;  /* ~42.4px */
+  --text-4xl: 3.15rem;
+}
+
+/* 3. MODO MÁXIMO (A++) - Visibilidade Máxima Real (letras bem grandes!) */
+html.text-scale-xlarge {
+  font-size: 16.5px;
+  --text-xs: 1.125rem;  /* ~18.5px */
+  --text-sm: 1.35rem;   /* ~22.3px */
+  --text-base: 1.55rem; /* ~25.5px */
+  --text-lg: 1.8rem;    /* ~29.7px */
+  --text-xl: 2.1rem;    /* ~34.6px */
+  --text-2xl: 2.55rem;  /* ~42px */
+  --text-3xl: 3.15rem;  /* ~52px */
+  --text-4xl: 3.75rem;
+}
+
+/* Redimensionamento dos elementos com tamanhos arbitrários fixos em px */
+html.text-scale-large [class*="text-[8px]"],
+html.text-scale-large [class*="text-[9px]"],
+html.text-scale-large [class*="text-[10px]"] {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+html.text-scale-large [class*="text-[11px]"],
+html.text-scale-large [class*="text-[12px]"] {
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+}
+html.text-scale-large [class*="text-[13px]"],
+html.text-scale-large [class*="text-[14px]"] {
+  font-size: 18px !important;
+  line-height: 1.45 !important;
+}
+
+html.text-scale-xlarge [class*="text-[8px]"],
+html.text-scale-xlarge [class*="text-[9px]"],
+html.text-scale-xlarge [class*="text-[10px]"] {
+  font-size: 16.5px !important;
+  line-height: 1.4 !important;
+}
+html.text-scale-xlarge [class*="text-[11px]"],
+html.text-scale-xlarge [class*="text-[12px]"] {
+  font-size: 18.5px !important;
+  line-height: 1.45 !important;
+}
+html.text-scale-xlarge [class*="text-[13px]"],
+html.text-scale-xlarge [class*="text-[14px]"] {
+  font-size: 21px !important;
+  line-height: 1.5 !important;
+}
+
+/* Formulários, Inputs, Labels e Botões no Modo Grande */
+html.text-scale-large input,
+html.text-scale-large select,
+html.text-scale-large textarea {
+  font-size: 1.15rem !important;
+}
+html.text-scale-large input::placeholder,
+html.text-scale-large textarea::placeholder {
+  font-size: 1.05rem !important;
+}
+html.text-scale-large label {
+  font-size: 1.12rem !important;
+  font-weight: 600;
+}
+html.text-scale-large button {
+  font-size: 1.05rem !important;
+}
+html.text-scale-large table td,
+html.text-scale-large table th {
+  font-size: 1.1rem !important;
+}
+
+/* Formulários, Inputs, Labels e Botões no Modo Máximo */
+html.text-scale-xlarge input,
+html.text-scale-xlarge select,
+html.text-scale-xlarge textarea {
+  font-size: 1.32rem !important;
+}
+html.text-scale-xlarge input::placeholder,
+html.text-scale-xlarge textarea::placeholder {
+  font-size: 1.2rem !important;
+}
+html.text-scale-xlarge label {
+  font-size: 1.25rem !important;
+  font-weight: 700;
+}
+html.text-scale-xlarge button {
+  font-size: 1.2rem !important;
+}
+html.text-scale-xlarge table td,
+html.text-scale-xlarge table th {
+  font-size: 1.25rem !important;
+}
+
+/* 4. ADAPTAÇÕES ESPECÍFICAS PARA CELULAR (Mobile Responsive) */
+@media (max-width: 640px) {
+  html.text-scale-normal {
+    font-size: 15px;
+    --text-xs: 0.8rem;
+    --text-sm: 0.9rem;
+    --text-base: 1rem;
+    --text-lg: 1.15rem;
+    --text-xl: 1.3rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.75rem;
+  }
+  html.text-scale-large {
+    font-size: 15.5px;
+    --text-xs: 0.92rem;
+    --text-sm: 1.05rem;
+    --text-base: 1.2rem;
+    --text-lg: 1.35rem;
+    --text-xl: 1.55rem;
+    --text-2xl: 1.8rem;
+    --text-3xl: 2.15rem;
+  }
+  html.text-scale-xlarge {
+    font-size: 16px;
+    --text-xs: 1.05rem;
+    --text-sm: 1.22rem;
+    --text-base: 1.38rem;
+    --text-lg: 1.55rem;
+    --text-xl: 1.8rem;
+    --text-2xl: 2.1rem;
+    --text-3xl: 2.5rem;
+  }
+
+  /* Campo de toque de fácil alcance para dedos em celulares */
+  input, select, textarea {
+    min-height: 44px;
+  }
+}
+
+/* Print styling ensuring high quality PDF output with logos */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 12pt !important;
+  }
+  aside, header, nav, .print\:hidden {
+    display: none !important;
+  }
+  .print-area, #printable-quote, #printable-receipt, #printable-order, #printable-finance {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  img {
+    max-width: 100% !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+.bg-wm-gradient-primary {
+  background: linear-gradient(135deg, #310B48 0%, #8219B8 45%, #E615A8 100%);
+}
+
+.bg-wm-gradient-secondary {
+  background: linear-gradient(135deg, #E615A8 0%, #C64CE8 55%, #9562F2 100%);
+}
+
+.bg-wm-gradient-subtle {
+  background: linear-gradient(135deg, rgba(49, 11, 72, 0.05) 0%, rgba(230, 21, 168, 0.06) 100%);
+}
+
+.text-wm-gradient {
+  background: linear-gradient(135deg, #E615A8 0%, #BA66F2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

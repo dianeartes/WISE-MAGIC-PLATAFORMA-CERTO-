@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and permissions",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "ARTESÃ"] },
+        "status": { "type": "string", "enum": ["AUTORIZADA", "BLOQUEADA"] },
+        "phoneNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "status"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Sales record for the financial dashboard",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientEmail": { "type": "string" },
+        "value": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Pix", "Cartão", "Dinheiro", "Transferência"] },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "value", "paymentMethod", "date"]
+    },
+    "MaterialItem": {
+      "title": "Material Item",
+      "description": "Individual material cost item (fabric, interlining, etc.)",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "cost": { "type": "number" },
+        "quantity": { "type": "number" }
+      },
+      "required": ["name", "cost"]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Embroidery pricing quote",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "projectName": { "type": "string" },
+        "points": { "type": "number" },
+        "valuePerThousandPoints": { "type": "number" },
+        "timeMinutes": { "type": "number" },
+        "energyCostPerHour": { "type": "number" },
+        "fabrics": { "type": "array", "items": { "$ref": "MaterialItem" } },
+        "interlinings": { "type": "array", "items": { "$ref": "MaterialItem" } },
+        "materials": { "type": "array", "items": { "$ref": "MaterialItem" } },
+        "supplies": { "type": "array", "items": { "type": "number" } },
+        "profitPercentage": { "type": "number" },
+        "totalCost": { "type": "number" },
+        "finalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectName", "points", "totalCost", "finalPrice"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "User sales records"
+    },
+    "/quotes/{quoteId}": {
+      "schema": "Quote",
+      "description": "Embroidery quotes"
+    }
+  }
+}

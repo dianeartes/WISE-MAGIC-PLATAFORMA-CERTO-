@@ -1,0 +1,7 @@
+{
+  "name": "WiseMagic - Plataforma Mágica",
+  "description": "Todas as ferramentas que a artesã precisa para criar, produzir, divulgar e vender, em um só lugar!",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

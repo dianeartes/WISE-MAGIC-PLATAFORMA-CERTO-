@@ -1,0 +1,292 @@
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/600.css";
+@import "@fontsource/outfit/700.css";
+
+/* ==========================================================================
+   Precifiq Artes Design System: Verdinho claro, creme, laranja, branco
+   ========================================================================== */
+
+.precifique-artes-app {
+  --background: #f5f7f5;
+  --foreground: #1e3836;
+  --card: #ffffff;
+  --card-foreground: #1e3836;
+  --popover: #eaf3ed;
+  --popover-foreground: #1e3836;
+  --primary: #d96b27;
+  --primary-foreground: #ffffff;
+  --secondary: #d96b27;
+  --secondary-foreground: #ffffff;
+  --muted: #e2ede4;
+  --muted-foreground: #607d7b;
+  --accent: #eaf3ed;
+  --accent-foreground: #1e3836;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2ebe3;
+  --input: #ffffff;
+  --ring: #d96b27;
+
+  font-family: 'Outfit', sans-serif, system-ui;
+  background-color: #f5f7f5 !important;
+  color: #1e3836 !important;
+}
+
+/* Base backgrounds & text */
+.precifique-artes-app,
+.precifique-artes-app .bg-background {
+  background-color: #f5f7f5 !important;
+  color: #1e3836 !important;
+}
+
+.precifique-artes-app h1,
+.precifique-artes-app h2,
+.precifique-artes-app h3,
+.precifique-artes-app h4,
+.precifique-artes-app h5,
+.precifique-artes-app h6 {
+  color: #1e3836 !important;
+}
+
+.precifique-artes-app .text-foreground {
+  color: #1e3836 !important;
+}
+
+.precifique-artes-app .text-muted-foreground {
+  color: #607d7b !important;
+}
+
+/* Cards: Branco com borda suave */
+.precifique-artes-app .bg-card,
+.precifique-artes-app [class*="card"] {
+  background-color: #ffffff;
+  color: #1e3836;
+  border-color: #e2ebe3;
+}
+
+.precifique-artes-app .text-card-foreground {
+  color: #1e3836 !important;
+}
+
+.precifique-artes-app .border-border {
+  border-color: #e2ebe3 !important;
+}
+
+/* Laranja para Primary, botões e valores */
+.precifique-artes-app .bg-primary {
+  background-color: #d96b27 !important;
+  color: #ffffff !important;
+}
+
+.precifique-artes-app .text-primary {
+  color: #d96b27 !important;
+}
+
+.precifique-artes-app .bg-secondary {
+  background-color: #d96b27 !important;
+  color: #ffffff !important;
+}
+
+/* Tables: Cabeçalho verdinho claro, linhas brancas */
+.precifique-artes-app table {
+  background-color: #ffffff !important;
+  color: #1e3836 !important;
+}
+
+.precifique-artes-app thead,
+.precifique-artes-app thead tr {
+  background-color: #e2ede4 !important;
+  border-bottom: 1px solid #d2e0d4 !important;
+}
+
+.precifique-artes-app th,
+.precifique-artes-app thead th {
+  color: #1e3836 !important;
+  font-weight: 700 !important;
+  background-color: #e2ede4 !important;
+}
+
+.precifique-artes-app tbody tr {
+  background-color: #ffffff !important;
+  color: #1e3836 !important;
+  border-bottom: 1px solid #edf2ee !important;
+}
+
+.precifique-artes-app tbody tr:hover {
+  background-color: #f8faf8 !important;
+}
+
+.precifique-artes-app td {
+  color: #1e3836 !important;
+}
+
+/* Inputs, Selects, Textareas: Fundo branco com borda e texto escuro */
+.precifique-artes-app input,
+.precifique-artes-app select,
+.precifique-artes-app textarea {
+  background-color: #ffffff !important;
+  color: #1e3836 !important;
+  border-color: #cad7cb !important;
+}
+
+.precifique-artes-app input:focus,
+.precifique-artes-app select:focus,
+.precifique-artes-app textarea:focus {
+  border-color: #d96b27 !important;
+  box-shadow: 0 0 0 2px rgba(217, 107, 39, 0.2) !important;
+  outline: none !important;
+}
+
+/* Modals & Dialogs: Fundo verdinho claro EXCLUSIVO do Precifique Artes */
+.precifique-artes-app [role="dialog"],
+.precifique-artes-dialog,
+[role="dialog"].precifique-artes-dialog,
+[role="dialog"].bg-\[\#eaf3ed\] {
+  background-color: #eaf3ed !important;
+  color: #1e3836 !important;
+  border-color: #cedbcf !important;
+}
+
+.precifique-artes-dialog label,
+.precifique-artes-app [role="dialog"] label {
+  color: #1e3836 !important;
+  font-weight: 600;
+}
+
+.precifique-artes-dialog input,
+.precifique-artes-dialog select,
+.precifique-artes-dialog textarea,
+.precifique-artes-app [role="dialog"] input,
+.precifique-artes-app [role="dialog"] select,
+.precifique-artes-app [role="dialog"] textarea {
+  background-color: #ffffff !important;
+  color: #1e3836 !important;
+  border: 1px solid #cedbcf !important;
+}
+
+.precifique-artes-dialog input:focus,
+.precifique-artes-dialog select:focus,
+.precifique-artes-dialog textarea:focus,
+.precifique-artes-app [role="dialog"] input:focus,
+.precifique-artes-app [role="dialog"] select:focus,
+.precifique-artes-app [role="dialog"] textarea:focus {
+  border-color: #d96b27 !important;
+  box-shadow: 0 0 0 2px rgba(217, 107, 39, 0.2) !important;
+}
+
+/* Select Popover portal do Precifique Artes */
+.precifique-artes-select-content [role="listbox"],
+.precifique-artes-select-content [data-radix-select-viewport] {
+  background-color: #ffffff !important;
+  color: #1e3836 !important;
+}
+
+.precifique-artes-select-content [role="option"] {
+  color: #1e3836 !important;
+  background-color: #ffffff;
+}
+
+.precifique-artes-select-content [role="option"]:hover,
+.precifique-artes-select-content [role="option"][data-highlighted] {
+  background-color: #eaf3ed !important;
+  color: #1e3836 !important;
+}
+
+/* ==========================================================================
+   Aumento geral e proporcional de fontes no Precifique Artes
+   ========================================================================== */
+
+.precifique-artes-app,
+.precifique-artes-dialog {
+  font-size: 1.125rem; /* ~18px base */
+}
+
+/* Labels e títulos de campos */
+.precifique-artes-app label,
+.precifique-artes-dialog label {
+  font-size: 1.08rem !important;
+  font-weight: 600 !important;
+  line-height: 1.55rem !important;
+}
+
+/* Inputs, Selects, Textareas e Buttons */
+.precifique-artes-app input,
+.precifique-artes-app select,
+.precifique-artes-app textarea,
+.precifique-artes-dialog input,
+.precifique-artes-dialog select,
+.precifique-artes-dialog textarea {
+  font-size: 1.08rem !important;
+  min-height: 2.75rem;
+}
+
+.precifique-artes-app button,
+.precifique-artes-dialog button {
+  font-size: 1.05rem !important;
+}
+
+/* Escalonamento proporcional de utilitários de texto */
+.precifique-artes-app .text-xs,
+.precifique-artes-dialog .text-xs {
+  font-size: 0.95rem !important;
+  line-height: 1.4rem !important;
+}
+
+.precifique-artes-app .text-sm,
+.precifique-artes-dialog .text-sm {
+  font-size: 1.08rem !important;
+  line-height: 1.6rem !important;
+}
+
+.precifique-artes-app .text-base,
+.precifique-artes-dialog .text-base {
+  font-size: 1.2rem !important;
+  line-height: 1.75rem !important;
+}
+
+.precifique-artes-app .text-lg,
+.precifique-artes-dialog .text-lg {
+  font-size: 1.38rem !important;
+  line-height: 1.9rem !important;
+}
+
+.precifique-artes-app .text-xl,
+.precifique-artes-dialog .text-xl {
+  font-size: 1.6rem !important;
+  line-height: 2.1rem !important;
+}
+
+.precifique-artes-app .text-2xl,
+.precifique-artes-dialog .text-2xl {
+  font-size: 2rem !important;
+  line-height: 2.45rem !important;
+}
+
+.precifique-artes-app .text-3xl,
+.precifique-artes-dialog .text-3xl {
+  font-size: 2.45rem !important;
+  line-height: 2.9rem !important;
+}
+
+/* Tabelas com fontes maiores e mais legíveis */
+.precifique-artes-app table th,
+.precifique-artes-app table td {
+  font-size: 1.08rem !important;
+  padding-top: 0.9rem !important;
+  padding-bottom: 0.9rem !important;
+}
+
+/* Botões de Baixar PDF: Garantir cor laranja vibrante e texto branco em todos os modais e telas do Precifique Artes */
+.precifique-artes-app button:has(svg.lucide-download),
+.precifique-artes-dialog button:has(svg.lucide-download) {
+  background-color: #d96b27 !important;
+  color: #ffffff !important;
+  border-color: #d96b27 !important;
+}
+
+.precifique-artes-app button:has(svg.lucide-download):hover,
+.precifique-artes-dialog button:has(svg.lucide-download):hover {
+  background-color: #c65d1d !important;
+}
+

@@ -1,0 +1,865 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Sidebar } from './components/Sidebar.tsx';
+import { Header } from './components/Header.tsx';
+import { InicioScreen } from './components/screens/InicioScreen.tsx';
+import { CriarMoldesScreen } from './components/screens/CriarMoldesScreen.tsx';
+import { CriarEstampasScreen } from './components/screens/CriarEstampasScreen.tsx';
+import { CalcularPrecoScreen } from './components/screens/CalcularPrecoScreen.tsx';
+import { CriarIAScreen } from './components/screens/CriarIAScreen.tsx';
+import { PapelariaScreen } from './components/screens/PapelariaScreen.tsx';
+import { DesignDivulgacaoScreen } from './components/screens/DesignDivulgacaoScreen.tsx';
+import { OtherScreens } from './components/screens/OtherScreens.tsx';
+import { ToolModal } from './components/ToolModal.tsx';
+import { ScreenId } from './types.ts';
+import { FavoritesProvider } from './context/FavoritesContext.tsx';
+import MeuAtelieApp from './meu-atelie/App.tsx';
+import { RapportMagicProApp } from './components/rapport/RapportMagicProApp.tsx';
+import { StudioMoldesApp } from './components/studio/StudioMoldesApp.tsx';
+import { MoldesBoxApp } from './components/moldes-box/MoldesBoxApp.tsx';
+import { PrecifiqueArtesApp } from './components/precifique/App.tsx';
+import { AmorEmFocoApp } from './components/amor-em-foco/AmorEmFocoApp.tsx';
+
+const PrecifiqueBordadoApp = React.lazy(() => import('./components/precifique-bordado/PrecifiqueBordadoApp.tsx'));
+const BibliotecaPremiumApp = React.lazy(() => import('./components/biblioteca-premium/BibliotecaPremiumApp.tsx'));
+const DriveArquivosApp = React.lazy(() => import('./components/drive-arquivos/DriveArquivosApp.tsx'));
+const MockupAiStudioApp = React.lazy(() => import('./components/mockupai-studio/MockupAiStudioApp.tsx'));
+const MockupNecessaireApp = React.lazy(() => import('./components/mockup-necessaire/MockupNecessaireApp.tsx'));
+const RemoveFundoApp = React.lazy(() => import('./components/remove-fundo/RemoveFundoApp.tsx').then((m) => ({ default: m.RemoveFundoApp })));
+const ArteMagicaApp = React.lazy(() => import('./components/arte-magica/ArteMagicaApp.tsx'));
+const InfluencerProApp = React.lazy(() => import('./components/influencer-pro/InfluencerProApp.tsx'));
+const ImpulsoCriativoApp = React.lazy(() => import('./components/influencer-pro/ImpulsoCriativoApp.tsx').then((m) => ({ default: m.ImpulsoCriativoApp })));
+const LuminaStudioApp = React.lazy(() => import('./components/lumina-studio/LuminaStudioApp.tsx'));
+const MagicIAApp = React.lazy(() => import('./components/magicia/MagicIAApp.tsx'));
+const MagicStudioApp = React.lazy(() => import('./components/magic-studio/Magic_Studio.tsx'));
+const MagicFlowStudioApp = React.lazy(() => import('./components/magic-flow-studio/MagicFlowStudioApp.tsx'));
+const MagicPromptsApp = React.lazy(() => import('./components/magic-prompts/MagicPromptsApp.tsx'));
+const GaleriaStoryApp = React.lazy(() => import('./components/galeria-story/GaleriaStoryApp.tsx'));
+const FigurinhasApp = React.lazy(() => import('./components/figurinhas/FigurinhasApp.tsx'));
+const GeradorThumbnailApp = React.lazy(() => import('./components/gerador-thumbnail/GeradorThumbnailApp.tsx'));
+const FabricaDeCriativosApp = React.lazy(() => import('./components/fabrica-criativos/FabricaDeCriativosApp.tsx').then((m) => ({ default: m.FabricaDeCriativosApp })));
+const MagicArtMakerApp = React.lazy(() => import('./components/magic-art-maker/MagicArtMakerApp.tsx').then((m) => ({ default: m.MagicArtMakerApp })));
+const ViralMotionApp = React.lazy(() => import('./components/viral-motion/ViralMotionApp.tsx').then((m) => ({ default: m.ViralMotionApp })));
+const AdsStudioProApp = React.lazy(() => import('./components/ads-studio-pro/AdsStudioProApp.tsx').then((m) => ({ default: m.AdsStudioProApp })));
+const MagicSplitApp = React.lazy(() => import('./components/magic-split/MagicSplitApp.tsx').then((m) => ({ default: m.MagicSplitApp })));
+const QrMagicStudioApp = React.lazy(() => import('./components/qr-magic-studio/QrMagicStudioApp.tsx').then((m) => ({ default: m.QrMagicStudioApp })));
+
+export default function App() {
+  // Check if URL directly targets client storefront
+  const isDirectStore = typeof window !== 'undefined' && (
+    window.location.search.includes('loja') ||
+    window.location.search.includes('atelie') ||
+    window.location.search.includes('mode=loja') ||
+    window.location.pathname.startsWith('/loja')
+  );
+
+  // Set default activeScreen to 'meu-atelie' if URL requested store, otherwise 'inicio'
+  const [activeScreen, setActiveScreen] = useState<ScreenId>(() => {
+    if (isDirectStore) return 'meu-atelie';
+    return 'inicio';
+  });
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [activeToolPreview, setActiveToolPreview] = useState<string | null>(null);
+  const [isRapportOpen, setIsRapportOpen] = useState(false);
+  const [isStudioMoldesOpen, setIsStudioMoldesOpen] = useState(false);
+  const [isMoldesBoxOpen, setIsMoldesBoxOpen] = useState(false);
+  const [isPrecifiqueArtesOpen, setIsPrecifiqueArtesOpen] = useState(false);
+  const [isPrecifiqueBordadoOpen, setIsPrecifiqueBordadoOpen] = useState(false);
+  const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(false);
+  const [isMockupNecessaireOpen, setIsMockupNecessaireOpen] = useState(false);
+  const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(false);
+  const [isArteMagicaOpen, setIsArteMagicaOpen] = useState(false);
+  const [isInfluencerProOpen, setIsInfluencerProOpen] = useState(false);
+  const [isImpulsoCriativoOpen, setIsImpulsoCriativoOpen] = useState(false);
+  const [isLuminaStudioOpen, setIsLuminaStudioOpen] = useState(false);
+  const [isMagicIAOpen, setIsMagicIAOpen] = useState(false);
+  const [isMagicStudioOpen, setIsMagicStudioOpen] = useState(false);
+  const [isMagicFlowStudioOpen, setIsMagicFlowStudioOpen] = useState(false);
+  const [isMagicPromptsOpen, setIsMagicPromptsOpen] = useState(false);
+  const [isGaleriaStoryOpen, setIsGaleriaStoryOpen] = useState(false);
+  const [isFigurinhasOpen, setIsFigurinhasOpen] = useState(false);
+  const [isGeradorThumbnailOpen, setIsGeradorThumbnailOpen] = useState(false);
+  const [isAmorEmFocoOpen, setIsAmorEmFocoOpen] = useState(false);
+  const [isFabricaCriativosOpen, setIsFabricaCriativosOpen] = useState(false);
+  const [isMagicArtMakerOpen, setIsMagicArtMakerOpen] = useState(false);
+  const [isViralMotionOpen, setIsViralMotionOpen] = useState(false);
+  const [isAdsStudioProOpen, setIsAdsStudioProOpen] = useState(false);
+  const [isMagicSplitOpen, setIsMagicSplitOpen] = useState(false);
+  const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(false);
+
+  const handleOpenTool = (tool: string) => {
+    if (
+      tool === 'Galeria Story' ||
+      tool === 'galeria-story' ||
+      tool === 'galeria_story' ||
+      tool.toLowerCase().includes('galeria story')
+    ) {
+      setIsGaleriaStoryOpen(true);
+    } else if (
+      tool === 'Figurinhas' ||
+      tool === 'figurinhas' ||
+      tool.toLowerCase().includes('figurinha')
+    ) {
+      setIsFigurinhasOpen(true);
+    } else if (
+      tool === 'Gerador Thumbnail' ||
+      tool === 'gerador-thumbnail' ||
+      tool === 'gerador_thumbnail' ||
+      tool.toLowerCase().includes('thumbnail')
+    ) {
+      setIsGeradorThumbnailOpen(true);
+    } else if (
+      tool === 'Amor em foco' ||
+      tool === 'amor-em-foco' ||
+      tool === 'amor_em_foco' ||
+      tool.toLowerCase().includes('amor em foco')
+    ) {
+      setIsAmorEmFocoOpen(true);
+    } else if (
+      tool === 'Magic Prompts' ||
+      tool === 'magic-prompts' ||
+      tool === 'magic_prompts' ||
+      tool.toLowerCase().includes('magic prompt')
+    ) {
+      setIsMagicPromptsOpen(true);
+    } else if (
+      tool === 'Magic Flow Studio' ||
+      tool === 'magic-flow-studio' ||
+      tool === 'magic_flow_studio' ||
+      tool.toLowerCase().includes('magic flow')
+    ) {
+      setIsMagicFlowStudioOpen(true);
+    } else if (
+      tool === 'QR Magic Studio' ||
+      tool === 'qr-magic' ||
+      tool.toLowerCase().includes('qr magic')
+    ) {
+      setIsQrMagicStudioOpen(true);
+    } else if (
+      tool === 'MAGIC STUDIO' ||
+      tool === 'Magic Studio' ||
+      tool === 'magic-studio' ||
+      tool === 'magic_studio' ||
+      tool === 'magiccarte meker' ||
+      tool === 'magiccarte-meker' ||
+      tool.toLowerCase().includes('magic studio')
+    ) {
+      setIsMagicStudioOpen(true);
+    } else if (
+      tool === 'Arte Mágica' ||
+      tool === 'arte-magica' ||
+      tool === 'arte_magica' ||
+      tool.toLowerCase().includes('arte mágica') ||
+      tool.toLowerCase().includes('arte magica')
+    ) {
+      setIsArteMagicaOpen(true);
+    } else if (
+      tool === 'MagicIA Gerador Mágico' ||
+      tool === 'magicia-gerador-magico' ||
+      tool === 'magicia_gerador_magico' ||
+      tool.toLowerCase().includes('magicia')
+    ) {
+      setIsMagicIAOpen(true);
+    } else if (
+      tool === 'Impulso Criativo' ||
+      tool === 'impulso-criativo' ||
+      tool === 'impulso_criativo' ||
+      tool.toLowerCase().includes('impulso criativo')
+    ) {
+      setIsImpulsoCriativoOpen(true);
+    } else if (
+      tool === 'Fábrica de Criativo' ||
+      tool === 'fabrica-criativo' ||
+      tool === 'fabrica_criativo' ||
+      tool.toLowerCase().includes('fábrica de criativo') ||
+      tool.toLowerCase().includes('fabrica de criativo')
+    ) {
+      setIsFabricaCriativosOpen(true);
+    } else if (
+      tool === 'MagicArt Maker' ||
+      tool === 'magic-art-maker' ||
+      tool === 'magic_art_maker' ||
+      tool.toLowerCase().includes('magicart maker') ||
+      tool.toLowerCase().includes('magic art maker')
+    ) {
+      setIsMagicArtMakerOpen(true);
+    } else if (
+      tool === 'Viral Motion IA' ||
+      tool === 'viral-motion' ||
+      tool === 'viral_motion' ||
+      tool.toLowerCase().includes('viral motion')
+    ) {
+      setIsViralMotionOpen(true);
+    } else if (
+      tool === 'ADS Studio Pro' ||
+      tool === 'ads-studio-pro' ||
+      tool === 'ads_studio_pro' ||
+      tool.toLowerCase().includes('ads studio')
+    ) {
+      setIsAdsStudioProOpen(true);
+    } else if (
+      tool === 'Magic Split' ||
+      tool === 'magic-split' ||
+      tool === 'magic_split' ||
+      tool.toLowerCase().includes('magic split')
+    ) {
+      setIsMagicSplitOpen(true);
+    } else if (
+      tool === 'influencer_pro' ||
+      tool === 'influencer-pro' ||
+      tool.toLowerCase().includes('influencer')
+    ) {
+      setIsInfluencerProOpen(true);
+    } else if (
+      tool === 'Lumina Studio' ||
+      tool === 'lumina-studio' ||
+      tool === 'lumina_studio' ||
+      tool.toLowerCase().includes('lumina')
+    ) {
+      setIsLuminaStudioOpen(true);
+    } else if (
+      tool === 'remove_imagem' ||
+      tool === 'remove-imagem' ||
+      tool.toLowerCase().includes('remove_imagem') ||
+      tool.toLowerCase().includes('remove fundo') ||
+      tool.toLowerCase().includes('removedor')
+    ) {
+      setIsRemoveFundoOpen(true);
+    } else if (
+      tool === 'mockup_necessaire' ||
+      tool === 'mockup-necessaire' ||
+      tool.toLowerCase().includes('necessaire')
+    ) {
+      setIsMockupNecessaireOpen(true);
+    } else if (
+      tool === 'MockupAI Studio' ||
+      tool === 'mockupai-studio' ||
+      tool.toLowerCase().includes('mockupai') ||
+      tool.toLowerCase().includes('mockup ai')
+    ) {
+      setIsMockupAiStudioOpen(true);
+    } else if (
+      tool === 'Rapport Magic Pro' ||
+      tool === 'Rapport' ||
+      tool.toLowerCase().includes('rapport')
+    ) {
+      setIsRapportOpen(true);
+    } else if (
+      tool === 'Studio de Moldes' ||
+      tool === 'studio-moldes' ||
+      tool.toLowerCase().includes('studio de moldes')
+    ) {
+      setIsStudioMoldesOpen(true);
+    } else if (
+      tool === 'Moldes Box Sob Medida' ||
+      tool === 'moldes-box' ||
+      tool.toLowerCase().includes('moldes box') ||
+      tool.toLowerCase().includes('box sob medida') ||
+      tool.toLowerCase().includes('calculadora')
+    ) {
+      setIsMoldesBoxOpen(true);
+    } else if (
+      tool === 'Precifique Bordado' ||
+      tool === 'precifique-bordado' ||
+      tool.toLowerCase().includes('bordado')
+    ) {
+      setIsPrecifiqueBordadoOpen(true);
+    } else if (
+      tool === 'Precifique Artes' ||
+      tool === 'precifique-artes' ||
+      tool.toLowerCase().includes('precifique')
+    ) {
+      setIsPrecifiqueArtesOpen(true);
+    } else if (
+      tool === 'Biblioteca Premium' ||
+      tool === 'biblioteca-premium' ||
+      tool.toLowerCase().includes('biblioteca')
+    ) {
+      setActiveScreen('biblioteca-premium');
+    } else if (
+      tool === 'Drive de Arquivos' ||
+      tool === 'drive-arquivos' ||
+      tool.toLowerCase().includes('drive')
+    ) {
+      setActiveScreen('drive-arquivos');
+    } else {
+      setActiveToolPreview(tool);
+    }
+  };
+
+  React.useEffect(() => {
+    const handleOpenToolEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<string>;
+      if (customEvent.detail) {
+        handleOpenTool(customEvent.detail);
+      }
+    };
+    window.addEventListener('wisemagic_open_tool', handleOpenToolEvent);
+    return () => window.removeEventListener('wisemagic_open_tool', handleOpenToolEvent);
+  }, []);
+
+  // When 'meu-atelie' is active, render full-featured store & atelier management workspace
+  if (activeScreen === 'meu-atelie') {
+    return (
+      <FavoritesProvider>
+        <MeuAtelieApp onBackToWiseMagic={() => setActiveScreen('inicio')} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Rapport Magic Pro is open, render the full application
+  if (isRapportOpen) {
+    return (
+      <FavoritesProvider>
+        <RapportMagicProApp onClose={() => setIsRapportOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Amor Em Foco is open, render the application
+  if (isAmorEmFocoOpen) {
+    return (
+      <FavoritesProvider>
+        <AmorEmFocoApp onClose={() => setIsAmorEmFocoOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Fábrica de Criativos is open, render the application
+  if (isFabricaCriativosOpen) {
+    return (
+      <FavoritesProvider>
+        <FabricaDeCriativosApp onClose={() => setIsFabricaCriativosOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When MagicArt Maker is open, render the application
+  if (isMagicArtMakerOpen) {
+    return (
+      <FavoritesProvider>
+        <MagicArtMakerApp onClose={() => setIsMagicArtMakerOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Viral Motion IA is open, render the application
+  if (isViralMotionOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-purple-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-400">Carregando Viral Motion IA...</p>
+            </div>
+          }
+        >
+          <ViralMotionApp onClose={() => setIsViralMotionOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When ADS Studio Pro is open, render the application
+  if (isAdsStudioProOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-orange-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-orange-400">Carregando ADS Studio Pro...</p>
+            </div>
+          }
+        >
+          <AdsStudioProApp onClose={() => setIsAdsStudioProOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Split is open, render the application
+  if (isMagicSplitOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-orange-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-orange-400">Carregando Magic Split...</p>
+            </div>
+          }
+        >
+          <MagicSplitApp onClose={() => setIsMagicSplitOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When QR Magic Studio is open, render the application
+  if (isQrMagicStudioOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-400">Carregando QR Magic Studio...</p>
+            </div>
+          }
+        >
+          <QrMagicStudioApp onClose={() => setIsQrMagicStudioOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+
+  // When Studio de Moldes is open, render the full application
+  if (isStudioMoldesOpen) {
+    return (
+      <FavoritesProvider>
+        <StudioMoldesApp onClose={() => setIsStudioMoldesOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Moldes Box Sob Medida is open, render the full application
+  if (isMoldesBoxOpen) {
+    return (
+      <FavoritesProvider>
+        <MoldesBoxApp onClose={() => setIsMoldesBoxOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Precifique Bordado is open, render the full application
+  if (isPrecifiqueBordadoOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#F5F2ED] flex flex-col items-center justify-center font-sans">
+              <div className="w-10 h-10 border-4 border-amber-600 border-t-transparent rounded-full animate-spin mb-4" />
+              <p className="text-stone-700 font-bold text-sm">Carregando Precifique Bordado...</p>
+            </div>
+          }
+        >
+          <PrecifiqueBordadoApp onClose={() => setIsPrecifiqueBordadoOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Precifique Artes is open, render the full application
+  if (isPrecifiqueArtesOpen) {
+    return (
+      <FavoritesProvider>
+        <PrecifiqueArtesApp onClose={() => setIsPrecifiqueArtesOpen(false)} />
+      </FavoritesProvider>
+    );
+  }
+
+  // When Biblioteca Premium is open, render the full application without outer WiseMagic Header (no "Cliente | Sair")
+  if (activeScreen === 'biblioteca-premium') {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Biblioteca Premium...</p>
+            </div>
+          }
+        >
+          <BibliotecaPremiumApp onBack={() => setActiveScreen('inicio')} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Drive de Arquivos is open, render the full application without outer WiseMagic Header
+  if (activeScreen === 'drive-arquivos') {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-amber-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Drive de Arquivos...</p>
+            </div>
+          }
+        >
+          <DriveArquivosApp
+            onBack={() => setActiveScreen('inicio')}
+            onOpenStudioWithItem={() => {
+              setIsStudioMoldesOpen(true);
+            }}
+            onOpenRapportWithItem={() => {
+              setIsRapportOpen(true);
+            }}
+          />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When MockupAI Studio is open, render the full application
+  if (isMockupAiStudioOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#181122] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-purple-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando MockupAI Studio...</p>
+            </div>
+          }
+        >
+          <MockupAiStudioApp onClose={() => setIsMockupAiStudioOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Mockup Necessaire is open, render the full application
+  if (isMockupNecessaireOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#070112] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-300">Carregando Mockup Necessaire...</p>
+            </div>
+          }
+        >
+          <MockupNecessaireApp onClose={() => setIsMockupNecessaireOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Remove Fundo is open, render the full application
+  if (isRemoveFundoOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#070114] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-300">Carregando Remove Fundo...</p>
+            </div>
+          }
+        >
+          <RemoveFundoApp onClose={() => setIsRemoveFundoOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Arte Mágica is open, render the full application
+  if (isArteMagicaOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#050505] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-cyan-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-cyan-300">Carregando Arte Mágica...</p>
+            </div>
+          }
+        >
+          <ArteMagicaApp onClose={() => setIsArteMagicaOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Impulso Criativo is open, render the ImpulsoCriativoApp application
+  if (isImpulsoCriativoOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-orange-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-orange-400">Carregando Impulso Criativo...</p>
+            </div>
+          }
+        >
+          <ImpulsoCriativoApp onClose={() => setIsImpulsoCriativoOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When influencer_pro is open, render the full application
+  if (isInfluencerProOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-[#D4AF37]">Carregando Influencer Pro...</p>
+            </div>
+          }
+        >
+          <InfluencerProApp onClose={() => setIsInfluencerProOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Lumina Studio is open, render the full application
+  if (isLuminaStudioOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-400">Carregando Lumina Studio...</p>
+            </div>
+          }
+        >
+          <LuminaStudioApp onClose={() => setIsLuminaStudioOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When MagicIA Gerador Mágico is open, render the full application
+  if (isMagicIAOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-[#f77f00] border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-[#f77f00]">Carregando MagicIA Gerador Mágico...</p>
+            </div>
+          }
+        >
+          <MagicIAApp onClose={() => setIsMagicIAOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Studio is open, render the full application
+  if (isMagicStudioOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#0d0e15] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-purple-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Magic Studio...</p>
+            </div>
+          }
+        >
+          <MagicStudioApp onClose={() => setIsMagicStudioOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Flow Studio is open, render the full application
+  if (isMagicFlowStudioOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-[#8338ec] border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Magic Flow Studio...</p>
+            </div>
+          }
+        >
+          <MagicFlowStudioApp onClose={() => setIsMagicFlowStudioOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Prompts is open, render the full application
+  if (isMagicPromptsOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#0d0914] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-amber-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-amber-300">Carregando Magic Prompts...</p>
+            </div>
+          }
+        >
+          <MagicPromptsApp onClose={() => setIsMagicPromptsOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Galeria Story is open, render the Story Criativo application
+  if (isGaleriaStoryOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#0F0F12] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-[#ff4fd8] border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-[#ff4fd8]">Carregando Story Criativo...</p>
+            </div>
+          }
+        >
+          <GaleriaStoryApp onClose={() => setIsGaleriaStoryOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Figurinhas is open, render the Separador de Figurinhas application
+  if (isFigurinhasOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#150a1c] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-400 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-300">Carregando Separador de Figurinhas...</p>
+            </div>
+          }
+        >
+          <FigurinhasApp onClose={() => setIsFigurinhasOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Gerador Thumbnail is open, render the Gerador de Thumbnail application
+  if (isGeradorThumbnailOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-200">Carregando Gerador de Thumbnail...</p>
+            </div>
+          }
+        >
+          <GeradorThumbnailApp onClose={() => setIsGeradorThumbnailOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  const renderActiveScreen = () => {
+    switch (activeScreen) {
+      case 'inicio':
+        return (
+          <InicioScreen
+            onNavigate={(screen) => setActiveScreen(screen)}
+            onOpenTool={handleOpenTool}
+          />
+        );
+      case 'criar-moldes':
+        return (
+          <CriarMoldesScreen
+            onClose={() => setActiveScreen('inicio')}
+            onOpenTool={handleOpenTool}
+          />
+        );
+      case 'criar-estampas':
+        return (
+          <CriarEstampasScreen
+            onClose={() => setActiveScreen('inicio')}
+            onOpenTool={handleOpenTool}
+          />
+        );
+      case 'calcular-preco':
+        return (
+          <CalcularPrecoScreen
+            onClose={() => setActiveScreen('inicio')}
+            onOpenTool={handleOpenTool}
+          />
+        );
+      case 'criar-com-ia':
+        return <CriarIAScreen onOpenTool={handleOpenTool} />;
+      case 'papelaria':
+        return (
+          <PapelariaScreen
+            onClose={() => setActiveScreen('inicio')}
+            onOpenTool={handleOpenTool}
+          />
+        );
+      case 'design-divulgacao':
+        return <DesignDivulgacaoScreen onOpenTool={handleOpenTool} />;
+      default:
+        return (
+          <OtherScreens
+            screenId={activeScreen}
+            onOpenTool={handleOpenTool}
+            onNavigate={(screen) => setActiveScreen(screen)}
+          />
+        );
+    }
+  };
+
+  return (
+    <FavoritesProvider>
+      <div className="min-h-screen bg-[#100420] text-white flex flex-col font-sans selection:bg-pink-500 selection:text-white overflow-x-hidden relative">
+        {/* Background ambient lighting */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+          <div className="absolute -top-32 -right-32 w-96 h-96 bg-purple-700/20 rounded-full blur-[140px]" />
+          <div className="absolute top-1/3 -left-32 w-96 h-96 bg-pink-600/15 rounded-full blur-[140px]" />
+          <div className="absolute -bottom-32 right-1/4 w-96 h-96 bg-fuchsia-800/15 rounded-full blur-[130px]" />
+        </div>
+
+        {/* Unified Left Sidebar across all screens */}
+        <Sidebar
+          activeScreen={activeScreen}
+          onSelectScreen={(screen) => setActiveScreen(screen)}
+          isOpenMobile={isMobileOpen}
+          onToggleMobile={() => setIsMobileOpen(!isMobileOpen)}
+        />
+
+        {/* Main Content Area - matched to wider sidebar */}
+        <div className="lg:pl-[320px] xl:pl-[350px] 2xl:pl-[380px] flex flex-col min-h-screen z-10 w-full transition-all duration-300">
+          {/* Top Header with Cliente | Sair and Mobile Toggle */}
+          <Header onToggleMobile={() => setIsMobileOpen(true)} />
+
+          {/* Viewport Content - Full Width Edge-to-Edge aligned without bottom overflow */}
+          <main className="flex-1 px-4 sm:px-6 lg:px-8 xl:px-10 pb-4 sm:pb-6 w-full flex flex-col">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeScreen}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+                className="w-full flex-1 flex flex-col"
+              >
+                {renderActiveScreen()}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+        </div>
+
+        {/* Tool Click Preview Dialog */}
+        <ToolModal
+          toolTitle={activeToolPreview}
+          onClose={() => setActiveToolPreview(null)}
+        />
+      </div>
+    </FavoritesProvider>
+  );
+}

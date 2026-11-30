@@ -1,0 +1,102 @@
+/* Story Criativo — Estilos 100% isolados sob .story-criativo-root */
+.story-criativo-root {
+  --sc-bg: #0f0f12;
+  --sc-card: #1a1a1f;
+  --sc-stage: #1f1830;
+  --sc-border: rgba(255, 255, 255, 0.1);
+  --sc-border-strong: rgba(201, 92, 255, 0.45);
+  --sc-muted: #24222b;
+  --sc-muted-fg: #bdbdbd;
+  --sc-primary: #ff4fd8;
+  --sc-magenta: #c95cff;
+  --sc-purple: #8b5cf6;
+  --sc-destructive: #ef4444;
+  --sc-gradient-brand: linear-gradient(135deg, #ff4fd8 0%, #c95cff 50%, #8b5cf6 100%);
+  --sc-gradient-brand-soft: linear-gradient(135deg, rgba(255, 79, 216, 0.18) 0%, rgba(139, 92, 246, 0.18) 100%);
+  --sc-shadow-brand: 0 20px 60px -20px rgba(201, 92, 255, 0.55);
+  --sc-shadow-card: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
+
+  background-color: var(--sc-bg);
+  color: #ffffff;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+  color-scheme: dark;
+}
+
+.story-criativo-root button,
+.story-criativo-root label,
+.story-criativo-root a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.story-criativo-root .sc-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.story-criativo-root .sc-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.story-criativo-root .sc-font-display {
+  font-family: "Playfair Display", "Georgia", serif;
+  letter-spacing: -0.02em;
+}
+
+.story-criativo-root .sc-font-sans {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.story-criativo-root .sc-bg-main {
+  background-color: var(--sc-bg);
+}
+
+.story-criativo-root .sc-bg-card {
+  background-color: var(--sc-card);
+}
+
+.story-criativo-root .sc-bg-stage {
+  background-color: var(--sc-stage);
+}
+
+.story-criativo-root .sc-border-subtle {
+  border-color: var(--sc-border);
+}
+
+.story-criativo-root .sc-text-muted {
+  color: var(--sc-muted-fg);
+}
+
+.story-criativo-root .sc-bg-gradient-brand {
+  background: var(--sc-gradient-brand);
+}
+
+.story-criativo-root .sc-bg-gradient-brand-soft {
+  background: var(--sc-gradient-brand-soft);
+}
+
+.story-criativo-root .sc-text-gradient-brand {
+  background: var(--sc-gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.story-criativo-root .sc-shadow-brand {
+  box-shadow: var(--sc-shadow-brand);
+}
+
+.story-criativo-root .sc-shadow-card {
+  box-shadow: var(--sc-shadow-card);
+}
+
+.story-criativo-root .sc-glass {
+  background: rgba(26, 26, 31, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}

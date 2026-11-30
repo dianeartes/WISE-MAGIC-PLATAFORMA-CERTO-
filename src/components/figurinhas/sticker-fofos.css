@@ -1,0 +1,71 @@
+.sticker-fofos-root {
+  --sf-radius: 1rem;
+  --sf-bg: oklch(0.13 0.02 320);
+  --sf-foreground: oklch(0.97 0.01 320);
+  --sf-card: oklch(0.2 0.03 320 / 0.55);
+  --sf-card-foreground: oklch(0.97 0.01 320);
+  --sf-primary: oklch(0.74 0.2 340);
+  --sf-primary-foreground: oklch(0.14 0.02 320);
+  --sf-secondary: oklch(0.25 0.04 320);
+  --sf-muted: oklch(0.22 0.03 320);
+  --sf-muted-foreground: oklch(0.75 0.03 320);
+  --sf-accent: oklch(0.75 0.19 55);
+  --sf-accent-foreground: oklch(0.15 0.03 55);
+  --sf-destructive: oklch(0.65 0.24 27);
+  --sf-destructive-foreground: oklch(0.98 0.003 250);
+  --sf-border: oklch(0.98 0.02 320 / 0.14);
+
+  --sf-gradient-primary: linear-gradient(
+    135deg,
+    oklch(0.78 0.2 345),
+    oklch(0.72 0.22 320),
+    oklch(0.72 0.2 290)
+  );
+  --sf-gradient-accent: linear-gradient(
+    135deg,
+    oklch(0.78 0.19 60),
+    oklch(0.7 0.22 30)
+  );
+  --sf-shadow-glow: 0 20px 60px -20px oklch(0.74 0.2 340 / 0.55);
+  --sf-shadow-accent: 0 12px 40px -12px oklch(0.75 0.19 55 / 0.5);
+
+  --sf-gradient-bg: radial-gradient(
+      1200px 800px at 8% -5%,
+      oklch(0.5 0.22 340 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 700px at 95% 8%,
+      oklch(0.45 0.22 295 / 0.55),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 900px at 60% 110%,
+      oklch(0.55 0.22 45 / 0.35),
+      transparent 60%
+    ),
+    linear-gradient(180deg, oklch(0.11 0.02 320), oklch(0.08 0.02 320));
+
+  background-color: var(--sf-bg);
+  background-image: var(--sf-gradient-bg);
+  color: var(--sf-foreground);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sticker-fofos-root button,
+.sticker-fofos-root label {
+  touch-action: manipulation;
+}
+
+.sf-checkerboard {
+  background-color: rgba(255, 255, 255, 0.03);
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}

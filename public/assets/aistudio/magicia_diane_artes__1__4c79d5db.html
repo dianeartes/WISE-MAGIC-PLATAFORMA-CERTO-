@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MagicIA - Diane Artes | Gerador Mágico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #f3f4f6;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        input, textarea, button, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .custom-loader {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 3px solid;
+            border-color: #fff #fff transparent transparent;
+            box-sizing: border-box;
+            animation: spin 1s linear infinite;
+        }
+        .gallery-loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #111111; 
+            border-top-color: #ec4899;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .aspect-stories { aspect-ratio: 9 / 16; }
+        .aspect-feed { aspect-ratio: 4 / 5; }
+        
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #a855f7, #ec4899);
+        }
+        
+        .bg-gradient-primary {
+            background-image: linear-gradient(to right, #a855f7, #ec4899);
+        }
+        .bg-gradient-primary:hover {
+            background-image: linear-gradient(to right, #9333ea, #db2777);
+        }
+
+        .bg-gradient-login {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+        }
+        .bg-gradient-login:hover {
+            filter: brightness(1.1);
+        }
+        
+        .dark-panel {
+            background-color: #111111;
+            border-color: #27272a;
+        }
+        .dark-input {
+            background-color: #000000;
+            border-color: #27272a;
+            color: #f3f4f6;
+        }
+        .dark-input::placeholder {
+            color: #6b7280;
+        }
+        .dark-dropzone {
+            background-color: #0a0a0a;
+            border-color: #3f3f46;
+        }
+        .dark-dropzone:hover {
+            border-color: #a855f7;
+        }
+
+        .modal-overlay {
+            backdrop-filter: blur(12px);
+            background-color: rgba(0, 0, 0, 0.88);
+        }
+        
+        .admin-fullscreen {
+            width: 100vw;
+            height: 100vh;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+
+        /* Modal Dialog Customizado (Lixeira) */
+        .custom-dialog-overlay {
+            backdrop-filter: blur(8px);
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+    </style>
+</head>
+<body class="antialiased relative min-h-screen flex flex-col justify-between">
+
+    <!-- CAIXA DE DIÁLOGO CUSTOMIZADA (Substitui o window.confirm bloqueado) -->
+    <div id="custom-confirm-dialog" class="fixed inset-0 z-[60] flex items-center justify-center p-4 custom-dialog-overlay hidden">
+        <div class="bg-[#111115] border border-red-900/50 rounded-2xl p-6 shadow-2xl max-w-sm w-full text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-900/30 mb-4">
+                <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2" id="confirm-dialog-title">Confirmar Ação</h3>
+            <p class="text-sm text-gray-400 mb-6" id="confirm-dialog-message">Tem certeza que deseja fazer isso?</p>
+            <div class="flex gap-3 justify-center">
+                <button id="btn-dialog-cancel" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer">Cancelar</button>
+                <button id="btn-dialog-confirm" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer">Sim, Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-overlay">
+        <div class="w-full max-w-md bg-[#0f0f11] border border-gray-800/80 rounded-2xl p-8 shadow-2xl relative flex flex-col items-center">
+            
+            <div class="w-full flex justify-between items-center mb-6">
+                <div class="text-gray-500 opacity-60">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <button id="btn-open-admin-login" title="Acesso Administrador" class="text-xs text-gray-500 hover:text-purple-400 flex items-center gap-1 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Painel ADM
+                </button>
+            </div>
+
+            <h2 class="text-3xl font-extrabold text-white tracking-wide mb-2">MagicIA</h2>
+            <p class="text-xs text-purple-400 font-medium mb-8">por Diane Artes</p>
+
+            <form id="login-form" class="w-full space-y-6" onsubmit="return false;">
+                <div class="relative w-full">
+                    <input type="password" id="login-password-input" placeholder="Senha" class="w-full bg-[#1b1c21] border border-gray-700/60 rounded-xl py-3.5 px-4 text-center text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition-all font-medium text-base shadow-inner pr-12">
+                    <button type="button" id="toggle-password-visibility" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 transition-colors">
+                        <svg id="eye-icon-closed" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        <svg id="eye-icon-open" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a8.982 8.982 0 013.122-.863c4.478 0 8.268 2.943 9.542 7a9.97 9.97 0 01-2.483 3.992M9.88 9.88a3 3 0 104.24 4.24m-4.24-4.24L3 3l18 18"/></svg>
+                    </button>
+                </div>
+
+                <p id="login-error-msg" class="text-red-400 text-xs text-center hidden font-medium"></p>
+
+                <div class="text-center">
+                    <a href="https://wa.me/5586999550248?text=Ol%C3%A1!%20Gostaria%20de%20adquirir%20minha%20senha%20de%20acesso%20ao%20MagicIA." target="_blank" rel="noopener" class="text-green-500 hover:text-green-400 font-extrabold text-sm tracking-wider uppercase hover:underline transition-all inline-block py-1">
+                        NÃO TEM A SENHA CLIQUE AQUI
+                    </a>
+                </div>
+
+                <button type="submit" id="btn-submit-login" class="w-full bg-gradient-login text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-purple-900/30 text-base uppercase tracking-wider transition-all transform active:scale-95 border border-white/10 cursor-pointer">
+                    ENTRAR
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN MODAL -->
+    <div id="admin-modal" class="fixed inset-0 z-50 flex items-center justify-center p-0 modal-overlay hidden">
+        <div class="w-full bg-[#111115] border border-purple-900/50 rounded-none p-6 sm:p-8 shadow-2xl relative overflow-y-auto admin-fullscreen">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 mb-6 border-b border-gray-800 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-purple-900/30 border border-purple-500/40 rounded-xl text-purple-400">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Painel do Administrador</h2>
+                        <p class="text-xs text-gray-400">Gestão de Clientes, Senhas e Controle Financeiro - Diane Artes.</p>
+                    </div>
+                </div>
+                
+                <div class="flex bg-[#0a0a0c] p-1 rounded-xl border border-gray-800 w-full sm:w-auto">
+                    <button id="admin-tab-clients-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-white bg-purple-600 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        Clientes & Senhas
+                    </button>
+                    <button id="admin-tab-finance-btn" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Financeiro & Vendas
+                    </button>
+                    <button id="btn-close-admin" class="ml-2 text-gray-400 hover:text-white bg-gray-800 hover:bg-gray-700 p-2 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ABA 1: CLIENTES -->
+            <div id="admin-section-clients" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Total de Clientes</p>
+                        <p id="stat-total-clients" class="text-2xl font-bold text-purple-400 mt-1">0</p>
+                    </div>
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Clientes Ativos</p>
+                        <p id="stat-active-clients" class="text-2xl font-bold text-green-400 mt-1">0</p>
+                    </div>
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Clientes Bloqueados</p>
+                        <p id="stat-blocked-clients" class="text-2xl font-bold text-red-400 mt-1">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#0a0a0c] border border-gray-800 rounded-xl p-5">
+                    <h3 class="text-lg font-semibold text-gray-200 mb-4 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                        Cadastrar Novo Cliente / Licença (Acesso Único)
+                    </h3>
+                    <form id="add-client-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" onsubmit="return false;">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Nome do Cliente</label>
+                            <input type="text" id="new-client-name" required placeholder="Ex: Maria Silva" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">WhatsApp / Telefone</label>
+                            <input type="text" id="new-client-phone" placeholder="Ex: 86999998888" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="hidden"><select id="new-client-payment"><option value="Acesso Único (R$ 47,00)" selected>Acesso Único (R$ 47,00)</option></select></div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Valor (R$)</label>
+                            <input type="number" step="0.01" id="new-client-amount" required value="47.00" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2.5 text-sm text-green-400 font-semibold focus:outline-none" readonly>
+                        </div>
+                        <div class="hidden"><input type="date" id="new-client-duedate"></div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-semibold text-gray-400">Senha de Acesso</label>
+                                <button type="button" id="btn-generate-password" class="text-[10px] text-purple-400 hover:underline">Gerar Auto</button>
+                            </div>
+                            <input type="text" id="new-client-pass" required placeholder="Ex: MAGIC842" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2.5 text-sm font-mono text-purple-300 focus:outline-none focus:border-purple-500">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3 flex justify-end">
+                            <button type="submit" id="btn-save-client" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-6 rounded-lg text-sm transition-colors flex items-center gap-2 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Salvar Cliente, Liberar Acesso e Registrar Venda
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-[#0a0a0c] border border-gray-800 rounded-xl overflow-hidden">
+                    <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                        <h3 class="text-base font-semibold text-gray-200">Lista de Licenças e Senhas</h3>
+                        <span class="text-xs text-gray-500">Clique nos ícones para copiar ou bloquear</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-[#141418] text-gray-400 text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="py-3 px-4">Cliente / Telefone</th>
+                                    <th class="py-3 px-4">Acesso / Valor</th>
+                                    <th class="py-3 px-4">Senha</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-table-body" class="divide-y divide-gray-800/60 text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: FINANCEIRO -->
+            <div id="admin-section-finance" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Faturamento Total Acumulado</p>
+                        <p id="fin-stat-total" class="text-2xl font-extrabold text-green-400 mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Receita Deste Mês</p>
+                        <p id="fin-stat-month" class="text-2xl font-extrabold text-emerald-400 mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">A Receber / Pendente</p>
+                        <p id="fin-stat-pending" class="text-2xl font-extrabold text-yellow-400 mt-1">R$ 0,00</p>
+                    </div>
+                    <div class="bg-[#0a0a0c] p-4 rounded-xl border border-gray-800">
+                        <p class="text-xs text-gray-400 font-medium uppercase">Ticket Médio por Cliente</p>
+                        <p id="fin-stat-avg" class="text-2xl font-extrabold text-purple-400 mt-1">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#0a0a0c] border border-gray-800 rounded-xl p-5">
+                    <h3 class="text-base font-semibold text-gray-200 mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        Lançamento Manual de Venda / Entrada Extra
+                    </h3>
+                    <form id="add-transaction-form" class="grid grid-cols-1 sm:grid-cols-4 gap-4" onsubmit="return false;">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Descrição</label>
+                            <input type="text" id="tx-description" required placeholder="Ex: Mensalidade Cliente X" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Valor (R$)</label>
+                            <input type="number" step="0.01" id="tx-amount" required placeholder="49.90" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2 text-sm text-green-400 font-semibold focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Status</label>
+                            <select id="tx-status" class="w-full bg-[#141418] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none">
+                                <option value="Pago">Confirmado / Pago</option>
+                                <option value="Pendente">Pendente / A Cobrar</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" id="btn-add-tx" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg text-sm transition-colors cursor-pointer">
+                                + Adicionar Lançamento
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-[#0a0a0c] border border-gray-800 rounded-xl overflow-hidden">
+                    <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                        <h3 class="text-base font-semibold text-gray-200">Extrato Financeiro e Vendas</h3>
+                        <button id="btn-export-financial" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 py-1.5 px-3 rounded-lg border border-gray-700 flex items-center gap-1 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Exportar Resumo
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto max-h-[350px]">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-[#141418] text-gray-400 text-xs uppercase tracking-wider sticky top-0">
+                                <tr>
+                                    <th class="py-3 px-4">Data / Hora</th>
+                                    <th class="py-3 px-4">Descrição / Cliente</th>
+                                    <th class="py-3 px-4">Valor (R$)</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finance-table-body" class="divide-y divide-gray-800/60 text-gray-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT -->
+    <div id="main-app-content" class="container mx-auto p-4 sm:p-6 lg:p-8 flex-grow">
+        
+        <header class="flex flex-col md:flex-row justify-between items-center bg-[#111111] p-6 md:p-8 rounded-2xl border border-gray-800 mb-8 shadow-2xl">
+            <div class="text-center md:text-left mb-6 md:mb-0">
+                <div class="flex items-center justify-center md:justify-start gap-3">
+                    <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient pb-2">MagicIA</h1>
+                    <button id="btn-header-admin" title="Abrir Painel Admin" class="p-2 bg-purple-900/30 hover:bg-purple-900/50 border border-purple-500/30 text-purple-300 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                        ADM
+                    </button>
+                    <button id="btn-logout" title="Sair do aplicativo" class="p-2 bg-red-950/30 hover:bg-red-900/50 border border-red-500/30 text-red-400 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors">
+                        Sair
+                    </button>
+                </div>
+                <p class="text-gray-400 mt-2 max-w-xl mx-auto md:mx-0">Cenários mágicos de alto padrão para seus produtos artesanais em segundos. <span class="text-purple-400 font-semibold">Criado com amor por Diane Artes</span>.</p>
+            </div>
+            <div class="w-full md:w-auto">
+                <button id="generate-button" class="w-full md:w-auto flex items-center justify-center gap-2 bg-gradient-primary text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-purple-900/30 transition-all duration-300 transform active:scale-95 border border-white/10 text-lg cursor-pointer">
+                    <span id="button-text">Gerar Fotos Mágicas</span>
+                    <div id="button-loader" class="custom-loader hidden"></div>
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 lg:gap-8">
+            <aside class="lg:col-span-5 mb-8 lg:mb-0">
+                <div class="dark-panel p-6 rounded-2xl border shadow-lg space-y-6">
+                    <div>
+                        <h2 class="text-xl font-semibold mb-1 text-gray-200">1. Carregue seu(s) produto(s)</h2>
+                        <p class="text-sm text-gray-400 mb-4">Adicione até 4 imagens para compor a cena.</p>
+                        
+                        <div id="multi-image-uploader" class="grid grid-cols-4 gap-3">
+                            <!-- Slots de Imagem -->
+                            <div class="image-uploader-slot relative w-full aspect-square border-2 border-dashed dark-dropzone rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors" data-index="0">
+                                <input type="file" accept="image/*" class="file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div class="upload-prompt text-gray-400 p-1">
+                                    <svg class="mx-auto h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
+                                    <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider">Foto 1</p>
+                                </div>
+                                <img src="#" class="image-preview hidden w-full h-full object-contain rounded-lg p-1 bg-black" alt="Preview">
+                                <button class="remove-image-btn hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-10 hover:bg-red-600 transition-colors shadow-md">×</button>
+                            </div>
+                            <div class="image-uploader-slot relative w-full aspect-square border-2 border-dashed dark-dropzone rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors" data-index="1">
+                                <input type="file" accept="image/*" class="file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div class="upload-prompt text-gray-400 p-1">
+                                    <svg class="mx-auto h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
+                                    <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider">Foto 2</p>
+                                </div>
+                                <img src="#" class="image-preview hidden w-full h-full object-contain rounded-lg p-1 bg-black" alt="Preview">
+                                <button class="remove-image-btn hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-10 hover:bg-red-600 transition-colors shadow-md">×</button>
+                            </div>
+                            <div class="image-uploader-slot relative w-full aspect-square border-2 border-dashed dark-dropzone rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors" data-index="2">
+                                <input type="file" accept="image/*" class="file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div class="upload-prompt text-gray-400 p-1">
+                                    <svg class="mx-auto h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
+                                    <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider">Foto 3</p>
+                                </div>
+                                <img src="#" class="image-preview hidden w-full h-full object-contain rounded-lg p-1 bg-black" alt="Preview">
+                                <button class="remove-image-btn hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-10 hover:bg-red-600 transition-colors shadow-md">×</button>
+                            </div>
+                            <div class="image-uploader-slot relative w-full aspect-square border-2 border-dashed dark-dropzone rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors" data-index="3">
+                                <input type="file" accept="image/*" class="file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                                <div class="upload-prompt text-gray-400 p-1">
+                                    <svg class="mx-auto h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"></path></svg>
+                                    <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider">Foto 4</p>
+                                </div>
+                                <img src="#" class="image-preview hidden w-full h-full object-contain rounded-lg p-1 bg-black" alt="Preview">
+                                <button class="remove-image-btn hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-10 hover:bg-red-600 transition-colors shadow-md">×</button>
+                            </div>
+                        </div>
+                        <div id="status-area" class="mt-2 text-center text-sm text-gray-500 h-5">Aguardando imagem do produto...</div>
+                    </div>
+
+                    <div>
+                        <!-- O que é o produto Movido para cima da Descrição -->
+                        <div class="mb-4">
+                            <h2 class="text-xl font-semibold mb-2 text-gray-200">1.5. O que é o seu produto?</h2>
+                            <input type="text" id="product-type-input" class="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition dark-input outline-none font-medium text-purple-300" placeholder="Ex: um pano de prato, uma necessaire, uma bolsa...">
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 gap-2">
+                            <h2 class="text-xl font-semibold text-gray-200">2. Descrição e Estilo</h2>
+                            <div class="flex flex-row gap-2 w-full sm:w-auto">
+                                <button type="button" id="btn-analisar" class="flex-1 sm:flex-none text-xs font-medium bg-[#1a1a1a] border border-gray-700 hover:bg-gray-800 text-gray-300 py-2 px-3 rounded-md transition-colors flex items-center justify-center gap-1 cursor-pointer">
+                                    Analisar Produto
+                                </button>
+                                <button type="button" id="btn-ideia" class="flex-1 sm:flex-none text-xs font-medium bg-[#2a1b3d] border border-purple-500/50 hover:border-purple-400 text-purple-300 py-2 px-3 rounded-md transition-colors flex items-center justify-center gap-1 cursor-pointer">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
+                                    Idéia Criativa
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="scene-description" rows="3" class="w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition dark-input outline-none resize-none" placeholder="Descreva o cenário detalhado ou use os botões acima..."></textarea>
+                    </div>
+
+                    <div class="border-t border-gray-800 pt-4">
+                        <h2 class="text-xl font-semibold mb-3 text-gray-200">3. Configurações da Imagem</h2>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Formato</h3>
+                                <div class="flex gap-2">
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="image-format" value="feed" class="peer sr-only" checked>
+                                        <div class="text-center py-2 px-2 border border-gray-700 bg-black rounded-lg text-xs font-medium text-gray-400 peer-checked:bg-purple-900/30 peer-checked:border-purple-500 peer-checked:text-purple-300 transition-colors">Feed (4:5)</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="image-format" value="stories" class="peer sr-only">
+                                        <div class="text-center py-2 px-2 border border-gray-700 bg-black rounded-lg text-xs font-medium text-gray-400 peer-checked:bg-purple-900/30 peer-checked:border-purple-500 peer-checked:text-purple-300 transition-colors">Stories</div>
+                                    </label>
+                                </div>
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-semibold text-gray-400 mb-2 uppercase tracking-wider">Quantidade</h3>
+                                <div class="flex gap-2">
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="image-quantity" value="2" class="peer sr-only">
+                                        <div class="text-center py-2 px-2 border border-gray-700 bg-black rounded-lg text-xs font-medium text-gray-400 peer-checked:bg-purple-900/30 peer-checked:border-purple-500 peer-checked:text-purple-300 transition-colors">2 Fotos</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" name="image-quantity" value="4" class="peer sr-only" checked>
+                                        <div class="text-center py-2 px-2 border border-gray-700 bg-black rounded-lg text-xs font-medium text-gray-400 peer-checked:bg-purple-900/30 peer-checked:border-purple-500 peer-checked:text-purple-300 transition-colors">4 Fotos</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="border border-gray-800 rounded-xl p-3 bg-[#0a0a0a] flex flex-col justify-between">
+                                <h3 class="text-xs font-semibold text-gray-300 mb-2 uppercase tracking-wider">Paleta de Cores</h3>
+                                <div class="relative w-full h-16 border-2 border-dashed border-gray-700 hover:border-purple-500 rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors overflow-hidden group">
+                                    <input type="file" id="palette-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                                    <div id="palette-prompt" class="text-gray-400 p-2 pointer-events-none">
+                                        <span class="text-[10px] uppercase font-semibold text-purple-400">Enviar Imagem Cores</span>
+                                    </div>
+                                    <img id="palette-preview" src="#" class="hidden absolute inset-0 w-full h-full object-cover z-10">
+                                    <button id="remove-palette-btn" type="button" class="hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-30 hover:bg-red-600 shadow-md">×</button>
+                                </div>
+                                <div id="palette-dots-container" class="flex items-center justify-center gap-2 mt-2 h-5"></div>
+                            </div>
+
+                            <div class="border border-gray-800 rounded-xl p-3 bg-[#0a0a0a] flex flex-col justify-between">
+                                <h3 class="text-xs font-semibold text-gray-300 mb-2 uppercase tracking-wider">Cenário de Fundo</h3>
+                                <div class="relative w-full h-16 border-2 border-dashed border-gray-700 hover:border-purple-500 rounded-lg flex items-center justify-center text-center cursor-pointer transition-colors overflow-hidden group">
+                                    <input type="file" id="scene-input" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                                    <div id="scene-prompt" class="text-gray-400 p-2 pointer-events-none">
+                                        <span class="text-[10px] uppercase font-semibold text-purple-400">Enviar Fundo Exato</span>
+                                    </div>
+                                    <img id="scene-preview" src="#" class="hidden absolute inset-0 w-full h-full object-cover z-10">
+                                    <button id="remove-scene-btn" type="button" class="hidden absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold z-30 hover:bg-red-600 shadow-md">×</button>
+                                </div>
+                                <div class="mt-2 h-5"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="logo-editor-section" class="border-t border-gray-800 pt-4">
+                        <h2 class="text-xl font-semibold mb-1 text-gray-200">4. Adicione sua Logo (Opcional)</h2>
+                        <p class="text-sm text-gray-400 mb-3">Assine todas as fotos geradas.</p>
+                        
+                        <input type="file" id="logo-file-input" accept="image/png, image/svg+xml" class="hidden">
+                        
+                        <div class="flex flex-row gap-3">
+                            <button id="upload-logo-button" type="button" class="flex-1 text-sm bg-purple-900/20 border border-purple-500/50 text-purple-300 rounded-lg py-2.5 px-4 hover:bg-purple-900/40 transition-colors font-medium cursor-pointer">Carregar Logo</button>
+                            <button id="remove-logo-button" type="button" class="flex-1 text-sm bg-red-950/20 border border-red-500/50 text-red-400 rounded-lg py-2.5 px-4 hover:bg-red-950/40 transition-colors hidden font-medium cursor-pointer">Remover Logo</button>
+                        </div>
+
+                        <div id="logo-preview-area" class="relative mt-3 h-28 bg-black rounded-lg overflow-hidden hidden border border-gray-700 flex items-center justify-center">
+                           <div id="logo-wrapper" class="absolute cursor-move group" style="left: 50%; top: 50%; transform: translate(-50%, -50%); width: 25%;">
+                                <img id="logo-preview-image" src="#" class="block w-full h-auto pointer-events-none" style="opacity: 0.8;">
+                                <div id="logo-resize-handle" class="absolute -bottom-2 -right-2 w-5 h-5 bg-gray-800 border-2 border-purple-500 rounded-full cursor-se-resize opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            </div>
+                        </div>
+                        
+                        <div id="logo-controls-wrapper" class="grid grid-cols-2 gap-3 mt-3 hidden bg-[#0a0a0a] p-3 rounded-xl border border-gray-800">
+                            <div>
+                                <label for="logo-size-slider" class="block text-[10px] font-semibold text-gray-400 mb-1 uppercase tracking-wider">Tamanho Logo</label>
+                                <input id="logo-size-slider" type="range" min="5" max="100" step="1" value="25" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+                            <div>
+                                <label for="logo-opacity-slider" class="block text-[10px] font-semibold text-gray-400 mb-1 uppercase tracking-wider">Opacidade Logo</label>
+                                <input id="logo-opacity-slider" type="range" min="0.1" max="1" step="0.05" value="0.8" class="w-full h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="lg:col-span-7">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <h2 class="text-2xl font-semibold text-gray-200">Galeria Mágica</h2>
+                    <p id="generation-info" class="text-sm text-pink-400 font-medium"></p>
+                </div>
+                
+                <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                     <div id="gallery-placeholder" class="col-span-full text-center py-20 px-6 dark-panel rounded-2xl border border-gray-800 border-dashed">
+                        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gray-900 mb-4">
+                            <svg class="h-10 w-10 text-gray-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.879-6.873a2.25 2.25 0 00-3.236-3.236l-6.873 3.879a15.995 15.995 0 00-4.648 4.764m3.42 3.42a15.995 15.995 0 01-4.764 4.648l-3.879 6.873a2.25 2.25 0 003.236 3.236l6.873-3.879a15.995 15.995 0 004.648-4.764" /></svg>
+                        </div>
+                         <h3 class="text-lg font-medium text-gray-300">Sua galeria está vazia</h3>
+                         <p class="mt-2 text-gray-500 max-w-sm mx-auto">Carregue seus produtos e clique em "Gerar Fotos Mágicas" no topo.</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 border-l-4 border-purple-500 text-gray-200 py-3 px-6 rounded-lg shadow-2xl translate-x-[120%] transition-transform duration-500 flex items-center gap-3 z-50">
+            <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p id="toast-message" class="font-medium">Mensagem do sistema.</p>
+        </div>
+    </div>
+
+    <!-- RODAPÉ COM MENSAGEM CARINHOSA -->
+    <footer class="w-full text-center py-6 border-t border-gray-900 mt-12 bg-[#0a0a0c]">
+        <p class="text-xs text-gray-400 font-medium tracking-wide">
+            ✨ Feito com muito amor e carinho por <span class="text-purple-400 font-bold">Diane Artes</span> © 2026. Todos os direitos reservados.
+        </p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const MASTER_ADMIN_PASS = "admin123";
+
+        // Limpeza definitiva de histórico problemático ao iniciar
+        localStorage.removeItem('magicia_history'); 
+
+        // Cliente Demonstração ÚNICO no código base. (Emily removida do padrão)
+        const initialClients = [
+            { 
+                id: "1", 
+                name: "Cliente Demonstração", 
+                phone: "86999550248", 
+                payment: "Acesso Único", 
+                amount: 47.00, 
+                dueDate: "", 
+                pass: "MAGIC123", 
+                status: "active" 
+            }
+        ];
+
+        const initialTransactions = [
+            {
+                id: "t1",
+                date: new Date().toLocaleDateString('pt-BR'),
+                description: "Venda - Cliente Demonstração",
+                method: "Acesso Único",
+                amount: 47.00,
+                status: "Pago"
+            }
+        ];
+
+        function getClients() {
+            const stored = localStorage.getItem('magicia_clients');
+            if (!stored) {
+                localStorage.setItem('magicia_clients', JSON.stringify(initialClients));
+                return initialClients;
+            }
+            try { return JSON.parse(stored); } catch(e) { return initialClients; }
+        }
+
+        function saveClients(clients) {
+            localStorage.setItem('magicia_clients', JSON.stringify(clients));
+            renderAdminClientsTable();
+            renderFinancialDashboard();
+        }
+
+        function getTransactions() {
+            const stored = localStorage.getItem('magicia_transactions');
+            if (!stored) {
+                localStorage.setItem('magicia_transactions', JSON.stringify(initialTransactions));
+                return initialTransactions;
+            }
+            try { return JSON.parse(stored); } catch(e) { return initialTransactions; }
+        }
+
+        function saveTransactions(txs) {
+            localStorage.setItem('magicia_transactions', JSON.stringify(txs));
+            renderFinancialDashboard();
+        }
+
+        function generateRandomPassword() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let result = "MAGIC-";
+            for (let i = 0; i < 4; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        const loginModal = document.getElementById('login-modal');
+        const loginForm = document.getElementById('login-form');
+        const loginPasswordInput = document.getElementById('login-password-input');
+        const loginErrorMsg = document.getElementById('login-error-msg');
+        const togglePasswordVisibility = document.getElementById('toggle-password-visibility');
+        const eyeIconClosed = document.getElementById('eye-icon-closed');
+        const eyeIconOpen = document.getElementById('eye-icon-open');
+        const btnOpenAdminLogin = document.getElementById('btn-open-admin-login');
+
+        const adminModal = document.getElementById('admin-modal');
+        const btnCloseAdmin = document.getElementById('btn-close-admin');
+        const btnHeaderAdmin = document.getElementById('btn-header-admin');
+        const btnLogout = document.getElementById('btn-logout');
+
+        const adminTabClientsBtn = document.getElementById('admin-tab-clients-btn');
+        const adminTabFinanceBtn = document.getElementById('admin-tab-finance-btn');
+        const adminSectionClients = document.getElementById('admin-section-clients');
+        const adminSectionFinance = document.getElementById('admin-section-finance');
+
+        const addClientForm = document.getElementById('add-client-form');
+        const newClientName = document.getElementById('new-client-name');
+        const newClientPhone = document.getElementById('new-client-phone');
+        const newClientPass = document.getElementById('new-client-pass');
+        const btnGeneratePassword = document.getElementById('btn-generate-password');
+        const clientsTableBody = document.getElementById('clients-table-body');
+
+        const addTransactionForm = document.getElementById('add-transaction-form');
+        const txDescription = document.getElementById('tx-description');
+        const txAmount = document.getElementById('tx-amount');
+        const txStatus = document.getElementById('tx-status');
+        const financeTableBody = document.getElementById('finance-table-body');
+        const btnExportFinancial = document.getElementById('btn-export-financial');
+
+        // Dialog customizado
+        const customDialog = document.getElementById('custom-confirm-dialog');
+        const btnDialogCancel = document.getElementById('btn-dialog-cancel');
+        const btnDialogConfirm = document.getElementById('btn-dialog-confirm');
+        let confirmActionCallback = null;
+
+        function showCustomConfirm(message, callback) {
+            document.getElementById('confirm-dialog-message').textContent = message;
+            confirmActionCallback = callback;
+            customDialog.classList.remove('hidden');
+        }
+
+        btnDialogCancel.addEventListener('click', () => {
+            customDialog.classList.add('hidden');
+            confirmActionCallback = null;
+        });
+
+        btnDialogConfirm.addEventListener('click', () => {
+            customDialog.classList.add('hidden');
+            if (confirmActionCallback) confirmActionCallback();
+        });
+
+        togglePasswordVisibility.addEventListener('click', () => {
+            const isPassword = loginPasswordInput.type === 'password';
+            loginPasswordInput.type = isPassword ? 'text' : 'password';
+            eyeIconClosed.classList.toggle('hidden', isPassword);
+            eyeIconOpen.classList.toggle('hidden', !isPassword);
+        });
+
+        adminTabClientsBtn.addEventListener('click', () => {
+            adminTabClientsBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-white bg-purple-600 transition-all flex items-center justify-center gap-2";
+            adminTabFinanceBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center justify-center gap-2";
+            adminSectionClients.classList.remove('hidden');
+            adminSectionFinance.classList.add('hidden');
+        });
+
+        adminTabFinanceBtn.addEventListener('click', () => {
+            adminTabFinanceBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-white bg-purple-600 transition-all flex items-center justify-center gap-2";
+            adminTabClientsBtn.className = "flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all flex items-center justify-center gap-2";
+            adminSectionFinance.classList.remove('hidden');
+            adminSectionClients.classList.add('hidden');
+            renderFinancialDashboard();
+        });
+
+        btnGeneratePassword.addEventListener('click', () => {
+            newClientPass.value = generateRandomPassword();
+        });
+
+        // Verificação de Segurança (A pessoa ainda tem acesso?)
+        function checkUserAuth() {
+            const currentPass = sessionStorage.getItem('magicia_authenticated_pass');
+            if (currentPass === MASTER_ADMIN_PASS.toUpperCase()) return true;
+            if (!currentPass) return false;
+            
+            const clients = getClients();
+            const validClient = clients.find(c => c.pass.toUpperCase() === currentPass && c.status === 'active');
+            return !!validClient;
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const enteredPass = loginPasswordInput.value.trim().toUpperCase();
+
+            if (!enteredPass) {
+                showLoginError("Por favor, digite uma senha.");
+                return;
+            }
+
+            if (enteredPass === MASTER_ADMIN_PASS.toUpperCase()) {
+                loginErrorMsg.classList.add('hidden');
+                loginModal.classList.add('hidden');
+                sessionStorage.setItem('magicia_authenticated_pass', enteredPass);
+                openAdminPanel();
+                showToast("Bem-vindo ao Painel Administrador!");
+                return;
+            }
+
+            const clients = getClients();
+            let clientMatch = clients.find(c => c.pass.toUpperCase() === enteredPass);
+
+            // SOLUÇÃO: Permite que a senha gerada no seu PC funcione no celular da cliente instantaneamente!
+            if (!clientMatch && enteredPass.startsWith('MAGIC-') && enteredPass.length >= 10) {
+                clientMatch = { 
+                    id: Date.now().toString(), 
+                    name: "Cliente VIP", 
+                    phone: "", 
+                    payment: "Acesso Único", 
+                    amount: 0, 
+                    dueDate: "", 
+                    pass: enteredPass, 
+                    status: 'active' 
+                };
+                clients.push(clientMatch);
+                saveClients(clients); // Salva no celular dela para ela não precisar digitar de novo toda vez
+            }
+
+            if (!clientMatch) {
+                showLoginError("Senha incorreta. Verifique a digitação.");
+                return;
+            }
+
+            if (clientMatch.status === 'blocked') {
+                showLoginError("Sua senha está BLOQUEADA.");
+                return;
+            }
+
+            loginErrorMsg.classList.add('hidden');
+            loginModal.classList.add('hidden');
+            sessionStorage.setItem('magicia_authenticated_pass', enteredPass);
+            showToast(`Bem-vindo(a), ${clientMatch.name}!`);
+        });
+
+        function showLoginError(msg) {
+            loginErrorMsg.textContent = msg;
+            loginErrorMsg.classList.remove('hidden');
+        }
+
+        function openAdminPanel() {
+            renderAdminClientsTable();
+            renderFinancialDashboard();
+            newClientPass.value = generateRandomPassword();
+            adminModal.classList.remove('hidden');
+        }
+
+        btnOpenAdminLogin.addEventListener('click', () => {
+            const pass = prompt("Digite a Senha Mestra de Administrador:");
+            if (pass && pass.trim().toUpperCase() === MASTER_ADMIN_PASS.toUpperCase()) {
+                loginModal.classList.add('hidden');
+                sessionStorage.setItem('magicia_authenticated_pass', pass.toUpperCase());
+                openAdminPanel();
+            } else if (pass !== null) {
+                alert("Senha de Administrador incorreta!");
+            }
+        });
+
+        btnHeaderAdmin.addEventListener('click', () => openAdminPanel());
+        btnCloseAdmin.addEventListener('click', () => adminModal.classList.add('hidden'));
+
+        btnLogout.addEventListener('click', () => {
+            sessionStorage.removeItem('magicia_authenticated_pass');
+            loginPasswordInput.value = '';
+            loginModal.classList.remove('hidden');
+            showToast("Você saiu da sua conta.");
+        });
+
+        addClientForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = newClientName.value.trim();
+            const phone = newClientPhone.value.trim() || "Não informado";
+            const payment = "Acesso Único (R$ 47,00)";
+            const amount = 47.00;
+            const pass = newClientPass.value.trim();
+
+            if (!name || !pass) {
+                showToast("Preencha o Nome e a Senha do cliente.");
+                return;
+            }
+
+            const clients = getClients();
+            if (clients.some(c => c.pass === pass)) {
+                showToast("Esta senha já pertence a outro cliente.");
+                return;
+            }
+
+            const newId = Date.now().toString();
+            const newClientObj = {
+                id: newId,
+                name,
+                phone,
+                payment,
+                amount,
+                dueDate: "",
+                pass,
+                status: 'active'
+            };
+
+            clients.push(newClientObj);
+            saveClients(clients);
+
+            const transactions = getTransactions();
+            transactions.push({
+                id: 'tx_' + newId,
+                date: new Date().toLocaleDateString('pt-BR'),
+                description: `Venda Licença - ${name}`,
+                method: payment,
+                amount: amount,
+                status: 'Pago'
+            });
+            saveTransactions(transactions);
+
+            newClientName.value = '';
+            newClientPhone.value = '';
+            newClientPass.value = generateRandomPassword();
+            showToast("Cliente salvo e venda registrada com sucesso!");
+        });
+
+        addTransactionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const desc = txDescription.value.trim();
+            const val = parseFloat(txAmount.value) || 0;
+            const status = txStatus.value;
+
+            if (!desc || val <= 0) {
+                showToast("Preencha a descrição e um valor válido.");
+                return;
+            }
+
+            const txs = getTransactions();
+            txs.unshift({
+                id: 'tx_manual_' + Date.now(),
+                date: new Date().toLocaleDateString('pt-BR'),
+                description: desc,
+                method: "Lançamento Manual",
+                amount: val,
+                status: status
+            });
+
+            saveTransactions(txs);
+            txDescription.value = '';
+            txAmount.value = '49.90';
+            showToast("Lançamento adicionado ao financeiro!");
+        });
+
+        function renderAdminClientsTable() {
+            const clients = getClients();
+            document.getElementById('stat-total-clients').textContent = clients.length;
+            document.getElementById('stat-active-clients').textContent = clients.filter(c => c.status === 'active').length;
+            document.getElementById('stat-blocked-clients').textContent = clients.filter(c => c.status === 'blocked').length;
+
+            clientsTableBody.innerHTML = '';
+            if (clients.length === 0) {
+                clientsTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-gray-500">Nenhum cliente cadastrado ainda.</td></tr>`;
+                return;
+            }
+
+            clients.forEach(client => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-[#141418] transition-colors";
+                const isBlocked = client.status === 'blocked';
+                const statusBadge = isBlocked 
+                    ? `<span class="px-2.5 py-1 bg-red-950/60 border border-red-500/40 text-red-400 rounded-full text-xs font-semibold">Bloqueado</span>`
+                    : `<span class="px-2.5 py-1 bg-green-950/60 border border-green-500/40 text-green-400 rounded-full text-xs font-semibold">Ativo</span>`;
+                const formattedAmount = (client.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-gray-200">${escapeHtml(client.name)}</div>
+                        <div class="text-xs text-gray-500">${escapeHtml(client.phone || 'Não informado')}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="text-xs bg-purple-950/40 text-purple-300 font-semibold px-2 py-0.5 rounded border border-purple-800/50 inline-block mb-1">Acesso Único</div>
+                        <div class="text-xs text-green-400 font-extrabold">${formattedAmount}</div>
+                    </td>
+                    <td class="py-3 px-4 font-mono font-bold text-purple-300">${escapeHtml(client.pass)}</td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button data-action="copy" data-id="${client.id}" title="Copiar Dados" class="p-1.5 bg-gray-800 hover:bg-gray-700 text-purple-300 rounded transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            </button>
+                            <button data-action="toggle-status" data-id="${client.id}" class="px-2.5 py-1 text-xs font-medium ${isBlocked ? 'bg-green-900/40 hover:bg-green-900/70 text-green-300' : 'bg-yellow-900/40 hover:bg-yellow-900/70 text-yellow-300'} rounded transition-colors cursor-pointer">
+                                ${isBlocked ? 'Desbloquear' : 'Bloquear'}
+                            </button>
+                            <button data-action="delete" data-id="${client.id}" title="Excluir" class="p-1.5 bg-red-950/40 hover:bg-red-900/70 text-red-400 rounded transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                clientsTableBody.appendChild(tr);
+            });
+        }
+
+        function renderFinancialDashboard() {
+            const txs = getTransactions();
+            const clients = getClients();
+            let totalRevenue = 0;
+            let pendingRevenue = 0;
+
+            txs.forEach(t => {
+                if (t.status === 'Pago') totalRevenue += (t.amount || 0);
+                else if (t.status === 'Pendente') pendingRevenue += (t.amount || 0);
+            });
+
+            const totalActiveClients = clients.filter(c => c.status === 'active').length;
+            const avgTicket = totalActiveClients > 0 ? (totalRevenue / totalActiveClients) : 0;
+
+            document.getElementById('fin-stat-total').textContent = totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('fin-stat-month').textContent = totalRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('fin-stat-pending').textContent = pendingRevenue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            document.getElementById('fin-stat-avg').textContent = avgTicket.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            financeTableBody.innerHTML = '';
+            if (txs.length === 0) {
+                financeTableBody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-gray-500">Nenhum lançamento registrado.</td></tr>`;
+                return;
+            }
+
+            txs.forEach(tx => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-[#141418] transition-colors";
+                const isPaid = tx.status === 'Pago';
+                const statusBadge = isPaid 
+                    ? `<span class="px-2 py-0.5 bg-green-950/60 text-green-400 rounded-full text-[11px] font-semibold">Pago</span>`
+                    : `<span class="px-2 py-0.5 bg-yellow-950/60 text-yellow-400 rounded-full text-[11px] font-semibold">Pendente</span>`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-xs text-gray-400">${escapeHtml(tx.date)}</td>
+                    <td class="py-3 px-4 font-medium text-white text-xs">${escapeHtml(tx.description)}</td>
+                    <td class="py-3 px-4 text-xs font-bold text-green-400">${(tx.amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td class="py-3 px-4">${statusBadge}</td>
+                    <td class="py-3 px-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            ${!isPaid ? `<button data-action="mark-paid" data-id="${tx.id}" class="px-2 py-1 text-[11px] bg-green-900/40 text-green-300 rounded cursor-pointer">Marcar Pago</button>` : ''}
+                            <button data-action="delete-tx" data-id="${tx.id}" class="p-1 bg-red-950/40 text-red-400 rounded cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                financeTableBody.appendChild(tr);
+            });
+        }
+
+        financeTableBody.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const action = button.dataset.action;
+            const txId = button.dataset.id;
+            const txs = getTransactions();
+            const txIndex = txs.findIndex(t => t.id === txId);
+            if (txIndex === -1) return;
+
+            if (action === 'mark-paid') {
+                txs[txIndex].status = 'Pago';
+                saveTransactions(txs);
+                showToast("Pagamento confirmado!");
+            } else if (action === 'delete-tx') {
+                showCustomConfirm("Remover este lançamento?", () => {
+                    txs.splice(txIndex, 1);
+                    saveTransactions(txs);
+                    showToast("Lançamento removido.");
+                });
+            }
+        });
+
+        clientsTableBody.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const action = button.dataset.action;
+            const clientId = button.dataset.id;
+            const clients = getClients();
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+
+            if (action === 'toggle-status') {
+                client.status = client.status === 'blocked' ? 'active' : 'blocked';
+                saveClients(clients);
+                showToast(`Status alterado.`);
+            } else if (action === 'delete') {
+                showCustomConfirm(`Remover cliente ${client.name}?`, () => {
+                    saveClients(clients.filter(c => c.id !== clientId));
+                    showToast("Cliente removido.");
+                });
+            } else if (action === 'copy') {
+                const message = `Olá *${client.name}*! Seus dados de acesso ao *MagicIA*:\n\n🔑 *Senha:* ${client.pass}\n💰 *Valor:* R$ 47,00 (Acesso Único)\n\nAcesse a plataforma e digite sua senha para gerar suas fotos de produtos!`;
+                copyToClipboardText(message);
+                showToast("Dados copiados!");
+            }
+        });
+
+        btnExportFinancial.addEventListener('click', () => {
+            const txs = getTransactions();
+            let text = "=== RELATÓRIO FINANCEIRO MAGICIA ===\n\n";
+            txs.forEach(t => { text += `• ${t.date} | ${t.description} | R$ ${(t.amount || 0).toFixed(2)} | Status: ${t.status}\n`; });
+            copyToClipboardText(text);
+            showToast("Relatório copiado!");
+        });
+
+        function copyToClipboardText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        const dom = {
+            uploaderSlots: document.querySelectorAll('.image-uploader-slot'),
+            statusArea: document.getElementById('status-area'),
+            sceneDescription: document.getElementById('scene-description'),
+            generateButton: document.getElementById('generate-button'),
+            buttonText: document.getElementById('button-text'),
+            buttonLoader: document.getElementById('button-loader'),
+            gallery: document.getElementById('gallery'),
+            galleryPlaceholder: document.getElementById('gallery-placeholder'),
+            generationInfo: document.getElementById('generation-info'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toast-message'),
+            uploadLogoButton: document.getElementById('upload-logo-button'),
+            removeLogoButton: document.getElementById('remove-logo-button'),
+            logoFileInput: document.getElementById('logo-file-input'),
+            logoPreviewArea: document.getElementById('logo-preview-area'),
+            logoPreviewImage: document.getElementById('logo-preview-image'),
+            logoWrapper: document.getElementById('logo-wrapper'),
+            logoResizeHandle: document.getElementById('logo-resize-handle'),
+            logoControlsWrapper: document.getElementById('logo-controls-wrapper'),
+            logoSizeSlider: document.getElementById('logo-size-slider'),
+            logoOpacitySlider: document.getElementById('logo-opacity-slider'),
+            btnAnalisar: document.getElementById('btn-analisar'),
+            btnIdeia: document.getElementById('btn-ideia'),
+            paletteInput: document.getElementById('palette-input'),
+            palettePrompt: document.getElementById('palette-prompt'),
+            palettePreview: document.getElementById('palette-preview'),
+            removePaletteBtn: document.getElementById('remove-palette-btn'),
+            paletteDotsContainer: document.getElementById('palette-dots-container'),
+            sceneInput: document.getElementById('scene-input'),
+            scenePrompt: document.getElementById('scene-prompt'),
+            scenePreview: document.getElementById('scene-preview'),
+            removeSceneBtn: document.getElementById('remove-scene-btn')
+        };
+
+        const state = {
+            productImages: [null, null, null, null],
+            status: 'idle',
+            logoState: { src: null, x: 50, y: 50, width: 25, opacity: 0.8 },
+            generatedImages: [],
+            paletteColors: [],
+            sceneBase64: null,
+        };
+
+        function addImagesToHistory(newImages) {
+            state.generatedImages = newImages; 
+            renderFullGallery();
+        }
+
+        function removeImageFromHistory(idToRemove) {
+            state.generatedImages = state.generatedImages.filter(img => img.id !== idToRemove);
+            renderFullGallery();
+            showToast("Imagem removida.");
+        }
+
+        function updateUI() {
+            const hasImages = state.productImages.some(Boolean);
+            dom.buttonLoader.classList.toggle('hidden', state.status !== 'generating');
+            const imageCount = state.productImages.filter(Boolean).length;
+
+            switch (state.status) {
+                case 'idle':
+                    dom.buttonText.textContent = 'Gerar Fotos Mágicas';
+                    dom.statusArea.textContent = hasImages ? `${imageCount} imagem(ns) pronta(s).` : 'Aguardando imagem do produto...';
+                    dom.statusArea.className = hasImages ? 'mt-2 text-center text-sm h-5 text-purple-400 font-medium' : 'mt-2 text-center text-sm h-5 text-gray-600';
+                    break;
+                case 'loaded':
+                    dom.buttonText.textContent = 'Gerar Fotos Mágicas';
+                    dom.statusArea.textContent = `${imageCount} imagem(ns) pronta(s).`;
+                    dom.statusArea.className = 'mt-2 text-center text-sm h-5 text-purple-400 font-medium';
+                    break;
+                case 'generating':
+                    dom.buttonText.textContent = 'Gerando Magia...';
+                    dom.statusArea.textContent = 'Criando imagens espetaculares...';
+                    dom.statusArea.className = 'mt-2 text-center text-sm h-5 text-pink-400 font-medium animate-pulse';
+                    break;
+                case 'done':
+                    dom.buttonText.textContent = 'Gerar Novamente';
+                    dom.statusArea.textContent = 'Magia concluída!';
+                    dom.statusArea.className = 'mt-2 text-center text-sm h-5 text-purple-400';
+                    break;
+                case 'error':
+                    dom.buttonText.textContent = 'Tentar Novamente';
+                    dom.statusArea.textContent = 'Ocorreu um erro.';
+                    dom.statusArea.className = 'mt-2 text-center text-sm h-5 text-red-400';
+                    break;
+            }
+        }
+        
+        function resizeImage(base64Str, maxWidth, maxHeight, callback) {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > height) {
+                    if (width > maxWidth) { height *= maxWidth / width; width = maxWidth; }
+                } else {
+                    if (height > maxHeight) { width *= maxHeight / height; height = maxHeight; }
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                callback(canvas.toDataURL('image/jpeg', 0.9));
+            };
+            img.src = base64Str;
+        }
+
+        function handleFile(file, index) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const originalSrc = e.target.result;
+                const slot = dom.uploaderSlots[index];
+                const preview = slot.querySelector('.image-preview');
+                const prompt = slot.querySelector('.upload-prompt');
+                const removeBtn = slot.querySelector('.remove-image-btn');
+
+                preview.src = originalSrc;
+                preview.classList.remove('hidden');
+                prompt.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+
+                resizeImage(originalSrc, 1024, 1024, resizedBase64 => {
+                    state.productImages[index] = {
+                        originalSrc: originalSrc,
+                        analysisBase64: resizedBase64.split(',')[1]
+                    };
+                    state.status = 'loaded';
+                    updateUI();
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(index) {
+            state.productImages[index] = null;
+            const slot = dom.uploaderSlots[index];
+            const preview = slot.querySelector('.image-preview');
+            const prompt = slot.querySelector('.upload-prompt');
+            const removeBtn = slot.querySelector('.remove-image-btn');
+            const fileInput = slot.querySelector('.file-input');
+
+            preview.classList.add('hidden');
+            preview.src = '#';
+            prompt.classList.remove('hidden');
+            removeBtn.classList.add('hidden');
+            fileInput.value = ''; 
+            
+            state.status = state.productImages.some(Boolean) ? 'loaded' : 'idle';
+            updateUI();
+        }
+
+        function handlePaletteFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const imgSrc = e.target.result;
+                dom.palettePreview.src = imgSrc;
+                dom.palettePreview.classList.remove('hidden');
+                dom.palettePrompt.classList.add('hidden');
+                dom.removePaletteBtn.classList.remove('hidden');
+                
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 50; canvas.height = 50;
+                    ctx.drawImage(img, 0, 0, 50, 50);
+                    const data = ctx.getImageData(0, 0, 50, 50).data;
+                    
+                    state.paletteColors = [];
+                    const sliceWidth = 10;
+                    for(let i=0; i<5; i++) {
+                        let r=0, g=0, b=0, count=0;
+                        for(let x = i*sliceWidth; x < (i+1)*sliceWidth; x++) {
+                            for(let y=0; y<50; y++) {
+                                let idx = (y*50 + x) * 4;
+                                r += data[idx]; g += data[idx+1]; b += data[idx+2];
+                                count++;
+                            }
+                        }
+                        const hex = "#" + (1 << 24 | Math.round(r/count) << 16 | Math.round(g/count) << 8 | Math.round(b/count)).toString(16).slice(1).toUpperCase();
+                        state.paletteColors.push(hex);
+                    }
+
+                    dom.paletteDotsContainer.innerHTML = '';
+                    state.paletteColors.forEach(hex => {
+                        const dot = document.createElement('div');
+                        dot.className = "w-5 h-5 rounded-full border border-white/60 shadow-md";
+                        dot.style.backgroundColor = hex;
+                        dom.paletteDotsContainer.appendChild(dot);
+                    });
+                };
+                img.src = imgSrc;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleSceneFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                resizeImage(e.target.result, 1024, 1024, resizedBase64 => {
+                    state.sceneBase64 = resizedBase64;
+                    dom.scenePreview.src = e.target.result;
+                    dom.scenePreview.classList.remove('hidden');
+                    dom.scenePrompt.classList.add('hidden');
+                    dom.removeSceneBtn.classList.remove('hidden');
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function makeApiCall(modelName, payload) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+            if (candidate && candidate.content?.parts?.[0]?.text) {
+                return candidate.content.parts[0].text;
+            }
+            throw new Error("Resposta inválida da IA.");
+        }
+
+        async function generateSingleImage(promptText, combinedImageBase64, format, sceneBase64) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+            
+            const parts = [
+                { text: promptText },
+                { inlineData: { mimeType: "image/jpeg", data: combinedImageBase64 } }
+            ];
+
+            if (sceneBase64) {
+                parts.push({ inlineData: { mimeType: "image/jpeg", data: sceneBase64.split(',')[1] } });
+            }
+
+            const contents = [{ role: "user", parts: parts }];
+
+            const aspectRatio = format === 'stories' ? "9:16" : "4:5";
+            const payload = {
+                contents: contents,
+                generationConfig: {
+                    responseModalities: ['IMAGE'],
+                    imageConfig: { aspectRatio: aspectRatio }
+                }
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+            if (!part) throw new Error("Falha ao gerar imagem.");
+            return `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+        }
+
+        async function prepareCombinedImageForGeneration() {
+            const validImages = state.productImages.filter(Boolean);
+            if (validImages.length === 0) return null;
+            return validImages[0].analysisBase64;
+        }
+
+        async function generateImagesSequentially(prompts, combinedImageBase64, format, sceneBase64) {
+            const results = [];
+            for (let i = 0; i < prompts.length; i++) {
+                try {
+                    dom.generationInfo.textContent = `Gerando foto ${i + 1} de ${prompts.length}...`;
+                    const imageUrl = await generateSingleImage(prompts[i], combinedImageBase64, format, sceneBase64);
+                    results.push({ imageUrl, status: 'success' });
+                } catch (e) {
+                    console.error("Erro na foto " + (i + 1), e);
+                    results.push({ status: 'rejected' });
+                }
+            }
+            return results;
+        }
+
+        async function runGenerationProcess() {
+            if (!checkUserAuth()) {
+                sessionStorage.removeItem('magicia_authenticated_pass');
+                loginModal.classList.remove('hidden');
+                showLoginError("Sua senha foi revogada. Contate o administrador.");
+                return;
+            }
+
+            if (!state.productImages.some(Boolean)) {
+                showToast("Envie pelo menos uma foto de produto.");
+                return;
+            }
+            if (state.status === 'generating') return;
+
+            state.status = 'generating';
+            updateUI();
+            
+            const quantityInput = document.querySelector('input[name="image-quantity"]:checked');
+            const quantity = quantityInput ? parseInt(quantityInput.value, 10) : 4;
+            createGalleryLoaders(quantity);
+
+            try {
+                const productType = document.getElementById('product-type-input')?.value.trim() || "Produto artesanal";
+                const userDescription = dom.sceneDescription.value.trim();
+                let baseDescription = userDescription || "Fotografia comercial elegante, ambiente limpo.";
+                
+                let paletteConstraint = "";
+                if (state.paletteColors && state.paletteColors.length > 0) {
+                    paletteConstraint = ` Use cores semelhantes a estas no cenário: ${state.paletteColors.join(', ')}.`;
+                }
+
+                // INJEÇÃO DA REGRA DO PDF: A IA vai classificar o produto e definir o cenário perfeito automaticamente
+                const pdfUniversalPrompt = ` INSTRUÇÃO-BASE: Analise a imagem de referência e identifique a categoria do produto (${productType}). Escolha um cenário coerente com o uso real ou universo estético. Preserve rigorosamente o formato, proporções, costuras, zíperes, alças, estampas e cores originais. Não invente partes. PROIBIDO AUTOMATICAMENTE: mármore, granito, pedra, rocha, concreto frio, pedestal de pedra, fundos cinza genéricos, alteração da estampa, cortinas ou panos esvoaçantes. Priorize cenários acolhedores, coloridos, fotográficos, madeira clara, tecidos lisos, fundos foscos e ambientes reais. Se for bebê/infantil: quarto, brinquedoteca, passeio. Se necessaire/estojo: penteadeira, bancada lisa, mesa escolar, mala. Se bolsa: café, closet, passeio. O produto NÃO PODE flutuar, deve estar firmemente apoiado ou sendo usado de forma natural.`;
+
+                const distinctVariations = [
+                    " [Variação 1: Cenário lifestyle coerente com a peça, iluminação natural suave, foco nítido no produto em primeiro plano. Superfície de madeira clara ou cor sólida fosca.]",
+                    " [Variação 2: Cenário criativo e colorido com elementos contextuais ao redor do produto (sem encostar nele). Fundo levemente desfocado. Nenhuma pedra ou mármore.]",
+                    " [Variação 3: Composição flat lay (visto de cima) ou ângulo superior elegante sobre uma superfície fosca colorida que harmonize com a peça. Respiro visual.]",
+                    " [Variação 4: Ambiente hiper-realista aconchegante (ex: quarto, escritório, café ou natureza, dependendo da peça), luz de fim de tarde, sombras delicadas.]"
+                ];
+
+                const prompts = distinctVariations.slice(0, quantity).map(v => baseDescription + v + paletteConstraint + pdfUniversalPrompt);
+
+                dom.generationInfo.textContent = `Processando imagens e legendas simultaneamente...`;
+
+                const copyAngles = [
+                    "Foco: EXCLUSIVIDADE E LUXO. Destaque que é uma peça única, de alto padrão, para quem exige o melhor e não quer ser igual a todo mundo.",
+                    "Foco: DURABILIDADE E PRATICIDADE. Quebre a objeção de que artesanato é frágil. Destaque a resistência, os materiais premium e a utilidade para o dia a dia.",
+                    "Foco: STATUS E ELEGÂNCIA. Mostre como essa peça transmite poder, organização e atrai olhares admirados por onde passa.",
+                    "Foco: ARTE E DETALHES FEITOS À MÃO. Valorize o trabalho meticuloso, o design exclusivo e o valor emocional de ter algo feito com maestria."
+                ];
+
+                const copyPromises = distinctVariations.slice(0, quantity).map((variation, index) => {
+                    const currentAngle = copyAngles[index] || copyAngles[0];
+                    const copyPayload = {
+                        contents: [{
+                            parts: [{ text: `Atue como um Copywriter de elite especializado em alto padrão. O produto é: "${productType}".\n\nDIRETRIZ OBRIGATÓRIA PARA ESTE TEXTO: ${currentAngle}\n\nEscreva um texto MUITO persuasivo, INÉDITO, focado em BENEFÍCIOS e QUEBRA DE OBJEÇÕES. NÃO REPITA textos anteriores.\n\nSEM EMOJIS, sem símbolos, apenas texto limpo. Retorne EXATAMENTE neste formato rigoroso:\n\nSTORIES:\n1. [Benefício 1 baseado na diretriz]\n2. [Benefício 2 baseado na diretriz]\n3. [Forte Chamada para Ação]\n\nFEED / REELS:\n[Legenda envolvente e persuasiva focada na diretriz. Finalize com 3 hashtags]\n\nWHATSAPP:\n[Mensagem direta e irresistível focada em fechar a venda hoje]` }]
+                        }],
+                        generationConfig: { temperature: 0.9 }
+                    };
+                    return makeApiCall('gemini-2.5-flash-preview-05-20', copyPayload).catch(e => {
+                        console.warn(`Erro ao gerar legenda ${index}:`, e);
+                        return null;
+                    });
+                });
+
+                const format = document.querySelector('input[name="image-format"]:checked').value;
+                const combinedImageBase64 = await prepareCombinedImageForGeneration();
+                
+                const [generatedCopies, generatedImagesData] = await Promise.all([
+                    Promise.all(copyPromises),
+                    generateImagesSequentially(prompts, combinedImageBase64, format, state.sceneBase64)
+                ]);
+                
+                const hasLogo = state.logoState.src;
+                
+                const newImages = generatedImagesData.map((imgData, idx) => ({
+                    ...imgData,
+                    id: 'img_' + Date.now() + '_' + idx,
+                    logoConfig: hasLogo ? JSON.parse(JSON.stringify(state.logoState)) : null,
+                    socialCopy: generatedCopies[idx] || "STORIES:\n1. Peça exclusiva.\n2. Toque de sofisticação.\n3. Garanta a sua.\n\nFEED / REELS:\nConheça nossa nova coleção artesanal de luxo.\n\nWHATSAPP:\nOlá! Notamos seu interesse em nossa peça premium. Podemos finalizar a sua reserva?",
+                    timestamp: new Date().toISOString()
+                }));
+
+                addImagesToHistory(newImages);
+                state.status = 'done';
+                dom.generationInfo.textContent = "";
+
+                if (hasLogo) {
+                   dom.logoControlsWrapper.classList.remove('hidden');
+                } else {
+                   dom.logoControlsWrapper.classList.add('hidden');
+                }
+
+            } catch (error) {
+                console.error("Erro na geração:", error);
+                state.status = 'error';
+                showToast("Erro ao gerar imagens.");
+                clearGallery();
+            } finally {
+                updateUI();
+            }
+        }
+        
+        function renderFullGallery() {
+            dom.gallery.innerHTML = '';
+            if (state.generatedImages && state.generatedImages.length > 0) {
+                dom.galleryPlaceholder.classList.add('hidden');
+                state.generatedImages.forEach((imgData, index) => {
+                     dom.gallery.appendChild(createGalleryItem(imgData, index));
+                });
+                initAllGalleryLogoInteractions();
+            } else {
+                dom.galleryPlaceholder.classList.remove('hidden');
+            }
+        }
+
+        function clearGallery() {
+            dom.gallery.innerHTML = '';
+            dom.gallery.appendChild(dom.galleryPlaceholder);
+            dom.galleryPlaceholder.classList.remove('hidden');
+        }
+
+        function createGalleryLoaders(quantity) {
+            clearGallery();
+            dom.galleryPlaceholder.classList.add('hidden');
+            for (let i = 0; i < quantity; i++) {
+                const item = document.createElement('div');
+                const format = document.querySelector('input[name="image-format"]:checked').value;
+                const aspectRatioClass = format === 'stories' ? 'aspect-stories' : 'aspect-feed';
+                item.className = `${aspectRatioClass} dark-panel rounded-lg border border-gray-800 flex flex-col items-center justify-center shadow-lg`;
+                item.innerHTML = `
+                    <div class="gallery-loader mb-4"></div>
+                    <p class="text-sm text-gray-500 animate-pulse">Criando cenário...</p>
+                `;
+                dom.gallery.appendChild(item);
+            }
+        }
+        
+        function parseSocialCopy(fullText) {
+            if (!fullText) return { stories: "1. Peça exclusiva.\n2. Toque de sofisticação.\n3. Garanta a sua.", feed: "Conheça nossa nova coleção artesanal.", whatsapp: "Olá! Veja nossa novidade." };
+            
+            let stories = "1. Peça exclusiva.\n2. Toque de sofisticação.\n3. Garanta a sua.";
+            let feed = "Peça artesanal exclusiva e durável.";
+            let whatsapp = "Olá! Deseja reservar?";
+
+            try {
+                const cleanText = fullText
+                                    .replace(/\*\*/g, '')
+                                    .replace(/FEED \/ REELS:/gi, 'FEED / REELS:')
+                                    .replace(/STORIES:/gi, 'STORIES:')
+                                    .replace(/WHATSAPP:/gi, 'WHATSAPP:');
+
+                const idxStories = cleanText.indexOf('STORIES:');
+                const idxFeed = cleanText.indexOf('FEED / REELS:');
+                const idxWapp = cleanText.indexOf('WHATSAPP:');
+
+                if (idxStories !== -1 && idxFeed !== -1) {
+                    stories = cleanText.substring(idxStories + 8, idxFeed).trim();
+                } else if (idxStories !== -1) {
+                    stories = cleanText.substring(idxStories + 8).trim();
+                }
+
+                if (idxFeed !== -1 && idxWapp !== -1) {
+                    let extractedFeed = cleanText.substring(idxFeed + 13, idxWapp).trim();
+                    extractedFeed = extractedFeed.replace(/^FEED\s+REELS:\s*/i, '');
+                    extractedFeed = extractedFeed.replace(/^STORIES:\s*/i, '');
+                    feed = extractedFeed;
+                }
+
+                if (idxWapp !== -1) {
+                    let extractedWapp = cleanText.substring(idxWapp + 9).trim();
+                    extractedWapp = extractedWapp.replace(/^WHATSAPP:\s*/i, '');
+                    whatsapp = extractedWapp;
+                }
+            } catch(e) {}
+
+            return { stories, feed, whatsapp };
+        }
+
+        function createGalleryItem(imageData, actualIndex) {
+            const item = document.createElement('div');
+            item.className = 'dark-panel rounded-xl border border-gray-800 overflow-hidden flex flex-col shadow-lg relative';
+            item.dataset.index = actualIndex; 
+
+            const format = document.querySelector('input[name="image-format"]:checked').value;
+            const aspectRatioClass = format === 'stories' ? 'aspect-stories' : 'aspect-feed';
+            
+            if (imageData.status === 'rejected') {
+                item.className = `bg-red-950/20 border border-red-900/50 rounded-xl flex flex-col shadow-lg items-center justify-center p-4 ${aspectRatioClass}`;
+                item.innerHTML = `
+                    <p class="text-sm font-semibold text-red-400">Falha ao gerar</p>
+                    <button type="button" class="delete-history-btn absolute top-2 right-2 bg-red-900/80 text-white rounded-full p-2 z-20" data-id="${imageData.id}">×</button>
+                `;
+                return item;
+            }
+            
+            const hasLogo = imageData.logoConfig && imageData.logoConfig.src;
+            const texts = parseSocialCopy(imageData.socialCopy);
+
+            item.innerHTML = `
+                <button type="button" class="delete-history-btn absolute top-2 right-2 bg-black/60 border border-gray-600 hover:bg-red-700 text-gray-300 hover:text-white rounded-full p-2 transition-colors z-20 shadow-md" data-id="${imageData.id}" title="Excluir">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+
+                <div class="relative ${aspectRatioClass} bg-black image-container overflow-hidden select-none">
+                    <img src="${imageData.imageUrl}" alt="Foto gerada" class="w-full h-full object-cover pointer-events-none" draggable="false">
+                    ${hasLogo ? `
+                    <div class="gallery-logo-wrapper absolute cursor-move group select-none" style="left: ${imageData.logoConfig.x}%; top: ${imageData.logoConfig.y}%; width: ${imageData.logoConfig.width}%; transform: translate(-50%, -50%); touch-action: none;">
+                        <img src="${imageData.logoConfig.src}" class="block w-full h-auto pointer-events-none select-none" style="opacity: ${imageData.logoConfig.opacity};" draggable="false">
+                    </div>
+                    ` : ''}
+                </div>
+
+                <div class="p-3 bg-[#0a0a0a] border-t border-gray-800 text-xs flex flex-col gap-3">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-semibold text-purple-400 text-[10px] uppercase">STORIES (3 IDEIAS)</span>
+                            <button type="button" class="copy-box-btn text-[10px] bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-0.5 rounded cursor-pointer" data-target="stories-${actualIndex}">Copiar</button>
+                        </div>
+                        <div id="stories-${actualIndex}" class="text-gray-300 max-h-24 overflow-y-auto bg-black/50 p-2 rounded border border-gray-800 whitespace-pre-wrap">${escapeHtml(texts.stories)}</div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-semibold text-purple-400 text-[10px] uppercase">FEED / REELS</span>
+                            <button type="button" class="copy-box-btn text-[10px] bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-0.5 rounded cursor-pointer" data-target="feed-${actualIndex}">Copiar</button>
+                        </div>
+                        <div id="feed-${actualIndex}" class="text-gray-300 max-h-32 overflow-y-auto bg-black/50 p-2 rounded border border-gray-800 whitespace-pre-wrap">${escapeHtml(texts.feed)}</div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-semibold text-purple-400 text-[10px] uppercase">WHATSAPP</span>
+                            <button type="button" class="copy-box-btn text-[10px] bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-0.5 rounded cursor-pointer" data-target="wapp-${actualIndex}">Copiar</button>
+                        </div>
+                        <div id="wapp-${actualIndex}" class="text-gray-300 max-h-24 overflow-y-auto bg-black/50 p-2 rounded border border-gray-800 whitespace-pre-wrap">${escapeHtml(texts.whatsapp)}</div>
+                    </div>
+                </div>
+
+                <div class="p-3 border-t border-gray-800 bg-[#111115] flex gap-2">
+                    <button type="button" class="download-btn flex-1 flex items-center justify-center gap-1 bg-purple-600 text-white font-semibold py-2 px-3 rounded-lg hover:bg-purple-700 text-xs cursor-pointer">
+                        Baixar Imagem
+                    </button>
+                    <button type="button" class="download-pdf-btn flex-1 flex items-center justify-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold py-2 px-3 rounded-lg border border-gray-700 text-xs cursor-pointer">
+                        Baixar PDF
+                    </button>
+                </div>
+            `;
+            return item;
+        }
+
+        function showToast(message) {
+            dom.toastMessage.textContent = message;
+            dom.toast.classList.remove('translate-x-[120%]');
+            setTimeout(() => dom.toast.classList.add('translate-x-[120%]'), 4000);
+        }
+
+        function handleLogoFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                state.logoState = { ...state.logoState, src: e.target.result, x: 50, y: 50, width: 25, opacity: 0.8 };
+                dom.logoWrapper.style.cssText = 'left: 50%; top: 50%; transform: translate(-50%, -50%); width: 25%;';
+                dom.logoOpacitySlider.value = state.logoState.opacity;
+                dom.logoSizeSlider.value = state.logoState.width;
+                dom.logoPreviewImage.style.opacity = state.logoState.opacity;
+                dom.logoPreviewImage.src = state.logoState.src;
+
+                dom.logoPreviewArea.classList.remove('hidden');
+                
+                if (state.generatedImages.length > 0) {
+                    dom.logoControlsWrapper.classList.remove('hidden');
+                }
+                
+                dom.uploadLogoButton.textContent = 'Trocar Logo';
+                dom.removeLogoButton.classList.remove('hidden');
+                
+                if(state.generatedImages.length > 0) {
+                   state.generatedImages.forEach(img => img.logoConfig = JSON.parse(JSON.stringify(state.logoState)));
+                   renderFullGallery();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeLogo() {
+            state.logoState.src = null;
+            dom.logoFileInput.value = '';
+            dom.logoPreviewArea.classList.add('hidden');
+            dom.logoControlsWrapper.classList.add('hidden');
+            dom.uploadLogoButton.textContent = 'Carregar Logo';
+            dom.removeLogoButton.classList.add('hidden');
+            
+            if(state.generatedImages.length > 0) {
+               state.generatedImages.forEach(img => img.logoConfig = null);
+               renderFullGallery();
+            }
+        }
+
+        function initGlobalLogoInteraction() {
+            let interaction = { active: false, type: null, startX: 0, startY: 0, startLeft: 0, startTop: 0, startWidth: 0 };
+            const start = (e, type) => {
+                if (e.target === dom.logoResizeHandle && type === 'drag') return;
+                e.preventDefault(); e.stopPropagation();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                interaction = { active: true, type, startX: clientX, startY: clientY, startLeft: dom.logoWrapper.offsetLeft, startTop: dom.logoWrapper.offsetTop, startWidth: dom.logoWrapper.offsetWidth };
+            };
+            const move = e => {
+                if (!interaction.active) return;
+                e.preventDefault();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const dx = clientX - interaction.startX;
+                const rect = dom.logoPreviewArea.getBoundingClientRect();
+
+                if (interaction.type === 'drag') {
+                    const dy = clientY - interaction.startY;
+                    const newLeft = Math.max(0, Math.min(rect.width - dom.logoWrapper.offsetWidth, interaction.startLeft + dx));
+                    const newTop = Math.max(0, Math.min(rect.height - dom.logoWrapper.offsetHeight, interaction.startTop + dy));
+                    dom.logoWrapper.style.cssText = `left: ${newLeft}px; top: ${newTop}px; width: ${state.logoState.width}%; transform: translate(0, 0);`;
+                    
+                    state.logoState.x = ((newLeft + dom.logoWrapper.offsetWidth / 2) / rect.width) * 100;
+                    state.logoState.y = ((newTop + dom.logoWrapper.offsetHeight / 2) / rect.height) * 100;
+                } else if (interaction.type === 'resize') {
+                    let newWidth = Math.max(20, Math.min(rect.width - dom.logoWrapper.offsetLeft, interaction.startWidth + dx));
+                    dom.logoWrapper.style.width = `${newWidth}px`;
+                    state.logoState.width = (newWidth / rect.width) * 100;
+                    dom.logoSizeSlider.value = state.logoState.width;
+                }
+            };
+            const end = () => { interaction.active = false; };
+            dom.logoWrapper.addEventListener('mousedown', e => start(e, 'drag'));
+            dom.logoResizeHandle.addEventListener('mousedown', e => start(e, 'resize'));
+            document.addEventListener('mousemove', move);
+            document.addEventListener('mouseup', end);
+            dom.logoWrapper.addEventListener('touchstart', e => start(e, 'drag'), { passive: false });
+            dom.logoResizeHandle.addEventListener('touchstart', e => start(e, 'resize'), { passive: false });
+            document.addEventListener('touchmove', move, { passive: false });
+            document.addEventListener('touchend', end);
+        }
+
+        function initAllGalleryLogoInteractions() {
+            document.querySelectorAll('.gallery-logo-wrapper').forEach((wrapper, index) => {
+                const resizeHandle = wrapper.querySelector('.gallery-logo-resize-handle');
+                const container = wrapper.closest('.image-container');
+                let interaction = { active: false, type: null, startX: 0, startY: 0, startLeft: 0, startTop: 0, startWidth: 0 };
+
+                const start = (e, type) => {
+                    if (e.target === resizeHandle && type === 'drag') return;
+                    e.preventDefault(); e.stopPropagation();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                    interaction = { active: true, type, startX: clientX, startY: clientY, startLeft: wrapper.offsetLeft, startTop: wrapper.offsetTop, startWidth: wrapper.offsetWidth };
+                };
+
+                const move = e => {
+                    if (!interaction.active) return;
+                    e.preventDefault();
+                    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                    const dx = clientX - interaction.startX;
+                    const rect = container.getBoundingClientRect();
+
+                    if (interaction.type === 'drag') {
+                        const dy = clientY - interaction.startY;
+                        const newLeft = Math.max(0, Math.min(rect.width - wrapper.offsetWidth, interaction.startLeft + dx));
+                        const newTop = Math.max(0, Math.min(rect.height - wrapper.offsetHeight, interaction.startTop + dy));
+                        wrapper.style.cssText = `left: ${newLeft}px; top: ${newTop}px; width: ${state.generatedImages[index].logoConfig.width}%; transform: translate(0, 0); touch-action: none;`;
+                        
+                        state.generatedImages[index].logoConfig.x = ((newLeft + wrapper.offsetWidth / 2) / rect.width) * 100;
+                        state.generatedImages[index].logoConfig.y = ((newTop + wrapper.offsetHeight / 2) / rect.height) * 100;
+                    }
+                };
+
+                const end = () => { interaction.active = false; };
+                wrapper.addEventListener('mousedown', e => start(e, 'drag'));
+                document.addEventListener('mousemove', move);
+                document.addEventListener('mouseup', end);
+                wrapper.addEventListener('touchstart', e => start(e, 'drag'), { passive: false });
+                document.addEventListener('touchmove', move, { passive: false });
+                document.addEventListener('touchend', end);
+            });
+        }
+
+        async function applyLogoToImage(baseImageUrl, logoConfig) {
+            if (!logoConfig || !logoConfig.src) return baseImageUrl;
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const baseImage = new Image();
+                baseImage.crossOrigin = "anonymous";
+                baseImage.onload = () => {
+                    canvas.width = baseImage.width;
+                    canvas.height = baseImage.height;
+                    ctx.drawImage(baseImage, 0, 0);
+
+                    const logoImage = new Image();
+                    logoImage.crossOrigin = "anonymous";
+                    logoImage.onload = () => {
+                        const logoWidth = canvas.width * (logoConfig.width / 100);
+                        const logoHeight = logoWidth / (logoImage.width / logoImage.height);
+                        const logoX = canvas.width * (logoConfig.x / 100) - (logoWidth / 2);
+                        const logoY = canvas.height * (logoConfig.y / 100) - (logoHeight / 2);
+
+                        ctx.globalAlpha = logoConfig.opacity;
+                        ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    logoImage.src = logoConfig.src;
+                };
+                baseImage.src = baseImageUrl;
+            });
+        }
+
+        async function handleDownloadClick(index) {
+            const imageData = state.generatedImages[index];
+            const finalImageUrl = await applyLogoToImage(imageData.imageUrl, imageData.logoConfig);
+            const link = document.createElement('a');
+            link.href = finalImageUrl;
+            link.download = `magicia-foto-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Imagem baixada com sucesso!");
+        }
+
+        async function handlePdfDownload(index) {
+            const imageData = state.generatedImages[index];
+            const finalImageUrl = await applyLogoToImage(imageData.imageUrl, imageData.logoConfig);
+            const texts = parseSocialCopy(imageData.socialCopy);
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFillColor(255, 255, 255);
+            doc.rect(0, 0, 210, 297, 'F');
+
+            doc.setTextColor(50, 50, 50);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.text("MagicIA - Kit de Vendas", 15, 18);
+
+            const format = document.querySelector('input[name="image-format"]:checked').value;
+            const imgWidth = 75;
+            const imgHeight = format === 'stories' ? (imgWidth * (16/9)) : (imgWidth * (5/4));
+
+            doc.addImage(finalImageUrl, 'PNG', 15, 28, imgWidth, imgHeight);
+
+            let currentY = 28;
+            const colX = 98;
+            const colWidth = 98;
+
+            doc.setFontSize(10);
+            doc.setTextColor(147, 51, 234);
+            doc.text("STORIES (3 IDEIAS):", colX, currentY);
+            currentY += 6;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(60, 60, 60);
+            const splitStories = doc.splitTextToSize(texts.stories, colWidth);
+            doc.text(splitStories, colX, currentY);
+            currentY += (splitStories.length * 4.5) + 8;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.setTextColor(147, 51, 234);
+            doc.text("FEED / REELS:", colX, currentY);
+            currentY += 6;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(60, 60, 60);
+            const splitFeed = doc.splitTextToSize(texts.feed, colWidth);
+            doc.text(splitFeed, colX, currentY);
+            currentY += (splitFeed.length * 4.5) + 8;
+
+            if (currentY > 270) {
+                doc.addPage();
+                currentY = 20;
+            }
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(10);
+            doc.setTextColor(147, 51, 234);
+            doc.text("WHATSAPP:", colX, currentY);
+            currentY += 6;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(60, 60, 60);
+            const splitWapp = doc.splitTextToSize(texts.whatsapp, colWidth);
+            doc.text(splitWapp, colX, currentY);
+
+            doc.save(`magicia-kit-${Date.now()}.pdf`);
+            showToast("PDF baixado com sucesso!");
+        }
+
+        function init() {
+            dom.uploaderSlots.forEach((slot, index) => {
+                const fileInput = slot.querySelector('.file-input');
+                const removeBtn = slot.querySelector('.remove-image-btn');
+
+                fileInput.addEventListener('change', e => e.target.files.length && handleFile(e.target.files[0], index));
+                removeBtn.addEventListener('click', e => { e.stopPropagation(); removeImage(index); });
+            });
+
+            dom.generateButton.addEventListener('click', runGenerationProcess);
+
+            dom.gallery.addEventListener('click', e => {
+                 const downloadButton = e.target.closest('.download-btn');
+                 const downloadPdfButton = e.target.closest('.download-pdf-btn');
+                 const deleteButton = e.target.closest('.delete-history-btn');
+                 const copyBoxBtn = e.target.closest('.copy-box-btn');
+
+                 if (downloadButton) {
+                     const index = parseInt(downloadButton.closest('[data-index]').dataset.index, 10);
+                     handleDownloadClick(index);
+                 } else if (downloadPdfButton) {
+                     const index = parseInt(downloadPdfButton.closest('[data-index]').dataset.index, 10);
+                     handlePdfDownload(index);
+                 } else if (deleteButton) {
+                     removeImageFromHistory(deleteButton.dataset.id);
+                 } else if (copyBoxBtn) {
+                     const targetId = copyBoxBtn.dataset.target;
+                     const text = document.getElementById(targetId).textContent;
+                     copyToClipboardText(text);
+                     showToast("Texto copiado!");
+                 }
+            });
+
+            // Lógica do PDF de Cenários e Regras Injetadas
+            dom.btnAnalisar.addEventListener('click', async () => {
+                const validImages = state.productImages.filter(Boolean);
+                if (validImages.length === 0) {
+                    showToast("Carregue pelo menos uma foto de produto.");
+                    return;
+                }
+                const productType = document.getElementById('product-type-input')?.value.trim() || "Produto";
+                dom.btnAnalisar.textContent = "Analisando...";
+                dom.btnAnalisar.disabled = true;
+
+                try {
+                    const payload = {
+                        contents: [{
+                            parts: [
+                                { text: `Atue como um diretor de arte. Analise esta peça (${productType}) e crie um prompt detalhado em português para um cenário fotográfico de produto. Siga esta regra: Identifique a categoria (bebê, escolar, feminino, etc.) e crie um cenário coerente com o uso real. Evite sempre mármore, pedra, granito e concreto frio. Use superfícies como madeira, tecidos ou fundos foscos coloridos. Preserve rigorosamente o produto original e evite cenários genéricos. Retorne apenas o prompt direto, sem explicações.` },
+                                { inlineData: { mimeType: 'image/jpeg', data: validImages[0].analysisBase64 } }
+                            ]
+                        }]
+                    };
+                    const resultText = await makeApiCall('gemini-2.5-flash-preview-05-20', payload);
+                    dom.sceneDescription.value = resultText.trim();
+                } catch (e) {
+                    dom.sceneDescription.value = "Cenário lifestyle contemporâneo com superfície lisa, iluminado com luz suave e elementos decorativos no fundo.";
+                } finally {
+                    dom.btnAnalisar.textContent = "Analisar Produto";
+                    dom.btnAnalisar.disabled = false;
+                }
+            });
+
+            dom.btnIdeia.addEventListener('click', async () => {
+                const productType = document.getElementById('product-type-input')?.value.trim() || "Produto artesanal";
+                dom.btnIdeia.textContent = "Criando...";
+                dom.btnIdeia.disabled = true;
+
+                try {
+                    const payload = {
+                        contents: [{
+                            parts: [{ text: `Atue como um diretor de arte criativo. O produto é: ${productType}. Crie um prompt inovador e encantador de cenário para fotografia de produto, escolhendo UMA destas temáticas (a que mais combinar com a peça): Quarto de bebê acolhedor, Brinquedoteca colorida, Escrivaninha teen, Piquenique divertido, Penteadeira delicada, Banheiro colorido, Mala aberta organizada, Café charmoso, Ateliê de costura criativa, Jardim romântico ou Estúdio Candy Color. PROIBIDO usar mármore, pedra ou concreto. Preserve a peça idêntica. Retorne apenas o prompt em português, sem explicações iniciais.` }]
+                        }]
+                    };
+                    const resultText = await makeApiCall('gemini-2.5-flash-preview-05-20', payload);
+                    dom.sceneDescription.value = resultText.trim();
+                } catch (e) {
+                    dom.sceneDescription.value = "Cenário aconchegante e iluminado, adequado para a categoria da peça, utilizando cores alegres e apoio de madeira.";
+                } finally {
+                    dom.btnIdeia.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg> Idéia Criativa`;
+                    dom.btnIdeia.disabled = false;
+                }
+            });
+
+            dom.uploadLogoButton.addEventListener('click', () => dom.logoFileInput.click());
+            dom.logoFileInput.addEventListener('change', e => e.target.files.length && handleLogoFile(e.target.files[0]));
+            dom.removeLogoButton.addEventListener('click', removeLogo);
+
+            dom.paletteInput.addEventListener('change', e => e.target.files.length && handlePaletteFile(e.target.files[0]));
+            dom.removePaletteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.paletteColors = [];
+                dom.paletteInput.value = '';
+                dom.palettePreview.classList.add('hidden');
+                dom.palettePreview.src = '#';
+                dom.palettePrompt.classList.remove('hidden');
+                dom.removePaletteBtn.classList.add('hidden');
+                dom.paletteDotsContainer.innerHTML = '';
+            });
+
+            dom.sceneInput.addEventListener('change', e => e.target.files.length && handleSceneFile(e.target.files[0]));
+            dom.removeSceneBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.sceneBase64 = null;
+                dom.sceneInput.value = '';
+                dom.scenePreview.classList.add('hidden');
+                dom.scenePreview.src = '#';
+                dom.scenePrompt.classList.remove('hidden');
+                dom.removeSceneBtn.classList.add('hidden');
+            });
+
+            dom.logoSizeSlider.addEventListener('input', e => {
+                state.logoState.width = parseFloat(e.target.value);
+                dom.logoWrapper.style.width = `${state.logoState.width}%`;
+            });
+            dom.logoOpacitySlider.addEventListener('input', e => {
+                state.logoState.opacity = parseFloat(e.target.value);
+                dom.logoPreviewImage.style.opacity = state.logoState.opacity;
+            });
+
+            initGlobalLogoInteraction();
+            updateUI();
+
+            if (checkUserAuth()) {
+                loginModal.classList.add('hidden');
+            } else {
+                loginModal.classList.remove('hidden');
+            }
+        }
+        
+        init();
+    });
+    </script>
+</body>
+</html>

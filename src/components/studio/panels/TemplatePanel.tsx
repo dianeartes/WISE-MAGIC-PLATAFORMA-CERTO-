@@ -1,0 +1,376 @@
+import { useEffect, useMemo, useState } from "react";
+import { Search, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useLibrary } from "@/lib/studio/library-store";
+import { builtinTemplates, isTwoSidedTemplate, TEMPLATE_CATEGORIES } from "@/lib/studio/templates";
+import { useEditor } from "@/lib/studio/store";
+import type { Template } from "@/lib/studio/types";
+import { cn } from "@/lib/utils";
+import { fmtCm, fmtNum } from "@/lib/studio/id";
+import {
+  BLANK_TEMPLATE_ID,
+  fitProjectMoldToA4,
+  removeProjectTemplate,
+  rotateProjectMold,
+  scaleProjectMold,
+  setProjectMoldRotation,
+} from "@/lib/studio/project";
+import { arrangePrint, addPrintCopies } from "@/lib/studio/print-actions";
+import { artboardSize } from "@/lib/studio/templates";
+import { TemplateThumb } from "../TemplateThumb";
+import { PanelHeader } from "../ui";
+
+export function TemplateGrid({
+  onPick,
+  activeId,
+  compact,
+}: {
+  onPick: (t: Template) => void;
+  activeId?: string;
+  compact?: boolean;
+}) {
+  const custom = useLibrary((s) => s.templates);
+  const load = useLibrary((s) => s.load);
+  useEffect(() => void load(), [load]);
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState<string>(
+    activeId?.startsWith("builtin:tag-") || activeId?.startsWith("builtin:sacola-papel-") || activeId?.startsWith("builtin:caixa-presente-visor-") || activeId?.startsWith("builtin:caixinha-papel-") || activeId === "builtin:caixa-duas-folhas" ? "Papelaria Criativa" : "Todos",
+  );
+  const all = useMemo(() => {
+    // A caixinha combinada era uma única miniatura que carregava dois moldes.
+    // Ela permanece legível nos projetos antigos, mas deixa de ser uma opção
+    // no catálogo: agora Tampa e Base são duas entradas independentes.
+    const builtins = builtinTemplates().filter((t) => t.id !== "builtin:caixa-duas-folhas");
+    const builtinIds = new Set(builtins.map((t) => t.id));
+    // Não reintroduzir modelos que Diane pediu para retirar, mesmo se cópias
+    // antigas estiverem salvas no banco local do navegador.
+    const oldPortaCanetas = /^builtin:porta-canetas-(?:tampa-berco|encaixe)-(?:floral|sem-arte)$/;
+    return [
+      ...custom
+        .filter((t) => !builtinIds.has(t.id) && !oldPortaCanetas.test(t.id) && t.id !== "builtin:sacola-papel-fundo-dobrado" && t.id !== "builtin:caixa-duas-folhas")
+        .map((t) => ({ ...t, category: t.category || "Personalizados" })),
+      ...builtins,
+    ];
+  }, [custom]);
+  // A Papelaria fica sempre à vista e nunca é excluída do catálogo "Todos".
+  const cats = [
+    "Todos",
+    "Papelaria Criativa",
+    ...TEMPLATE_CATEGORIES.filter((c) => c !== "Papelaria Criativa" && all.some((t) => t.category === c)),
+  ];
+  const list = all.filter(
+    (t) =>
+      (cat === "Todos" || t.category === cat) && t.name.toLowerCase().includes(q.toLowerCase()),
+  );
+
+  return (
+    <div>
+      <div className="relative mb-3.5">
+        <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-pink-400" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Buscar molde…"
+          className="h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] pl-10 pr-4 text-xs text-white placeholder:text-zinc-500 shadow-sm transition focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+        />
+      </div>
+      <div className="mb-4 flex flex-wrap gap-1.5">
+        {cats.map((c) => {
+          const isActive = cat === c;
+          return (
+            <button
+              key={c}
+              onClick={() => setCat(c)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer",
+                isActive
+                  ? "border-2 border-pink-500 bg-[#250935] text-white shadow-[0_0_12px_rgba(236,72,153,0.35)]"
+                  : "border border-purple-900/60 bg-[#120726] text-zinc-300 hover:border-pink-500/50 hover:text-white",
+              )}
+            >
+              {c}
+            </button>
+          );
+        })}
+      </div>
+      <div
+        className={cn(
+          "grid gap-2.5",
+          compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+        )}
+      >
+        {list.map((t) => {
+          const ab = artboardSize(t);
+          const isActive = activeId === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => onPick(t)}
+              className={cn(
+                "group relative rounded-2xl border p-2 text-left transition-all duration-200 cursor-pointer bg-[#120726] flex flex-col justify-between",
+                isActive
+                  ? "border-2 border-[#ff2a85] shadow-[0_0_22px_rgba(255,42,133,0.55)]"
+                  : "border-purple-900/40 hover:border-pink-500/70 hover:shadow-[0_0_15px_rgba(236,72,153,0.25)]",
+              )}
+            >
+              <div className="aspect-square w-full rounded-xl bg-[#06020c] p-3 flex items-center justify-center border border-white/5 group-hover:border-pink-500/20 transition">
+                <TemplateThumb template={t} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+              </div>
+              <div className="mt-2 px-0.5">
+                <div className="line-clamp-1 text-xs font-bold leading-tight text-white group-hover:text-pink-100 transition">
+                  {t.name}
+                </div>
+                <div className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                  {t.id === "builtin:caixa-duas-folhas"
+                    ? "Tampa 20 × 19 cm · Base 22 × 17,5 cm"
+                    : <>{fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm{t.parts.length > 1 ? ` · ${t.parts.length} peças` : ""}</>}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {list.length === 0 && (
+        <p className="rounded-xl border border-zinc-800 bg-[#120a1f] p-6 text-center text-xs text-zinc-400">
+          Nenhum gabarito encontrado nesta categoria.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function TemplatePanel() {
+  const project = useEditor((s) => s.project)!;
+  const update = useEditor((s) => s.update);
+  const requestFit = useEditor((s) => s.requestFit);
+  const size = artboardSize(project.template);
+  const moldResizeMode = useEditor((s) => s.moldResizeMode);
+  const setMoldResizeMode = useEditor((s) => s.setMoldResizeMode);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+
+  const hasTemplate = project.template.id !== BLANK_TEMPLATE_ID;
+
+  const restoreOriginal = () => {
+    let oversize: string[] = [];
+    update("Restaurar tamanho original do molde", (d) => {
+      scaleProjectMold(d, 1);
+      if (d.print.items.length) oversize = arrangePrint(d);
+    });
+    requestFit();
+    if (oversize.length) toast.warning("Confira o encaixe das peças na impressão.");
+  };
+
+  const reduceToA4 = () => {
+    const suggestion = fitProjectMoldToA4(project);
+    if (!suggestion) {
+      toast.error("Não foi possível ajustar à A4 com estas margens.");
+      return;
+    }
+    let oversize: string[] = [];
+    update("Ajustar molde à folha A4", (d) => {
+      scaleProjectMold(d, suggestion.scale);
+      d.print.sheet = "A4";
+      d.print.orientation = suggestion.orientation;
+      if (d.print.items.length) oversize = arrangePrint(d);
+    });
+    requestFit();
+    if (oversize.length) {
+      toast.warning("O molde foi ajustado, mas confira as outras peças na impressão.");
+    } else {
+      toast.success("Molde ajustado para caber na folha A4.");
+    }
+  };
+
+  return (
+    <div>
+      <PanelHeader eyebrow="BIBLIOTECA DE MOLDES" title="Escolha seu gabarito" />
+      <div className="mb-4 rounded-2xl border border-purple-500/30 bg-[#120726] p-4 shadow-lg">
+        {hasTemplate ? (
+          <>
+            <div className="mb-3 flex items-start justify-between gap-2">
+              <div>
+                <span className="text-xs font-medium text-zinc-400">Medida real atual</span>
+                <div className="mt-0.5 font-mono text-xl sm:text-2xl font-black tracking-wide text-white">
+                  {project.template.id === "builtin:caixa-duas-folhas"
+                    ? `Tampa ${fmtCm(project.template.parts[0]!.w)} × ${fmtCm(project.template.parts[0]!.h)}`
+                    : `${fmtCm(size.w)} × ${fmtCm(size.h)}`}
+                </div>
+                {project.template.id === "builtin:caixa-duas-folhas" && (
+                  <div className="mt-0.5 text-[11px] text-zinc-400">Base {fmtCm(project.template.parts[1]!.w)} × {fmtCm(project.template.parts[1]!.h)} · cada uma em sua A4</div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={restoreOriginal}
+                className="text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer pt-0.5"
+              >
+                Tamanho original
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={cn(
+                  "w-full rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer flex items-center justify-center shadow-md",
+                  moldResizeMode
+                    ? "border border-pink-500/70 bg-[#250938] text-white"
+                    : "bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] hover:brightness-110",
+                )}
+                onClick={() => {
+                  setMoldResizeMode(true);
+                  requestFit();
+                  if (window.matchMedia("(max-width: 767px)").matches) {
+                    useEditor.getState().setPanelOpen(false);
+                  }
+                }}
+              >
+                Puxar os cantos
+              </button>
+              <button
+                type="button"
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center"
+                onClick={reduceToA4}
+              >
+                Ajustar A4
+              </button>
+            </div>
+            <div className="mt-2">
+              <button
+                type="button"
+                className={cn(
+                  "w-full rounded-xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                  project.moldLocked
+                    ? "border-pink-500 bg-pink-950/40 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.3)]"
+                    : "border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white",
+                )}
+                onClick={() => {
+                  update(project.moldLocked ? "Destravar folha" : "Travar folha", (d) => {
+                    d.moldLocked = !d.moldLocked;
+                  });
+                  toast.success(project.moldLocked ? "Folha destravada para mover o molde." : "Folha e molde travados.");
+                }}
+              >
+                {project.moldLocked ? "🔒 Folha Travada" : "🔓 Travar Folha"}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="w-full mt-2 rounded-xl border border-pink-500/50 bg-pink-950/30 hover:bg-pink-900/40 text-pink-200 font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+              onClick={() => {
+                update("Duplicar gabarito com arte", (d) => {
+                  const parts = d.template.parts.length > 1 ? d.template.parts.map((_, i) => i) : [-1];
+                  addPrintCopies(d, [d.activeVariantId], parts, 1);
+                  arrangePrint(d);
+                });
+                requestFit();
+                toast.success("Gabarito duplicado com a arte na folha!");
+              }}
+            >
+              📋 Duplicar gabarito com arte
+            </button>
+            <p className="mt-3 mb-3.5 text-xs leading-relaxed text-zinc-400">
+              Puxe os cantos com o mouse ou o dedo; também pode fazer pinça no celular.
+              O molde inteiro e as artes mudam de tamanho proporcionalmente.
+            </p>
+            <button
+              type="button"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-950/20 hover:bg-red-900/30 text-red-400 font-bold text-xs py-2.5 transition-all cursor-pointer"
+              onClick={() => setConfirmRemove(true)}
+            >
+              <Trash2 className="size-3.5" /> Remover gabarito da montagem
+            </button>
+          </>
+        ) : (
+          <div className="py-2 text-center">
+            <p className="text-sm font-semibold text-white">Nenhum gabarito selecionado</p>
+            <p className="mt-1 text-xs text-zinc-400">
+              Sua folha está livre. Escolha outro gabarito abaixo.
+            </p>
+          </div>
+        )}
+      </div>
+      <TemplateGrid
+        compact
+        activeId={project.template.id}
+        onPick={(t) => {
+          update("Trocar molde para " + t.name, (d) => {
+            d.template = structuredClone(t);
+            d.moldScale = 1;
+            d.print.items = [];
+            // Whole-design mirroring never carries over to a different mold.
+            d.mirrorDown = false;
+            d.mirrorDownSlot = 0;
+            d.repeatSides = [false, false, false];
+            if (t.id.startsWith("builtin:caixa-presente-visor-")) {
+              d.flapColorEnabled = true;
+              d.flapColor ??= "#be1830";
+              d.print.sheet = t.id.endsWith("-alta") ? "A3" : "A4";
+              d.print.orientation = "portrait";
+              d.print.marginMm = 2;
+            }
+            if (t.id === "builtin:caixa-duas-folhas" || t.id.startsWith("builtin:caixinha-papel-")) {
+              d.print.sheet = "A4";
+              d.print.orientation = "landscape";
+              d.print.marginMm = 2;
+            }
+            // Porta-canetas: não aplicar estampa pré-definida. Se a artesã já
+            // enviou seu próprio papel, preservá-lo ao trocar de gabarito.
+            if (isTwoSidedTemplate(t) || (t.id === "builtin:frasqueira-a3" && t.parts.length === 2)) {
+              d.split.mode = "parts"; // Papéis independentes para frente e verso.
+              for (const slot of d.papers.slice(0, 2)) {
+                slot.offsetX = 0;
+                slot.offsetY = 0;
+                slot.scale = 1;
+              }
+            } else if (d.split.mode === "parts" && t.parts.length < 2) {
+              d.split.mode = "single";
+            }
+            if (t.id === "builtin:caixa-duas-folhas") d.split.mode = "caixa-duas-folhas";
+            else if (t.id === "builtin:caixinha-papel-tampa") d.split.mode = "caixa-tampa";
+            else if (t.id === "builtin:caixinha-papel-base") d.split.mode = "single";
+            else if (d.split.mode === "caixa-duas-folhas" || d.split.mode === "caixa-tampa") d.split.mode = "layers";
+          });
+          setMoldResizeMode(true);
+          requestFit();
+        }}
+      />
+      <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover este gabarito da montagem?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O molde sairá somente desta arte. Ele continuará na biblioteca e seus papéis,
+              textos e elementos serão preservados. Você poderá escolher outro logo depois.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                update("Remover gabarito da montagem", removeProjectTemplate);
+                setMoldResizeMode(false);
+                requestFit();
+                toast.success("Gabarito removido. Escolha outro na biblioteca.");
+              }}
+            >
+              Remover da montagem
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

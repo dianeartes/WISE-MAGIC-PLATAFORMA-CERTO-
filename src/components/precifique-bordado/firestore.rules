@@ -1,0 +1,103 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Path Variable Hardening & Primitives
+    function isValidId(id) { 
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); 
+    }
+    function isSignedIn() { return request.auth != null; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isAdmin() { 
+      return isSignedIn() && (
+        (request.auth.token.keys().hasAll(['email']) && (
+          request.auth.token.email in ['dianearts58@gmail.com', 'Dianearts58@gmail.com', 'DIANEARTS58@GMAIL.COM'] ||
+          request.auth.token.email.matches('(?i)^dianearts58@gmail\\.com$')
+        )) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN')
+      ); 
+    }
+
+    // -------------------------------------------------------------------------
+    // USERS COLLECTION
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow list: if isAdmin() || (isSignedIn() && resource.data.email == request.auth.token.email);
+      allow get: if isSignedIn() && (request.auth.uid == userId || (resource != null && resource.data.email == request.auth.token.email) || isAdmin());
+      allow create: if isSignedIn() && (request.auth.uid == userId || isAdmin()) && isValidUser(incoming());
+      allow update: if isSignedIn() && (
+        (request.auth.uid == userId && 
+          (!('role' in existing()) || incoming().role == existing().role || isAdmin()) && 
+          (!('status' in existing()) || incoming().status == existing().status || isAdmin())
+        ) ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+      
+      function isValidUser(data) {
+        return (data.get('uid', userId) == request.auth.uid || isAdmin())
+            && data.email is string && data.email.size() <= 256
+            && (data.displayName == null || (data.displayName is string && data.displayName.size() <= 128))
+            && (data.phoneNumber == null || (data.phoneNumber is string && data.phoneNumber.size() <= 32))
+            && (data.status == 'AUTORIZADA' || data.status == 'BLOQUEADA')
+            && (data.role == 'ADMIN' || data.role == 'ARTESÃ')
+            && data.keys().hasAll(['email', 'status', 'role']);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SALES COLLECTION
+    // -------------------------------------------------------------------------
+    match /sales/{saleId} {
+      allow list, get: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid;
+      allow update, delete: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+    }
+
+    // -------------------------------------------------------------------------
+    // QUOTES COLLECTION
+    // -------------------------------------------------------------------------
+    match /quotes/{quoteId} {
+      // 8. Secure List Queries
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid && isValidId(quoteId);
+      
+      allow create: if isSignedIn() && incoming().userId == request.auth.uid && isValidQuote(incoming());
+      
+      allow update: if isSignedIn() && existing().userId == request.auth.uid 
+                    && incoming().userId == request.auth.uid 
+                    && isValidQuote(incoming())
+                    && isValidId(quoteId);
+                    
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid && isValidId(quoteId);
+
+      function isValidQuote(data) {
+        return data.userId == request.auth.uid
+            && data.projectName is string && data.projectName.size() <= 256
+            && (data.clientName == null || (data.clientName is string && data.clientName.size() <= 256))
+            && data.points is number
+            && (data.valuePerThousandPoints == null || data.valuePerThousandPoints is number)
+            && (data.timeMinutes == null || data.timeMinutes is number)
+            && (data.energyCostPerHour == null || data.energyCostPerHour is number)
+            && (data.laborCostPerHour == null || data.laborCostPerHour is number)
+            && (data.profitPercentage == null || data.profitPercentage is number)
+            && data.totalCost is number
+            && data.finalPrice is number
+            && (data.fabrics == null || data.fabrics is list)
+            && (data.interlinings == null || data.interlinings is list)
+            && (data.materials == null || data.materials is list)
+            && (data.supplies == null || data.supplies is list)
+            && (data.productImage == null || data.productImage is string)
+            && (data.clientLogo == null || data.clientLogo is string)
+            && data.keys().hasAll(['userId', 'projectName', 'points', 'totalCost', 'finalPrice']);
+      }
+    }
+  }
+}

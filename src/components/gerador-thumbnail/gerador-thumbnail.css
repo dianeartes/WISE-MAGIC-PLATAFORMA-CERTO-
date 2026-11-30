@@ -1,0 +1,52 @@
+.gerador-thumbnail-root {
+  --gt-bg: #100420;
+  --gt-surface: rgba(24, 9, 46, 0.84);
+  --gt-surface-inner: rgba(15, 5, 30, 0.72);
+  --gt-border: rgba(192, 132, 252, 0.22);
+  --gt-border-strong: rgba(236, 72, 153, 0.48);
+  --gt-text: #ffffff;
+  --gt-text-muted: rgba(233, 213, 255, 0.72);
+  --gt-pink: #ec4899;
+  --gt-purple: #a855f7;
+  --gt-violet: #7c3aed;
+  --gt-gradient-primary: linear-gradient(135deg, #ec4899 0%, #a855f7 52%, #7c3aed 100%);
+  --gt-gradient-soft: linear-gradient(135deg, rgba(236, 72, 153, 0.16) 0%, rgba(168, 85, 247, 0.18) 100%);
+  --gt-shadow-glow: 0 12px 32px -10px rgba(236, 72, 153, 0.55);
+
+  background-color: var(--gt-bg);
+  background-image:
+    radial-gradient(900px 600px at 10% 0%, rgba(168, 85, 247, 0.24), transparent 62%),
+    radial-gradient(800px 600px at 92% 12%, rgba(236, 72, 153, 0.2), transparent 60%),
+    radial-gradient(700px 600px at 50% 100%, rgba(192, 38, 211, 0.14), transparent 65%);
+  color: var(--gt-text);
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gerador-thumbnail-root button,
+.gerador-thumbnail-root label {
+  touch-action: manipulation;
+}
+
+.gt-card {
+  background-color: var(--gt-surface);
+  border: 1px solid var(--gt-border);
+  backdrop-filter: blur(16px);
+}
+
+.gt-input-surface {
+  background-color: var(--gt-surface-inner);
+  border: 1px solid var(--gt-border);
+  color: var(--gt-text);
+}
+
+.gt-input-surface:focus {
+  outline: none;
+  border-color: var(--gt-border-strong);
+  box-shadow: 0 0 0 2px rgba(236, 72, 153, 0.22);
+}
+
+.gt-input-surface::placeholder {
+  color: rgba(216, 180, 254, 0.45);
+}

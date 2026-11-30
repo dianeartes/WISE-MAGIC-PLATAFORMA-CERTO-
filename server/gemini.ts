@@ -1,0 +1,397 @@
+import { Request, Response } from 'express';
+import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
+import { WebSocketServer, WebSocket } from 'ws';
+
+function getApiKey(): string {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) {
+    throw new Error('GEMINI_API_KEY não configurada no ambiente do servidor.');
+  }
+  return key;
+}
+
+export function getGeminiClient(): GoogleGenAI {
+  return new GoogleGenAI({
+    apiKey: getApiKey(),
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
+
+/**
+ * Maps legacy/deprecated model names to the approved @google/genai models
+ */
+function mapTextModel(requestedModel?: string): string {
+  if (!requestedModel) return 'gemini-3.8-flash';
+  const clean = requestedModel.toLowerCase();
+  if (clean.includes('flash') || clean.includes('gemini-2.5') || clean.includes('gemini-2.0') || clean.includes('gemini-1.5')) {
+    return 'gemini-3.8-flash';
+  }
+  if (clean.includes('pro') || clean.includes('argon')) {
+    return 'gemini-4-argon';
+  }
+  return requestedModel;
+}
+
+function mapImageModel(requestedModel?: string): string {
+  if (!requestedModel) return 'gemini-nano-banana-2.1';
+  const clean = requestedModel.toLowerCase();
+  if (clean.includes('banana') || clean.includes('nano')) {
+    return 'gemini-nano-banana-2.1';
+  }
+  if (clean.includes('lite') || clean.includes('flash-image') || clean.includes('flash')) {
+    return 'gemini-3.1-flash-lite-image';
+  }
+  return 'gemini-nano-banana-2.1';
+}
+
+/**
+ * Endpoint for text & multimodal text generation (prompt expansion, scene analysis, copywriter, comics script, etc.)
+ */
+export async function handleGenerateContent(req: Request, res: Response) {
+  try {
+    const key = getApiKey();
+    const ai = getGeminiClient();
+
+    const body = req.body || {};
+    const requestedModel = body.model;
+    const model = mapTextModel(requestedModel);
+
+    // Support both direct high-level parameters and raw Gemini REST payloads
+    let contents = body.contents;
+    let systemInstruction = body.systemInstruction;
+    const generationConfig = body.generationConfig;
+
+    if (!contents) {
+      if (body.prompt) {
+        const parts: any[] = [{ text: body.prompt }];
+        if (body.image) {
+          const raw = body.image.data || body.image;
+          const cleanData = typeof raw === 'string' && raw.includes(',') ? raw.split(',')[1] : raw;
+          parts.push({
+            inlineData: {
+              mimeType: body.image.mimeType || 'image/png',
+              data: cleanData,
+            },
+          });
+        }
+        contents = [{ parts }];
+      } else {
+        return res.status(400).json({ ok: false, error: 'Prompt ou contents são obrigatórios.' });
+      }
+    }
+
+    // Try @google/genai SDK first
+    try {
+      const config: any = {};
+      if (systemInstruction) {
+        if (typeof systemInstruction === 'string') {
+          config.systemInstruction = systemInstruction;
+        } else if (systemInstruction.parts?.[0]?.text) {
+          config.systemInstruction = systemInstruction.parts[0].text;
+        }
+      }
+      if (generationConfig?.responseMimeType) {
+        config.responseMimeType = generationConfig.responseMimeType;
+      }
+
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config,
+      });
+
+      const textOutput = response.text || response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+      return res.json({
+        ok: true,
+        text: textOutput,
+        candidates: [
+          {
+            content: {
+              parts: [{ text: textOutput }],
+              role: 'model',
+            },
+          },
+        ],
+      });
+    } catch (sdkErr: any) {
+      console.warn('[Gemini API Server] SDK call failed, attempting fallback:', sdkErr?.message);
+      // Fallback: server-side REST with GEMINI_API_KEY, trying primary then backup models
+      const fallbackModels = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025'];
+      let lastResult: any = null;
+      let lastStatus = 500;
+
+      for (const m of fallbackModels) {
+        try {
+          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
+          const restRes = await fetch(restUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents, systemInstruction, generationConfig }),
+          });
+          const restData: any = await restRes.json();
+          if (restRes.ok) {
+            const textOutput = restData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            return res.json({
+              ok: true,
+              text: textOutput,
+              ...restData,
+            });
+          }
+          lastResult = restData;
+          lastStatus = restRes.status;
+          if (restRes.status !== 503 && restRes.status !== 429) {
+            break;
+          }
+        } catch (fetchErr) {
+          console.warn(`[Gemini API Server] Model ${m} fallback error:`, fetchErr);
+        }
+      }
+
+      return res.status(lastStatus).json(lastResult || { error: { message: 'Serviço temporariamente indisponível. Tente novamente em instantes.' } });
+    }
+  } catch (err: any) {
+    console.error('[Gemini API Server Error]:', err);
+    return res.status(500).json({
+      ok: false,
+      error: { message: err?.message || 'Erro ao processar conteúdo com IA.' },
+    });
+  }
+}
+
+/**
+ * Endpoint for image generation & editing
+ */
+export async function handleGenerateImage(req: Request, res: Response) {
+  try {
+    const key = getApiKey();
+    const ai = getGeminiClient();
+
+    const body = req.body || {};
+    const requestedModel = body.model;
+    const model = mapImageModel(requestedModel);
+
+    let prompt = body.prompt;
+    let parts: any[] = [];
+    let aspectRatio = body.aspectRatio || '1:1';
+
+    // Handle instances format (from Imagen calls)
+    if (body.instances?.[0]?.prompt) {
+      prompt = body.instances[0].prompt;
+      aspectRatio = body.parameters?.aspectRatio || aspectRatio;
+      parts = [{ text: prompt }];
+    } else if (body.contents?.[0]?.parts) {
+      // Handle contents parts format
+      parts = body.contents[0].parts;
+      const textPart = parts.find((p: any) => p.text);
+      if (textPart) prompt = textPart.text;
+    } else if (body.imageParts || body.images) {
+      const imgs = body.imageParts || body.images;
+      parts = [{ text: prompt || '' }];
+      for (const img of imgs) {
+        const raw = img.inlineData?.data || img.data || img;
+        const clean = typeof raw === 'string' && raw.includes(',') ? raw.split(',')[1] : raw;
+        const mime = img.inlineData?.mimeType || img.mimeType || 'image/png';
+        parts.push({ inlineData: { mimeType: mime, data: clean } });
+      }
+    } else if (prompt) {
+      parts = [{ text: prompt }];
+    }
+
+    // Try @google/genai SDK
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: { parts },
+        config: {
+          imageConfig: {
+            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '4:3' || aspectRatio === '3:4') ? aspectRatio : '1:1',
+          },
+        },
+      });
+
+      let base64Data = '';
+      let mimeType = 'image/png';
+
+      for (const part of response.candidates?.[0]?.content?.parts ?? []) {
+        if (part.inlineData?.data) {
+          base64Data = part.inlineData.data;
+          mimeType = part.inlineData.mimeType || 'image/png';
+          break;
+        }
+      }
+
+      if (base64Data) {
+        const imageUrl = `data:${mimeType};base64,${base64Data}`;
+        return res.json({
+          ok: true,
+          imageUrl,
+          candidates: [
+            {
+              content: {
+                parts: [{ inlineData: { mimeType, data: base64Data } }],
+              },
+            },
+          ],
+          predictions: [
+            {
+              bytesBase64Encoded: base64Data,
+              mimeType,
+            },
+          ],
+        });
+      }
+    } catch (sdkErr: any) {
+      console.warn('[Gemini API Server] Image SDK generation fallback:', sdkErr?.message);
+    }
+
+    // Direct server-side REST fallback with GEMINI_API_KEY
+    const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${key}`;
+    const restRes = await fetch(fallbackUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { responseModalities: ['IMAGE'] },
+      }),
+    });
+
+    const restData: any = await restRes.json();
+    const imagePart = restData?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData);
+    if (imagePart?.inlineData?.data) {
+      const mime = imagePart.inlineData.mimeType || 'image/png';
+      const data = imagePart.inlineData.data;
+      return res.json({
+        ok: true,
+        imageUrl: `data:${mime};base64,${data}`,
+        candidates: restData.candidates,
+        predictions: [{ bytesBase64Encoded: data, mimeType: mime }],
+      });
+    }
+
+    return res.status(400).json({
+      ok: false,
+      error: { message: 'A IA não retornou imagem válida.' },
+    });
+  } catch (err: any) {
+    console.error('[Gemini Image Server Error]:', err);
+    return res.status(500).json({
+      ok: false,
+      error: { message: err?.message || 'Falha na geração de imagem com IA.' },
+    });
+  }
+}
+
+/**
+ * Server-Sent Events (SSE) Streaming Content Generation
+ */
+export async function handleStreamContent(req: Request, res: Response) {
+  try {
+    const ai = getGeminiClient();
+    const { prompt, systemInstruction, model = 'gemini-3.8-flash' } = req.body || {};
+
+    if (!prompt) {
+      return res.status(400).json({ ok: false, error: 'Prompt é obrigatório para streaming.' });
+    }
+
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+
+    const config: any = {};
+    if (systemInstruction) config.systemInstruction = systemInstruction;
+
+    const stream = await ai.models.generateContentStream({
+      model: mapTextModel(model),
+      contents: prompt,
+      config,
+    });
+
+    for await (const chunk of stream) {
+      const chunkText = chunk.text || '';
+      res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+    }
+
+    res.write('data: [DONE]\n\n');
+    res.end();
+  } catch (err: any) {
+    console.error('[Gemini Stream Error]:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ ok: false, error: err?.message || 'Erro no streaming da IA.' });
+    } else {
+      res.write(`data: ${JSON.stringify({ error: err?.message })}\n\n`);
+      res.end();
+    }
+  }
+}
+
+/**
+ * Set up server-side WebSocket for Gemini Live API
+ */
+export function setupLiveApiWebSocket(server: any) {
+  const wss = new WebSocketServer({ server, path: '/api/gemini/live-ws' });
+
+  wss.on('connection', async (clientWs: WebSocket) => {
+    try {
+      const ai = getGeminiClient();
+      const session = await ai.live.connect({
+        model: 'gemini-3.8-live',
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Zephyr' } },
+          },
+          systemInstruction: 'Você é a assistente de criação da Wise Magic em português brasileiro.',
+        },
+        callbacks: {
+          onmessage: (message: LiveServerMessage) => {
+            for (const part of message.serverContent?.modelTurn?.parts ?? []) {
+              if (part.inlineData?.data) {
+                clientWs.send(JSON.stringify({ audio: part.inlineData.data }));
+              }
+            }
+            if (message.serverContent?.interrupted) {
+              clientWs.send(JSON.stringify({ interrupted: true }));
+            }
+          },
+          onclose: () => {
+            if (clientWs.readyState === WebSocket.OPEN) {
+              clientWs.close();
+            }
+          },
+        },
+      });
+
+      clientWs.on('message', (data: any) => {
+        try {
+          const payload = JSON.parse(data.toString());
+          if (payload.audio) {
+            session.sendRealtimeInput({
+              audio: { data: payload.audio, mimeType: 'audio/pcm;rate=16000' },
+            });
+          } else if (payload.text) {
+            session.sendRealtimeInput({
+              text: payload.text,
+            });
+          }
+        } catch (err) {
+          console.error('[Live API WS Input Error]:', err);
+        }
+      });
+
+      clientWs.on('close', () => {
+        try { session.close(); } catch {}
+      });
+    } catch (err) {
+      console.error('[Live API WS Session Init Error]:', err);
+      clientWs.send(JSON.stringify({ error: 'Live API connection error' }));
+      clientWs.close();
+    }
+  });
+
+  return wss;
+}
