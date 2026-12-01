@@ -98,25 +98,31 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
     },
     {
       id: 'mockups-estampas',
-      titlePrefix: 'Mockups com suas ',
-      highlight: 'Estampas',
-      titleSuffix: '',
-      gridClass: 'w-full',
+      titlePrefix: 'Gere ',
+      highlight: 'Mockups',
+      titleSuffix: ' com suas estampas',
+      gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'mockupai-studio',
           title: 'MockupAI Studio',
-          gradient: 'bg-gradient-to-r from-[#7209b7] via-[#8338ec] to-[#560bad]',
-          shadow: 'shadow-[0_6px_20px_rgba(114,9,183,0.45)] hover:shadow-[0_10px_28px_rgba(114,9,183,0.7)]',
+          gradient: 'bg-gradient-to-r from-[#ff2a85] via-[#f72585] to-[#7209b7]',
+          shadow: 'shadow-[0_6px_20px_rgba(255,42,133,0.45)] hover:shadow-[0_10px_28px_rgba(255,42,133,0.7)]',
+        },
+        {
+          id: 'mockup-necessaire',
+          title: 'Mockup Necessaire',
+          gradient: 'bg-gradient-to-r from-[#7b2cbf] via-[#9d4edd] to-[#b5179e]',
+          shadow: 'shadow-[0_6px_20px_rgba(123,44,191,0.45)] hover:shadow-[0_10px_28px_rgba(123,44,191,0.7)]',
         },
       ],
     },
     {
-      id: 'prompts-criar-mais',
-      titlePrefix: 'Prompts para criar ainda mais',
+      id: 'utilitarios',
+      titlePrefix: 'Utilitários',
       highlight: '',
       titleSuffix: '',
-      gridClass: 'w-full',
+      gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'magic-prompts',
@@ -124,20 +130,11 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
           gradient: 'bg-gradient-to-r from-[#ff9e00] via-[#f77f00] to-[#e85d04]',
           shadow: 'shadow-[0_6px_20px_rgba(247,127,0,0.45)] hover:shadow-[0_10px_28px_rgba(247,127,0,0.7)]',
         },
-      ],
-    },
-    {
-      id: 'removedor-fundo',
-      titlePrefix: 'Removedor de Fundo',
-      highlight: '',
-      titleSuffix: '',
-      gridClass: 'w-full',
-      tools: [
         {
           id: 'remove-imagem',
           title: 'remove_imagem',
-          gradient: 'bg-gradient-to-r from-[#0077b6] via-[#0096c7] to-[#00b4d8]',
-          shadow: 'shadow-[0_6px_20px_rgba(0,119,182,0.45)] hover:shadow-[0_10px_28px_rgba(0,119,182,0.7)]',
+          gradient: 'bg-gradient-to-r from-[#059669] via-[#10b981] to-[#06d6a0]',
+          shadow: 'shadow-[0_6px_20px_rgba(6,214,160,0.45)] hover:shadow-[0_10px_28px_rgba(6,214,160,0.7)]',
         },
       ],
     },
@@ -211,7 +208,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
                         triggerMagicSparkles(e);
                         onOpenTool(tool.title);
                       }}
-                      className={`relative w-full min-h-[90px] sm:min-h-[105px] md:min-h-[115px] ${tool.gradient} ${tool.shadow} rounded-2xl p-4 sm:p-5 cursor-pointer select-none overflow-hidden transition-all duration-200 border border-white/30 flex items-center justify-center text-center group`}
+                      className={`relative w-full min-h-[75px] sm:min-h-[90px] md:min-h-[100px] ${tool.gradient} ${tool.shadow} rounded-2xl p-3 sm:p-4 cursor-pointer select-none overflow-hidden transition-all duration-200 border border-white/30 flex items-center justify-center text-center group`}
                     >
                       {/* Glossy top-highlight sheen */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/25 pointer-events-none" />
