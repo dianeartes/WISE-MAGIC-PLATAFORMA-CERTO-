@@ -25,18 +25,6 @@ export const PapelariaScreen: React.FC<PapelariaScreenProps> = ({ onClose, onOpe
       gradient: 'bg-gradient-to-r from-[#6929df] via-[#7d3bf5] to-[#914df7]',
       shadow: 'shadow-[0_12px_32px_rgba(105,41,223,0.55)] hover:shadow-[0_16px_44px_rgba(105,41,223,0.8)]',
     },
-    {
-      id: 'papelaria-silhouette',
-      title: 'Papelaria Silhouette',
-      gradient: 'bg-gradient-to-r from-[#009de8] via-[#0ea5e9] to-[#38bdf8]',
-      shadow: 'shadow-[0_12px_32px_rgba(2,132,199,0.55)] hover:shadow-[0_16px_44px_rgba(2,132,199,0.8)]',
-    },
-    {
-      id: 'criador-painel',
-      title: 'Criador de Painel',
-      gradient: 'bg-gradient-to-r from-[#e65c00] via-[#f97316] to-[#fb923c]',
-      shadow: 'shadow-[0_12px_32px_rgba(234,88,12,0.55)] hover:shadow-[0_16px_44px_rgba(234,88,12,0.8)]',
-    },
   ];
 
   return (
@@ -90,7 +78,7 @@ export const PapelariaScreen: React.FC<PapelariaScreenProps> = ({ onClose, onOpe
             )}
           </div>
 
-          {/* 4 Enlarged Buttons Grid */}
+          {/* Buttons Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4.5 sm:gap-6 py-2">
             {papelariaTools.map((tool) => {
               const fav = isFavorite(tool.id);
@@ -131,8 +119,6 @@ export const PapelariaScreen: React.FC<PapelariaScreenProps> = ({ onClose, onOpe
                       }`}
                     />
                   </button>
-
-
 
                   <div className="relative z-10 px-2">
                     <span className="text-white font-black text-2xl sm:text-3xl tracking-wide drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] leading-tight">
