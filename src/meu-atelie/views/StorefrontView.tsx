@@ -488,20 +488,20 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
-              <div className="relative w-full aspect-[16/8] sm:aspect-[16/6] md:aspect-[3.2/1] min-h-[220px] max-h-[500px] overflow-hidden">
+              <div className="relative w-full aspect-[16/7] sm:aspect-[16/6] md:aspect-[3.2/1] min-h-[160px] sm:min-h-[220px] max-h-[500px] overflow-hidden bg-stone-950 flex items-center justify-center">
                 {/* Sliding Track */}
                 <div
-                  className="flex h-full w-full transition-transform duration-500 ease-out"
+                  className="flex h-full w-full transition-transform duration-500 ease-out items-center"
                   style={{ transform: `translateX(-${currentBannerIndex * 100}%)` }}
                 >
                   {bannerList.map((bannerItem: any, idx: number) => (
-                    <div key={bannerItem.id || idx} className="w-full h-full shrink-0 relative">
+                    <div key={bannerItem.id || idx} className="w-full h-full shrink-0 relative flex items-center justify-center">
                       {bannerItem.mobile && bannerItem.mobile !== bannerItem.desktop ? (
                         <>
                           <img
                             src={bannerItem.mobile}
                             alt={bannerItem.title || `Banner ${idx + 1}`}
-                            className="sm:hidden w-full h-full object-cover object-center"
+                            className="sm:hidden w-full h-full object-contain object-center"
                           />
                           <img
                             src={bannerItem.desktop || desktopBannerImg}
@@ -513,7 +513,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                         <img
                           src={bannerItem.desktop || bannerItem.mobile || desktopBannerImg}
                           alt={bannerItem.title || `Banner ${idx + 1}`}
-                          className="w-full h-full object-cover object-center"
+                          className="w-full h-full object-contain sm:object-cover object-center"
                         />
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />

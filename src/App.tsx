@@ -300,7 +300,9 @@ export default function App() {
       }
     };
     window.addEventListener('wisemagic_open_tool', handleOpenToolEvent);
-    return () => window.removeEventListener('wisemagic_open_tool', handleOpenToolEvent);
+    return () => {
+      window.removeEventListener('wisemagic_open_tool', handleOpenToolEvent);
+    };
   }, []);
 
   // When 'meu-atelie' is active, render full-featured store & atelier management workspace

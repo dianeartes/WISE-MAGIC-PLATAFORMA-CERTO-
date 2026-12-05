@@ -387,7 +387,7 @@ export function StageCanvas() {
       ctx.fillStyle = UI.hint;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const hintPart = boxPages ? p.template.parts[boxPageRef.current] : null;
+      const hintPart = p.template.parts[boxPages ? boxPageRef.current : 0];
       const hintW = hintPart?.w ?? ab.w;
       const hintX = hintPart ? hintPart.x + hintPart.w / 2 : ab.w / 2;
       const hintY = hintPart ? hintPart.y + hintPart.h / 2 : ab.h / 2;

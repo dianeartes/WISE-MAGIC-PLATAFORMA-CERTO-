@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { fmtCm, fmtNum } from "@/lib/studio/id";
 import {
   BLANK_TEMPLATE_ID,
+  centerProjectMold,
   fitProjectMoldToA4,
   removeProjectTemplate,
   rotateProjectMold,
@@ -263,6 +264,19 @@ export function TemplatePanel() {
                 }}
               >
                 {project.moldLocked ? "🔒 Folha Travada" : "🔓 Travar Folha"}
+              </button>
+            </div>
+            <div className="mt-2">
+              <button
+                type="button"
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                onClick={() => {
+                  update("Centralizar molde na folha", (d) => centerProjectMold(d));
+                  requestFit();
+                  toast.success("Molde centralizado no meio da folha.");
+                }}
+              >
+                🎯 Centralizar na Folha
               </button>
             </div>
 

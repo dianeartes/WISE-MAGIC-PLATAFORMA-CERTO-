@@ -195,45 +195,64 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
 
       // Iterate through products
       products.forEach((prod, idx) => {
-        if (y > pageHeight - 38) {
+        if (y > pageHeight - 46) {
           doc.addPage();
           y = 18;
         }
 
+        const cardHeight = 36;
+
         // Product Card Box
         doc.setFillColor(250, 247, 242);
-        doc.roundedRect(14, y, pageWidth - 28, 26, 2, 2, 'F');
+        doc.roundedRect(14, y, pageWidth - 28, cardHeight, 2, 2, 'F');
+
+        // Product Photo thumbnail (if available)
+        const photoUrl = prod.photo || (prod.photos && prod.photos[0]);
+        if (photoUrl) {
+          try {
+            // Render square thumbnail on the left inside the card
+            doc.addImage(photoUrl, 'JPEG', 17, y + 3, 30, 30);
+            doc.setDrawColor(215, 205, 190);
+            doc.rect(17, y + 3, 30, 30);
+          } catch (imgErr) {
+            console.warn('Could not embed product image in PDF:', imgErr);
+          }
+        }
+
+        const textX = photoUrl ? 51 : 18;
+        const textWidth = pageWidth - textX - 18;
 
         // Product Name & Price
         doc.setTextColor(33, 7, 47);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10.5);
-        doc.text(`${idx + 1}. ${prod.name.toUpperCase()}`, 18, y + 6);
+        doc.text(`${idx + 1}. ${prod.name.toUpperCase()}`, textX, y + 7);
 
         doc.setTextColor(114, 25, 182);
-        doc.setFontSize(10.5);
+        doc.setFontSize(11);
         const priceStr = prod.promoPrice
-          ? `R$ ${Number(prod.promoPrice).toFixed(2)} (De: R$ ${Number(prod.price).toFixed(2)})`
+          ? `R$ ${Number(prod.promoPrice).toFixed(2)}`
           : `R$ ${Number(prod.price).toFixed(2)}`;
-        doc.text(priceStr, pageWidth - 18, y + 6, { align: 'right' });
+        doc.text(priceStr, pageWidth - 18, y + 7, { align: 'right' });
 
         // Category & Production Days
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(8);
         doc.setTextColor(100, 100, 100);
         doc.text(
-          `Categoria: ${prod.category}  |  Prazo de confecção: ${prod.productionDays} dias úteis  |  Status: ${prod.available ? 'Disponível' : 'Sob consulta'}`,
-          18,
-          y + 12
+          `Categoria: ${prod.category}  |  Prazo: ${prod.productionDays} dias úteis`,
+          textX,
+          y + 13
         );
 
         // Description
         doc.setTextColor(60, 60, 60);
+        doc.setFontSize(8.5);
         const descText = prod.description || 'Peça artesanal feita sob encomenda com materiais de alta qualidade.';
-        const splitDesc = doc.splitTextToSize(descText, pageWidth - 36);
-        doc.text(splitDesc.slice(0, 2), 18, y + 17.5);
+        const splitDesc = doc.splitTextToSize(descText, textWidth);
+        doc.text(splitDesc.slice(0, 2), textX, y + 18.5);
 
-        y += 30;
+        y += cardHeight + 4;
       });
 
       // Page numbers

@@ -562,3 +562,30 @@ export function setProjectMoldRotation(p: Project, targetDeg: number) {
   rotateProjectMold(p, delta);
 }
 
+export function centerProjectMold(p: Project) {
+  const sheet = sheetSize(p);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const part of p.template.parts) {
+    minX = Math.min(minX, part.x);
+    minY = Math.min(minY, part.y);
+    maxX = Math.max(maxX, part.x + part.w);
+    maxY = Math.max(maxY, part.y + part.h);
+  }
+  const moldW = maxX - minX;
+  const moldH = maxY - minY;
+  const targetX = (sheet.w - moldW) / 2;
+  const targetY = (sheet.h - moldH) / 2;
+  const dx = targetX - minX;
+  const dy = targetY - minY;
+
+  for (const part of p.template.parts) {
+    part.x += dx;
+    part.y += dy;
+  }
+  for (const o of p.objects) {
+    o.x += dx;
+    o.y += dy;
+  }
+}
+
+

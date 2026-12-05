@@ -1,0 +1,2029 @@
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/route.tsx
+==========================================================================================
+
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { LayoutDashboard, Image as ImageIcon, FolderTree, Users, Download, Settings, ArrowLeft, Lightbulb, Video } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { Logo } from "@/components/Logo";
+
+export const Route = createFileRoute("/admin")({
+  ssr: false,
+  component: AdminLayout,
+});
+
+const nav = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/admin/figurinhas", label: "Figurinhas", icon: ImageIcon },
+  { to: "/admin/categorias", label: "Categorias", icon: FolderTree },
+  { to: "/admin/ideias", label: "Ideias", icon: Lightbulb },
+  { to: "/admin/videos", label: "Vídeos", icon: Video },
+  { to: "/admin/usuarios", label: "Usuários", icon: Users },
+  { to: "/admin/downloads", label: "Downloads", icon: Download },
+  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+];
+
+function AdminLayout() {
+  const { user, isAdmin, loading } = useAuth();
+  const navigate = useNavigate();
+  const path = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) navigate({ to: "/auth" });
+      else if (!isAdmin) navigate({ to: "/inicio" });
+    }
+  }, [user, isAdmin, loading, navigate]);
+
+  if (loading || !user || !isAdmin) {
+    return <div className="grid min-h-screen place-items-center bg-background"><div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground md:grid md:grid-cols-[260px_1fr]">
+      <aside className="hidden border-r border-border bg-card/40 p-5 md:block">
+        <Logo />
+        <div className="mt-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">Painel Admin</div>
+        <nav className="mt-6 space-y-1">
+          {nav.map((it) => {
+            const active = it.exact ? path === it.to : path.startsWith(it.to);
+            return (
+              <Link key={it.to} to={it.to} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${active ? "bg-gradient-brand text-white shadow-brand" : "text-muted-foreground hover:bg-card hover:text-foreground"}`}>
+                <it.icon className="h-4 w-4" /> {it.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <Link to="/inicio" className="mt-8 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-3.5 w-3.5" /> Voltar ao app
+        </Link>
+      </aside>
+
+      <div className="flex flex-col">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur md:px-8">
+          <div className="md:hidden"><Logo /></div>
+          <Link to="/inicio" className="ml-auto rounded-full border border-border bg-card px-3 py-1.5 text-xs hover:bg-muted">Ver app</Link>
+        </header>
+        <main className="flex-1 p-4 md:p-8"><Outlet /></main>
+        <nav className="sticky bottom-0 grid grid-cols-8 border-t border-border bg-card md:hidden">
+          {nav.map((it) => {
+            const active = it.exact ? path === it.to : path.startsWith(it.to);
+            return (
+              <Link key={it.to} to={it.to} className={`flex flex-col items-center gap-0.5 py-2 text-[10px] ${active ? "text-primary" : "text-muted-foreground"}`}>
+                <it.icon className="h-4 w-4" /><span>{it.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/index.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Users, Image as ImageIcon, Download, FolderTree, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/")({
+  component: AdminDashboard,
+});
+
+function StatCard({ label, value, icon: Icon }: { label: string; value: number | string; icon: any }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-brand-soft text-primary"><Icon className="h-4 w-4" /></div>
+      </div>
+      <div className="mt-3 font-display text-3xl font-bold">{value}</div>
+    </div>
+  );
+}
+
+function AdminDashboard() {
+  const { data } = useQuery({
+    queryKey: ["admin-stats"],
+    queryFn: async () => {
+      const [u, f, d, c, a] = await Promise.all([
+        supabase.from("profiles").select("id", { count: "exact", head: true }),
+        supabase.from("figurinhas").select("id", { count: "exact", head: true }),
+        supabase.from("downloads").select("id", { count: "exact", head: true }),
+        supabase.from("categorias").select("id", { count: "exact", head: true }),
+        supabase.from("assinaturas").select("id", { count: "exact", head: true }).eq("status", "active"),
+      ]);
+      return {
+        usuarios: u.count ?? 0,
+        figurinhas: f.count ?? 0,
+        downloads: d.count ?? 0,
+        categorias: c.count ?? 0,
+        assinantes: a.count ?? 0,
+      };
+    },
+  });
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Dashboard</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Visão geral da plataforma.</p>
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard label="Usuários" value={data?.usuarios ?? "—"} icon={Users} />
+        <StatCard label="Figurinhas" value={data?.figurinhas ?? "—"} icon={ImageIcon} />
+        <StatCard label="Downloads" value={data?.downloads ?? "—"} icon={Download} />
+        <StatCard label="Categorias" value={data?.categorias ?? "—"} icon={FolderTree} />
+        <StatCard label="Assinantes ativos" value={data?.assinantes ?? "—"} icon={Sparkles} />
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/figurinhas.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Upload, Trash2, Copy, Star, Sparkles, Flame, Search } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/figurinhas")({
+  component: AdminFigurinhas,
+});
+
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 anos
+
+function AdminFigurinhas() {
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [categoriaId, setCategoriaId] = useState<string>("");
+  const [busca, setBusca] = useState("");
+  const [enviando, setEnviando] = useState({ done: 0, total: 0 });
+
+  const { data: cats = [] } = useQuery({
+    queryKey: ["admin-cats"],
+    queryFn: async () => (await supabase.from("categorias").select("*").order("ordem")).data ?? [],
+  });
+
+  const { data: figs = [] } = useQuery({
+    queryKey: ["admin-figs"],
+    queryFn: async () => (await supabase.from("figurinhas").select("*, categoria:categorias(nome,slug)").order("created_at", { ascending: false }).limit(500)).data ?? [],
+  });
+
+  async function onUpload(files: FileList | null) {
+    if (!files || !files.length) return;
+    if (!categoriaId) { toast.error("Selecione a categoria primeiro"); return; }
+    const cat = cats.find((c) => c.id === categoriaId);
+    if (!cat) return;
+
+    setEnviando({ done: 0, total: files.length });
+    let done = 0;
+    for (const file of Array.from(files)) {
+      try {
+        const ext = file.name.split(".").pop() || "png";
+        const baseName = file.name.replace(/\.[^.]+$/, "").trim();
+        const path = `${cat.slug}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const up = await supabase.storage.from("figurinhas").upload(path, file, { contentType: file.type || "image/png", upsert: false });
+        if (up.error) throw up.error;
+        const signed = await supabase.storage.from("figurinhas").createSignedUrl(path, SIGNED_TTL);
+        if (signed.error) throw signed.error;
+        const ins = await supabase.from("figurinhas").insert({
+          nome: baseName || "Sem nome",
+          categoria_id: cat.id,
+          storage_path: path,
+          imagem_url: signed.data.signedUrl,
+        });
+        if (ins.error) throw ins.error;
+      } catch (e: any) {
+        console.error(e);
+        toast.error(`${file.name}: ${e?.message ?? "erro"}`);
+      }
+      done++;
+      setEnviando({ done, total: files.length });
+    }
+    setEnviando({ done: 0, total: 0 });
+    if (fileRef.current) fileRef.current.value = "";
+    qc.invalidateQueries({ queryKey: ["admin-figs"] });
+    toast.success(`${done} figurinhas enviadas`);
+  }
+
+  async function toggle(id: string, field: "destaque" | "novidade" | "em_alta", value: boolean) {
+    await supabase.from("figurinhas").update({ [field]: value } as any).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-figs"] });
+  }
+  async function excluir(id: string, storagePath?: string | null) {
+    if (!confirm("Excluir figurinha?")) return;
+    if (storagePath) await supabase.storage.from("figurinhas").remove([storagePath]);
+    await supabase.from("figurinhas").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-figs"] });
+  }
+  async function duplicar(f: any) {
+    await supabase.from("figurinhas").insert({
+      nome: `${f.nome} (cópia)`,
+      categoria_id: f.categoria_id,
+      storage_path: f.storage_path,
+      imagem_url: f.imagem_url,
+    });
+    qc.invalidateQueries({ queryKey: ["admin-figs"] });
+  }
+  async function moverCategoria(id: string, novaCatId: string) {
+    await supabase.from("figurinhas").update({ categoria_id: novaCatId }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-figs"] });
+  }
+
+  const visible = figs.filter((f: any) => !busca.trim() || f.nome.toLowerCase().includes(busca.toLowerCase()));
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Figurinhas</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{figs.length} cadastradas</p>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-sm font-semibold">Upload em lote</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Selecione a categoria e envie quantas figurinhas quiser (10, 50, 100, 500, 1000+).</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-[260px_1fr]">
+          <select value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)} className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary">
+            <option value="">Selecione a categoria...</option>
+            {cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+          </select>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background/50 px-5 py-4 text-sm font-medium hover:border-primary hover:bg-card">
+            <Upload className="h-4 w-4" />
+            {enviando.total > 0 ? `Enviando ${enviando.done}/${enviando.total}...` : "Selecionar arquivos (PNG / JPG)"}
+            <input ref={fileRef} type="file" multiple accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => onUpload(e.target.files)} disabled={enviando.total > 0} />
+          </label>
+        </div>
+        {enviando.total > 0 && (
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
+            <div className="h-full bg-gradient-brand transition-all" style={{ width: `${(enviando.done / enviando.total) * 100}%` }} />
+          </div>
+        )}
+      </div>
+
+      <div className="mt-6 relative">
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar figurinhas..." className="w-full rounded-full border border-border bg-card py-2.5 pl-11 pr-4 text-sm outline-none focus:border-primary" />
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {visible.map((f: any) => (
+          <div key={f.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+            <div className="flex aspect-square items-center justify-center bg-background/40 p-2">
+              <img src={f.imagem_url} alt={f.nome} className="max-h-full max-w-full object-contain" loading="lazy" />
+            </div>
+            <div className="p-3">
+              <div className="truncate text-sm font-medium">{f.nome}</div>
+              <div className="truncate text-[11px] text-muted-foreground">{f.categoria?.nome ?? "—"}</div>
+              <div className="mt-2 flex flex-wrap gap-1">
+                <button onClick={() => toggle(f.id, "destaque", !f.destaque)} title="Destaque" className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${f.destaque ? "bg-gradient-brand text-white" : "border border-border text-muted-foreground"}`}><Star className="h-3 w-3" /> Destaque</button>
+                <button onClick={() => toggle(f.id, "novidade", !f.novidade)} title="Novidade" className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${f.novidade ? "bg-gradient-brand text-white" : "border border-border text-muted-foreground"}`}><Sparkles className="h-3 w-3" /> Novidade</button>
+                <button onClick={() => toggle(f.id, "em_alta", !f.em_alta)} title="Em alta" className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${f.em_alta ? "bg-gradient-brand text-white" : "border border-border text-muted-foreground"}`}><Flame className="h-3 w-3" /> Em alta</button>
+              </div>
+              <div className="mt-2 flex items-center gap-1">
+                <select value={f.categoria_id ?? ""} onChange={(e) => moverCategoria(f.id, e.target.value)} className="flex-1 truncate rounded-md border border-border bg-background px-2 py-1 text-[11px]">
+                  {cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+                <button onClick={() => duplicar(f)} title="Duplicar" className="grid h-7 w-7 place-items-center rounded-md border border-border text-muted-foreground hover:text-foreground"><Copy className="h-3.5 w-3.5" /></button>
+                <button onClick={() => excluir(f.id, f.storage_path)} title="Excluir" className="grid h-7 w-7 place-items-center rounded-md border border-border text-destructive hover:bg-destructive/10"><Trash2 className="h-3.5 w-3.5" /></button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/categorias.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Plus, Trash2, Upload, ImageIcon, Pencil, Check, X } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/categorias")({
+  component: AdminCategorias,
+});
+
+function slugify(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 5; // 5 anos
+
+async function uploadCapa(file: File, slug: string): Promise<string> {
+  const ext = file.name.split(".").pop() || "jpg";
+  const path = `capas/${slug || "cat"}-${Date.now()}.${ext}`;
+  const up = await supabase.storage.from("figurinhas").upload(path, file, { contentType: file.type || "image/jpeg", upsert: true });
+  if (up.error) throw up.error;
+  const signed = await supabase.storage.from("figurinhas").createSignedUrl(path, SIGNED_TTL);
+  if (signed.error) throw signed.error;
+  return signed.data.signedUrl;
+}
+
+function AdminCategorias() {
+  const qc = useQueryClient();
+  const [nome, setNome] = useState("");
+  const [capa, setCapa] = useState("");
+  const [capaFile, setCapaFile] = useState<File | null>(null);
+  const [salvando, setSalvando] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editNome, setEditNome] = useState("");
+
+  const { data: cats = [] } = useQuery({
+    queryKey: ["admin-cats"],
+    queryFn: async () => (await supabase.from("categorias").select("*").order("ordem")).data ?? [],
+  });
+
+  async function criar() {
+    if (!nome.trim()) return;
+    setSalvando(true);
+    const slug = slugify(nome);
+    let capaUrl = capa || null;
+    try {
+      if (capaFile) capaUrl = await uploadCapa(capaFile, slug);
+    } catch (e: any) {
+      setSalvando(false);
+      return toast.error(`Falha no upload: ${e?.message ?? "erro"}`);
+    }
+    const { error } = await supabase.from("categorias").insert({ nome: nome.trim(), slug, capa_url: capaUrl, ordem: cats.length });
+    setSalvando(false);
+    if (error) return toast.error(error.message);
+    setNome(""); setCapa(""); setCapaFile(null);
+    if (fileRef.current) fileRef.current.value = "";
+    qc.invalidateQueries({ queryKey: ["admin-cats"] });
+    toast.success("Categoria criada");
+  }
+
+  async function trocarCapa(id: string, slug: string, file: File) {
+    try {
+      const url = await uploadCapa(file, slug);
+      const { error } = await supabase.from("categorias").update({ capa_url: url }).eq("id", id);
+      if (error) throw error;
+      qc.invalidateQueries({ queryKey: ["admin-cats"] });
+      toast.success("Capa atualizada");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Falha");
+    }
+  }
+
+  async function excluir(id: string) {
+    if (!confirm("Excluir categoria?")) return;
+    const { error } = await supabase.from("categorias").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    qc.invalidateQueries({ queryKey: ["admin-cats"] });
+  }
+
+  async function salvarNome(id: string) {
+    const novo = editNome.trim();
+    if (!novo) return toast.error("Nome vazio");
+    const { error } = await supabase.from("categorias").update({ nome: novo, slug: slugify(novo) }).eq("id", id);
+    if (error) return toast.error(error.message);
+    setEditId(null);
+    qc.invalidateQueries({ queryKey: ["admin-cats"] });
+    toast.success("Nome atualizado");
+  }
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Categorias</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{cats.length} categorias cadastradas</p>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-sm font-semibold">Nova categoria</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+          <input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome" className="rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-border bg-background/50 px-3 py-2 text-sm hover:border-primary">
+            <Upload className="h-4 w-4 text-muted-foreground" />
+            <span className="truncate">{capaFile ? capaFile.name : "Selecionar foto de capa"}</span>
+            <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => setCapaFile(e.target.files?.[0] ?? null)} />
+          </label>
+          <button onClick={criar} disabled={salvando} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-brand px-5 py-2 text-sm font-bold text-white shadow-brand disabled:opacity-60">
+            <Plus className="h-4 w-4" /> {salvando ? "Salvando..." : "Adicionar"}
+          </button>
+        </div>
+        <input value={capa} onChange={(e) => setCapa(e.target.value)} placeholder="Ou cole uma URL de capa (opcional)" className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs outline-none focus:border-primary" />
+      </div>
+
+      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-background/40 text-left text-xs uppercase text-muted-foreground">
+            <tr><th className="px-4 py-3">Capa</th><th className="px-4 py-3">Nome</th><th className="px-4 py-3">Slug</th><th className="px-4 py-3 text-right">Ações</th></tr>
+          </thead>
+          <tbody>
+            {cats.map((c) => (
+              <tr key={c.id} className="border-t border-border">
+                <td className="px-4 py-3">
+                  <div className="h-12 w-12 overflow-hidden rounded-lg bg-background/40 ring-1 ring-border">
+                    {c.capa_url ? (
+                      <img src={c.capa_url} alt={c.nome} className="h-full w-full object-cover" />
+                    ) : (
+                      <div className="grid h-full w-full place-items-center text-muted-foreground"><ImageIcon className="h-4 w-4" /></div>
+                    )}
+                  </div>
+                </td>
+                <td className="px-4 py-3 font-medium">
+                  {editId === c.id ? (
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        autoFocus
+                        value={editNome}
+                        onChange={(e) => setEditNome(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") salvarNome(c.id); if (e.key === "Escape") setEditId(null); }}
+                        className="rounded-lg border border-border bg-background px-2 py-1 text-sm outline-none focus:border-primary"
+                      />
+                      <button onClick={() => salvarNome(c.id)} className="grid h-7 w-7 place-items-center rounded-full bg-gradient-brand text-white" aria-label="Salvar"><Check className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => setEditId(null)} className="grid h-7 w-7 place-items-center rounded-full border border-border text-muted-foreground" aria-label="Cancelar"><X className="h-3.5 w-3.5" /></button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span>{c.nome}</span>
+                      <button
+                        onClick={() => { setEditId(c.id); setEditNome(c.nome); }}
+                        className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-background/60 hover:text-primary"
+                        aria-label="Editar nome"
+                        title="Editar nome"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">{c.slug}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center justify-end gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs hover:border-primary">
+                      <Upload className="h-3.5 w-3.5" /> Trocar capa
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) trocarCapa(c.id, c.slug, f); e.currentTarget.value = ""; }} />
+                    </label>
+                    <button onClick={() => excluir(c.id)} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs text-destructive hover:bg-destructive/10">
+                      <Trash2 className="h-3.5 w-3.5" /> Excluir
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/ideias.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Upload, Trash2, Pencil, Check, X } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/ideias")({
+  component: AdminIdeias,
+});
+
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 5;
+
+function AdminIdeias() {
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [titulo, setTitulo] = useState("");
+  const [descricao, setDescricao] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTitulo, setEditTitulo] = useState("");
+  const [editDescricao, setEditDescricao] = useState("");
+
+  const { data: ideias = [] } = useQuery({
+    queryKey: ["admin-ideias"],
+    queryFn: async () =>
+      (await supabase.from("ideias").select("*").order("created_at", { ascending: false })).data ?? [],
+  });
+
+  async function onUpload(files: FileList | null) {
+    if (!files || !files.length) return;
+    if (!titulo.trim()) { toast.error("Digite um título para a ideia"); return; }
+    setEnviando(true);
+    try {
+      const file = files[0];
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `ideias/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await supabase.storage.from("figurinhas").upload(path, file, { contentType: file.type || "image/jpeg" });
+      if (up.error) throw up.error;
+      const signed = await supabase.storage.from("figurinhas").createSignedUrl(path, SIGNED_TTL);
+      if (signed.error) throw signed.error;
+      const ins = await supabase.from("ideias").insert({
+        titulo: titulo.trim(),
+        descricao: descricao.trim() || null,
+        storage_path: path,
+        imagem_url: signed.data.signedUrl,
+      });
+      if (ins.error) throw ins.error;
+      toast.success("Ideia publicada!");
+      setTitulo("");
+      setDescricao("");
+      if (fileRef.current) fileRef.current.value = "";
+      qc.invalidateQueries({ queryKey: ["admin-ideias"] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao enviar");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function excluir(id: string, storagePath?: string | null) {
+    if (!confirm("Excluir esta ideia?")) return;
+    if (storagePath) await supabase.storage.from("figurinhas").remove([storagePath]);
+    await supabase.from("ideias").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-ideias"] });
+  }
+
+  function startEdit(i: any) {
+    setEditId(i.id);
+    setEditTitulo(i.titulo);
+    setEditDescricao(i.descricao ?? "");
+  }
+  async function salvarEdit() {
+    if (!editId) return;
+    await supabase.from("ideias").update({ titulo: editTitulo, descricao: editDescricao || null }).eq("id", editId);
+    setEditId(null);
+    qc.invalidateQueries({ queryKey: ["admin-ideias"] });
+  }
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Ideias de Story</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{ideias.length} inspirações publicadas</p>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-sm font-semibold">Nova inspiração</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Envie uma foto pronta (já com figurinhas/textos aplicados) e dê um título curto.</p>
+        <div className="mt-4 grid gap-3">
+          <input
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            placeholder="Título (ex.: PARA SEU FIM DE SEMANA)"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+          <input
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Descrição curta (opcional)"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background/50 px-5 py-4 text-sm font-medium hover:border-primary hover:bg-card">
+            <Upload className="h-4 w-4" />
+            {enviando ? "Enviando..." : "Selecionar imagem (PNG / JPG)"}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => onUpload(e.target.files)}
+              disabled={enviando}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {ideias.map((i: any) => (
+          <div key={i.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+            <div className="relative aspect-[9/14] bg-background/40">
+              <img src={i.imagem_url} alt={i.titulo} className="h-full w-full object-cover" loading="lazy" />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-3">
+                <div className="text-[10px] uppercase tracking-wider text-white/70">Ideias de stories</div>
+                <div className="font-display text-sm font-bold leading-tight text-white">{i.titulo}</div>
+              </div>
+            </div>
+            <div className="p-3">
+              {editId === i.id ? (
+                <div className="space-y-2">
+                  <input value={editTitulo} onChange={(e) => setEditTitulo(e.target.value)} className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs" />
+                  <input value={editDescricao} onChange={(e) => setEditDescricao(e.target.value)} placeholder="Descrição" className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs" />
+                  <div className="flex gap-1">
+                    <button onClick={salvarEdit} className="flex-1 rounded-md bg-gradient-brand py-1 text-xs text-white"><Check className="mx-auto h-3.5 w-3.5" /></button>
+                    <button onClick={() => setEditId(null)} className="flex-1 rounded-md border border-border py-1 text-xs"><X className="mx-auto h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{i.titulo}</div>
+                    {i.descricao && <div className="truncate text-[11px] text-muted-foreground">{i.descricao}</div>}
+                  </div>
+                  <button onClick={() => startEdit(i)} className="grid h-7 w-7 place-items-center rounded-md border border-border text-muted-foreground hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => excluir(i.id, i.storage_path)} className="grid h-7 w-7 place-items-center rounded-md border border-border text-destructive hover:bg-destructive/10"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/videos.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState } from "react";
+import { Upload, Trash2, Pencil, Check, X } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/videos")({
+  component: AdminVideos,
+});
+
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 5;
+
+function AdminVideos() {
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [titulo, setTitulo] = useState("");
+  const [descricao, setDescricao] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTitulo, setEditTitulo] = useState("");
+  const [editDescricao, setEditDescricao] = useState("");
+
+  const { data: videos = [] } = useQuery({
+    queryKey: ["admin-videos"],
+    queryFn: async () =>
+      (await supabase.from("videos").select("*").order("created_at", { ascending: false })).data ?? [],
+  });
+
+  async function onUpload(files: FileList | null) {
+    if (!files || !files.length) return;
+    if (!titulo.trim()) { toast.error("Digite um título para o vídeo"); return; }
+    setEnviando(true);
+    try {
+      const file = files[0];
+      const ext = file.name.split(".").pop() || "mp4";
+      const path = `videos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const up = await supabase.storage.from("figurinhas").upload(path, file, { contentType: file.type || "video/mp4" });
+      if (up.error) throw up.error;
+      const signed = await supabase.storage.from("figurinhas").createSignedUrl(path, SIGNED_TTL);
+      if (signed.error) throw signed.error;
+      const ins = await supabase.from("videos").insert({
+        titulo: titulo.trim(),
+        descricao: descricao.trim() || null,
+        storage_path: path,
+        video_url: signed.data.signedUrl,
+      });
+      if (ins.error) throw ins.error;
+      toast.success("Vídeo publicado!");
+      setTitulo("");
+      setDescricao("");
+      if (fileRef.current) fileRef.current.value = "";
+      qc.invalidateQueries({ queryKey: ["admin-videos"] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao enviar");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  async function excluir(id: string, storagePath?: string | null) {
+    if (!confirm("Excluir este vídeo?")) return;
+    if (storagePath) await supabase.storage.from("figurinhas").remove([storagePath]);
+    await supabase.from("videos").delete().eq("id", id);
+    qc.invalidateQueries({ queryKey: ["admin-videos"] });
+  }
+
+  function startEdit(v: any) {
+    setEditId(v.id);
+    setEditTitulo(v.titulo);
+    setEditDescricao(v.descricao ?? "");
+  }
+  async function salvarEdit() {
+    if (!editId) return;
+    await supabase.from("videos").update({ titulo: editTitulo, descricao: editDescricao || null }).eq("id", editId);
+    setEditId(null);
+    qc.invalidateQueries({ queryKey: ["admin-videos"] });
+  }
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Vídeos</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{videos.length} vídeos publicados</p>
+
+      <div className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-sm font-semibold">Novo vídeo</h2>
+        <p className="mt-1 text-xs text-muted-foreground">Envie um vídeo curto (MP4 / MOV / WEBM). Recomendado: vertical 9:16 e até 30s.</p>
+        <div className="mt-4 grid gap-3">
+          <input
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+            placeholder="Título do vídeo"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+          <input
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Descrição curta (opcional)"
+            className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm outline-none focus:border-primary"
+          />
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-background/50 px-5 py-4 text-sm font-medium hover:border-primary hover:bg-card">
+            <Upload className="h-4 w-4" />
+            {enviando ? "Enviando..." : "Selecionar vídeo (MP4 / MOV / WEBM)"}
+            <input
+              ref={fileRef}
+              type="file"
+              accept="video/mp4,video/quicktime,video/webm"
+              className="hidden"
+              onChange={(e) => onUpload(e.target.files)}
+              disabled={enviando}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {videos.map((v: any) => (
+          <div key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+            <div className="relative aspect-[9/14] bg-background/40">
+              <video src={v.video_url} className="h-full w-full object-cover" controls preload="metadata" playsInline />
+            </div>
+            <div className="p-3">
+              {editId === v.id ? (
+                <div className="space-y-2">
+                  <input value={editTitulo} onChange={(e) => setEditTitulo(e.target.value)} className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs" />
+                  <input value={editDescricao} onChange={(e) => setEditDescricao(e.target.value)} placeholder="Descrição" className="w-full rounded-md border border-border bg-background px-2 py-1 text-xs" />
+                  <div className="flex gap-1">
+                    <button onClick={salvarEdit} className="flex-1 rounded-md bg-gradient-brand py-1 text-xs text-white"><Check className="mx-auto h-3.5 w-3.5" /></button>
+                    <button onClick={() => setEditId(null)} className="flex-1 rounded-md border border-border py-1 text-xs"><X className="mx-auto h-3.5 w-3.5" /></button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm font-medium">{v.titulo}</div>
+                    {v.descricao && <div className="truncate text-[11px] text-muted-foreground">{v.descricao}</div>}
+                  </div>
+                  <button onClick={() => startEdit(v)} className="grid h-7 w-7 place-items-center rounded-md border border-border text-muted-foreground hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => excluir(v.id, v.storage_path)} className="grid h-7 w-7 place-items-center rounded-md border border-border text-destructive hover:bg-destructive/10"><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/usuarios.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/usuarios")({
+  component: AdminUsuarios,
+});
+
+function AdminUsuarios() {
+  const { data: users = [] } = useQuery({
+    queryKey: ["admin-users"],
+    queryFn: async () => (await supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(500)).data ?? [],
+  });
+  const { data: assinaturas = [] } = useQuery({
+    queryKey: ["admin-assinaturas"],
+    queryFn: async () => (await supabase.from("assinaturas").select("user_id,status,current_period_end").eq("status", "active")).data ?? [],
+  });
+
+  const ativosMap = new Map(assinaturas.map((a: any) => [a.user_id, a]));
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Usuários</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{users.length} usuários cadastrados</p>
+      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-background/40 text-left text-xs uppercase text-muted-foreground">
+            <tr><th className="px-4 py-3">Nome</th><th className="px-4 py-3">Email</th><th className="px-4 py-3">Cadastro</th><th className="px-4 py-3">Plano</th></tr>
+          </thead>
+          <tbody>
+            {users.map((u: any) => {
+              const ativa = ativosMap.get(u.id);
+              return (
+                <tr key={u.id} className="border-t border-border">
+                  <td className="px-4 py-3 font-medium">{u.nome ?? "—"}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">{u.created_at ? new Date(u.created_at).toLocaleDateString("pt-BR") : "—"}</td>
+                  <td className="px-4 py-3">
+                    {ativa ? (
+                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-400">Ativa</span>
+                    ) : (
+                      <span className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground">Inativa</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/downloads.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/admin/downloads")({
+  component: AdminDownloads,
+});
+
+function AdminDownloads() {
+  const { data: rows = [] } = useQuery({
+    queryKey: ["admin-downloads"],
+    queryFn: async () => (await supabase.from("downloads").select("*, figurinha:figurinhas(nome), profile:profiles(nome,email)").order("created_at", { ascending: false }).limit(500)).data ?? [],
+  });
+
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Downloads</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Últimos {rows.length} downloads</p>
+      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-background/40 text-left text-xs uppercase text-muted-foreground">
+            <tr><th className="px-4 py-3">Data</th><th className="px-4 py-3">Usuário</th><th className="px-4 py-3">Figurinha</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r: any) => (
+              <tr key={r.id} className="border-t border-border">
+                <td className="px-4 py-3 text-xs text-muted-foreground">{new Date(r.created_at).toLocaleString("pt-BR")}</td>
+                <td className="px-4 py-3">{r.profile?.nome ?? r.profile?.email ?? "—"}</td>
+                <td className="px-4 py-3">{r.figurinha?.nome ?? "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/admin/configuracoes.tsx
+==========================================================================================
+
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/admin/configuracoes")({
+  component: AdminConfig,
+});
+
+function AdminConfig() {
+  return (
+    <div>
+      <h1 className="font-display text-3xl font-bold">Configurações</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Detalhes da plataforma.</p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-display text-lg font-semibold">Identidade</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Nome</dt><dd>Story Criativo</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Slogan</dt><dd>Sua criatividade organizada em um só lugar</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Valor da assinatura</dt><dd>R$ 19,90 / mês</dd></div>
+          </dl>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="font-display text-lg font-semibold">Integrações</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Pagamentos</dt><dd>Mercado Pago</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Storage</dt><dd>Supabase (bucket: figurinhas)</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Auth</dt><dd>Email + Google</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/components/Logo.tsx
+==========================================================================================
+
+export function Logo({ size = 36 }: { size?: number }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div
+        className="grid place-items-center rounded-2xl bg-gradient-brand shadow-brand"
+        style={{ width: size, height: size }}
+        aria-hidden
+      >
+        <span className="font-display text-white font-bold leading-none" style={{ fontSize: size * 0.55 }}>
+          S
+        </span>
+      </div>
+      <div className="leading-tight">
+        <div className="font-display text-base font-semibold tracking-tight">Story Criativo</div>
+        <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">premium stickers</div>
+      </div>
+    </div>
+  );
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/hooks/use-auth.tsx
+==========================================================================================
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+
+type AuthCtx = {
+  user: User | null;
+  session: Session | null;
+  loading: boolean;
+  isAdmin: boolean;
+  hasActiveSubscription: boolean;
+  subscriptionEnd: Date | null;
+  subscriptionTipo: "recurring" | "one_time" | null;
+  daysUntilExpiry: number | null;
+  freeDownloadsUsed: number;
+  freeDownloadsLimit: number;
+  refreshDownloads: () => Promise<void>;
+  signOut: () => Promise<void>;
+  refresh: () => Promise<void>;
+};
+
+const Ctx = createContext<AuthCtx | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [hasActiveSubscription, setHasActive] = useState(false);
+  const [subscriptionEnd, setSubEnd] = useState<Date | null>(null);
+  const [subscriptionTipo, setSubTipo] = useState<"recurring" | "one_time" | null>(null);
+  const [freeDownloadsUsed, setFreeUsed] = useState(0);
+  const qc = useQueryClient();
+
+  const FREE_LIMIT = 10;
+
+  async function loadDownloads(uid: string | undefined) {
+    if (!uid) { setFreeUsed(0); return; }
+    const { count } = await supabase
+      .from("downloads")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", uid);
+    setFreeUsed(count ?? 0);
+  }
+
+  async function loadFlags(uid: string | undefined) {
+    if (!uid) { setIsAdmin(false); setHasActive(false); setSubEnd(null); setSubTipo(null); return; }
+    const [{ data: roles }, { data: active }, { data: lastSub }] = await Promise.all([
+      supabase.from("user_roles").select("role").eq("user_id", uid),
+      supabase.rpc("tem_assinatura_ativa", { _user_id: uid }),
+      supabase
+        .from("assinaturas")
+        .select("current_period_end, tipo, status")
+        .eq("user_id", uid)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+    setHasActive(!!active);
+    setSubEnd(lastSub?.current_period_end ? new Date(lastSub.current_period_end) : null);
+    setSubTipo((lastSub?.tipo as "recurring" | "one_time" | null) ?? null);
+    await loadDownloads(uid);
+  }
+
+  useEffect(() => {
+    // Set up listener FIRST
+    const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
+      setSession(sess);
+      setUser(sess?.user ?? null);
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        // defer DB calls to avoid deadlocks
+        setTimeout(() => loadFlags(sess?.user?.id), 0);
+        if (event === "SIGNED_OUT") qc.clear();
+      }
+    });
+    // Then hydrate
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setUser(data.session?.user ?? null);
+      loadFlags(data.session?.user?.id).finally(() => setLoading(false));
+    });
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+  }
+
+  async function refresh() {
+    if (user?.id) await loadFlags(user.id);
+  }
+
+  async function refreshDownloads() {
+    if (user?.id) await loadDownloads(user.id);
+  }
+
+  const daysUntilExpiry = subscriptionEnd
+    ? Math.ceil((subscriptionEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+    : null;
+
+  return (
+    <Ctx.Provider value={{ user, session, loading, isAdmin, hasActiveSubscription, subscriptionEnd, subscriptionTipo, daysUntilExpiry, freeDownloadsUsed, freeDownloadsLimit: FREE_LIMIT, refreshDownloads, signOut, refresh }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useAuth() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useAuth must be used inside AuthProvider");
+  return v;
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/integrations/supabase/client.ts
+==========================================================================================
+
+// This file is automatically generated. Do not edit it directly.
+import { createClient } from '@supabase/supabase-js';
+import type { Database } from './types';
+import { brokeredPreviewStorage } from './previewAuthStorage';
+
+function isNewSupabaseApiKey(value: string): boolean {
+  return value.startsWith('sb_publishable_') || value.startsWith('sb_secret_');
+}
+
+function createSupabaseFetch(supabaseKey: string): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(
+      typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
+    );
+
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    }
+
+    // New Supabase API keys are opaque strings, not bearer JWTs.
+    if (isNewSupabaseApiKey(supabaseKey) && headers.get('Authorization') === `Bearer ${supabaseKey}`) {
+      headers.delete('Authorization');
+    }
+
+    headers.set('apikey', supabaseKey);
+    return fetch(input, { ...init, headers });
+  };
+}
+
+
+function createSupabaseClient() {
+  // Use import.meta.env for client-side (Vite build-time replacement)
+  // Fall back to process.env for SSR (server-side rendering)
+  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    const missing = [
+      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
+      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
+    ];
+    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+    console.error(`[Supabase] ${message}`);
+    throw new Error(message);
+  }
+
+  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: {
+      fetch: createSupabaseFetch(SUPABASE_PUBLISHABLE_KEY),
+    },
+    auth: {
+      storage: brokeredPreviewStorage(),
+      persistSession: true,
+      autoRefreshToken: true,
+    }
+  });
+}
+
+let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
+
+// Import the supabase client like this:
+// import { supabase } from "@/integrations/supabase/client";
+export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>, {
+  get(_, prop, receiver) {
+    if (!_supabase) _supabase = createSupabaseClient();
+    return Reflect.get(_supabase, prop, receiver);
+  },
+});
+
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/integrations/supabase/previewAuthStorage.ts
+==========================================================================================
+
+// This file is automatically generated. Do not edit it directly.
+
+/** Storage accepted by Supabase's `auth.storage` option; `localStorage` and the editor broker both satisfy it. */
+export interface PreviewAuthStorage {
+  getItem: (key: string) => string | null | Promise<string | null>;
+  setItem: (key: string, value: string) => void | Promise<void>;
+  removeItem: (key: string) => void | Promise<void>;
+}
+
+type BrokerRequestType = 'lovable-preview-auth:get' | 'lovable-preview-auth:set' | 'lovable-preview-auth:remove';
+
+interface BrokerRequest {
+  type: BrokerRequestType;
+  requestId: string;
+  projectId: string;
+  key: string;
+  value?: string;
+}
+
+interface BrokerReply {
+  ok: boolean;
+  value: string | null;
+}
+
+const RESULT = 'lovable-preview-auth:result';
+
+function readBrokerReply(data: unknown, requestId: string): BrokerReply | null {
+  if (typeof data !== 'object' || data === null) return null;
+  if (!('type' in data) || data.type !== RESULT) return null;
+  if (!('requestId' in data) || data.requestId !== requestId) return null;
+  return {
+    ok: 'ok' in data && Boolean(data.ok),
+    value: 'value' in data && typeof data.value === 'string' ? data.value : null,
+  };
+}
+
+/** Undefined when the browser blocks storage, so Supabase keeps the session in memory. */
+function safeLocalStorage(): Storage | undefined {
+  try {
+    const storage = localStorage;
+    // Storage at quota still holds a session to restore, so probe with a read.
+    storage.getItem('__lovable_storage_probe__');
+    return storage;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * On a Lovable preview surface, broker the auth session to the editor over
+ * postMessage so the project's preview surfaces share one login; else localStorage.
+ */
+export function brokeredPreviewStorage(): PreviewAuthStorage | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const host = location.hostname;
+  const PREVIEW_ZONES = ['lovableproject.com', 'lovableproject-dev.com', 'lovable.app', 'gpt-eng.com', 'gptengineer.run'];
+  const onPreviewZone = PREVIEW_ZONES.some((z) => host === z || host.endsWith('.' + z));
+  // Read the id only from non-user-controlled host positions, so a user-named
+  // preview--<name> host can't smuggle another project's id.
+  const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  const projectId = onPreviewZone
+    ? (new RegExp('^(?:id-preview(?:-[a-z0-9]+)?|project)--(' + UUID + ')(?:-dev)?(?=\\.|$)', 'i').exec(host)?.[1]
+        ?? new RegExp('^live--(' + UUID + ')(?:-thr_[a-z0-9]+)?(?=\\.|$)', 'i').exec(host)?.[1]
+        ?? new RegExp('^(' + UUID + ')(?=[.-])', 'i').exec(host)?.[1])
+    : undefined;
+  // lib.dom types window.parent and location.ancestorOrigins as always set, but a
+  // detached frame has no parent and not every browser implements ancestorOrigins.
+  const parentWindow = window.parent as Window | null;
+  const framed = parentWindow !== null && parentWindow !== window;
+  if (!projectId || !framed) return safeLocalStorage();
+
+  // Post only to the real editor ancestor, validated as a Lovable origin, so the
+  // session token can never reach an untrusted embedder.
+  const dev = host.endsWith('.lovableproject-dev.com') || host.endsWith('.gpt-eng.com');
+  const EDITOR = dev
+    ? /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$|^http:\/\/localhost:3000$/
+    : /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$/;
+  const ancestorOrigins = location.ancestorOrigins as DOMStringList | undefined;
+  const ancestor = ancestorOrigins?.[0] ?? (document.referrer ? new URL(document.referrer).origin : '');
+  const editorOrigins = ancestor && EDITOR.test(ancestor)
+    ? [ancestor]
+    : (dev ? ['https://lovable.dev', 'http://localhost:3000'] : ['https://lovable.dev']);
+  const TIMEOUT = 2000;
+  const newId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+  const request = (type: BrokerRequestType, key: string, value?: string): Promise<BrokerReply | null> =>
+    new Promise((resolve) => {
+      const requestId = newId();
+      let done = false;
+      const finish = (reply: BrokerReply | null) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMessage);
+        resolve(reply);
+      };
+      const onMessage = (e: MessageEvent<unknown>) => {
+        if (!editorOrigins.includes(e.origin)) return;
+        const reply = readBrokerReply(e.data, requestId);
+        if (reply) finish(reply);
+      };
+      window.addEventListener('message', onMessage);
+      const timer = setTimeout(() => { finish(null); }, TIMEOUT);
+      const msg: BrokerRequest = { type, requestId, projectId, key };
+      if (value !== undefined) msg.value = value;
+      // targetOrigin per trusted editor origin, so a session token never reaches an arbitrary embedder.
+      for (const origin of editorOrigins) window.parent.postMessage(msg, origin);
+    });
+
+  // The editor may not be listening yet at the first getItem, so retry once.
+  let firstGet = true;
+  const RETRY_DELAY = 250;
+  // Blocked third-party storage throws here; seeding must not break broker reads.
+  const readLocal = (key: string): string | null | undefined => { try { return localStorage.getItem(key); } catch { return undefined; } };
+
+  return {
+    getItem: async (key) => {
+      // Sent with GET and REMOVE so an editor that never cached this session can check or revoke it.
+      const local = readLocal(key);
+      let res = await request('lovable-preview-auth:get', key, local ?? undefined);
+      if (!res && firstGet) {
+        await new Promise<void>((resolve) => setTimeout(resolve, RETRY_DELAY));
+        res = await request('lovable-preview-auth:get', key, local ?? undefined);
+      }
+      firstGet = false;
+      // '' is the logout tombstone: clear the local copy too so it can't resurrect if
+      // the broker later goes silent. A null value means never-synced -> keep local.
+      if (res?.ok && res.value !== null) {
+        if (res.value === '') {
+          if (local !== undefined && readLocal(key) === local) {
+            try { localStorage.removeItem(key); } catch { /* blocked storage: the editor already revoked the session */ }
+          }
+          return null;
+        }
+        // Seed this origin so a new tab, whose editor holds no session, stays signed in.
+        if (local === null && readLocal(key) === null) {
+          try { localStorage.setItem(key, res.value); } catch { /* storage full: still return the editor's session */ }
+        }
+        return res.value;
+      }
+      return readLocal(key) ?? null;
+    },
+    setItem: (key, value) => {
+      try { localStorage.setItem(key, value); } catch { /* blocked storage: the editor still gets the session */ }
+      return request('lovable-preview-auth:set', key, value).then((res) => {
+        if (res?.ok && res.value !== null && readLocal(key) === value) {
+          try {
+            if (res.value === '') localStorage.removeItem(key);
+            else localStorage.setItem(key, res.value);
+          } catch { /* storage full: the editor still holds the session */ }
+        }
+      });
+    },
+    removeItem: (key) => {
+      const local = readLocal(key);
+      try { localStorage.removeItem(key); } catch { /* blocked storage: the editor still revokes the session */ }
+      return request('lovable-preview-auth:remove', key, local ?? undefined).then(() => {});
+    },
+  };
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/integrations/supabase/types.ts
+==========================================================================================
+
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18"
+  }
+  public: {
+    Tables: {
+      assinaturas: {
+        Row: {
+          created_at: string
+          current_period_end: string | null
+          id: string
+          mp_payment_id: string | null
+          mp_preapproval_id: string | null
+          mp_preference_id: string | null
+          status: Database["public"]["Enums"]["assinatura_status"]
+          tipo: string
+          updated_at: string
+          user_id: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mp_payment_id?: string | null
+          mp_preapproval_id?: string | null
+          mp_preference_id?: string | null
+          status?: Database["public"]["Enums"]["assinatura_status"]
+          tipo?: string
+          updated_at?: string
+          user_id: string
+          valor?: number
+        }
+        Update: {
+          created_at?: string
+          current_period_end?: string | null
+          id?: string
+          mp_payment_id?: string | null
+          mp_preapproval_id?: string | null
+          mp_preference_id?: string | null
+          status?: Database["public"]["Enums"]["assinatura_status"]
+          tipo?: string
+          updated_at?: string
+          user_id?: string
+          valor?: number
+        }
+        Relationships: []
+      }
+      categorias: {
+        Row: {
+          capa_url: string | null
+          created_at: string
+          id: string
+          nome: string
+          ordem: number
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          capa_url?: string | null
+          created_at?: string
+          id?: string
+          nome: string
+          ordem?: number
+          slug: string
+        }
+        Update: {
+          capa_url?: string | null
+          created_at?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          slug?: string
+        }
+        Relationships: []
+      }
+      downloads: {
+        Row: {
+          created_at: string
+          figurinha_id: string | null
+          id: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          figurinha_id?: string | null
+          id?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          figurinha_id?: string | null
+          id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "downloads_figurinha_id_fkey"
+            columns: ["figurinha_id"]
+            isOneToOne: false
+            referencedRelation: "figurinhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      favoritos: {
+        Row: {
+          created_at: string
+          figurinha_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          figurinha_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          figurinha_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favoritos_figurinha_id_fkey"
+            columns: ["figurinha_id"]
+            isOneToOne: false
+            referencedRelation: "figurinhas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      figurinhas: {
+        Row: {
+          categoria_id: string | null
+          created_at: string
+          destaque: boolean
+          em_alta: boolean
+          id: string
+          imagem_url: string
+          nome: string
+          novidade: boolean
+          storage_path: string | null
+          total_downloads: number
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_id?: string | null
+          created_at?: string
+          destaque?: boolean
+          em_alta?: boolean
+          id?: string
+          imagem_url: string
+          nome: string
+          novidade?: boolean
+          storage_path?: string | null
+          total_downloads?: number
+        }
+        Update: {
+          categoria_id?: string | null
+          created_at?: string
+          destaque?: boolean
+          em_alta?: boolean
+          id?: string
+          imagem_url?: string
+          nome?: string
+          novidade?: boolean
+          storage_path?: string | null
+          total_downloads?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "figurinhas_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ideias: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          id: string
+          imagem_url: string
+          ordem: number
+          storage_path: string | null
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          imagem_url: string
+          ordem?: number
+          storage_path?: string | null
+          titulo: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          imagem_url?: string
+          ordem?: number
+          storage_path?: string | null
+          titulo?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          id: string
+          nome: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          id: string
+          nome?: string | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          nome?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      videos: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          id: string
+          storage_path: string
+          thumb_url: string | null
+          titulo: string
+          video_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          storage_path: string
+          thumb_url?: string | null
+          titulo: string
+          video_url: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          storage_path?: string
+          thumb_url?: string | null
+          titulo?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      tem_assinatura_ativa: { Args: { _user_id: string }; Returns: boolean }
+    }
+    Enums: {
+      app_role: "admin" | "user"
+      assinatura_status: "pending" | "active" | "cancelled" | "expired"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["admin", "user"],
+      assinatura_status: ["pending", "active", "cancelled", "expired"],
+    },
+  },
+} as const
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/lib/utils.ts
+==========================================================================================
+
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/styles.css
+==========================================================================================
+
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-magenta: var(--brand-magenta);
+  --color-brand-purple: var(--brand-purple);
+  --font-display: "Playfair Display", "Georgia", serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+:root {
+  /* Story Criativo — dark-only brand */
+  --radius: 1rem;
+  --background: oklch(0.16 0.012 290);              /* #0F0F12 */
+  --foreground: oklch(1 0 0);                       /* #FFFFFF */
+  --card: oklch(0.205 0.014 290);                   /* #1A1A1F */
+  --card-foreground: oklch(1 0 0);
+  --popover: oklch(0.205 0.014 290);
+  --popover-foreground: oklch(1 0 0);
+  --primary: oklch(0.68 0.28 340);                  /* rosa vibrante */
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.25 0.025 290);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.23 0.018 290);
+  --muted-foreground: oklch(0.78 0.01 290);         /* #BDBDBD */
+  --accent: oklch(0.65 0.25 310);                   /* lilás */
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.62 0.25 25);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.28 0.02 290);
+  --input: oklch(0.23 0.018 290);
+  --ring: oklch(0.68 0.28 340);
+  --brand-pink: #ff4fd8;
+  --brand-magenta: #c95cff;
+  --brand-purple: #8b5cf6;
+  --gradient-brand: linear-gradient(135deg, #ff4fd8 0%, #c95cff 50%, #8b5cf6 100%);
+  --gradient-brand-soft: linear-gradient(135deg, rgba(255,79,216,.18) 0%, rgba(139,92,246,.18) 100%);
+  --shadow-brand: 0 20px 60px -20px rgba(201, 92, 255, 0.55);
+  --shadow-card: 0 8px 32px -8px rgba(0, 0, 0, 0.6);
+  --chart-1: oklch(0.68 0.28 340);
+  --chart-2: oklch(0.65 0.25 310);
+  --chart-3: oklch(0.6 0.22 280);
+  --chart-4: oklch(0.75 0.18 360);
+  --chart-5: oklch(0.55 0.2 330);
+  --sidebar: oklch(0.18 0.014 290);
+  --sidebar-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(0.68 0.28 340);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.23 0.018 290);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.28 0.02 290);
+  --sidebar-ring: oklch(0.68 0.28 340);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  html { color-scheme: dark; }
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+}
+
+@layer utilities {
+  .bg-gradient-brand { background: var(--gradient-brand); }
+  .bg-gradient-brand-soft { background: var(--gradient-brand-soft); }
+  .text-gradient-brand {
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .shadow-brand { box-shadow: var(--shadow-brand); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .glass {
+    background: rgba(26,26,31,0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}
+
+/* ============ Custom overrides (Lovable badge hide attempt) ============ */
+/* Nota: o badge oficial do Lovable é injetado em camada separada e este CSS
+   não consegue alcançá-lo. Mantido conforme solicitação da usuária. */
+a[href*="lovable.dev"],
+a[href*="lovable"]:not([href*="//"]),
+iframe[src*="lovable.dev"],
+iframe[src*="lovable"]:not([src*="//"]),
+embed[src*="lovable"],
+object[data*="lovable"],
+.lovable-badge,
+[class*="lovable"],
+[class*="Lovable"],
+[data-lovable],
+[data-testid*="lovable"],
+[aria-label*="lovable"],
+[aria-label*="Lovable"],
+#lovable,
+#lovable-badge,
+#lovable-watermark,
+[id*="lovable"],
+[id*="Lovable"],
+.lovable-tooltip,
+.lovable-popup,
+.lovable-modal,
+.lovable-overlay {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  position: absolute !important;
+  z-index: -99999 !important;
+  pointer-events: none !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(100%) !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+script[src*="lovable"],
+link[href*="lovable"] {
+  display: none !important;
+}
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/.env.example
+==========================================================================================
+
+SUPABASE_URL=<cole a url do seu backend>
+SUPABASE_PUBLISHABLE_KEY=<cole a chave publica do seu backend>
+
+==========================================================================================
+ARQUIVO: admin-story-criativo/LEIA-ME.md
+==========================================================================================
+
+# Story Criativo — Painel Admin (somente os arquivos do admin)
+
+Este pacote contém **apenas** os arquivos do painel administrativo.
+Não tem página de vendas, não tem tela de login e não tem as telas do app
+(Início, Categorias, Favoritas, Ideias, Vídeos, Conta).
+
+## O que tem dentro
+
+| Arquivo | Para que serve |
+|---|---|
+| `admin/route.tsx` | O esqueleto do painel: menu lateral, ícones e a checagem de quem é admin |
+| `admin/index.tsx` | Dashboard — números de usuários, figurinhas, downloads, categorias e assinantes |
+| `admin/figurinhas.tsx` | Upload em lote, busca, destacar/novidade/em alta, mover de categoria, duplicar, excluir |
+| `admin/categorias.tsx` | Criar, renomear (lápis), mudar slug, capa e excluir categorias |
+| `admin/ideias.tsx` | Enviar e gerenciar as inspirações |
+| `admin/videos.tsx` | Enviar e gerenciar os vídeos curtos |
+| `admin/usuarios.tsx` | Lista de usuários e quem tem assinatura ativa |
+| `admin/downloads.tsx` | Histórico dos últimos downloads |
+| `admin/configuracoes.tsx` | Identidade e integrações da plataforma |
+
+## Arquivos de apoio (necessários para o admin funcionar)
+
+- `hooks/use-auth.tsx` — sabe quem está logado, se é admin, se tem assinatura e quantos downloads grátis já usou
+- `components/Logo.tsx` — o logo "Story Criativo" do topo
+- `integrations/supabase/` — conexão com o banco de dados
+- `lib/utils.ts` — helper de classes visuais
+- `styles.css` — as cores, gradientes e fontes do tema escuro
+- `.env.example` — modelo das duas chaves do backend (copie para `.env` e preencha)
+
+## Como usar
+
+Estes arquivos já pertencem ao projeto Story Criativo no Lovable.
+Eles funcionam dentro dele — abrir sozinho no computador exige instalar as
+dependências do projeto (React, TanStack Start, Tailwind) e apontar as chaves
+do backend no `.env`.
+
+Para reabrir o painel no app: acesse `/admin` depois de entrar com a conta
+administradora.
+
+## Atenção
+
+`admin/route.tsx` continua conferindo se quem abriu é administradora.
+Isso é de propósito: sem essa checagem, qualquer pessoa que souber o endereço
+`/admin` conseguiria mexer nas figurinhas e ver os dados das clientes.

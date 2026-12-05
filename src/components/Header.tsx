@@ -34,8 +34,23 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobile }) => {
         {/* Spacer on Desktop */}
         <div className="hidden lg:block" />
 
-        {/* Top-Right "Cliente | Sair" exactly as in reference design */}
-        <div className="flex items-center gap-3 sm:gap-4 text-sm sm:text-lg font-bold tracking-wide ml-auto">
+        {/* Top-Right "Admin | Cliente | Sair" */}
+        <div className="flex items-center gap-2 sm:gap-3 text-sm sm:text-lg font-bold tracking-wide ml-auto">
+          <button
+            onClick={(e) => {
+              triggerMagicSparkles(e);
+              window.dispatchEvent(new Event('wisemagic_open_admin'));
+            }}
+            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-[0_0_15px_rgba(236,72,153,0.6)] hover:scale-105 transition-all cursor-pointer border border-pink-400/50"
+            title="Painel do Administrador (Conteúdos e Arquivos)"
+          >
+            <Crown className="w-4 h-4 text-amber-300 animate-pulse" />
+            <span className="hidden sm:inline">Admin CMS</span>
+            <span className="sm:hidden">Admin</span>
+          </button>
+
+          <span className="text-purple-400/50 font-normal select-none">|</span>
+
           <button
             onClick={(e) => {
               triggerMagicSparkles(e);
