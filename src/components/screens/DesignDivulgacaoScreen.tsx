@@ -99,6 +99,8 @@ export const DesignDivulgacaoScreen: React.FC<DesignDivulgacaoScreenProps> = ({ 
                     />
                   </button>
 
+
+
                   <span className="relative z-10 text-white font-extrabold text-sm sm:text-base md:text-lg drop-shadow-sm px-1 leading-snug">
                     {tool.title}
                   </span>

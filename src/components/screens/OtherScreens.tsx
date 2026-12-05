@@ -235,6 +235,8 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
                         <Heart className="w-6 h-6 fill-white text-white scale-110 drop-shadow-[0_0_12px_rgba(255,255,255,0.95)]" />
                       </button>
 
+
+
                       {/* Category badge */}
                       {tool.category && (
                         <span className="absolute top-4 left-4 text-xs font-bold uppercase tracking-wider text-white/90 bg-black/30 px-3 py-1 rounded-full border border-white/20">

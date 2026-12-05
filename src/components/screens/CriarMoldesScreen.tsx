@@ -133,6 +133,8 @@ export const CriarMoldesScreen: React.FC<CriarMoldesScreenProps> = ({ onClose, o
                     />
                   </button>
 
+
+
                   {/* Button Title - Generously Sized as requested */}
                   <div className="relative z-10 flex flex-col items-center justify-center space-y-1.5 px-2">
                     {tool.lines.map((line, idx) => (

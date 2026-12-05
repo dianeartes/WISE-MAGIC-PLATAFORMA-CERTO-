@@ -85,6 +85,8 @@ export const ToolCard: React.FC<ToolCardProps> = ({
         </motion.div>
       </button>
 
+
+
       {/* Category Tag if small */}
       {category && (
         <span className="absolute top-2 left-3 text-[10px] uppercase font-bold tracking-wider text-white/70">

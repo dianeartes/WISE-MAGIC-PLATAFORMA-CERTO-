@@ -226,6 +226,8 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
                         />
                       </button>
 
+
+
                       {/* Tool Title */}
                       <div className="relative z-10 flex flex-col items-center justify-center leading-snug px-6">
                         {tool.lines ? (

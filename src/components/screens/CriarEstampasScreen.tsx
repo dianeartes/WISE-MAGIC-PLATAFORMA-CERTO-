@@ -128,6 +128,8 @@ export const CriarEstampasScreen: React.FC<CriarEstampasScreenProps> = ({ onClos
                     />
                   </button>
 
+
+
                   {/* Button Title */}
                   <div className="relative z-10 px-2">
                     <span className="text-white font-black text-2xl sm:text-3xl md:text-4xl tracking-wide drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] leading-tight">

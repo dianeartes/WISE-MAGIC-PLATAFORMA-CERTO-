@@ -93,13 +93,6 @@ export function DriveArquivosApp({
               </div>
             </div>
 
-            <button
-              onClick={() => setIsUploadOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs uppercase tracking-wider md:hidden cursor-pointer"
-            >
-              <UploadCloud className="size-4" />
-              <span>Enviar</span>
-            </button>
           </div>
 
           {/* Search bar */}
@@ -116,17 +109,6 @@ export function DriveArquivosApp({
                 />
               </div>
             </div>
-          </div>
-
-          {/* Desktop Action: Enviar Arquivo */}
-          <div className="hidden md:flex items-center gap-3">
-            <button
-              onClick={() => setIsUploadOpen(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-95 active:scale-95 text-white font-bold text-xs uppercase tracking-wider shadow-[0_0_20px_rgba(236,72,153,0.4)] transition-all cursor-pointer"
-            >
-              <UploadCloud className="size-4" />
-              <span>Enviar Novo Arquivo</span>
-            </button>
           </div>
         </div>
       </header>
@@ -164,15 +146,9 @@ export function DriveArquivosApp({
             <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl bg-[#160a2c]/60 border border-purple-500/20 w-full">
               <FolderArchive className="size-14 text-purple-400 mb-3 opacity-60" />
               <h3 className="text-lg font-bold text-white mb-1">Nenhum arquivo nesta categoria</h3>
-              <p className="text-xs text-zinc-400 max-w-sm mb-5">
-                Você pode enviar novos arquivos para esta categoria usando o botão abaixo.
+              <p className="text-xs text-zinc-400 max-w-sm">
+                Novos arquivos estarão disponíveis em breve.
               </p>
-              <button
-                onClick={() => setIsUploadOpen(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold text-xs uppercase tracking-wider"
-              >
-                Enviar Arquivo Agora
-              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-5">
