@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   PlayCircle,
@@ -18,6 +18,72 @@ import { triggerMagicSparkles } from '../../utils/sparkles.ts';
 import { useFavorites } from '../../context/FavoritesContext.tsx';
 import { TutoriaisClientView } from '../apps/tutoriais/TutoriaisClientView.tsx';
 
+
+// Links reais dos canais de atendimento da WiseMagic.
+const WHATSAPP_SUPORTE_URL = 'https://wa.me/5586999550248';
+const WHATSAPP_SUPORTE_NUMERO = '(86) 99955-0248';
+const COMUNIDADE_VIP_URL = 'https://chat.whatsapp.com/E94ulNOsAqkC1fjwQlsiGV';
+
+// Perguntas frequentes da Central de Dúvidas (pt-BR).
+const FAQ_WISEMAGIC: { pergunta: string; resposta: string }[] = [
+  {
+    pergunta: 'Como faço login na WiseMagic?',
+    resposta: 'Na tela de login, digite seu e-mail e sua senha e toque em "Entrar na plataforma". Você também pode entrar com a sua conta do Google, no botão "Continuar com Google".',
+  },
+  {
+    pergunta: 'Esqueci minha senha. E agora?',
+    resposta: 'Na tela de login, toque em "Esqueci minha senha", digite seu e-mail e use o código que chegar no seu e-mail para criar uma senha nova.',
+  },
+  {
+    pergunta: 'Quanto custa a assinatura da WiseMagic?',
+    resposta: 'O plano é Mensal, R$ 49,90 por mês, e libera tudo: moldes, precificação, convites, drive, biblioteca premium, galeria story, magic prompts e tutoriais.',
+  },
+  {
+    pergunta: 'Como pago a assinatura?',
+    resposta: 'O pagamento é feito pelo Mercado Pago, no botão "Assinar". Depois que o pagamento é confirmado, o Premium é liberado automaticamente, sem precisar avisar ninguém.',
+  },
+  {
+    pergunta: 'Paguei e o Premium ainda não liberou. O que faço?',
+    resposta: 'Na sua conta, toque em "Já paguei — verificar agora" para a plataforma conferir o pagamento no Mercado Pago. Se ainda não liberar, fale com o suporte no WhatsApp.',
+  },
+  {
+    pergunta: 'Como uso o Criar Moldes?',
+    resposta: 'Abra "Criar Moldes", escolha o modelo da peça, informe as medidas e gere o molde. Você pode baixar o molde em PDF para imprimir em folha A4 e montar.',
+  },
+  {
+    pergunta: 'Como precifico uma peça?',
+    resposta: 'Abra o Magic Grafts, em Papelaria, cadastre os materiais com os valores, monte a ficha da peça e o aplicativo calcula o preço de venda, com margem e taxas.',
+  },
+  {
+    pergunta: 'Como crio um convite?',
+    resposta: 'Abra o Magic Convite, em Papelaria, escolha um dos 42 modelos, edite os textos, a foto, a data e o local, publique e compartilhe o link ou o PDF clicável com os convidados.',
+  },
+  {
+    pergunta: 'Onde ficam meus arquivos e moldes?',
+    resposta: 'No Drive de Arquivos você envia e baixa papéis, elementos e arquivos em ZIP. Na Biblioteca Premium ficam os projetos e moldes salvos, com os links do Google Drive e o vídeo do YouTube.',
+  },
+  {
+    pergunta: 'O que é a Galeria Story?',
+    resposta: 'É onde ficam as figurinhas para Instagram, organizadas por categoria, como Bom Dia, Costura Criativa e Vendas. Você baixa a figurinha e posta no seu story.',
+  },
+  {
+    pergunta: 'O que são os Magic Prompts?',
+    resposta: 'São textos prontos para criar imagens e conteúdos com inteligência artificial. É só escolher o prompt, ver a foto de exemplo, tocar em "Copiar prompt" e colar no aplicativo de IA que você usa.',
+  },
+  {
+    pergunta: 'Onde vejo os tutoriais de como usar a plataforma?',
+    resposta: 'Na tela Tutoriais ficam os vídeos de passo a passo de como usar cada ferramenta da WiseMagic, organizados por categoria.',
+  },
+  {
+    pergunta: 'Posso cancelar minha assinatura?',
+    resposta: 'Sim. O cancelamento é feito na sua assinatura do Mercado Pago. Você continua usando a plataforma até o fim do período já pago.',
+  },
+  {
+    pergunta: 'Não achei minha resposta. Com quem eu falo?',
+    resposta: 'Fale com o suporte no WhatsApp, no botão "Suporte WhatsApp" desta tela, ou entre na Comunidade VIP para trocar experiências com outras artesãs.',
+  },
+];
+
 interface OtherScreenProps {
   screenId: ScreenId;
   onOpenTool: (toolTitle: string) => void;
@@ -30,6 +96,8 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
   onNavigate,
 }) => {
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
+  const [faqAberta, setFaqAberta] = useState(false);
+  const [perguntaAberta, setPerguntaAberta] = useState<number | null>(null);
 
   // Screen meta configuration
   const screenMeta: Record<
@@ -261,20 +329,71 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
               )}
             </div>
           ) : isSuporteScreen ? (
-            /* AJUDA E SUPORTE SCREEN */
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4.5 sm:gap-6">
+            faqAberta ? (
+              /* CENTRAL DE DÚVIDAS — perguntas frequentes */
+              <div>
+                <button
+                  onClick={(e) => {
+                    triggerMagicSparkles(e);
+                    setFaqAberta(false);
+                    setPerguntaAberta(null);
+                  }}
+                  className="mb-4 px-5 py-2.5 rounded-xl bg-purple-900/60 hover:bg-purple-800/60 border border-purple-500/40 text-white font-black text-base cursor-pointer"
+                >
+                  ← Voltar para Ajuda e Suporte
+                </button>
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                  Central de Dúvidas
+                </h3>
+                <p className="text-base sm:text-lg text-purple-200/90 mb-6 leading-relaxed">
+                  Toque em uma pergunta para ver a resposta.
+                </p>
+                <div className="flex flex-col gap-3">
+                  {FAQ_WISEMAGIC.map((item, index) => (
+                    <div
+                      key={index}
+                      className="rounded-2xl border border-purple-500/40 bg-[#1b0838]/80 overflow-hidden"
+                    >
+                      <button
+                        onClick={() => setPerguntaAberta(perguntaAberta === index ? null : index)}
+                        className="w-full text-left px-5 py-4 text-white font-bold text-base sm:text-lg cursor-pointer"
+                      >
+                        {item.pergunta}
+                      </button>
+                      {perguntaAberta === index && (
+                        <p className="px-5 pb-4 text-base text-purple-200/90 leading-relaxed">
+                          {item.resposta}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  onClick={(e) => {
+                    triggerMagicSparkles(e);
+                    window.open(WHATSAPP_SUPORTE_URL, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="mt-6 px-6 py-3 rounded-xl bg-gradient-to-r from-[#059669] to-[#10b981] text-white font-black text-base shadow-[0_0_15px_rgba(5,150,105,0.4)] cursor-pointer"
+                >
+                  Ainda ficou dúvida? Falar no WhatsApp
+                </button>
+              </div>
+            ) : (
+              /* AJUDA E SUPORTE SCREEN */
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4.5 sm:gap-6">
               <motion.div
                 whileHover={{ scale: 1.03, y: -4 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={(e) => {
                   triggerMagicSparkles(e);
-                  onOpenTool('Suporte VIP WhatsApp');
+                  window.open(WHATSAPP_SUPORTE_URL, '_blank', 'noopener,noreferrer');
                 }}
                 className="relative min-h-[140px] sm:min-h-[160px] bg-gradient-to-r from-[#059669] to-[#10b981] rounded-2xl sm:rounded-[24px] p-6 cursor-pointer border border-white/30 shadow-[0_12px_32px_rgba(5,150,105,0.5)] flex flex-col items-center justify-center text-center"
               >
                 <MessageCircle className="w-8 h-8 text-white mb-2" />
                 <span className="text-white font-black text-xl sm:text-2xl">Suporte WhatsApp</span>
                 <span className="text-sm text-white/90 mt-1 font-medium">Atendimento humanizado</span>
+                <span className="text-sm text-white font-bold mt-1">{WHATSAPP_SUPORTE_NUMERO}</span>
               </motion.div>
 
               <motion.div
@@ -282,7 +401,7 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
                 whileTap={{ scale: 0.97 }}
                 onClick={(e) => {
                   triggerMagicSparkles(e);
-                  onOpenTool('Comunidade das Artesãs');
+                  window.open(COMUNIDADE_VIP_URL, '_blank', 'noopener,noreferrer');
                 }}
                 className="relative min-h-[140px] sm:min-h-[160px] bg-gradient-to-r from-[#ff307b] to-[#ff5c98] rounded-2xl sm:rounded-[24px] p-6 cursor-pointer border border-white/30 shadow-[0_12px_32px_rgba(255,48,123,0.5)] flex flex-col items-center justify-center text-center"
               >
@@ -296,7 +415,8 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
                 whileTap={{ scale: 0.97 }}
                 onClick={(e) => {
                   triggerMagicSparkles(e);
-                  onOpenTool('Central de Dúvidas FAQ');
+                  setPerguntaAberta(null);
+                  setFaqAberta(true);
                 }}
                 className="relative min-h-[140px] sm:min-h-[160px] bg-gradient-to-r from-[#6929df] to-[#914df7] rounded-2xl sm:rounded-[24px] p-6 cursor-pointer border border-white/30 shadow-[0_12px_32px_rgba(105,41,223,0.5)] flex flex-col items-center justify-center text-center"
               >
@@ -304,7 +424,8 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
                 <span className="text-white font-black text-xl sm:text-2xl">Central de Dúvidas</span>
                 <span className="text-sm text-white/90 mt-1 font-medium">Perguntas frequentes</span>
               </motion.div>
-            </div>
+              </div>
+            )
           ) : (
             /* EMPTY SCREENS AS REQUESTED (Meu Ateliê, Drive de Arquivos, Biblioteca Premium) */
             <div className="flex flex-col items-center justify-center py-12 sm:py-16 px-4 text-center">
