@@ -57,6 +57,7 @@ const AccountScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m)
 const MagicGraftsApp = React.lazy(() => import('./components/apps/grafts/App.tsx').then((m) => ({ default: m.App })));
 const MagicConviteApp = React.lazy(() => import('./components/apps/convite/App.tsx').then((m) => ({ default: m.App })));
 const MagicCosturaApp = React.lazy(() => import('./components/apps/costura/App.tsx').then((m) => ({ default: m.App })));
+const EtiquetaMagicaApp = React.lazy(() => import('./components/apps/etiqueta-magica/App.tsx').then((m) => ({ default: m.App })));
 const AdminShell = React.lazy(() => import('./components/admin/AdminShell.tsx'));
 
 function AppShell() {
@@ -104,6 +105,7 @@ function AppShell() {
   const [isMagicGraftsOpen, setIsMagicGraftsOpen] = useState(false);
   const [isMagicConviteOpen, setIsMagicConviteOpen] = useState(false);
   const [isMagicCosturaOpen, setIsMagicCosturaOpen] = useState(false);
+  const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const { token, user, logout } = useAuth();
@@ -321,6 +323,12 @@ function AppShell() {
       tool.toLowerCase().includes('magic costura')
     ) {
       setIsMagicCosturaOpen(true);
+    } else if (
+      tool === 'Criar Etiquetas' ||
+      tool === 'criar-etiquetas' ||
+      tool.toLowerCase().includes('criar etiqueta')
+    ) {
+      setIsEtiquetaMagicaOpen(true);
     } else if (
       tool === 'Tutoriais' ||
       tool === 'tutoriais' ||
@@ -878,6 +886,25 @@ function AppShell() {
           }
         >
           <MagicCosturaApp onClose={() => setIsMagicCosturaOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Etiqueta Mágica is open (Design e Divulgação > Criar Etiquetas),
+  // render the full application
+  if (isEtiquetaMagicaOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Etiqueta Mágica...</p>
+            </div>
+          }
+        >
+          <EtiquetaMagicaApp onClose={() => setIsEtiquetaMagicaOpen(false)} />
         </React.Suspense>
       </FavoritesProvider>
     );
