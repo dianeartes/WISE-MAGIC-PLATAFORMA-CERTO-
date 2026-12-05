@@ -16,7 +16,6 @@ export const DesignDivulgacaoScreen: React.FC<DesignDivulgacaoScreenProps> = ({ 
     { id: 'figurinhas', title: 'Separador de Figurinhas', gradient: 'bg-gradient-to-r from-[#059669] to-[#10b981]' },
     { id: 'gerador-thumbnail', title: 'Gerador Thumbnail', gradient: 'bg-gradient-to-r from-[#0284c7] to-[#38bdf8]' },
     { id: 'ads-studio-pro', title: 'ADS Studio Pro', gradient: 'bg-gradient-to-r from-[#ea580c] to-[#f97316]' },
-    { id: 'ads-campanha', title: 'ADS Campanha Studio', gradient: 'bg-gradient-to-r from-[#059669] to-[#10b981]' },
     { id: 'impulso-criativo', title: 'Impulso Criativo', gradient: 'bg-gradient-to-r from-[#ec4899] to-[#f43f5e]' },
     { id: 'fabrica-criativo', title: 'Fábrica de Criativo', gradient: 'bg-gradient-to-r from-[#2563eb] to-[#38bdf8]' },
     { id: 'viral-motion', title: 'Viral Motion IA', gradient: 'bg-gradient-to-r from-[#8b3df5] to-[#a855f7]' },
