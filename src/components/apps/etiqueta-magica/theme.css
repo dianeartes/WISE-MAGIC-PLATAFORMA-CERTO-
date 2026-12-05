@@ -1,0 +1,85 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Sora", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b10;
+  --surface: #17171f;
+  --surface-alt: #1f1f2a;
+  --text: #f4f1fa;
+  --dim: #a79fb8;
+  --border: #2c2c3a;
+  --accent: #c084fc;
+  --accent-2: #f2609e;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+  body {
+    font-family: system-ui, sans-serif;
+  }
+  /* Campos numéricos sem as setinhas de aumentar/diminuir: só o número, digitável. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+.font-display {
+  font-family: "Sora", system-ui, sans-serif;
+}
+
+.grad-text {
+  background: linear-gradient(92deg, #c084fc 0%, #f2609e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grad-bg {
+  background: linear-gradient(92deg, #a855f7 0%, #ec4899 100%);
+}
+
+.label-checker {
+  background-image:
+    linear-gradient(45deg, #26262f 25%, transparent 25%),
+    linear-gradient(-45deg, #26262f 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #26262f 75%),
+    linear-gradient(-45deg, transparent 75%, #26262f 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-color: #1b1b23;
+}
