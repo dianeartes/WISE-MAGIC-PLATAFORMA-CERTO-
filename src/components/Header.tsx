@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Menu, User, LogOut, X, Sparkles, ShieldCheck, Heart, Crown } from 'lucide-react';
 import { triggerMagicSparkles } from '../utils/sparkles.ts';
+import { statusLabel, useAuth } from '../auth/AuthContext.tsx';
 
 interface HeaderProps {
   onToggleMobile: () => void;
@@ -10,6 +11,21 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onToggleMobile }) => {
   const [showClientModal, setShowClientModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  // Conta de verdade (login): nada aqui é fixo. Sem sessão (vitrine pública),
+  // o modal convida a entrar na plataforma.
+  const { user, logout } = useAuth();
+  const firstName = user?.name?.split(' ')[0] ?? '';
+  const initials = user
+    ? user.name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p[0]!.toUpperCase())
+        .join('')
+    : 'WM';
+  const periodEnd = user?.subscription.currentPeriodEnd
+    ? new Date(user.subscription.currentPeriodEnd).toLocaleDateString('pt-BR')
+    : null;
 
   return (
     <>
@@ -59,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobile }) => {
             className="text-gray-200 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5 hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.7)]"
             title="Conta do Cliente"
           >
-            <span>Cliente</span>
+            <span>{firstName || 'Cliente'}</span>
           </button>
 
           <span className="text-purple-400/50 font-normal select-none">|</span>
@@ -96,42 +112,60 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobile }) => {
 
               <div className="flex items-center gap-3.5 mb-5">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-white text-xl font-black shadow-lg">
-                  DA
+                  {initials}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-white">Diane Arts</h3>
-                    <Crown className="w-4 h-4 text-amber-400" />
+                    <h3 className="text-lg font-bold text-white">{user?.name ?? 'Visitante'}</h3>
+                    {user?.role === 'owner' && <Crown className="w-4 h-4 text-amber-400" />}
                   </div>
-                  <p className="text-xs text-purple-300">dianearts58@gmail.com</p>
+                  <p className="text-xs text-purple-300">{user?.email ?? 'Sem sessão — vitrine pública'}</p>
                   <span className="inline-block mt-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30">
-                    Artesã VIP • Acesso Vitalício
+                    {user
+                      ? user.role === 'owner'
+                        ? 'Dono da plataforma'
+                        : 'Assinante'
+                      : 'Visitante'}
                   </span>
                 </div>
               </div>
 
-              <div className="space-y-2.5 my-4">
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-purple-950/50 border border-purple-800/40 text-xs">
-                  <span className="text-purple-200">Moldes e Projetos Salvos</span>
-                  <span className="font-bold text-pink-400">48 projetos</span>
+              {user ? (
+                <div className="space-y-2.5 my-4">
+                  <div className="flex items-center justify-between p-3 rounded-2xl bg-purple-950/50 border border-purple-800/40 text-xs">
+                    <span className="text-purple-200">Plano</span>
+                    <span className="font-bold text-pink-400">
+                      {user.subscription.plan} • R$ {user.subscription.priceBRL.toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between p-3 rounded-2xl bg-purple-950/50 border border-purple-800/40 text-xs">
+                    <span className="text-purple-200">Status da Conta</span>
+                    <span className="font-bold text-emerald-400 flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      {statusLabel(user.subscription.status)}
+                      {periodEnd ? ` até ${periodEnd}` : ''}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-purple-950/50 border border-purple-800/40 text-xs">
-                  <span className="text-purple-200">Estampas Criadas</span>
-                  <span className="font-bold text-cyan-400">112 arquivos</span>
-                </div>
-                <div className="flex items-center justify-between p-3 rounded-2xl bg-purple-950/50 border border-purple-800/40 text-xs">
-                  <span className="text-purple-200">Status da Conta</span>
-                  <span className="font-bold text-emerald-400 flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Ativa & Sincronizada
-                  </span>
-                </div>
-              </div>
+              ) : (
+                <p className="my-4 text-sm text-purple-200 leading-relaxed">
+                  Você está vendo a vitrine pública da loja. Entre com sua
+                  conta para usar todas as ferramentas da plataforma.
+                </p>
+              )}
 
               <button
-                onClick={() => setShowClientModal(false)}
+                onClick={() => {
+                  setShowClientModal(false);
+                  if (user) {
+                    window.dispatchEvent(new Event('wisemagic_open_account'));
+                  } else {
+                    window.location.href = '/';
+                  }
+                }}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-bold text-xs uppercase tracking-wider hover:opacity-95 shadow-md cursor-pointer mt-2"
               >
-                Fechar
+                {user ? 'Minha conta' : 'Entrar / Criar conta'}
               </button>
             </motion.div>
           </div>
@@ -167,6 +201,9 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMobile }) => {
                   onClick={() => {
                     setShowLogoutModal(false);
                     triggerMagicSparkles();
+                    // Encerra a sessão de verdade no servidor e volta para a
+                    // tela de login (o portão do App mostra o LoginScreen).
+                    logout();
                   }}
                   className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-red-500 text-white text-xs font-bold shadow cursor-pointer"
                 >

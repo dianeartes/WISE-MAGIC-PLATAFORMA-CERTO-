@@ -18,6 +18,9 @@ import { OtherScreens } from './components/screens/OtherScreens.tsx';
 import { ToolModal } from './components/ToolModal.tsx';
 import { ScreenId } from './types.ts';
 import { FavoritesProvider } from './context/FavoritesContext.tsx';
+import { AuthProvider, useAuth } from './auth/AuthContext.tsx';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/space-client.ts';
 import MeuAtelieApp from './meu-atelie/App.tsx';
 import { RapportMagicProApp } from './components/rapport/RapportMagicProApp.tsx';
 import { StudioMoldesApp } from './components/studio/StudioMoldesApp.tsx';
@@ -48,8 +51,15 @@ const ViralMotionApp = React.lazy(() => import('./components/viral-motion/ViralM
 const AdsStudioProApp = React.lazy(() => import('./components/ads-studio-pro/AdsStudioProApp.tsx').then((m) => ({ default: m.AdsStudioProApp })));
 const MagicSplitApp = React.lazy(() => import('./components/magic-split/MagicSplitApp.tsx').then((m) => ({ default: m.MagicSplitApp })));
 const QrMagicStudioApp = React.lazy(() => import('./components/qr-magic-studio/QrMagicStudioApp.tsx').then((m) => ({ default: m.QrMagicStudioApp })));
+// Aplicativos portados do Muse (um por vez, começando pelo login).
+const LoginScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.LoginScreen })));
+const AccountScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.AccountScreen })));
+const MagicGraftsApp = React.lazy(() => import('./components/apps/grafts/App.tsx').then((m) => ({ default: m.App })));
+const MagicConviteApp = React.lazy(() => import('./components/apps/convite/App.tsx').then((m) => ({ default: m.App })));
+const MagicCosturaApp = React.lazy(() => import('./components/apps/costura/App.tsx').then((m) => ({ default: m.App })));
+const AdminShell = React.lazy(() => import('./components/admin/AdminShell.tsx'));
 
-export default function App() {
+function AppShell() {
   // Check if URL directly targets client storefront
   const isDirectStore = typeof window !== 'undefined' && (
     window.location.search.includes('loja') ||
@@ -91,6 +101,12 @@ export default function App() {
   const [isAdsStudioProOpen, setIsAdsStudioProOpen] = useState(false);
   const [isMagicSplitOpen, setIsMagicSplitOpen] = useState(false);
   const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(false);
+  const [isMagicGraftsOpen, setIsMagicGraftsOpen] = useState(false);
+  const [isMagicConviteOpen, setIsMagicConviteOpen] = useState(false);
+  const [isMagicCosturaOpen, setIsMagicCosturaOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const { token, user, logout } = useAuth();
 
   const handleOpenTool = (tool: string) => {
     if (
@@ -287,6 +303,30 @@ export default function App() {
       tool.toLowerCase().includes('drive')
     ) {
       setActiveScreen('drive-arquivos');
+    } else if (
+      tool === 'Magic Grafts' ||
+      tool === 'magic-grafts' ||
+      tool.toLowerCase().includes('magic grafts')
+    ) {
+      setIsMagicGraftsOpen(true);
+    } else if (
+      tool === 'Magic Convite' ||
+      tool === 'magic-convite' ||
+      tool.toLowerCase().includes('magic convite')
+    ) {
+      setIsMagicConviteOpen(true);
+    } else if (
+      tool === 'Magic Costura' ||
+      tool === 'magic-costura' ||
+      tool.toLowerCase().includes('magic costura')
+    ) {
+      setIsMagicCosturaOpen(true);
+    } else if (
+      tool === 'Tutoriais' ||
+      tool === 'tutoriais' ||
+      tool.toLowerCase().includes('tutorial')
+    ) {
+      setActiveScreen('tutoriais');
     } else {
       setActiveToolPreview(tool);
     }
@@ -300,10 +340,35 @@ export default function App() {
       }
     };
     window.addEventListener('wisemagic_open_tool', handleOpenToolEvent);
+    // O botão Admin CMS do Header dispara este evento; a tela Minha Conta
+    // (Header > Cliente) dispara 'wisemagic_open_account'.
+    const handleOpenAdmin = () => setIsAdminOpen(true);
+    const handleOpenAccount = () => setIsAccountOpen(true);
+    window.addEventListener('wisemagic_open_admin', handleOpenAdmin);
+    window.addEventListener('wisemagic_open_account', handleOpenAccount);
     return () => {
       window.removeEventListener('wisemagic_open_tool', handleOpenToolEvent);
+      window.removeEventListener('wisemagic_open_admin', handleOpenAdmin);
+      window.removeEventListener('wisemagic_open_account', handleOpenAccount);
     };
   }, []);
+
+  // Portão de login: sem sessão, só a tela de entrar/criar conta (ou a
+  // vitrine pública da loja, que continua aberta sem login).
+  if (!isDirectStore && !token) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+            <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+            <p className="text-sm font-bold text-purple-300">Abrindo a WiseMagic...</p>
+          </div>
+        }
+      >
+        <LoginScreen />
+      </React.Suspense>
+    );
+  }
 
   // When 'meu-atelie' is active, render full-featured store & atelier management workspace
   if (activeScreen === 'meu-atelie') {
@@ -764,6 +829,114 @@ export default function App() {
     );
   }
 
+  // When Magic Grafts is open (Papelaria), render the full application
+  if (isMagicGraftsOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Magic Grafts...</p>
+            </div>
+          }
+        >
+          <MagicGraftsApp onClose={() => setIsMagicGraftsOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Convite is open (Papelaria), render the full application
+  if (isMagicConviteOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-purple-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Magic Convite...</p>
+            </div>
+          }
+        >
+          <MagicConviteApp onClose={() => setIsMagicConviteOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Magic Costura is open (Criar Moldes), render the full application
+  if (isMagicCosturaOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Magic Costura...</p>
+            </div>
+          }
+        >
+          <MagicCosturaApp onClose={() => setIsMagicCosturaOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When the owner admin is open (Header > Admin CMS), render the admin shell
+  if (isAdminOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Abrindo o painel do dono...</p>
+            </div>
+          }
+        >
+          <AdminShell onClose={() => setIsAdminOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Minha Conta is open (Header > Cliente > Minha conta)
+  if (isAccountOpen && token && user) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Abrindo sua conta...</p>
+            </div>
+          }
+        >
+          <div className="min-h-screen bg-[var(--bg,#100420)] text-white">
+            <div className="mx-auto w-full max-w-xl px-4 pb-10 pt-6">
+              <button
+                type="button"
+                onClick={() => setIsAccountOpen(false)}
+                className="mb-4 rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white/90 hover:bg-white/10"
+              >
+                ← Voltar para a WiseMagic
+              </button>
+              <AccountScreen
+                token={token}
+                user={user}
+                onLogout={() => {
+                  setIsAccountOpen(false);
+                  logout();
+                }}
+              />
+            </div>
+          </div>
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
   const renderActiveScreen = () => {
     switch (activeScreen) {
       case 'inicio':
@@ -863,5 +1036,18 @@ export default function App() {
         />
       </div>
     </FavoritesProvider>
+  );
+}
+
+// Portão de login no topo: todo o App (telas e ferramentas) vive dentro do
+// AuthProvider, para o Header e as telas saberem quem está logado. A vitrine
+// pública da loja (?loja / /loja) não passa pelo portão (veja AppShell).
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

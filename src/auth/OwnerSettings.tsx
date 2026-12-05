@@ -1,0 +1,237 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { api } from "./api";
+import {
+  FIELDS,
+  PasswordField,
+  errMsg,
+  fmtDate,
+  statusLabel,
+  type Account,
+} from "./AuthContext";
+
+export function OwnerPanel({ token }: { token: string }) {
+  const queryClient = useQueryClient();
+  const settings = useQuery({
+    queryKey: ["settings", token],
+    queryFn: () => api.getSettings({ token }),
+  });
+  const accounts = useQuery({
+    queryKey: ["accounts", token],
+    queryFn: () => api.listAccounts({ token }),
+  });
+  const [googleClientId, setGoogleClientId] = useState("");
+  const [mpLink, setMpLink] = useState("");
+  const [mpToken, setMpToken] = useState("");
+  const [emailApiKey, setEmailApiKey] = useState("");
+  const [emailFrom, setEmailFrom] = useState("");
+  const [settingsMsg, setSettingsMsg] = useState("");
+  const [settingsErr, setSettingsErr] = useState("");
+
+  useEffect(() => {
+    if (settings.data) {
+      setGoogleClientId(settings.data.googleClientId);
+      setMpLink(settings.data.mercadoPagoLink);
+      setEmailFrom(settings.data.emailFrom);
+    }
+  }, [settings.data]);
+
+  const saveSettings = useMutation({
+    mutationFn: async () =>
+      await api.updateSettings({
+        token,
+        googleClientId: googleClientId.trim(),
+        mercadoPagoLink: mpLink.trim(),
+        mercadoPagoAccessToken: mpToken.trim(),
+        emailApiKey: emailApiKey.trim(),
+        emailFrom: emailFrom.trim(),
+      }),
+    onSuccess: () => {
+      setSettingsErr("");
+      setSettingsMsg("Configurações salvas.");
+      setMpToken("");
+      setEmailApiKey("");
+      queryClient.invalidateQueries({ queryKey: ["settings"] });
+      queryClient.invalidateQueries({ queryKey: ["public-config"] });
+    },
+    onError: (e) => setSettingsErr(errMsg(e)),
+  });
+
+  return (
+    <section aria-label="Área do dono" className="mt-8 space-y-6">
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <h2 className="font-display text-lg font-bold">Contas e assinaturas</h2>
+        <p className="mt-1 text-sm text-[var(--dim)]">
+          A liberação do Premium é automática: quando o pagamento da assinante
+          cai no Mercado Pago, a conta dela confere sozinha e ativa — você não
+          precisa confirmar nada aqui.
+        </p>
+        <div className="mt-4 space-y-3">
+          {accounts.isPending && <p className="text-sm text-[var(--dim)]">Carregando contas…</p>}
+          {accounts.data?.accounts.map((a: Account) => (
+            <div
+              key={a.id}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4"
+            >
+              <p className="font-semibold">
+                {a.name}
+                {a.role === "owner" && (
+                  <span className="ml-2 rounded-full bg-[var(--accent)]/20 px-2 py-0.5 text-xs font-bold text-[var(--accent)]">
+                    DONO
+                  </span>
+                )}
+              </p>
+              <p className="text-sm text-[var(--dim)]">
+                {a.email}
+                {a.hasGoogle ? " · Google ligado" : ""}
+              </p>
+              <p className="mt-1 text-sm">
+                Assinatura: <strong>{statusLabel(a.subscriptionStatus)}</strong>
+                {a.subscriptionStatus === "active" && a.currentPeriodEnd
+                  ? ` até ${fmtDate(a.currentPeriodEnd)}`
+                  : ""}
+              </p>
+            </div>
+          ))}
+          {accounts.data && accounts.data.accounts.length === 0 && (
+            <p className="text-sm text-[var(--dim)]">Nenhuma conta ainda.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <h2 className="font-display text-lg font-bold">Configurações de entrada</h2>
+        <form
+          className="mt-4 space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setSettingsMsg("");
+            setSettingsErr("");
+            saveSettings.mutate();
+          }}
+        >
+          <div>
+            <label htmlFor="cfg-google" className="mb-1 block text-sm font-semibold">
+              Google — Client ID
+            </label>
+            <input
+              id="cfg-google"
+              className="field"
+              placeholder="Cole o Client ID do Google Cloud"
+              autoComplete="off"
+              {...FIELDS.updateSettings.googleClientId}
+              value={googleClientId}
+              onChange={(e) => setGoogleClientId(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-[var(--dim)]">
+              Criado no Google Cloud para o domínio www.wisemagic.com.br. Com
+              ele salvo, o botão “Continuar com Google” passa a entrar e
+              cadastrar de verdade.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="cfg-mp" className="mb-1 block text-sm font-semibold">
+              Mercado Pago — link da assinatura mensal
+            </label>
+            <input
+              id="cfg-mp"
+              className="field"
+              placeholder="https://www.mercadopago.com.br/…"
+              autoComplete="off"
+              inputMode="url"
+              {...FIELDS.updateSettings.mercadoPagoLink}
+              value={mpLink}
+              onChange={(e) => setMpLink(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-[var(--dim)]">
+              O link da assinatura mensal que você já registrou no Mercado
+              Pago. O botão Assinar da assinante abre esse link.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="cfg-mp-token" className="mb-1 block text-sm font-semibold">
+              Mercado Pago — Access Token (liberação automática do Premium)
+            </label>
+            <PasswordField
+              id="cfg-mp-token"
+              placeholder={
+                settings.data?.mercadoPagoConnected
+                  ? "Conectado ✓ — deixe em branco para manter"
+                  : "Cole o Access Token do Mercado Pago"
+              }
+              autoComplete="off"
+              {...FIELDS.updateSettings.mercadoPagoAccessToken}
+              value={mpToken}
+              onChange={(e) => setMpToken(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-[var(--dim)]">
+              Fica guardado só no servidor, nunca aparece na tela. Com ele, a
+              plataforma confere o pagamento direto no Mercado Pago e libera o
+              Premium da assinante sozinha, sem confirmação manual. Você pega
+              o token no painel do Mercado Pago, em Suas integrações →
+              Credenciais.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="cfg-email-key" className="mb-1 block text-sm font-semibold">
+              E-mail automático — chave do Resend (recuperação de senha)
+            </label>
+            <PasswordField
+              id="cfg-email-key"
+              placeholder={
+                settings.data?.emailConnected
+                  ? "Conectado ✓ — deixe em branco para manter"
+                  : "Cole a chave de API do Resend"
+              }
+              autoComplete="off"
+              {...FIELDS.updateSettings.emailApiKey}
+              value={emailApiKey}
+              onChange={(e) => setEmailApiKey(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-[var(--dim)]">
+              Com a chave salva, o código de recuperação de senha vai
+              automaticamente para o e-mail da assinante quando ela pede. A
+              chave fica só no servidor. Crie em resend.com, em API Keys.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="cfg-email-from" className="mb-1 block text-sm font-semibold">
+              E-mail automático — remetente
+            </label>
+            <input
+              id="cfg-email-from"
+              className="field"
+              placeholder="naoresponda@wisemagic.com.br"
+              autoComplete="off"
+              inputMode="email"
+              {...FIELDS.updateSettings.emailFrom}
+              value={emailFrom}
+              onChange={(e) => setEmailFrom(e.target.value)}
+            />
+            <p className="mt-1 text-xs text-[var(--dim)]">
+              O e-mail que assina o envio do código. Precisa ser de um domínio
+              verificado na sua conta do Resend.
+            </p>
+          </div>
+          {settingsErr && (
+            <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm text-[var(--bad)]">
+              {settingsErr}
+            </p>
+          )}
+          {settingsMsg && (
+            <p className="rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm text-[var(--good)]">
+              {settingsMsg}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={saveSettings.isPending}
+            className="magic-gradient w-full rounded-xl py-3 font-bold text-white disabled:opacity-60"
+          >
+            {saveSettings.isPending ? "Salvando…" : "Salvar configurações"}
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}

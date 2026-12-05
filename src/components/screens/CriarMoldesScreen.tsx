@@ -91,8 +91,7 @@ export const CriarMoldesScreen: React.FC<CriarMoldesScreenProps> = ({ onClose, o
 
           {/* Exactly 2 Buttons - Preserved at the exact same size and layout */}
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-6 lg:gap-7">
-            {moldesTools.map((tool) => {
-              const isFav = isFavorite(tool.id);
+            {moldesTools.map((tool) => {              const isFav = isFavorite(tool.id);
               return (
                 <motion.div
                   key={tool.id}
@@ -149,6 +148,55 @@ export const CriarMoldesScreen: React.FC<CriarMoldesScreenProps> = ({ onClose, o
                 </motion.div>
               );
             })}
+          </div>
+
+          {/* Magic Costura — abaixo dos dois botões, dentro da tela Criar Moldes.
+              Calcula o material da peça (quantidade, não preço) a partir da
+              foto enviada pela artesã. */}
+          <div className="mt-4 sm:mt-6 flex justify-center">
+            <motion.div
+              whileHover={{ scale: 1.035, y: -4 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={(e) => {
+                triggerMagicSparkles(e);
+                onOpenTool('Magic Costura');
+              }}
+              className="relative w-full sm:w-[250px] md:w-[270px] lg:w-[280px] min-h-[64px] sm:min-h-[72px] bg-gradient-to-r from-[#0ea5e9] via-[#06b6d4] to-[#22d3ee] shadow-[0_12px_32px_rgba(6,182,212,0.55)] hover:shadow-[0_16px_44px_rgba(6,182,212,0.8)] rounded-2xl sm:rounded-[24px] p-4 cursor-pointer select-none overflow-hidden transition-all duration-200 border border-white/30 flex flex-col justify-center items-center text-center group"
+            >
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/25 pointer-events-none rounded-2xl sm:rounded-[24px]" />
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  triggerMagicSparkles(e);
+                  toggleFavorite({
+                    id: 'magic-costura',
+                    title: 'Magic Costura',
+                    lines: ['Magic Costura'],
+                    gradient: 'bg-gradient-to-r from-[#0ea5e9] via-[#06b6d4] to-[#22d3ee]',
+                    shadow: 'shadow-[0_12px_32px_rgba(6,182,212,0.55)] hover:shadow-[0_16px_44px_rgba(6,182,212,0.8)]',
+                    category: 'Criar Moldes',
+                  });
+                }}
+                className="absolute top-3 right-3 p-1.5 rounded-full text-white/90 hover:text-white hover:bg-black/20 transition-all z-20 cursor-pointer"
+                title={isFavorite('magic-costura') ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+              >
+                <Heart
+                  className={`w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-200 ${
+                    isFavorite('magic-costura')
+                      ? 'fill-white text-white scale-110 drop-shadow-[0_0_12px_rgba(255,255,255,0.95)]'
+                      : 'stroke-[2.3] stroke-white hover:scale-110'
+                  }`}
+                />
+              </button>
+              <div className="relative z-10 flex flex-col items-center justify-center px-2">
+                <span className="text-white font-black text-xl sm:text-2xl tracking-wide drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] leading-tight">
+                  Magic Costura
+                </span>
+                <span className="text-white/90 font-medium text-xs sm:text-sm mt-0.5">
+                  Quanto de material cada peça gasta
+                </span>
+              </div>
+            </motion.div>
           </div>
         </motion.div>
       </div>

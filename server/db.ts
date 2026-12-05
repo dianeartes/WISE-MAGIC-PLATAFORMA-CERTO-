@@ -1001,3 +1001,125 @@ export function saveArtisanData(artisanId: string, data: ArtisanData): void {
   fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf-8');
   fs.renameSync(tempPath, filePath);
 }
+
+// ---------------------------------------------------------------------------
+// Autenticação e assinaturas (portagem do Login WiseMesk).
+//
+// Os dados de contas vivem em data/auth.json — o mesmo arquivo que o módulo
+// de login (server/apps/login) lê e escreve pela camada de compatibilidade
+// (server/space-compat.ts). As chaves do objeto são os nomes das tabelas do
+// esquema de login, para os dois lados lerem o mesmo arquivo sem conversão.
+// Nada aqui toca nos arquivos data/artisan_*.json nem nas funções acima.
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  passwordHash: string | null;
+  passwordSalt: string | null;
+  googleSub: string | null;
+  role: "owner" | "member";
+  createdAt: number;
+}
+
+export interface AuthSession {
+  id: number;
+  tokenHash: string;
+  userId: number;
+  expiresAt: number;
+  createdAt: number;
+}
+
+export interface AuthRecoveryCode {
+  id: number;
+  userId: number;
+  codeHash: string;
+  purpose: "password_reset" | "backup";
+  expiresAt: number | null;
+  usedAt: number | null;
+  createdAt: number;
+}
+
+export interface AuthSubscription {
+  id: number;
+  userId: number;
+  plan: string;
+  priceCents: number;
+  status: "none" | "pending" | "active" | "expired";
+  currentPeriodEnd: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Configurações do dono (Mercado Pago, Resend, Google) — só o dono vê. */
+export interface AdminSettings {
+  id: number;
+  googleClientId: string;
+  mercadoPagoLink: string;
+  mercadoPagoAccessToken: string;
+  emailApiKey: string;
+  emailFrom: string;
+}
+
+export interface AuthStore {
+  users: AuthUser[];
+  sessions: AuthSession[];
+  recovery_codes: AuthRecoveryCode[];
+  subscriptions: AuthSubscription[];
+  settings: AdminSettings[];
+}
+
+const AUTH_FILE = path.join(DATA_DIR, "auth.json");
+
+function emptyAuthStore(): AuthStore {
+  return {
+    users: [],
+    sessions: [],
+    recovery_codes: [],
+    subscriptions: [],
+    settings: [],
+  };
+}
+
+export function readAuthStore(): AuthStore {
+  try {
+    if (!fs.existsSync(AUTH_FILE)) return emptyAuthStore();
+    const parsed = JSON.parse(fs.readFileSync(AUTH_FILE, "utf-8")) as Partial<AuthStore>;
+    return { ...emptyAuthStore(), ...parsed };
+  } catch {
+    return emptyAuthStore();
+  }
+}
+
+export function saveAuthStore(store: AuthStore): void {
+  const tempPath = `${AUTH_FILE}.tmp`;
+  fs.writeFileSync(tempPath, JSON.stringify(store, null, 2), "utf-8");
+  fs.renameSync(tempPath, AUTH_FILE);
+}
+
+/**
+ * Configurações efetivas do dono: o que foi salvo na tela de Configurações
+ * do login, com as variáveis de ambiente por cima (o .env da VPS manda
+ * quando existir). Valores vazios significam "não configurado".
+ */
+export function getEffectiveSettings(): AdminSettings {
+  const store = readAuthStore();
+  const row = store.settings[0] ?? {
+    id: 1,
+    googleClientId: "",
+    mercadoPagoLink: "",
+    mercadoPagoAccessToken: "",
+    emailApiKey: "",
+    emailFrom: "",
+  };
+  return {
+    id: row.id,
+    googleClientId: process.env.GOOGLE_CLIENT_ID || row.googleClientId,
+    mercadoPagoLink: process.env.MERCADO_PAGO_PLAN_LINK || row.mercadoPagoLink,
+    mercadoPagoAccessToken:
+      process.env.MERCADO_PAGO_ACCESS_TOKEN || row.mercadoPagoAccessToken,
+    emailApiKey: process.env.RESEND_API_KEY || row.emailApiKey,
+    emailFrom: process.env.RESEND_FROM || row.emailFrom,
+  };
+}

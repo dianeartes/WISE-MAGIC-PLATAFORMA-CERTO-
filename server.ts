@@ -7,6 +7,18 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { apiRouter } from './server/routes';
 import { setupLiveApiWebSocket } from './server/gemini';
+import { authRouter } from './server/auth';
+import { mercadopagoRouter } from './server/mercadopago';
+import { filesRouter } from './server/space-compat';
+import { grafts_router } from './server/apps/grafts/routes';
+import { convite_router } from './server/apps/convite/routes';
+import { costura_router } from './server/apps/costura/routes';
+import { galeria_story_router } from './server/apps/galeria-story/routes';
+import { biblioteca_premium_router } from './server/apps/biblioteca-premium/routes';
+import { magic_prompts_router } from './server/apps/magic-prompts/routes';
+import { drive_arquivos_router } from './server/apps/drive-arquivos/routes';
+import { financeiro_router } from './server/apps/financeiro/routes';
+import { tutoriais_router } from './server/apps/tutoriais/routes';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,11 +27,31 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  // Webhook do Mercado Pago ANTES do express.json: a assinatura do webhook
+  // é calculada sobre o corpo cru, e o roteador usa express.raw.
+  app.use('/api/mercadopago', mercadopagoRouter());
+
   app.use(express.json({ limit: '100mb' }));
   app.use(express.urlencoded({ extended: true, limit: '100mb' }));
 
   // API Routes
   app.use('/api', apiRouter);
+
+  // Login e aplicativos portados do Muse (cada um com seu próprio
+  // armazenamento em data/apps/<modulo>.json; o login usa data/auth.json).
+  // Nenhuma rota existente acima foi alterada.
+  app.use('/api/auth', authRouter);
+  app.use('/api/grafts', grafts_router);
+  app.use('/api/convite', convite_router);
+  app.use('/api/costura', costura_router);
+  app.use('/api/galeria-story', galeria_story_router);
+  app.use('/api/biblioteca-premium', biblioteca_premium_router);
+  app.use('/api/magic-prompts', magic_prompts_router);
+  app.use('/api/drive-arquivos', drive_arquivos_router);
+  app.use('/api/financeiro', financeiro_router);
+  app.use('/api/tutoriais', tutoriais_router);
+  // Arquivos enviados pelos aplicativos (fotos, ZIPs) em data/uploads/.
+  app.use('/api/files', filesRouter());
 
   // Serve static assets from public folder
   app.use(express.static(path.resolve(__dirname, 'public')));
