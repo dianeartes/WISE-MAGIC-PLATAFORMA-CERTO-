@@ -1,0 +1,69 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0c0c11;
+  --surface: #15151e;
+  --surface-2: #1b1b26;
+  --text: #f4f2f7;
+  --dim: #9a97a8;
+  --border: #23232f;
+  --accent: #c084fc;
+  --accent-pink: #ec4899;
+  --accent-violet: #8b5cf6;
+  --amber: #f59e0b;
+  --danger: #f87171;
+  --success: #34d399;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.accent-gradient {
+  background-image: linear-gradient(100deg, var(--accent-pink), var(--accent-violet));
+}
+
+.text-gradient {
+  background-image: linear-gradient(100deg, var(--accent-pink), var(--accent-violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}

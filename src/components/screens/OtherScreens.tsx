@@ -16,6 +16,7 @@ import { ValueBadges } from '../ValueBadges.tsx';
 import { ScreenId } from '../../types.ts';
 import { triggerMagicSparkles } from '../../utils/sparkles.ts';
 import { useFavorites } from '../../context/FavoritesContext.tsx';
+import { TutoriaisClientView } from '../apps/tutoriais/TutoriaisClientView.tsx';
 
 interface OtherScreenProps {
   screenId: ScreenId;
@@ -118,6 +119,7 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
 
   const isFavoritosScreen = screenId === 'meus-favoritos';
   const isSuporteScreen = screenId === 'ajuda-suporte';
+  const isTutoriaisScreen = screenId === 'tutoriais';
 
   return (
     <div className="w-full flex-1 flex flex-col justify-between select-none py-1 min-h-[calc(100vh-110px)]">
@@ -165,7 +167,10 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
           </div>
 
           {/* Screen-Specific Content */}
-          {isFavoritosScreen ? (
+          {isTutoriaisScreen ? (
+            /* TUTORIAIS — vídeos publicados pelo dono, por categoria */
+            <TutoriaisClientView />
+          ) : isFavoritosScreen ? (
             /* MEUS FAVORITOS SCREEN */
             <div>
               {favorites.length === 0 ? (
@@ -301,7 +306,7 @@ export const OtherScreens: React.FC<OtherScreenProps> = ({
               </motion.div>
             </div>
           ) : (
-            /* EMPTY SCREENS AS REQUESTED (Tutoriais, Meu Ateliê, Drive de Arquivos, Biblioteca Premium) */
+            /* EMPTY SCREENS AS REQUESTED (Meu Ateliê, Drive de Arquivos, Biblioteca Premium) */
             <div className="flex flex-col items-center justify-center py-12 sm:py-16 px-4 text-center">
               <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-purple-950/70 border-2 border-purple-500/40 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(168,85,247,0.3)]">
                 <Sparkles className="w-9 h-9 sm:w-10 sm:h-10 text-purple-300" />

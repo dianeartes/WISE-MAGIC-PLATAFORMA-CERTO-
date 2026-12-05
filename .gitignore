@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+# Dados da plataforma (contas, assinaturas e arquivos dos aplicativos).
+# data/artisan_*.json (~9,4 MB) já estava rastreado no repo antes desta
+# portagem e continua versionado — o gitignore só impede que arquivos novos
+# de dados entrem no git. Na VPS os dados vivem no disco, com backup.
+data/

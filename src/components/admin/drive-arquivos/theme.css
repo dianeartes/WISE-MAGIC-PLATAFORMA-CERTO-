@@ -1,0 +1,75 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-display: "Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #160a2e;
+  --bg-deep: #10061f;
+  --surface: #241145;
+  --surface-2: #2e1854;
+  --surface-3: #3a2066;
+  --text: #ede9fe;
+  --dim: #a78bca;
+  --border: #3d2568;
+  --accent: #c084fc;
+  --accent-pink: #ec4899;
+  --accent-violet: #8b5cf6;
+  --orange: #f97316;
+  --orange-dark: #ea580c;
+  --danger: #f87171;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+    radial-gradient(900px 420px at -10% 0%, rgba(236, 72, 153, 0.14), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.accent-gradient {
+  background-image: linear-gradient(100deg, var(--accent-pink), var(--accent-violet));
+}
+
+.text-gradient {
+  background-image: linear-gradient(100deg, #f472b6, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}

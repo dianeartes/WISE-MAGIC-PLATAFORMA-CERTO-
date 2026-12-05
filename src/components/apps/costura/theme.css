@@ -1,0 +1,65 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #12101a;
+  --surface: #1c1929;
+  --surface2: #262138;
+  --text: #f4f0fa;
+  --dim: #9a93ad;
+  --border: #35304d;
+  --accent: #b79cff;
+  --accent2: #ff7ac3;
+  --ok: #7be0a3;
+  --warn: #ffd479;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.grad-text {
+  background: linear-gradient(92deg, #b79cff 10%, #ff7ac3 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.grad-bg {
+  background: linear-gradient(120deg, #7c5cd6, #c65b9e);
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}

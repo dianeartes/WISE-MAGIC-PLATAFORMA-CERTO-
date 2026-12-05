@@ -1,0 +1,104 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f4fb;
+  --surface: #ffffff;
+  --surface-alt: #efeafd;
+  --text: #2a2140;
+  --dim: #7a6f96;
+  --border: #e3dcf5;
+  --accent: #7c3aed;
+  --accent-strong: #5b21b6;
+  --accent-soft: #ede9fe;
+  --pink: #db2777;
+  --pink-soft: #fce7f3;
+  --green: #15803d;
+  --green-soft: #dcfce7;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171126;
+    --surface: #221838;
+    --surface-alt: #2c2049;
+    --text: #f1ecfd;
+    --dim: #b3a6d4;
+    --border: #3d2f63;
+    --accent: #a78bfa;
+    --accent-strong: #c4b5fd;
+    --accent-soft: #34235e;
+    --pink: #f472b6;
+    --pink-soft: #4a1f38;
+    --green: #4ade80;
+    --green-soft: #173d28;
+    --amber: #fbbf24;
+    --amber-soft: #453310;
+    --red: #f87171;
+    --red-soft: #471d1d;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Gradiente suave lilás → rosa do cabeçalho e dos destaques */
+.hero-grad {
+  background: linear-gradient(120deg, #7c3aed 0%, #a855f7 45%, #ec4899 100%);
+}
+
+.card-grad {
+  background: linear-gradient(135deg, var(--accent-soft), var(--pink-soft));
+}
+
+/* Phone tap targets: at least 44px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+
+/* Linha única de módulos no celular: rola na horizontal sem mostrar a
+   barra de rolagem, mantendo o toque suave. */
+.nav-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
