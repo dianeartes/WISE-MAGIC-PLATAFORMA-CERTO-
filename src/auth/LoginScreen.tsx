@@ -20,7 +20,7 @@ import { OwnerPanel } from "./OwnerSettings";
 // original do espaço (PNG, ~1 MB) não pode ir pelo push de arquivos do
 // conector GitHub; subir public/images/mascote-wisemagic.png depois e
 // trocar este caminho.
-const mascoteWiseMagic = "/images/banner_1.png";
+const mascoteWiseMagic = "/images/mascote-wisemagic.png";
 
 function AuthScreen({
   onSignedIn,
