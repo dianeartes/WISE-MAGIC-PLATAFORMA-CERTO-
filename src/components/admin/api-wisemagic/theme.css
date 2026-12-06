@@ -1,0 +1,75 @@
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Baloo 2", system-ui, sans-serif;
+}
+
+/* Padrão WiseMagic: tema escuro fixo (preto com gradiente lilás e rosa),
+   independente do modo do aparelho. */
+:root {
+  color-scheme: dark;
+  --bg: #07030d;
+  --surface: #17101f;
+  --surface-2: #1f1529;
+  --text: #f5f0fa;
+  --dim: #b8a8cc;
+  --border: #33234a;
+  --accent: #c084fc;
+  --lilac: #a855f7;
+  --pink: #ec4899;
+  --ok: #34d399;
+  --bad: #fb7185;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+body {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(168, 85, 247, 0.22), transparent 60%),
+    radial-gradient(50rem 26rem at -10% 30%, rgba(236, 72, 153, 0.12), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.wm-gradient {
+  background-image: linear-gradient(120deg, var(--lilac), var(--pink));
+}
+
+.wm-gradient-text {
+  background-image: linear-gradient(120deg, #d8b4fe, #f9a8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
