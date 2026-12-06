@@ -12,6 +12,7 @@ import {
   Crown,
   FileArchive,
   Images,
+  KeyRound,
   LayoutGrid,
   Settings,
   Sparkles,
@@ -38,11 +39,15 @@ const FinanceiroAdmin = React.lazy(() =>
 const TutoriaisAdmin = React.lazy(() =>
   import("./tutoriais/App.tsx").then((m) => ({ default: m.App })),
 );
+const ApiWisemagicAdmin = React.lazy(() =>
+  import("./api-wisemagic/App.tsx").then((m) => ({ default: m.App })),
+);
 
 type AdminId =
   | "galeria-story"
   | "biblioteca-premium"
   | "magic-prompts"
+  | "api-wisemagic"
   | "drive-arquivos"
   | "financeiro"
   | "tutoriais"
@@ -75,6 +80,13 @@ const ADMINS: Array<{
     subtitle: "Prompts com foto, para copiar e colar",
     icon: Sparkles,
     gradient: "from-[#ec4899] to-[#f43f5e]",
+  },
+  {
+    id: "api-wisemagic",
+    title: "API WiseMagic",
+    subtitle: "Chave do Gemini para os apps de IA",
+    icon: KeyRound,
+    gradient: "from-[#a855f7] to-[#ec4899]",
   },
   {
     id: "drive-arquivos",
@@ -165,6 +177,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
           <BibliotecaPremiumAdmin onClose={onBack} />
         )}
         {active === "magic-prompts" && <MagicPromptsAdmin onClose={onBack} />}
+        {active === "api-wisemagic" && <ApiWisemagicAdmin onClose={onBack} />}
         {active === "drive-arquivos" && <DriveArquivosAdmin onClose={onBack} />}
         {active === "financeiro" && <FinanceiroAdmin onClose={onBack} />}
         {active === "tutoriais" && <TutoriaisAdmin onClose={onBack} />}
@@ -226,9 +239,9 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
 
         <p className="mt-6 flex items-center gap-2 text-sm text-purple-200/80">
           <LayoutGrid className="h-4 w-4" />
-          Cada admin guarda seus próprios dados. As chaves do Mercado Pago, do
-          Google e do e-mail ficam em Configurações — nunca aparecem para o
-          cliente.
+          Cada admin guarda seus próprios dados. A chave do Gemini fica em
+          API WiseMagic; as chaves do Mercado Pago, do Google e do e-mail
+          ficam em Configurações — nunca aparecem para o cliente.
         </p>
       </div>
     </div>

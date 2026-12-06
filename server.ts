@@ -19,6 +19,7 @@ import { magic_prompts_router } from './server/apps/magic-prompts/routes';
 import { drive_arquivos_router } from './server/apps/drive-arquivos/routes';
 import { financeiro_router } from './server/apps/financeiro/routes';
 import { tutoriais_router } from './server/apps/tutoriais/routes';
+import { api_wisemagic_router } from './server/apps/api-wisemagic/routes';
 import { etiqueta_magica_router } from './server/apps/etiqueta-magica/routes';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -51,6 +52,7 @@ async function startServer() {
   app.use('/api/drive-arquivos', drive_arquivos_router);
   app.use('/api/financeiro', financeiro_router);
   app.use('/api/tutoriais', tutoriais_router);
+  app.use('/api/api-wisemagic', api_wisemagic_router);
   app.use('/api/etiqueta-magica', etiqueta_magica_router);
   // Arquivos enviados pelos aplicativos (fotos, ZIPs) em data/uploads/.
   app.use('/api/files', filesRouter());
