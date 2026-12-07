@@ -159,7 +159,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
         HERO CONTAINER - FULL VIEWPORT WIDTH WITH MASCOT BANNER BACKGROUND
         Matches reference image image_2d15d0fa.png
       */}
-      <div className="relative w-full flex-1 min-h-[560px] sm:min-h-[620px] lg:min-h-[700px] rounded-[26px] sm:rounded-[32px] overflow-hidden border-2 border-purple-500/40 shadow-[0_12px_50px_rgba(168,85,247,0.35)] bg-[#0d021a] flex flex-col p-3 sm:p-5 lg:p-6">
+      <div className="relative w-full flex-1 min-h-[560px] sm:min-h-[620px] lg:min-h-[700px] rounded-[26px] sm:rounded-[32px] overflow-hidden border-2 border-purple-500/40 shadow-[0_12px_50px_rgba(168,85,247,0.35)] bg-[#0d021a] flex flex-col items-center p-3 sm:p-5 lg:p-6">
         {/* Background Banner with Mascot and WiseMagic title */}
         <img
           src="/images/banner_1.png"
@@ -177,7 +177,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative z-10 w-full flex-1 flex flex-col space-y-3 sm:space-y-4 pt-4 sm:pt-6 pb-2 overflow-y-auto max-h-[82vh] pr-1 scrollbar-thin scrollbar-thumb-purple-600/50 scrollbar-track-transparent"
+          className="relative z-10 w-full max-w-[960px] mx-auto flex-1 flex flex-col space-y-3 sm:space-y-4 pt-4 sm:pt-6 pb-2 overflow-y-auto max-h-[82vh] pr-1 scrollbar-thin scrollbar-thumb-purple-600/50 scrollbar-track-transparent"
         >
           {categories.map((cat) => (
             <div
