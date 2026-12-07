@@ -39,6 +39,7 @@ function makeFieldsProxy(path: string[]): unknown {
     {
       get(_target, prop) {
         if (typeof prop !== "string") return undefined;
+        if (prop === "name") return path[path.length - 1] ?? "";
         return makeFieldsProxy([...path, prop]);
       },
       ownKeys() {
