@@ -17,7 +17,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
   const [logoImage, setLogoImage] = useState<string | null>(null);
   
   const [paletteColors, setPaletteColors] = useState<string[]>([
-    '#ff2a85', '#8338ec', '#ffb703', '#3a86ff', '#06d6a0'
+    '#ff2a85', '#ff7a00', '#ffb703', '#3a86ff', '#06d6a0'
   ]);
   
   const [niche, setNiche] = useState('Artesanato');
@@ -131,7 +131,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
       title: 'Banner / YouTube (16:9)',
       ratio: '16:9',
       image: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80',
-      caption: 'VERSATILIDADE QUE LIBERTA CRIATIVIDADE\n\nO fim da monotonia criativa no seu ateliê. ✨\n\nEleve o padrão do seu portfólio com uma curadoria superior. Unimos as modelagens Simples, Box e Slim a mais de 45 estampas exclusivas, entregando a versatilidade que o mercado de luxo exige e a agilidade que sua produção precisa.\n\nTransforme variedade em faturamento com peças que comunicam autoridade e sofisticação em cada detalhe.\n\nComenta ++QUERO++ e receba o acesso imediato.'
+      caption: 'VERSATILIDADE QUE LIBERTA CRIATIVIDADE\n\nO fim da monotonia criativa no seu ateliê. ✨\n\nEleve o padrão do seu portfólio com uma curadoria superior. Unimos as modelagens Simples, Box e Slim a mais de 45 estampas exclusivas, entregando a versatilidade que o mercado de luxo exige e a agilidade que sua produção precisa.\n\nTransforme variedade em faturamento com peças que comunicam autoridade e sofisticação em cada detalhe.\n\nComenta ++QUERO++ e receba os detalhes agora.'
     },
     {
       id: 4,
@@ -152,21 +152,21 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
       title: 'Story Criativo (9:16)',
       ratio: '9:16',
       image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
-      caption: 'Design de elite para quem não aceita o básico. 📍\n\nEleve o padrão da sua marca com a tríade estratégica: moldes Simples, Box e Slim. São mais de 45 artes exclusivas para você diversificar sua coleção e vender todos os dias com peças de alto valor percebido.\n\nComenta ++QUERO++ para garantir o seu pack agora.'
+      caption: 'Design de elite para quem não aceita o básico. 📍\n\nEleve o padrão do seu portfólio com uma curadoria superior. Unimos as modelagens Simples, Box e Slim a mais de 45 estampas exclusivas, entregando a versatilidade que o mercado de luxo exige e a agilidade que sua produção precisa.\n\nTransforme variedade em faturamento com peças que comunicam autoridade e sofisticação em cada detalhe.\n\nComenta ++QUERO++ e receba os detalhes agora.'
     }
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#120320] text-white flex flex-col font-sans overflow-y-auto selection:bg-pink-500 selection:text-white relative">
+    <div className="fixed inset-0 z-50 bg-[#1c0a0a] text-white flex flex-col font-sans overflow-y-auto selection:bg-pink-500 selection:text-white relative">
       {/* Background Gradient */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-purple-900/30 rounded-full blur-[160px]" />
+        <div className="absolute -top-40 -left-40 w-[600px] h-[600px] bg-red-900/30 rounded-full blur-[160px]" />
         <div className="absolute top-1/3 -right-40 w-[600px] h-[600px] bg-pink-900/25 rounded-full blur-[160px]" />
         <div className="absolute bottom-[-10%] left-1/4 w-[700px] h-[700px] bg-orange-900/20 rounded-full blur-[180px]" />
       </div>
 
       {/* Top Header */}
-      <div className="px-6 py-4 bg-[#18052c]/95 backdrop-blur-md border-b border-purple-500/20 flex items-center justify-between sticky top-0 z-40 shadow-xl">
+      <div className="px-6 py-4 bg-[#2a0e0e]/95 backdrop-blur-md border-b border-white/10 flex items-center justify-between sticky top-0 z-40 shadow-xl">
         <div className="flex items-center gap-3">
           {onClose && (
             <button
@@ -201,9 +201,9 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
         <div className="text-center space-y-2.5 py-4">
           <p className="text-xs sm:text-sm tracking-[0.22em] text-stone-300 font-bold uppercase">DIRETOR DE ARTE AUTOMÁTICO</p>
           <h2 className="text-3xl sm:text-6xl font-black uppercase tracking-tight flex items-center justify-center flex-wrap gap-2">
-            <span className="bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-400 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]">IMPULSO</span>
-            <span className="text-white">CRIATIVO AI</span>
-            <span className="text-xs sm:text-base px-3 py-1 rounded-lg bg-gradient-to-r from-pink-600 via-fuchsia-600 to-purple-600 text-white font-black tracking-widest shadow-md shadow-pink-500/40">PRO</span>
+            <span className="bg-gradient-to-r from-[#ff7a00] via-[#ff2d92] to-[#ff007f] bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(249,115,22,0.4)]">IMPULSO</span>
+            <span className="bg-gradient-to-r from-[#ff7a00] via-[#ff2d92] to-[#ff007f] bg-clip-text text-transparent">CRIATIVO AI</span>
+            <span className="text-xs sm:text-base px-3 py-1 rounded-lg bg-gradient-to-r from-[#ff7a00] to-[#ff007f] text-white font-black tracking-widest shadow-md shadow-pink-500/40">PRO</span>
           </h2>
           <p className="text-sm sm:text-base text-stone-300 font-medium">Ambiente de Produção Profissional</p>
         </div>
@@ -211,8 +211,8 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
         {!hasGenerated ? (
           <>
             {/* 1. ATIVOS VISUAIS */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider">1. ATIVOS VISUAIS</h3>
                 
                 {/* Toggle Mascot */}
@@ -236,7 +236,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                     className={`px-6 py-2.5 rounded-full font-extrabold text-xs sm:text-sm uppercase tracking-wider transition cursor-pointer border ${
                       modelType === m
                         ? 'bg-orange-500/20 border-orange-500 text-orange-400 shadow-sm shadow-orange-500/30'
-                        : 'bg-black/40 border-purple-500/30 text-stone-300 hover:text-white'
+                        : 'bg-black/40 border-stone-600 text-stone-300 hover:text-white'
                     }`}
                   >
                     {m}
@@ -248,7 +248,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Person photo */}
-                  <label className="border border-dashed border-purple-500/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-orange-500 transition bg-black/30 min-h-[160px] relative overflow-hidden group">
+                  <label className="border border-dashed border-stone-600 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-orange-500 transition bg-black/30 min-h-[160px] relative overflow-hidden group">
                     {personImage ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-black">
                         <img src={personImage} alt="Pessoa" className="w-full h-full object-cover" />
@@ -270,7 +270,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   </label>
 
                   {/* Product photo */}
-                  <label className="border border-dashed border-purple-500/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-500 transition bg-black/30 min-h-[160px] relative overflow-hidden group">
+                  <label className="border border-dashed border-stone-600 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-emerald-500 transition bg-black/30 min-h-[160px] relative overflow-hidden group">
                     {productImage ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-black">
                         <img src={productImage} alt="Produto" className="w-full h-full object-cover" />
@@ -293,7 +293,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                 </div>
 
                 {/* Style reference */}
-                <label className="border border-dashed border-purple-500/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-pink-500 transition bg-black/30 min-h-[140px] relative overflow-hidden group">
+                <label className="border border-dashed border-stone-600 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-orange-500 transition bg-black/30 min-h-[140px] relative overflow-hidden group">
                   {styleImage ? (
                     <div className="absolute inset-0 flex items-center justify-center bg-black">
                       <img src={styleImage} alt="Estilo" className="w-full h-full object-cover" />
@@ -317,12 +317,12 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             </div>
 
             {/* 2. PALETA DE CORES (BOLINHAS) */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-6">
-              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-white/10 pb-4">
                 2. PALETA DE CORES (BOLINHAS)
               </h3>
 
-              <label className="border border-dashed border-purple-500/40 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-orange-500 transition bg-black/30 relative overflow-hidden">
+              <label className="border border-dashed border-stone-600 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:border-orange-500 transition bg-black/30 relative overflow-hidden">
                 {paletteImage ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-black">
                     <img src={paletteImage} alt="Paleta" className="w-full h-full object-cover" />
@@ -330,7 +330,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                       onClick={(e) => {
                         e.preventDefault();
                         setPaletteImage(null);
-                        setPaletteColors(['#ff2a85', '#8338ec', '#ffb703', '#3a86ff', '#06d6a0']);
+                        setPaletteColors(['#ff2a85', '#ff7a00', '#ffb703', '#3a86ff', '#06d6a0']);
                       }}
                       className="absolute top-2 right-2 p-1.5 rounded-full bg-black/70 text-white hover:bg-rose-600 transition"
                     >
@@ -354,8 +354,8 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             </div>
 
             {/* QUAL SEU NICHO? */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-4">
-              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-4">
+              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-white/10 pb-4">
                 QUAL SEU NICHO?
               </h3>
 
@@ -367,7 +367,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                     className={`px-4 py-2.5 rounded-full font-bold text-xs sm:text-sm tracking-wide transition cursor-pointer border ${
                       niche === n
                         ? 'bg-gradient-to-r from-[#ff7a00] via-[#ff2d92] to-[#ff007f] border-transparent text-white shadow-md shadow-pink-500/30'
-                        : 'bg-black/50 border-purple-500/30 text-stone-300 hover:border-orange-400'
+                        : 'bg-black/50 border-stone-600 text-stone-300 hover:border-orange-400'
                     }`}
                   >
                     {n}
@@ -377,12 +377,12 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             </div>
 
             {/* LOGO DA MARCA */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-4">
-              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-4">
+              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-white/10 pb-4">
                 LOGO DA MARCA
               </h3>
 
-              <label className="border border-dashed border-purple-500/40 rounded-2xl p-5 flex items-center gap-3.5 cursor-pointer hover:border-orange-500 transition bg-black/30 max-w-[260px] relative overflow-hidden">
+              <label className="border border-dashed border-stone-600 rounded-2xl p-5 flex items-center gap-3.5 cursor-pointer hover:border-orange-500 transition bg-black/30 max-w-[260px] relative overflow-hidden">
                 {logoImage ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-black">
                     <img src={logoImage} alt="Logo" className="w-full h-full object-contain p-1" />
@@ -395,7 +395,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   </div>
                 ) : (
                   <>
-                    <div className="w-10 h-10 rounded-xl bg-purple-900/50 flex items-center justify-center font-bold text-orange-400 text-sm">©</div>
+                    <div className="w-10 h-10 rounded-xl bg-orange-900/50 flex items-center justify-center font-bold text-orange-400 text-sm">©</div>
                     <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wide">Upload do Logo</span>
                   </>
                 )}
@@ -404,8 +404,8 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             </div>
 
             {/* 3. COPY DO ANÚNCIO */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-6">
-              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-6">
+              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-white/10 pb-4">
                 3. COPY DO ANÚNCIO
               </h3>
 
@@ -413,7 +413,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                 rows={4}
                 value={copyText}
                 onChange={(e) => setCopyText(e.target.value)}
-                className="w-full bg-black/60 border border-purple-500/40 rounded-2xl p-4 text-white text-sm sm:text-base outline-none focus:border-emerald-500 resize-none font-medium leading-relaxed"
+                className="w-full bg-black/60 border border-stone-600 rounded-2xl p-4 text-white text-sm sm:text-base outline-none focus:border-orange-500 resize-none font-medium leading-relaxed"
               />
 
               <div className="space-y-3">
@@ -428,7 +428,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                       className={`px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer border flex items-center gap-2 ${
                         voice === v
                           ? 'bg-gradient-to-r from-[#ff7a00] to-[#ff007f] border-transparent text-white shadow-sm shadow-orange-500/30'
-                          : 'bg-black/40 border-purple-500/30 text-stone-300 hover:text-white'
+                          : 'bg-black/40 border-stone-600 text-stone-300 hover:text-white'
                       }`}
                     >
                       <Volume2 className="w-4 h-4 text-orange-300" />
@@ -440,8 +440,8 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             </div>
 
             {/* 4. DETALHES DA CENA (PROMPT VISUAL) */}
-            <div className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 p-6 sm:p-8 shadow-2xl space-y-4">
-              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-purple-500/20 pb-4">
+            <div className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-4">
+              <h3 className="text-[#FF7F00] font-black text-sm sm:text-base uppercase tracking-wider border-b border-white/10 pb-4">
                 4. DETALHES DA CENA (PROMPT VISUAL)
               </h3>
 
@@ -450,7 +450,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                 value={sceneDetails}
                 onChange={(e) => setSceneDetails(e.target.value)}
                 placeholder="Opcional: Descreva o cenário. Ex: 'Fundo minimalista com sombras', 'Escritório moderno'..."
-                className="w-full bg-black/60 border border-purple-500/40 rounded-2xl p-4 text-white text-sm sm:text-base outline-none focus:border-emerald-500 resize-none leading-relaxed"
+                className="w-full bg-black/60 border border-stone-600 rounded-2xl p-4 text-white text-sm sm:text-base outline-none focus:border-orange-500 resize-none leading-relaxed"
               />
             </div>
 
@@ -478,7 +478,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
         ) : (
           /* Results View */
           <div className="space-y-8">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#18052c]/90 backdrop-blur-md p-6 rounded-2xl border border-purple-500/30 shadow-xl">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#2a0e0e]/90 backdrop-blur-md p-6 rounded-2xl border border-white/10 shadow-xl">
               <h2 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-[#FF7F00]">CAMPANHA GERADA</h2>
               <button
                 onClick={() => alert('Baixando campanha completa em ZIP...')}
@@ -497,10 +497,10 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
             {/* Campaign Cards Grid */}
             <div className="space-y-8">
               {campaignCards.map((card) => (
-                <div key={card.id} className="bg-[#18052c]/90 backdrop-blur-md rounded-[28px] border border-purple-500/30 overflow-hidden shadow-2xl flex flex-col p-6 space-y-4">
+                <div key={card.id} className="bg-[#2a0e0e]/90 backdrop-blur-md rounded-[28px] border border-white/10 overflow-hidden shadow-2xl flex flex-col p-6 space-y-4">
                   
                   {/* Image Preview Box */}
-                  <div className="aspect-square bg-black rounded-2xl relative flex items-center justify-center overflow-hidden border border-purple-500/25">
+                  <div className="aspect-square bg-black rounded-2xl relative flex items-center justify-center overflow-hidden border border-white/10">
                     <img src={card.image} alt={card.title} className="w-full h-full object-cover" />
                     <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-bold text-orange-300 border border-orange-500/30">
                       {card.title}
@@ -508,7 +508,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   </div>
 
                   {/* Suggestion of Caption Box */}
-                  <div className="bg-[#120320] rounded-2xl p-5 border border-purple-500/30 space-y-3 flex-1 flex flex-col justify-between">
+                  <div className="bg-[#1c0a0a] rounded-2xl p-5 border border-white/10 space-y-3 flex-1 flex flex-col justify-between">
                     <div>
                       <span className="text-xs font-black uppercase text-[#FF7F00] tracking-wider block mb-2">SUGESTÃO DE LEGENDA:</span>
                       <p className="text-sm sm:text-base text-stone-200 leading-relaxed whitespace-pre-wrap">{card.caption}</p>
@@ -525,7 +525,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
 
                       <button
                         onClick={() => handlePlayAudio(card.id)}
-                        className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer hover:opacity-95 transition"
+                        className="w-full py-3 rounded-xl bg-gradient-to-r from-[#ff7a00] via-[#ff2d92] to-[#ff007f] text-white font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm cursor-pointer hover:opacity-95 transition"
                       >
                         <Volume2 className="w-4 h-4 text-emerald-400 animate-pulse" />
                         {playingAudioId === card.id ? '🟢 REPRODUZINDO VOZ PRO...' : 'OUVIR (VOZ PRO)'}
@@ -537,13 +537,13 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   <div className="grid grid-cols-3 gap-3">
                     <button
                       onClick={() => alert(`Alternando formato do cartão ${card.title}...`)}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-white/10 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
                     >
                       MUDAR PARA STORY
                     </button>
                     <button
                       onClick={() => alert(`Gerando novamente ${card.title}...`)}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-white/10 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
                     >
                       GERAR NOVAMENTE
                     </button>
@@ -556,7 +556,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                         link.click();
                         document.body.removeChild(link);
                       }}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-white/10 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
                     >
                       BAIXAR EM HD
                     </button>
