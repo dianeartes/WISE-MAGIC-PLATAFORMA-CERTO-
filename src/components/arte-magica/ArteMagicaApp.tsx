@@ -65,14 +65,26 @@ const ACCESS_CODE = "VIP2026";
 
 // Função utilitária para fetch com tratamento limpo
 const fetchWithRetry = async (url, options, retries = 0, backoff = 1000) => {
+    // A sessão vai em todo pedido: o servidor (server/routes.ts) barra com
+    // 401 as rotas /api/gemini sem token. Sem ele, o GERAR VITRINE caía em
+    // "Unauthorized" antes mesmo de chegar na IA.
+    const authedOptions = {
+        ...options,
+        headers: { ...sessionTokenHeaders(), ...(options?.headers ?? {}) },
+    };
     try {
-        const response = await fetch(url, options);
+        const response = await fetch(url, authedOptions);
         if (!response.ok) {
              let errorMessage = response.statusText || `HTTP ${response.status}`;
              try {
                  const errorData = await response.json();
                  if (errorData.error && errorData.error.message) {
                      errorMessage = errorData.error.message;
+                 } else if (typeof errorData.error === 'string' && errorData.error) {
+                     // O servidor devolve o erro como string (ex.: 401
+                     // "Entre na sua conta para continuar."), não como
+                     // objeto — sem este ramo a tela mostrava "Unauthorized".
+                     errorMessage = errorData.error;
                  } else if (errorData.message) {
                      errorMessage = errorData.message;
                  }

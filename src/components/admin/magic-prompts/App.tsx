@@ -566,7 +566,7 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-6xl">
         {/* Brand strip */}
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <span className="accent-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
