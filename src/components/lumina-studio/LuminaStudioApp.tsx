@@ -273,13 +273,19 @@ const getModelInstruction = (engineeredPrompt: string, variationPrompt: string, 
     const scenarios = ["Clean minimalist studio", "Golden hour outdoor", "Modern luxury urban", "Chic interior", "Abstract geometric", "High-contrast editorial", "Soft pastel", "Dark moody"];
     const currentScenario = scenarios[index % scenarios.length];
 
-    return `${qualitySettings}
+    // Fidelidade do produto em primeiro lugar: quando o cenário muda, o
+    // modelo tende a redesenhar a peça junto. A ordem agora é manter a peça
+    // idêntica e mudar SÓ o cenário em volta.
+    const productFidelity = `*** PRODUCT FIDELITY — HIGHEST PRIORITY ***
+The product in the reference image must stay EXACTLY identical in the generated image: same print/pattern, same colors, same shape, same proportions, same details, same logo. Do NOT redesign, recolor, restyle, replace or "improve" the product. Change ONLY the background, the scene and the lighting around it. The product is the hero and must be instantly recognizable as the exact same item from the reference photo.`;
+
+    return `${productFidelity}
+${qualitySettings}
 ${compositeInstruction || subjectDirective}
-CRITICAL: VISUAL FIDELITY. Do not change product color/shape.
 PROMPT: "${engineeredPrompt}"
 SCENE: ${currentScenario}
 VARIATION: ${variationPrompt || "Professional fashion pose"}
-Image ${index + 1} of ${total}. Make it unique.`;
+Image ${index + 1} of ${total}. Make the SCENE unique — the product must stay identical in every image.`;
 };
 
 const getEditInstruction = (editPrompt: string) => `EDIT TASK: "${editPrompt}". KEEP IDENTITY & QUALITY.`;

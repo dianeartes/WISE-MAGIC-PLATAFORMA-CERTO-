@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { sessionTokenHeaders } from "../../lib/space-client";
 
 // --- Modo Local & Seguro (Zero Chamadas Externas de API Pendentes) ---
 const appId = 'influencer-pro';
@@ -104,62 +105,60 @@ const fetchWithRetry = (url, options, retries = 5, backoff = 1000) => {
 };
 
 // --- Modos de Geração Local e Segura (Zero Erros de API no Console) ---
-const generateCaptionForImage = async (_base64Image) => {
+// Legenda de verdade pela IA do servidor; se a IA não responder, usa um
+// texto pronto (é só uma sugestão de legenda, não uma foto fingida).
+const generateCaptionForImage = async (base64Image) => {
     const templates = [
         "✨ Detalhes que transformam qualquer momento em algo extraordinário. Quando o estilo encontra a autenticidade, o resultado fala por si só. Arraste para o lado e confira de perto! 🤍✨ #Publi #Influencer #Lifestyle #Moda",
         "Aquele mood clean e sofisticado que nunca erra. Cada ângulo pensado para transmitir personalidade e essência. O que acharam dessa produção? 📸🤍 #Editorial #Influencer #Publi #Visual",
         "Brilho próprio, estética impecável e muita verdade em cada registro. Um ensaio feito para inspirar e marcar presença! Deixe seu like se amou essa composição ✨💫 #Inspiração #Lifestyle #LookDoDia"
     ];
+    try {
+        const data = typeof base64Image === 'string' && base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
+        const res = await fetch('/api/gemini/generate-content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+            body: JSON.stringify({ contents: [{ parts: [{ text: 'Escreva em português uma legenda curta e vendedora para Instagram sobre esta imagem, com emojis e 3 hashtags. Só a legenda.' }, ...(data ? [{ inlineData: { mimeType: 'image/png', data } }] : [])] }] }),
+        });
+        const result = await res.json().catch(() => ({}));
+        const text = res.ok ? (result.text || result.candidates?.[0]?.content?.parts?.[0]?.text) : '';
+        if (text && text.trim()) return text.trim();
+    } catch { /* cai no texto pronto abaixo */ }
     return templates[Math.floor(Math.random() * templates.length)];
 };
 
-const generateImageWithRetry = async (payload, _totalAttempts = 1) => {
-    return new Promise((resolve) => {
-        setTimeout(() => {
-            const parts = payload?.contents?.[0]?.parts || [];
-            // Se o usuário enviou uma imagem de rosto ou produto, usamos a referência direta
-            const imgPart = parts.find(p => p.inlineData)?.inlineData;
-            if (imgPart?.data) {
-                const prefix = imgPart.data.startsWith('data:') ? '' : `data:${imgPart.mimeType || 'image/png'};base64,`;
-                resolve(`${prefix}${imgPart.data}`);
-                return;
+// Geração de verdade pelo servidor (chave salva no Admin API). Antes, esta
+// função só devolvia a foto enviada (ou um gradiente em canvas) e fingia
+// que tinha gerado — por isso a galeria mostrava a mesma foto repetida.
+const generateImageWithRetry = async (payload, totalAttempts = 2) => {
+    let lastError = new Error('A IA não retornou dados de imagem.');
+    for (let attempt = 1; attempt <= totalAttempts; attempt++) {
+        try {
+            const res = await fetch('/api/gemini/generate-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+                body: JSON.stringify(payload),
+            });
+            const result = await res.json().catch(() => ({}));
+            if (res.ok) {
+                if (result.imageUrl) return result.imageUrl;
+                if (result.predictions && result.predictions[0]?.bytesBase64Encoded) {
+                    return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                }
+                const imagePart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+                if (imagePart) return `data:${imagePart.inlineData.mimeType || 'image/png'};base64,${imagePart.inlineData.data}`;
+                lastError = new Error('A IA não retornou dados de imagem.');
+            } else {
+                const msg = result?.error?.message || result?.error || result?.message;
+                lastError = new Error(typeof msg === 'string' && msg ? msg : `A IA recusou a geração (${res.status}).`);
+                if ([400, 401, 403, 429].includes(res.status)) break;
             }
-
-            // Geração de prévia editorial elegante via Canvas nativo sem erros externos
-            const canvas = document.createElement('canvas');
-            canvas.width = 1080;
-            canvas.height = 1350;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-                const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
-                grad.addColorStop(0, '#161410');
-                grad.addColorStop(0.5, '#262014');
-                grad.addColorStop(1, '#0d0c09');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, 1080, 1350);
-
-                const radGrad = ctx.createRadialGradient(540, 675, 40, 540, 675, 500);
-                radGrad.addColorStop(0, 'rgba(212, 175, 55, 0.25)');
-                radGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = radGrad;
-                ctx.fillRect(0, 0, 1080, 1350);
-
-                ctx.fillStyle = '#D4AF37';
-                ctx.font = 'italic 52px Playfair Display, serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('Influencer Elite', 540, 640);
-
-                ctx.fillStyle = '#f4f4f5';
-                ctx.font = '300 18px Inter, sans-serif';
-                ctx.fillText('PRÉVIA EDITORIAL DE ALTA RESOLUÇÃO', 540, 700);
-
-                ctx.fillStyle = '#a1a1aa';
-                ctx.font = '14px Inter, sans-serif';
-                ctx.fillText('Pronto para conexão da sua chave de API nas configurações.', 540, 740);
-            }
-            resolve(canvas.toDataURL('image/png'));
-        }, 500);
-    });
+        } catch (error) {
+            lastError = error instanceof Error ? error : new Error('Falha ao falar com o servidor.');
+        }
+        if (attempt < totalAttempts) await new Promise(res => setTimeout(res, 2000));
+    }
+    throw lastError;
 };
 
 // --- Instruções ---
