@@ -239,7 +239,7 @@ const Button = ({ children, onClick, disabled, className = '' }) => {
 
     return (
         <button onClick={onClick} disabled={disabled} className={`${baseClass} ${primaryClass} ${className}`}>
-            <span className="relative z-10 flex items-center justify-center gap-3 w-full text-sm">{children}</span>
+            <span className="relative z-10 flex items-center justify-center gap-3 w-full text-sm lg:text-base">{children}</span>
             <div className="absolute inset-0 bg-gradient-to-r from-amber-100 via-white to-amber-100 opacity-0 group-active:opacity-100 transition-opacity duration-150 blur-md z-0 pointer-events-none"></div>
         </button>
     );
@@ -266,7 +266,7 @@ const ImageUploader = ({ image, onImageUpload, onClear, title, isUploading, icon
         <div className="flex flex-col h-full w-full">
             <div className="flex items-center gap-3 mb-4">
                 {Icon && <div className="p-2 rounded-full bg-zinc-900 border border-zinc-800 text-[#D4AF37]"><Icon /></div>}
-                <h3 className="text-sm font-semibold tracking-widest uppercase text-zinc-300">{title}</h3>
+                <h3 className="text-sm font-semibold tracking-widest uppercase text-zinc-300 lg:text-base">{title}</h3>
             </div>
             
             <div
@@ -298,13 +298,13 @@ const ImageUploader = ({ image, onImageUpload, onClear, title, isUploading, icon
                     <>
                         <img src={image} alt="Preview" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                         <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm pointer-events-none">
-                            <span className="text-[#D4AF37] text-xs uppercase tracking-widest font-bold border border-[#D4AF37]/50 px-4 py-2 rounded-full">Trocar Foto</span>
+                            <span className="text-[#D4AF37] text-xs uppercase tracking-widest font-bold border border-[#D4AF37]/50 px-4 py-2 rounded-full lg:text-sm">Trocar Foto</span>
                         </div>
                     </>
                 ) : (
                     <div className="flex flex-col items-center text-zinc-600 p-6 text-center">
                         <IconUpload className={`mb-3 transition-transform duration-300 ${isDragging ? 'scale-110 text-[#D4AF37]' : 'opacity-50'}`} />
-                        <p className="text-xs font-light tracking-wide text-zinc-400 mb-1 leading-relaxed max-w-[200px]">{isDragging ? "Solte o arquivo" : placeholderText}</p>
+                        <p className="text-xs font-light tracking-wide text-zinc-400 mb-1 leading-relaxed max-w-[200px] lg:text-sm">{isDragging ? "Solte o arquivo" : placeholderText}</p>
                     </div>
                 )}
             </div>
@@ -342,11 +342,11 @@ const PhotoDisplay = ({ imageUrl, ratio, onZoom, onDownload, onRegenerate, onGen
                             <textarea 
                                 value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)}
                                 placeholder="O que deseja mudar? (Ex: Mudar cor do fundo)..." 
-                                className="w-full bg-zinc-900/50 text-white text-sm rounded-lg p-3 mb-3 border border-zinc-700 outline-none resize-none focus:border-[#FFDF00] focus:shadow-[0_0_15px_rgba(255,223,0,0.3)] transition-all" rows={2}
+                                className="w-full bg-zinc-900/50 text-white text-sm rounded-lg p-3 mb-3 border border-zinc-700 outline-none resize-none focus:border-[#FFDF00] focus:shadow-[0_0_15px_rgba(255,223,0,0.3)] transition-all lg:text-base" rows={2}
                             />
                             <div className="flex justify-end gap-3">
-                                <button onClick={() => setIsEditing(false)} className="px-4 py-2 text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition-colors">Cancelar</button>
-                                <button onClick={() => { onEdit(editPrompt); setIsEditing(false); }} className="px-6 py-2 bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest rounded-full shadow-lg hover:bg-[#FFDF00] transition-colors">Aplicar</button>
+                                <button onClick={() => setIsEditing(false)} className="px-4 py-2 text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition-colors lg:text-sm">Cancelar</button>
+                                <button onClick={() => { onEdit(editPrompt); setIsEditing(false); }} className="px-6 py-2 bg-[#D4AF37] text-black text-xs font-bold uppercase tracking-widest rounded-full shadow-lg hover:bg-[#FFDF00] transition-colors lg:text-sm">Aplicar</button>
                             </div>
                         </motion.div>
                     )}
@@ -360,7 +360,7 @@ const PhotoDisplay = ({ imageUrl, ratio, onZoom, onDownload, onRegenerate, onGen
                 <div className="relative">
                     <button onClick={() => setIsDownloadMenuOpen(!isDownloadMenuOpen)} className="w-10 h-10 flex items-center justify-center rounded-full bg-black/60 text-white hover:bg-[#D4AF37] hover:text-black hover:shadow-[0_0_15px_rgba(255,223,0,0.5)] backdrop-blur-md border border-white/10 transition-all" title="Baixar Foto"><IconDownload /></button>
                     {isDownloadMenuOpen && (
-                        <div className="absolute right-0 top-12 w-48 bg-zinc-900/95 backdrop-blur-xl rounded-xl shadow-2xl border border-zinc-800 text-white text-sm z-50 overflow-hidden">
+                        <div className="absolute right-0 top-12 w-48 bg-zinc-900/95 backdrop-blur-xl rounded-xl shadow-2xl border border-zinc-800 text-white text-sm z-50 overflow-hidden lg:text-base">
                             <div className="px-4 py-3 text-[10px] uppercase tracking-widest text-zinc-500 border-b border-zinc-800 bg-black/20">Proporção</div>
                             <button onClick={() => handleDownloadClick(null)} className="w-full text-left px-4 py-3 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors border-b border-zinc-800/50">Qualidade Máxima (8K)</button>
                             <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-4 py-3 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors border-b border-zinc-800/50">Post de Feed (4:5)</button>
@@ -373,14 +373,14 @@ const PhotoDisplay = ({ imageUrl, ratio, onZoom, onDownload, onRegenerate, onGen
                     <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="w-10 h-10 flex items-center justify-center rounded-full bg-black/60 text-white hover:bg-[#D4AF37] hover:text-black hover:shadow-[0_0_15px_rgba(255,223,0,0.5)] backdrop-blur-md border border-white/10 transition-all"><IconOptions /></button>
                     {isMenuOpen && (
                         <div className="absolute right-0 top-12 w-48 bg-zinc-900/95 backdrop-blur-xl border border-zinc-800 rounded-xl shadow-2xl py-2 z-20">
-                            <button onClick={onRegenerate} className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors">Fazer de Novo</button>
-                            <button onClick={onGenerateCaption} disabled={captionLoading} className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors">{captionLoading ? "Escrevendo..." : "Gerar Legenda"}</button>
+                            <button onClick={onRegenerate} className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors lg:text-base">Fazer de Novo</button>
+                            <button onClick={onGenerateCaption} disabled={captionLoading} className="w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-[#D4AF37] transition-colors lg:text-base">{captionLoading ? "Escrevendo..." : "Gerar Legenda"}</button>
                         </div>
                     )}
                 </div>
             </div>
 
-            {caption && <div className="p-5 border-t border-zinc-800 bg-zinc-950/80"><p className="text-zinc-300 text-sm font-light leading-relaxed whitespace-pre-wrap">{caption}</p></div>}
+            {caption && <div className="p-5 border-t border-zinc-800 bg-zinc-950/80"><p className="text-zinc-300 text-sm font-light leading-relaxed whitespace-pre-wrap lg:text-base">{caption}</p></div>}
         </motion.div>
     );
 };
@@ -474,13 +474,13 @@ const HistoryModal = ({ isOpen, onClose, history, onDelete, onUsePrompt, onDownl
                             
                             <div className="w-full mt-6 flex items-center justify-between gap-4">
                                 <div className="flex-1 mr-4">
-                                    <p className="text-zinc-300 text-sm font-light leading-relaxed line-clamp-2">{selectedItem.prompt}</p>
-                                    {selectedItem.variation && <p className="text-zinc-500 text-xs mt-1 italic line-clamp-1">{selectedItem.variation}</p>}
+                                    <p className="text-zinc-300 text-sm font-light leading-relaxed line-clamp-2 lg:text-base">{selectedItem.prompt}</p>
+                                    {selectedItem.variation && <p className="text-zinc-500 text-xs mt-1 italic line-clamp-1 lg:text-sm">{selectedItem.variation}</p>}
                                 </div>
                                 <div className="flex items-center gap-3">
                                     <button 
                                         onClick={() => { onUsePrompt(selectedItem); setSelectedItem(null); onClose(); }}
-                                        className="px-5 py-2.5 rounded-full bg-zinc-800 hover:bg-[#D4AF37] hover:text-black text-white text-xs uppercase tracking-widest font-semibold transition-all border border-zinc-700"
+                                        className="px-5 py-2.5 rounded-full bg-zinc-800 hover:bg-[#D4AF37] hover:text-black text-white text-xs uppercase tracking-widest font-semibold transition-all border border-zinc-700 lg:text-sm"
                                     >
                                         Reutilizar Ideia
                                     </button>
@@ -496,7 +496,7 @@ const HistoryModal = ({ isOpen, onClose, history, onDelete, onUsePrompt, onDownl
                                 <div className="relative">
                                     <button 
                                         onClick={() => setDownloadMenuOpen(!downloadMenuOpen)}
-                                        className="px-6 py-2.5 rounded-full bg-[#D4AF37] hover:bg-[#FFDF00] text-black text-xs uppercase tracking-widest font-bold transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center gap-2"
+                                        className="px-6 py-2.5 rounded-full bg-[#D4AF37] hover:bg-[#FFDF00] text-black text-xs uppercase tracking-widest font-bold transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center gap-2 lg:text-sm"
                                     >
                                         <IconDownload /> Baixar
                                     </button>
@@ -507,9 +507,9 @@ const HistoryModal = ({ isOpen, onClose, history, onDelete, onUsePrompt, onDownl
                                                 initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }}
                                                 className="absolute bottom-16 right-0 w-48 bg-zinc-900/95 backdrop-blur-xl border border-zinc-700 rounded-xl shadow-2xl overflow-hidden z-50 text-white"
                                             >
-                                                <button onClick={() => handleDownloadClick(null)} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold border-b border-zinc-800">Qualidade 8K</button>
-                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold border-b border-zinc-800">Post (4:5)</button>
-                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold">Story (9:16)</button>
+                                                <button onClick={() => handleDownloadClick(null)} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold border-b border-zinc-800 lg:text-sm">Qualidade 8K</button>
+                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold border-b border-zinc-800 lg:text-sm">Post (4:5)</button>
+                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-5 py-4 hover:bg-zinc-800 hover:text-[#D4AF37] text-xs uppercase tracking-widest font-semibold lg:text-sm">Story (9:16)</button>
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
@@ -531,12 +531,12 @@ const LegalModal = ({ isOpen, onClose }) => {
         <div className="fixed inset-0 bg-black/90 z-[70] flex items-center justify-center p-4 backdrop-blur-md" onClick={onClose}>
             <div className="bg-zinc-950 border border-zinc-800 rounded-3xl p-10 max-w-2xl w-full" onClick={e => e.stopPropagation()}>
                 <h2 className="text-3xl font-serif-elegant mb-6 text-[#D4AF37] italic">Termos de Uso</h2>
-                <div className="space-y-4 text-zinc-400 text-sm font-light leading-relaxed">
+                <div className="space-y-4 text-zinc-400 text-sm font-light leading-relaxed lg:text-base">
                     <p>Todo o conteúdo gerado por este aplicativo é propriedade exclusiva do Influencer Elite.</p>
                     <p>A criação de imagens fotorrealistas visa a direção de arte e criação de ideias para as suas redes sociais.</p>
                     <p>© 2026 Influencer Elite Studios. Todos os direitos reservados.</p>
                 </div>
-                <button onClick={onClose} className="mt-8 w-full py-4 bg-transparent border border-[#D4AF37]/50 rounded-full hover:bg-[#D4AF37]/10 hover:shadow-[0_0_15px_rgba(212,175,55,0.2)] text-[#D4AF37] uppercase tracking-widest text-xs font-bold transition-all">Concordar e Fechar</button>
+                <button onClick={onClose} className="mt-8 w-full py-4 bg-transparent border border-[#D4AF37]/50 rounded-full hover:bg-[#D4AF37]/10 hover:shadow-[0_0_15px_rgba(212,175,55,0.2)] text-[#D4AF37] uppercase tracking-widest text-xs font-bold transition-all lg:text-sm">Concordar e Fechar</button>
             </div>
         </div>
     );
@@ -777,7 +777,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                     <button
                         onClick={onClose}
                         type="button"
-                        className="fixed top-6 left-6 md:left-12 z-40 flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-zinc-800/80 px-4 py-2.5 rounded-full text-zinc-300 hover:text-white hover:border-[#D4AF37]/50 hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-all duration-300 shadow-2xl text-xs font-semibold uppercase tracking-wider cursor-pointer active:scale-95"
+                        className="fixed top-6 left-6 md:left-12 z-40 flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-zinc-800/80 px-4 py-2.5 rounded-full text-zinc-300 hover:text-white hover:border-[#D4AF37]/50 hover:shadow-[0_0_20px_rgba(212,175,55,0.3)] transition-all duration-300 shadow-2xl text-xs font-semibold uppercase tracking-wider cursor-pointer active:scale-95 lg:text-sm"
                     >
                         ← Voltar ao Wise Magic
                     </button>
@@ -794,7 +794,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                 </button>
 
                 {error && (
-                    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-red-950/90 backdrop-blur-md border border-red-800 text-red-200 px-6 py-3 rounded-full shadow-2xl flex items-center gap-4 text-sm font-light">
+                    <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-red-950/90 backdrop-blur-md border border-red-800 text-red-200 px-6 py-3 rounded-full shadow-2xl flex items-center gap-4 text-sm font-light lg:text-base">
                         <span>{error}</span>
                         <button onClick={() => setError(null)} className="hover:text-white cursor-pointer"><IconX /></button>
                     </div>
@@ -902,7 +902,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                                         {/* SELETOR DE FORMATO */}
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
-                                                <label className="text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Formato da Foto</label>
+                                                <label className="text-[10px] lg:text-sm font-bold uppercase tracking-[0.2em] text-zinc-500">Formato da Foto</label>
                                             </div>
                                             <div className="flex gap-3 bg-zinc-900/50 p-1.5 rounded-full border border-zinc-800">
                                                 {[{id: '4:5', label: 'Feed (4:5)'}, {id: '9:16', label: 'Story (9:16)'}].map(ratio => (
@@ -920,7 +920,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                                         {/* SELETOR DE QUANTIDADE */}
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
-                                                <label className="text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Quantidade</label>
+                                                <label className="text-[10px] lg:text-sm font-bold uppercase tracking-[0.2em] text-zinc-500">Quantidade</label>
                                             </div>
                                             <div className="flex gap-3 bg-zinc-900/50 p-1.5 rounded-full border border-zinc-800">
                                                 {[2, 4, 6].map(n => (
@@ -981,12 +981,12 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                              <IconSparkles className="w-4 h-4 text-zinc-700" />
                              <div className="w-12 h-[1px] bg-zinc-800"></div>
                         </div>
-                        <span className="text-[10px] md:text-xs font-black uppercase tracking-[0.3em] bg-clip-text text-transparent bg-gradient-to-r from-zinc-500 via-zinc-300 to-zinc-500 mb-6">
+                        <span className="text-[10px] md:text-sm font-black uppercase tracking-[0.3em] bg-clip-text text-transparent bg-gradient-to-r from-zinc-500 via-zinc-300 to-zinc-500 mb-6">
                             O seu conteúdo é a sua melhor estratégia de vendas.
                         </span>
                         <div className="flex items-center gap-6 mt-4">
-                            <p className="text-zinc-600 text-xs tracking-wider">Influencer Elite © 2026</p>
-                            <button onClick={() => setShowLegalModal(true)} className="text-zinc-600 hover:text-zinc-400 text-xs tracking-wider transition-colors cursor-pointer">Termos & Assets</button>
+                            <p className="text-zinc-600 text-xs tracking-wider lg:text-sm">Influencer Elite © 2026</p>
+                            <button onClick={() => setShowLegalModal(true)} className="text-zinc-600 hover:text-zinc-400 text-xs tracking-wider transition-colors cursor-pointer lg:text-sm">Termos & Assets</button>
                         </div>
                     </footer>
                 </div>
@@ -1007,8 +1007,8 @@ const LoadingCard = ({ text }) => (
 
 const ErrorCard = ({ onRegenerate }) => (
     <div className="bg-zinc-900/30 rounded-2xl aspect-[4/5] border border-red-900/30 flex flex-col items-center justify-center p-8 text-center">
-        <p className="text-red-400 mb-6 font-light tracking-wide text-sm">A renderização do take falhou.</p>
-        <button onClick={onRegenerate} className="px-6 py-3 border border-red-900/50 rounded-full text-xs uppercase tracking-widest text-red-300 hover:bg-red-900/20 transition-colors cursor-pointer">Tentar Novamente</button>
+        <p className="text-red-400 mb-6 font-light tracking-wide text-sm lg:text-base">A renderização do take falhou.</p>
+        <button onClick={onRegenerate} className="px-6 py-3 border border-red-900/50 rounded-full text-xs uppercase tracking-widest text-red-300 hover:bg-red-900/20 transition-colors cursor-pointer lg:text-sm">Tentar Novamente</button>
     </div>
 );
 

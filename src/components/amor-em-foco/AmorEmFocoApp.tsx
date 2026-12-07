@@ -230,8 +230,8 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ image, onImageUpload, tit
                         <>
                             <img src={image} alt="Preview" className="w-full h-full object-cover" />
                             <div className="absolute inset-0 bg-[#0a0003]/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center flex-col backdrop-blur-sm">
-                                <span className="text-rose-100 text-sm font-bold tracking-wider mb-1">TROCAR</span>
-                                <span className="text-rose-300/70 text-xs text-center px-4">(Clique ou cole Ctrl+V)</span>
+                                <span className="text-rose-100 text-sm font-bold tracking-wider mb-1 lg:text-base">TROCAR</span>
+                                <span className="text-rose-300/70 text-xs text-center px-4 lg:text-sm">(Clique ou cole Ctrl+V)</span>
                             </div>
                         </>
                     ) : (
@@ -285,7 +285,7 @@ const PhotoDisplay: React.FC<PhotoDisplayProps> = ({ imageUrl, onZoom, onDownloa
                         >
                             <textarea 
                                 value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)}
-                                placeholder="Ajustar publi..." className="w-full bg-[#050001]/80 text-rose-100 text-sm rounded-xl p-3 mb-3 border border-rose-500/30 outline-none resize-none focus:border-rose-500 neon-focus" rows={2}
+                                placeholder="Ajustar publi..." className="w-full bg-[#050001]/80 text-rose-100 text-sm rounded-xl p-3 mb-3 border border-rose-500/30 outline-none resize-none focus:border-rose-500 neon-focus lg:text-base" rows={2}
                             />
                             <div className="flex justify-end gap-3">
                                 <button onClick={() => setIsEditing(false)} className="p-2.5 bg-rose-950/80 rounded-xl text-rose-300 hover:bg-rose-900 transition-colors border border-rose-500/30"><IconX /></button>
@@ -302,7 +302,7 @@ const PhotoDisplay: React.FC<PhotoDisplayProps> = ({ imageUrl, onZoom, onDownloa
                 <div className="relative">
                     <button onClick={() => setIsDownloadMenuOpen(!isDownloadMenuOpen)} className="p-3 rounded-full bg-[#0a0003]/80 text-rose-200 hover:text-rose-400 hover:bg-[#0a0003] backdrop-blur-md border border-rose-500/30 hover:border-rose-500/60 neon-icon-btn transition-all" title="Baixar"><IconDownload /></button>
                     {isDownloadMenuOpen && (
-                        <div className="absolute right-14 top-0 w-48 bg-[#0a0003]/95 backdrop-blur-2xl rounded-2xl shadow-[0_0_30px_rgba(225,29,72,0.2)] border border-rose-500/40 text-rose-100 text-sm z-50 overflow-hidden">
+                        <div className="absolute right-14 top-0 w-48 bg-[#0a0003]/95 backdrop-blur-2xl rounded-2xl shadow-[0_0_30px_rgba(225,29,72,0.2)] border border-rose-500/40 text-rose-100 text-sm z-50 overflow-hidden lg:text-base">
                             <div className="px-4 py-3 text-[10px] font-black text-rose-500 border-b border-rose-500/20 tracking-widest uppercase">Formato de Saída</div>
                             <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-4 py-3 hover:bg-rose-900/50 hover:text-rose-300 border-b border-rose-500/20 transition-colors">4:5 (Feed/Instagram)</button>
                             <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-4 py-3 hover:bg-rose-900/50 hover:text-rose-300 transition-colors">9:16 (Story/TikTok)</button>
@@ -314,8 +314,8 @@ const PhotoDisplay: React.FC<PhotoDisplayProps> = ({ imageUrl, onZoom, onDownloa
                     <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-3 rounded-full bg-[#0a0003]/80 text-rose-200 hover:text-rose-400 hover:bg-[#0a0003] backdrop-blur-md border border-rose-500/30 hover:border-rose-500/60 neon-icon-btn transition-all"><IconOptions /></button>
                     {isMenuOpen && (
                         <div className="absolute right-14 top-0 w-48 bg-[#0a0003]/95 backdrop-blur-2xl border border-rose-500/40 rounded-2xl shadow-[0_0_30px_rgba(225,29,72,0.2)] p-2 z-20">
-                            <button onClick={onRegenerate} className="w-full text-left px-4 py-3 text-sm text-rose-200/90 hover:bg-rose-900/50 hover:text-rose-300 rounded-xl transition-colors font-medium">Refazer Foto</button>
-                            <button onClick={onGenerateCaption} disabled={captionLoading} className="w-full text-left px-4 py-3 text-sm text-rose-200/90 hover:bg-rose-900/50 hover:text-rose-300 rounded-xl transition-colors font-medium mt-1">{captionLoading ? "Gerando..." : "Criar Legenda"}</button>
+                            <button onClick={onRegenerate} className="w-full text-left px-4 py-3 text-sm text-rose-200/90 hover:bg-rose-900/50 hover:text-rose-300 rounded-xl transition-colors font-medium lg:text-base">Refazer Foto</button>
+                            <button onClick={onGenerateCaption} disabled={captionLoading} className="w-full text-left px-4 py-3 text-sm text-rose-200/90 hover:bg-rose-900/50 hover:text-rose-300 rounded-xl transition-colors font-medium mt-1 lg:text-base">{captionLoading ? "Gerando..." : "Criar Legenda"}</button>
                         </div>
                     )}
                 </div>
@@ -421,8 +421,8 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ isOpen, onClose, history, o
                                                 initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
                                                 className="absolute right-20 top-0 w-48 bg-[#0a0003]/95 backdrop-blur-xl border border-rose-500/40 rounded-2xl shadow-[0_0_30px_rgba(225,29,72,0.4)] overflow-hidden z-50 text-rose-100"
                                             >
-                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-5 py-4 hover:bg-rose-900/50 hover:text-rose-300 text-sm border-b border-rose-500/20 font-medium transition-colors">4:5 (Feed)</button>
-                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-5 py-4 hover:bg-rose-900/50 hover:text-rose-300 text-sm font-medium transition-colors">9:16 (Story)</button>
+                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-5 py-4 hover:bg-rose-900/50 hover:text-rose-300 text-sm border-b border-rose-500/20 font-medium transition-colors lg:text-base">4:5 (Feed)</button>
+                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-5 py-4 hover:bg-rose-900/50 hover:text-rose-300 text-sm font-medium transition-colors lg:text-base">9:16 (Story)</button>
                                             </motion.div>
                                         )}
                                     </AnimatePresence>
@@ -717,7 +717,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                             <h1 className="text-3xl lg:text-5xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-rose-400 via-pink-500 to-red-500 neon-text">
                                 AMOR EM FOCO
                             </h1>
-                            <p className="text-[10px] lg:text-xs font-bold tracking-[0.3em] text-rose-300/60 uppercase mt-1">Studio Criativo</p>
+                            <p className="text-[10px] lg:text-sm font-bold tracking-[0.3em] text-rose-300/60 uppercase mt-1">Studio Criativo</p>
                         </div>
                     </div>
                     <button 
@@ -750,11 +750,11 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                             <div className="glass-card rounded-[2.5rem] p-6 sm:p-8">
                                 <div className="flex items-center justify-between mb-6">
                                     <h2 className="text-xl lg:text-2xl font-bold text-rose-200 flex items-center gap-3 tracking-wide">
-                                        <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)]">1</div>
+                                        <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)] lg:text-base">1</div>
                                         Descreva a Cena
                                     </h2>
                                     <div className="flex gap-2">
-                                        <button onClick={handleSurpriseMe} className="text-xs font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/30 border border-rose-500/20 px-4 py-2 rounded-full transition-all flex items-center gap-2 cursor-pointer">
+                                        <button onClick={handleSurpriseMe} className="text-xs font-bold text-rose-300 bg-rose-500/10 hover:bg-rose-500/30 border border-rose-500/20 px-4 py-2 rounded-full transition-all flex items-center gap-2 cursor-pointer lg:text-sm">
                                             <IconWand /> Surpreenda-me
                                         </button>
                                         {engineeredPrompt && (
@@ -770,7 +770,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                 />
                                 
                                 <div>
-                                    <p className="text-[10px] lg:text-xs font-black text-rose-300/50 uppercase tracking-widest mb-3">Ideias Rápidas</p>
+                                    <p className="text-[10px] lg:text-sm font-black text-rose-300/50 uppercase tracking-widest mb-3">Ideias Rápidas</p>
                                     <div className="flex flex-wrap gap-2">
                                         {PRESET_SCENARIOS.map((scenario, idx) => (
                                             <button 
@@ -814,14 +814,14 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-rose-600/20 rounded-full blur-[60px] pointer-events-none group-hover:bg-rose-500/30 transition-colors"></div>
                                 
                                 <h2 className="text-xl lg:text-2xl font-bold text-rose-200 flex items-center gap-3 tracking-wide mb-8">
-                                    <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)]">2</div>
+                                    <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)] lg:text-base">2</div>
                                     Ajustes Finais
                                 </h2>
 
                                 <div className="space-y-8 flex-1">
                                     {/* Direção de Arte */}
                                     <div>
-                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Estilo / Roupas (Opcional)</label>
+                                        <label className="block text-[11px] lg:text-sm font-black text-rose-300/70 mb-3 uppercase tracking-widest">Estilo / Roupas (Opcional)</label>
                                         <input 
                                             type="text" 
                                             placeholder="Ex: Roupas de inverno, luz de estúdio..." 
@@ -833,7 +833,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
 
                                     {/* Formato da Foto */}
                                     <div>
-                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Formato da Foto</label>
+                                        <label className="block text-[11px] lg:text-sm font-black text-rose-300/70 mb-3 uppercase tracking-widest">Formato da Foto</label>
                                         <div className="grid grid-cols-2 gap-3">
                                             {['4:5', '9:16'].map(ratio => (
                                                 <button 
@@ -853,7 +853,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
 
                                     {/* Quantidade */}
                                     <div>
-                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Opções de Escolha</label>
+                                        <label className="block text-[11px] lg:text-sm font-black text-rose-300/70 mb-3 uppercase tracking-widest">Opções de Escolha</label>
                                         <div className="grid grid-cols-3 gap-3">
                                             {[2, 4, 6].map(n => (
                                                 <button 
@@ -945,8 +945,8 @@ const ErrorCard = ({ onRegenerate }: { onRegenerate: () => void }) => (
         <div className="w-16 h-16 rounded-full bg-red-950/50 text-red-500 border border-red-500/30 flex items-center justify-center mb-6 shadow-[0_0_20px_rgba(220,38,38,0.4)]">
             <IconX />
         </div>
-        <p className="text-red-400 mb-8 font-medium text-sm">Falha ao decodificar matriz de imagem.</p>
-        <button onClick={onRegenerate} className="px-6 py-3 bg-red-950 text-red-400 border border-red-500/60 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-900 hover:text-rose-100 hover:shadow-[0_0_20px_rgba(220,38,38,0.6)] transition-all cursor-pointer">
+        <p className="text-red-400 mb-8 font-medium text-sm lg:text-base">Falha ao decodificar matriz de imagem.</p>
+        <button onClick={onRegenerate} className="px-6 py-3 bg-red-950 text-red-400 border border-red-500/60 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-red-900 hover:text-rose-100 hover:shadow-[0_0_20px_rgba(220,38,38,0.6)] transition-all cursor-pointer lg:text-sm">
             Reprocessar
         </button>
     </div>

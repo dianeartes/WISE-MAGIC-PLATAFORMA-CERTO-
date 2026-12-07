@@ -304,14 +304,14 @@ const ImageUploader = ({ image, onImageUpload, title, isUploading, icon: Icon }:
     const fileInputRef = useRef<HTMLInputElement>(null);
     return (
         <div className="flex flex-col h-full">
-            <h2 className="text-sm font-bold mb-3 text-white tracking-widest uppercase font-cinzel">{title}</h2>
+            <h2 className="text-sm font-bold mb-3 text-white tracking-widest uppercase font-cinzel lg:text-base">{title}</h2>
             <div className={`flex-grow w-full min-h-[200px] border-2 border-dashed rounded-2xl flex items-center justify-center cursor-pointer transition-all bg-neutral-900/50 overflow-hidden relative group ${image ? 'border-emerald-500' : 'border-neutral-700 hover:border-orange-500/50'}`} onClick={() => fileInputRef.current?.click()}>
                 {isUploading ? 
-                    <div className="flex flex-col items-center"><div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500 mb-2"></div><span className="text-xs text-neutral-400">Processando...</span></div> 
+                    <div className="flex flex-col items-center"><div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500 mb-2"></div><span className="text-xs text-neutral-400 lg:text-sm">Processando...</span></div> 
                 : image ? 
-                    <><img src={image} alt="Preview" className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><span className="text-white text-xs font-bold uppercase">Trocar</span></div></> 
+                    <><img src={image} alt="Preview" className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity"><span className="text-white text-xs font-bold uppercase lg:text-sm">Trocar</span></div></> 
                 : 
-                    <div className="flex flex-col items-center p-4 text-center text-neutral-500"><div className="mb-2 text-3xl opacity-50 text-emerald-500">{Icon}</div><p className="text-xs font-medium">Toque para enviar</p></div>
+                    <div className="flex flex-col items-center p-4 text-center text-neutral-500"><div className="mb-2 text-3xl opacity-50 text-emerald-500">{Icon}</div><p className="text-xs font-medium lg:text-sm">Toque para enviar</p></div>
                 }
             </div>
             <input type="file" ref={fileInputRef} onChange={e => e.target.files && e.target.files[0] && onImageUpload(e.target.files[0])} accept="image/png, image/jpeg, image/webp" className="hidden" />
@@ -350,10 +350,10 @@ const PhotoDisplay = ({ imageUrl, onDownload, onRegenerate, caption, captionLoad
                  <img src={imageUrl} alt="Resultado Lumina Studio" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                  {isEditing && (
                     <div className="absolute bottom-0 left-0 right-0 p-3 bg-neutral-900/95 border-t border-emerald-500/50 backdrop-blur-md z-20 cursor-auto animate-slide-up">
-                        <textarea value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)} placeholder="O que deseja mudar na imagem?" className="w-full bg-neutral-950 text-white text-sm rounded-lg p-2.5 mb-2 border border-neutral-700 outline-none resize-none" rows={2} />
+                        <textarea value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)} placeholder="O que deseja mudar na imagem?" className="w-full bg-neutral-950 text-white text-sm rounded-lg p-2.5 mb-2 border border-neutral-700 outline-none resize-none lg:text-base" rows={2} />
                         <div className="flex justify-end gap-2">
-                            <button onClick={(e) => { e.stopPropagation(); setIsEditing(false); }} className="p-1.5 px-3 bg-neutral-800 rounded-lg text-white hover:bg-neutral-700 text-xs font-semibold cursor-pointer">Cancelar</button>
-                            <button onClick={(e) => { e.stopPropagation(); handleEditSubmit(); }} className="p-1.5 px-4 bg-gradient-to-r from-emerald-600 to-pink-600 rounded-lg text-white hover:opacity-90 text-xs font-bold cursor-pointer">Aplicar</button>
+                            <button onClick={(e) => { e.stopPropagation(); setIsEditing(false); }} className="p-1.5 px-3 bg-neutral-800 rounded-lg text-white hover:bg-neutral-700 text-xs font-semibold cursor-pointer lg:text-sm">Cancelar</button>
+                            <button onClick={(e) => { e.stopPropagation(); handleEditSubmit(); }} className="p-1.5 px-4 bg-gradient-to-r from-emerald-600 to-pink-600 rounded-lg text-white hover:opacity-90 text-xs font-bold cursor-pointer lg:text-sm">Aplicar</button>
                         </div>
                     </div>
                 )}
@@ -381,25 +381,25 @@ const PhotoDisplay = ({ imageUrl, onDownload, onRegenerate, caption, captionLoad
                         <div className="absolute right-0 top-12 sm:top-14 mt-1 w-44 bg-[#14151b] rounded-xl shadow-2xl border border-neutral-700/80 p-1 z-50 overflow-hidden animate-fade-in">
                             <button
                                 onClick={() => { onDownload('9:16'); setIsDownloadMenuOpen(false); }}
-                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between"
+                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between lg:text-sm"
                             >
                                 <span>STORIES 9:16</span>
                             </button>
                             <button
                                 onClick={() => { onDownload('4:5'); setIsDownloadMenuOpen(false); }}
-                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between"
+                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between lg:text-sm"
                             >
                                 <span>FEED 4:5</span>
                             </button>
                             <button
                                 onClick={() => { onDownload('2:3'); setIsDownloadMenuOpen(false); }}
-                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between"
+                                className="w-full text-left px-3.5 py-2.5 font-bold text-xs tracking-wider text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors border-b border-neutral-800/80 flex items-center justify-between lg:text-sm"
                             >
                                 <span>VERTICAL 2:3</span>
                             </button>
                             <button
                                 onClick={() => { onDownload(null); setIsDownloadMenuOpen(false); }}
-                                className="w-full text-left px-3.5 py-2.5 font-semibold text-xs tracking-wider text-neutral-400 hover:text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors flex items-center justify-between"
+                                className="w-full text-left px-3.5 py-2.5 font-semibold text-xs tracking-wider text-neutral-400 hover:text-white hover:bg-neutral-800/80 rounded-lg cursor-pointer transition-colors flex items-center justify-between lg:text-sm"
                             >
                                 <span>ORIGINAL</span>
                             </button>
@@ -417,8 +417,8 @@ const PhotoDisplay = ({ imageUrl, onDownload, onRegenerate, caption, captionLoad
                     </button>
                     {isMenuOpen && (
                         <div className="absolute right-0 top-12 sm:top-14 mt-1 w-48 bg-[#14151b] rounded-xl shadow-2xl border border-neutral-700/80 p-1 z-50 overflow-hidden animate-fade-in">
-                            <button onClick={() => { onRegenerate(); setIsMenuOpen(false); }} className="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-neutral-200 hover:bg-neutral-800/80 rounded-lg cursor-pointer">Refazer Variação</button>
-                            <button onClick={() => { onGenerateCaption(); setIsMenuOpen(false); }} className="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-neutral-200 hover:bg-neutral-800/80 rounded-lg cursor-pointer flex items-center gap-2"><IconSparkles /> Gerar Legenda</button>
+                            <button onClick={() => { onRegenerate(); setIsMenuOpen(false); }} className="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-neutral-200 hover:bg-neutral-800/80 rounded-lg cursor-pointer lg:text-sm">Refazer Variação</button>
+                            <button onClick={() => { onGenerateCaption(); setIsMenuOpen(false); }} className="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-neutral-200 hover:bg-neutral-800/80 rounded-lg cursor-pointer flex items-center gap-2 lg:text-sm"><IconSparkles /> Gerar Legenda</button>
                         </div>
                     )}
                 </div>
@@ -444,7 +444,7 @@ const LoadingCard = ({ text = "Gerando..." }: { text?: string }) => (
         <div className="animate-pulse bg-neutral-800/60 rounded-2xl sm:rounded-3xl w-full h-full"></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-emerald-500 mb-3"></div>
-            <span className="text-neutral-300 text-sm font-medium tracking-wide">{text}</span>
+            <span className="text-neutral-300 text-sm font-medium tracking-wide lg:text-base">{text}</span>
             <span className="text-[10px] text-neutral-500 mt-2 tracking-widest uppercase font-bold">Lumina Engine • 16:9</span>
         </div>
     </div>
@@ -453,7 +453,7 @@ const LoadingCard = ({ text = "Gerando..." }: { text?: string }) => (
 const ErrorCard = ({ onRegenerate }: { onRegenerate?: () => void }) => (
     <div className="relative transition-all duration-500 ease-in-out group bg-neutral-900 rounded-2xl sm:rounded-3xl shadow-xl aspect-[16/9] border border-neutral-800 overflow-hidden">
         <div className="flex flex-col items-center justify-center text-center p-4 rounded-2xl sm:rounded-3xl bg-neutral-800 border-2 border-dashed border-red-500/20 w-full h-full">
-            <p className="text-red-400 font-medium mb-4 text-sm">Falha na criação</p>
+            <p className="text-red-400 font-medium mb-4 text-sm lg:text-base">Falha na criação</p>
             {onRegenerate && <Button onClick={onRegenerate} primary>Tentar novamente</Button>}
         </div>
     </div>
@@ -464,7 +464,7 @@ const ErrorNotification = ({ message, onDismiss }: { message: any; onDismiss: ()
     const msg = typeof message === 'string' ? message : (message.message || "Ocorreu um erro inesperado.");
     return (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-red-900/90 text-white px-6 py-3 rounded-full shadow-xl border border-red-500/50 flex items-center gap-4 animate-fade-in-down backdrop-blur-md">
-            <span className="text-sm">{msg}</span>
+            <span className="text-sm lg:text-base">{msg}</span>
             <button onClick={onDismiss} className="hover:text-red-200 cursor-pointer">✕</button>
         </div>
     );
@@ -475,7 +475,7 @@ const ImageZoomModal = ({ imageUrl, onClose }: { imageUrl: string | null; onClos
     return (
         <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4 cursor-pointer" onClick={onClose}>
             <img src={imageUrl} className="max-h-[90vh] max-w-[90vw] rounded-lg shadow-2xl border border-neutral-800 object-contain" alt="Zoom" />
-            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/80 px-4 py-1.5 rounded-full text-xs text-emerald-400 border border-emerald-500/20 backdrop-blur-md tracking-widest uppercase">
+            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-black/80 px-4 py-1.5 rounded-full text-xs text-emerald-400 border border-emerald-500/20 backdrop-blur-md tracking-widest uppercase lg:text-sm">
                 Lumina Studio • 8K Raw
             </div>
         </div>
@@ -488,12 +488,12 @@ const LegalModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 backdrop-blur-sm" onClick={onClose}>
             <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-600" onClick={e => e.stopPropagation()}>
                 <h2 className="text-2xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-orange-500 to-pink-500 font-cinzel">Termos de Uso</h2>
-                <div className="space-y-6 text-neutral-400 text-sm leading-relaxed">
+                <div className="space-y-6 text-neutral-400 text-sm leading-relaxed lg:text-base">
                     <section>
                         <h3 className="text-base font-semibold text-neutral-200 mb-2">1. Sobre o Serviço</h3>
                         <p>Este aplicativo utiliza inteligência artificial avançada para geração e edição de imagens. Todo o conteúdo é processado de forma automatizada.</p>
                     </section>
-                    <div className="pt-4 mt-6 border-t border-neutral-800 text-center text-neutral-600 text-xs">
+                    <div className="pt-4 mt-6 border-t border-neutral-800 text-center text-neutral-600 text-xs lg:text-sm">
                         <p>© 2026 Lumina Studio. Todos os direitos reservados.</p>
                     </div>
                 </div>
@@ -784,7 +784,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                         </button>
                     ) : <div />}
                     <div className="text-right">
-                        <span className="text-[11px] lg:text-xs text-neutral-500 uppercase tracking-widest font-mono">Status: Pronto</span>
+                        <span className="text-[11px] lg:text-sm text-neutral-500 uppercase tracking-widest font-mono">Status: Pronto</span>
                     </div>
                 </div>
 
@@ -792,7 +792,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                     <h1 className="text-4xl sm:text-6xl font-bold mb-4 font-cinzel bg-gradient-to-r from-emerald-400 via-orange-500 to-pink-500 bg-clip-text text-transparent">
                         Lumina Studio
                     </h1>
-                    <div className="flex items-center justify-center gap-2 mt-4 text-neutral-400 text-sm tracking-widest uppercase">
+                    <div className="flex items-center justify-center gap-2 mt-4 text-neutral-400 text-sm tracking-widest uppercase lg:text-base">
                         <span>By</span>
                         <span className="font-bold text-emerald-500">Diane Artes</span>
                     </div>
@@ -933,7 +933,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                 </div>
 
                 <div className="text-center pb-8 border-t border-neutral-900 pt-8 mt-16">
-                    <button onClick={() => setShowLegalModal(true)} className="text-neutral-600 text-xs hover:text-white uppercase tracking-widest transition-colors cursor-pointer">Termos de Uso</button>
+                    <button onClick={() => setShowLegalModal(true)} className="text-neutral-600 text-xs hover:text-white uppercase tracking-widest transition-colors cursor-pointer lg:text-sm">Termos de Uso</button>
                     <p className="text-neutral-700 text-[10px] mt-2 font-mono">© 2026 Lumina Studio • By Diane Artes</p>
                 </div>
             </div>

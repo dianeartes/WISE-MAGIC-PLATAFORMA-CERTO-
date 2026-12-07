@@ -213,7 +213,7 @@ export function InvitationPanel({
         <h2 className="font-[family-name:var(--font-display)] text-lg lg:text-xl font-bold">
           Livro de mensagens ({data.messages.length})
         </h2>
-        <p className="mt-1 text-xs text-[var(--dim)]">
+        <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
           Mensagens novas chegam como pendentes e só aparecem para outros convidados depois que você
           aprovar.
         </p>

@@ -171,10 +171,10 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
               <AlertCircle className="size-7" />
             </div>
             <h3 className="text-lg font-bold text-white mb-2">Erro de Carregamento</h3>
-            <p className="text-sm text-zinc-400 max-w-md mb-6">{error}</p>
+            <p className="text-sm text-zinc-400 max-w-md mb-6 lg:text-base">{error}</p>
             <button
               onClick={carregarDados}
-              className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs uppercase tracking-wider transition-all"
+              className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs uppercase tracking-wider transition-all lg:text-sm"
             >
               Tentar Novamente
             </button>
@@ -185,7 +185,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
               <FolderArchive className="size-7" />
             </div>
             <h3 className="text-lg font-bold text-white mb-1">Nenhum projeto encontrado</h3>
-            <p className="text-sm text-zinc-400 max-w-md">
+            <p className="text-sm text-zinc-400 max-w-md lg:text-base">
               Não encontramos projetos com o filtro selecionado. Tente mudar a categoria ou limpar a busca.
             </p>
             {(busca || categoriaAtiva !== 'Todos') && (
@@ -194,7 +194,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
                   setBusca('');
                   setCategoriaAtiva('Todos');
                 }}
-                className="mt-5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-300 font-bold text-xs transition-all"
+                className="mt-5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-pink-300 font-bold text-xs transition-all lg:text-sm"
               >
                 Limpar filtros de busca
               </button>

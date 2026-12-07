@@ -859,7 +859,7 @@ function SelectionHandles({
         type="button"
         aria-label={`Girar ${layer.kind === "texto" ? "o texto" : "o elemento"}`}
         title="Arraste para girar"
-        className="absolute -top-7 left-1/2 z-40 flex h-7 w-7 min-h-0 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-fuchsia-600 bg-white text-sm font-bold text-fuchsia-700 shadow-md"
+        className="absolute -top-7 left-1/2 z-40 flex h-7 w-7 min-h-0 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-fuchsia-600 bg-white text-sm font-bold text-fuchsia-700 shadow-md lg:text-base"
         style={{ touchAction: "none", cursor: "grab" }}
         onPointerDown={(e) => {
           e.stopPropagation();
@@ -1732,7 +1732,7 @@ function AppInner() {
           >
             Mais modelos — ver os {TEMPLATES.length} modelos prontos
           </button>
-          <p className="mt-2 text-xs text-[var(--dim)]">
+          <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
             Toque para abrir todos os modelos prontos: florzinha, aquarela, crochê, moldura floral, as máquinas de costura coloridas — rosa, lilás, turquesa, vermelha vintage e amarela — e os fundos prontos bem suaves que as artesãs adoram: floralzinho, listradinho, poá e tecidinhos um em cima do outro. É só escolher um e editar — e você ainda pode enviar o seu próprio elemento e a sua própria fonte, aquela que você já tem costume de usar.
           </p>
         </header>
@@ -1759,7 +1759,7 @@ function AppInner() {
 
           <div className="mt-4 grid gap-4 lg:mt-0">
             <div>
-              <label htmlFor="nome-projeto" className="text-sm font-semibold">
+              <label htmlFor="nome-projeto" className="text-sm font-semibold lg:text-base">
                 Nome do projeto
               </label>
               <input
@@ -1776,10 +1776,10 @@ function AppInner() {
 
             {/* Tamanho */}
             <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <legend className="px-1 text-sm font-bold">Tamanho da etiqueta</legend>
+              <legend className="px-1 text-sm font-bold lg:text-base">Tamanho da etiqueta</legend>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label htmlFor="largura" className="text-xs text-[var(--dim)]">
+                  <label htmlFor="largura" className="text-xs text-[var(--dim)] lg:text-sm">
                     Largura (cm)
                   </label>
                   <input
@@ -1792,7 +1792,7 @@ function AppInner() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="altura" className="text-xs text-[var(--dim)]">
+                  <label htmlFor="altura" className="text-xs text-[var(--dim)] lg:text-sm">
                     Altura (cm)
                   </label>
                   <input
@@ -1807,11 +1807,11 @@ function AppInner() {
                 <button
                   type="button"
                   onClick={rotateWholeLabel}
-                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-semibold"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-semibold lg:text-base"
                 >
                   Girar etiqueta 90°
                 </button>
-                <p className="max-w-64 text-xs text-[var(--dim)]">
+                <p className="max-w-64 text-xs text-[var(--dim)] lg:text-sm">
                   Gira a arte inteira junto: os elementos giram, trocam de lugar e continuam centralizados e alinhados — a horizontal vira a vertical prontinha para imprimir. Toque de novo para girar mais 90°.
                 </p>
               </div>
@@ -1840,7 +1840,7 @@ function AppInner() {
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 <div>
-                  <label htmlFor="costura" className="text-xs text-[var(--dim)]">
+                  <label htmlFor="costura" className="text-xs text-[var(--dim)] lg:text-sm">
                     Área de costura de cada lado (cm)
                   </label>
                   <input
@@ -1854,7 +1854,7 @@ function AppInner() {
                     className="mt-1 w-24 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-1.5"
                   />
                 </div>
-                <p className="max-w-56 text-xs text-[var(--dim)]">
+                <p className="max-w-56 text-xs text-[var(--dim)] lg:text-sm">
                   Nas etiquetas de cetim, 0,5 cm de cada lado fica para costurar. Essa margem fica sempre da mesma cor clarinha, sem mudar — só o meio, a área de impressão, é que muda de cor e de fundo quando você edita.
                 </p>
               </div>
@@ -1862,7 +1862,7 @@ function AppInner() {
 
             {/* Fundo e adicionar */}
             <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <legend className="px-1 text-sm font-bold">Fundos e elementos</legend>
+              <legend className="px-1 text-sm font-bold lg:text-base">Fundos e elementos</legend>
               <button
                 type="button"
                 onClick={() => setDriveOpen(true)}
@@ -1870,11 +1870,11 @@ function AppInner() {
               >
                 Pegar do Drive
               </button>
-              <p className="-mt-1 mb-3 text-xs text-[var(--dim)]">
+              <p className="-mt-1 mb-3 text-xs text-[var(--dim)] lg:text-sm">
                 Escolha fundos digitais e elementos da biblioteca e das suas imagens já enviadas, sem precisar procurar no computador de novo.
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[var(--dim)]">Cor do centro (área de impressão):</span>
+                <span className="text-xs text-[var(--dim)] lg:text-sm">Cor do centro (área de impressão):</span>
                 {BG_SWATCHES.map((c) => (
                   <button
                     key={c}
@@ -1895,18 +1895,18 @@ function AppInner() {
               </div>
 
               <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/60 p-3">
-                <p className="text-sm font-bold">Imagens de fundo — até 2, onde você quiser</p>
-                <p className="mt-1 text-xs text-[var(--dim)]">
+                <p className="text-sm font-bold lg:text-base">Imagens de fundo — até 2, onde você quiser</p>
+                <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
                   Envie até duas imagens de fundo do seu kit digital. Cada uma entra como uma camada: você arrasta na etiqueta, aumenta, diminui, gira e centraliza onde quiser — não fica mais fixa.
                 </p>
                 {design.bgBlobKey && (
                   <div className="mt-3 rounded-lg border border-fuchsia-400/40 bg-[var(--surface)] p-3">
-                    <p className="text-xs font-semibold">Você tem um fundo fixo antigo nesta etiqueta.</p>
+                    <p className="text-xs font-semibold lg:text-sm">Você tem um fundo fixo antigo nesta etiqueta.</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <button type="button" onClick={convertFixedBgToLayer} className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white">
+                      <button type="button" onClick={convertFixedBgToLayer} className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base">
                         Tornar esse fundo posicionável
                       </button>
-                      <button type="button" onClick={() => touch({ ...design, bgBlobKey: null })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-semibold">
+                      <button type="button" onClick={() => touch({ ...design, bgBlobKey: null })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-semibold lg:text-base">
                         Tirar o fundo fixo
                       </button>
                     </div>
@@ -1919,8 +1919,8 @@ function AppInner() {
                     if (!fl) {
                       return (
                         <div key={label} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-                          <span className="text-sm font-semibold text-[var(--dim)]">{label} — vazio</span>
-                          <button type="button" onClick={() => bgInput.current?.click()} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-bold">
+                          <span className="text-sm font-semibold text-[var(--dim)] lg:text-base">{label} — vazio</span>
+                          <button type="button" onClick={() => bgInput.current?.click()} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-bold lg:text-base">
                             Enviar {label.toLowerCase()}
                           </button>
                         </div>
@@ -1929,28 +1929,28 @@ function AppInner() {
                     return (
                       <div key={fl.id} className={`rounded-lg border px-3 py-2 ${selectedId === fl.id ? "border-fuchsia-400 bg-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <button type="button" onClick={() => setSelectedId(fl.id)} className="text-sm font-bold" aria-label={`Selecionar ${label}`}>
+                          <button type="button" onClick={() => setSelectedId(fl.id)} className="text-sm font-bold lg:text-base" aria-label={`Selecionar ${label}`}>
                             {label} {selectedId === fl.id ? "· selecionado" : ""}
                           </button>
-                          <span className="text-xs text-[var(--dim)]">{Math.round(fl.w * 100)}% · {Math.round(fl.x * 100)}%, {Math.round(fl.y * 100)}%</span>
+                          <span className="text-xs text-[var(--dim)] lg:text-sm">{Math.round(fl.w * 100)}% · {Math.round(fl.x * 100)}%, {Math.round(fl.y * 100)}%</span>
                         </div>
                         <div className="mt-2 flex flex-wrap gap-1.5">
-                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "meio"); }} className="rounded-md grad-bg px-2.5 py-1.5 text-xs font-bold text-white">
+                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "meio"); }} className="rounded-md grad-bg px-2.5 py-1.5 text-xs font-bold text-white lg:text-sm">
                             Centralizar
                           </button>
-                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "horizontal"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "horizontal"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold lg:text-sm">
                             Centralizar ↔
                           </button>
-                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "vertical"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "vertical"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold lg:text-sm">
                             Centralizar ↕
                           </button>
-                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "preencher"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => { setSelectedId(fl.id); centerLayer(fl.id, "preencher"); }} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold lg:text-sm">
                             Preencher etiqueta
                           </button>
-                          <button type="button" onClick={() => startReplace(fl.id)} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold">
+                          <button type="button" onClick={() => startReplace(fl.id)} className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold lg:text-sm">
                             Trocar imagem
                           </button>
-                          <button type="button" onClick={() => removeLayer(fl.id)} className="rounded-md border border-rose-400/50 bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold text-rose-300">
+                          <button type="button" onClick={() => removeLayer(fl.id)} className="rounded-md border border-rose-400/50 bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold text-rose-300 lg:text-sm">
                             Excluir
                           </button>
                         </div>
@@ -1965,29 +1965,29 @@ function AppInner() {
                       if (fundoLayers.length >= 2) { setUploadError("Você já tem 2 imagens de fundo. Exclua uma delas para usar o fundo de rosas."); return; }
                       addFundoLayer("asset:rosas");
                     }}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold lg:text-base"
                   >
                     Usar fundo de rosas como fundo posicionável
                   </button>
-                  {fundoCount > 0 && <span className="self-center text-xs text-[var(--dim)]">{fundoCount} de 2 fundos em uso · arraste o fundo na prévia para posicionar</span>}
+                  {fundoCount > 0 && <span className="self-center text-xs text-[var(--dim)] lg:text-sm">{fundoCount} de 2 fundos em uso · arraste o fundo na prévia para posicionar</span>}
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button type="button" onClick={() => logoInput.current?.click()} className="grad-bg rounded-lg px-4 py-2 text-sm font-bold text-white">
+                <button type="button" onClick={() => logoInput.current?.click()} className="grad-bg rounded-lg px-4 py-2 text-sm font-bold text-white lg:text-base">
                   Enviar minha logo
                 </button>
-                <button type="button" onClick={() => elemInput.current?.click()} className="rounded-lg border border-fuchsia-400/50 bg-[var(--surface-alt)] px-4 py-2 text-sm font-bold">
+                <button type="button" onClick={() => elemInput.current?.click()} className="rounded-lg border border-fuchsia-400/50 bg-[var(--surface-alt)] px-4 py-2 text-sm font-bold lg:text-base">
                   Enviar elemento ou ícone
                 </button>
-                <button type="button" onClick={addText} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-sm font-bold">
+                <button type="button" onClick={addText} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-sm font-bold lg:text-base">
                   Adicionar texto
                 </button>
               </div>
-              <p className="mt-2 text-xs text-[var(--dim)]">
+              <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
                 Tudo do seu computador ou do celular: os fundos podem vir do seu kit digital, e a logo e os ícones do WhatsApp e do Instagram entram em PNG (com fundo transparente, se tiver). Depois é só arrastar, aumentar, diminuir, girar e centralizar onde você quiser.
               </p>
-              {uploadMutation.isPending && <p className="mt-2 text-sm text-[var(--dim)]">Enviando imagem…</p>}
-              {uploadError && <p className="mt-2 text-sm text-rose-300">{uploadError}</p>}
+              {uploadMutation.isPending && <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">Enviando imagem…</p>}
+              {uploadError && <p className="mt-2 text-sm text-rose-300 lg:text-base">{uploadError}</p>}
               <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Enviar minha logo" onChange={onFile("logo")} />
               <input ref={elemInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Enviar elemento ou ícone" onChange={onFile("elemento")} />
               <input ref={bgInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Enviar imagem de fundo posicionável" onChange={onFile("fundo")} />
@@ -1996,9 +1996,9 @@ function AppInner() {
 
             {/* Camadas */}
             <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <legend className="px-1 text-sm font-bold">Camadas</legend>
+              <legend className="px-1 text-sm font-bold lg:text-base">Camadas</legend>
               {design.layers.length === 0 ? (
-                <p className="text-sm text-[var(--dim)]">
+                <p className="text-sm text-[var(--dim)] lg:text-base">
                   Nenhum item ainda. Envie a sua logo, um elemento ou adicione um texto para começar.
                 </p>
               ) : (
@@ -2027,28 +2027,28 @@ function AppInner() {
             {/* Camada selecionada */}
             {selected && (
               <fieldset className="rounded-2xl border border-fuchsia-400/40 bg-[var(--surface)] p-4">
-                <legend className="px-1 text-sm font-bold">
+                <legend className="px-1 text-sm font-bold lg:text-base">
                   Editando: {selected.kind === "texto" ? "texto" : selected.kind === "logo" ? "logo" : selected.kind === "fundo" ? "imagem de fundo" : "elemento / ícone"}
                 </legend>
 
                 {selected.kind === "fundo" && (
                   <div className="mb-3 rounded-xl border border-fuchsia-400/30 bg-[var(--surface-alt)] p-3">
-                    <p className="text-sm font-bold">Posição do fundo</p>
-                    <p className="mt-1 text-xs text-[var(--dim)]">Arraste o fundo direto na prévia ou use os botões para centralizar exatamente onde você quer. Você também pode aumentar, diminuir e girar aqui embaixo.</p>
+                    <p className="text-sm font-bold lg:text-base">Posição do fundo</p>
+                    <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">Arraste o fundo direto na prévia ou use os botões para centralizar exatamente onde você quer. Você também pode aumentar, diminuir e girar aqui embaixo.</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => centerLayer(selected.id, "meio")} className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white">Centralizar no meio</button>
-                      <button type="button" onClick={() => centerLayer(selected.id, "horizontal")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold">Centralizar ↔</button>
-                      <button type="button" onClick={() => centerLayer(selected.id, "vertical")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold">Centralizar ↕</button>
-                      <button type="button" onClick={() => centerLayer(selected.id, "preencher")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold">Preencher a etiqueta</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "meio")} className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base">Centralizar no meio</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "horizontal")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold lg:text-base">Centralizar ↔</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "vertical")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold lg:text-base">Centralizar ↕</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "preencher")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold lg:text-base">Preencher a etiqueta</button>
                     </div>
-                    <p className="mt-2 text-xs text-[var(--dim)]">Posição atual: {Math.round(selected.x * 100)}% da esquerda · {Math.round(selected.y * 100)}% do topo</p>
+                    <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">Posição atual: {Math.round(selected.x * 100)}% da esquerda · {Math.round(selected.y * 100)}% do topo</p>
                   </div>
                 )}
 
                 {selected.kind === "texto" && (
                   <div className="grid gap-3">
                     <div>
-                      <label htmlFor="texto-camada" className="text-xs text-[var(--dim)]">
+                      <label htmlFor="texto-camada" className="text-xs text-[var(--dim)] lg:text-sm">
                         Texto (nome da marca, telefone, @ do Instagram…)
                       </label>
                       <input
@@ -2061,7 +2061,7 @@ function AppInner() {
                       />
                     </div>
                     <div>
-                      <span className="text-xs text-[var(--dim)]">Fonte</span>
+                      <span className="text-xs text-[var(--dim)] lg:text-sm">Fonte</span>
                       <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="Escolher fonte">
                         {FONTS.map((f) => (
                           <button
@@ -2077,8 +2077,8 @@ function AppInner() {
                         ))}
                       </div>
                       <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/60 p-3">
-                        <p className="text-sm font-bold">Sua fonte, do seu computador</p>
-                        <p className="mt-1 text-xs text-[var(--dim)]">
+                        <p className="text-sm font-bold lg:text-base">Sua fonte, do seu computador</p>
+                        <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
                           Envie o arquivo da fonte que você já tem costume de usar (TTF, OTF, WOFF ou WOFF2) e ela entra neste texto na hora. Ela fica salva: nas próximas etiquetas é só escolher o nome dela aqui, sem enviar de novo.
                         </p>
                         {myFonts.length > 0 && (
@@ -2105,28 +2105,28 @@ function AppInner() {
                             type="button"
                             onClick={() => startFontUpload(selected.id)}
                             disabled={fontMutation.isPending}
-                            className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white disabled:opacity-60"
+                            className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white disabled:opacity-60 lg:text-base"
                           >
                             {fontMutation.isPending ? "Enviando fonte…" : "Enviar fonte do computador"}
                           </button>
                           {selected.fontBlobKey && (
                             <>
-                              <span className="text-xs font-semibold text-emerald-300">Usando: {selected.fontName || "sua fonte"}</span>
+                              <span className="text-xs font-semibold text-emerald-300 lg:text-sm">Usando: {selected.fontName || "sua fonte"}</span>
                               <button
                                 type="button"
                                 onClick={() => updateLayer(selected.id, { fontBlobKey: null, fontName: "" })}
-                                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold"
+                                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold lg:text-base"
                               >
                                 Voltar às fontes do app
                               </button>
                             </>
                           )}
                         </div>
-                        {fontError && <p className="mt-2 text-sm text-rose-300">{fontError}</p>}
+                        {fontError && <p className="mt-2 text-sm text-rose-300 lg:text-base">{fontError}</p>}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs text-[var(--dim)]">Cor do texto:</span>
+                      <span className="text-xs text-[var(--dim)] lg:text-sm">Cor do texto:</span>
                       {TEXT_SWATCHES.map((c) => (
                         <button
                           key={c}
@@ -2148,13 +2148,13 @@ function AppInner() {
                         type="button"
                         onClick={() => updateLayer(selected.id, { bold: !selected.bold })}
                         aria-pressed={selected.bold}
-                        className={`rounded-lg px-3 py-1.5 text-sm font-bold ${selected.bold ? "grad-bg text-white" : "border border-[var(--border)] bg-[var(--surface-alt)]"}`}
+                        className={`rounded-lg px-3 py-1.5 text-sm font-bold lg:text-base ${selected.bold ? "grad-bg text-white" : "border border-[var(--border)] bg-[var(--surface-alt)]"}`}
                       >
                         Negrito
                       </button>
                     </div>
                     <div>
-                      <label htmlFor="tam-texto" className="text-xs text-[var(--dim)]">
+                      <label htmlFor="tam-texto" className="text-xs text-[var(--dim)] lg:text-sm">
                         Tamanho do texto: {selected.fontSizeCm.toFixed(2)} cm
                       </label>
                       <input
@@ -2177,7 +2177,7 @@ function AppInner() {
                       <button
                         type="button"
                         onClick={() => startReplace(selected.id)}
-                        className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white"
+                        className="grad-bg rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base"
                       >
                         {selected.blobKey ? "Trocar esta imagem" : "Enviar imagem aqui"}
                       </button>
@@ -2185,12 +2185,12 @@ function AppInner() {
                         type="button"
                         onClick={() => updateLayer(selected.id, { blend: selected.blend === "multiply" ? "normal" : "multiply" })}
                         aria-pressed={selected.blend === "multiply"}
-                        className={`rounded-lg px-3 py-2 text-sm font-semibold ${selected.blend === "multiply" ? "grad-bg text-white" : "border border-[var(--border)] bg-[var(--surface-alt)]"}`}
+                        className={`rounded-lg px-3 py-2 text-sm font-semibold lg:text-base ${selected.blend === "multiply" ? "grad-bg text-white" : "border border-[var(--border)] bg-[var(--surface-alt)]"}`}
                       >
                         Fundo branco some (mesclar)
                       </button>
                     </div>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs text-[var(--dim)] lg:text-sm">
                       “Fundo branco some” faz a arte de fundo branco (como a maquininha de costura) se misturar com o fundo da etiqueta, sem o quadrado branco.
                     </p>
                   </div>
@@ -2198,7 +2198,7 @@ function AppInner() {
 
                 <div className="mt-3 grid gap-3">
                   <div>
-                    <label htmlFor="tam-camada" className="text-xs text-[var(--dim)]">
+                    <label htmlFor="tam-camada" className="text-xs text-[var(--dim)] lg:text-sm">
                       Tamanho do desenho: {(selected.w * design.widthCm).toFixed(1).replace(".", ",")} cm de largura ({Math.round(selected.w * 100)}% da etiqueta) — arraste os quadradinhos dos cantos ou ajuste aqui
                     </label>
                     <div className="flex items-center gap-2">
@@ -2220,7 +2220,7 @@ function AppInner() {
                       </button>
                     </div>
                     <div className="mt-2 flex items-center gap-2">
-                      <label htmlFor="tam-camada-cm" className="text-xs text-[var(--dim)]">
+                      <label htmlFor="tam-camada-cm" className="text-xs text-[var(--dim)] lg:text-sm">
                         Largura do desenho (cm)
                       </label>
                       <input
@@ -2243,11 +2243,11 @@ function AppInner() {
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="rot-camada" className="text-xs text-[var(--dim)]">
+                    <label htmlFor="rot-camada" className="text-xs text-[var(--dim)] lg:text-sm">
                       Rotação: {Math.round(selected.rotation)}°
                     </label>
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => updateLayer(selected.id, { rotation: selected.rotation - 15 })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">
+                      <button type="button" onClick={() => updateLayer(selected.id, { rotation: selected.rotation - 15 })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                         ↺ 15°
                       </button>
                       <input
@@ -2260,13 +2260,13 @@ function AppInner() {
                         onChange={(e) => updateLayer(selected.id, { rotation: Number(e.target.value) })}
                         className="w-full accent-fuchsia-500"
                       />
-                      <button type="button" onClick={() => updateLayer(selected.id, { rotation: selected.rotation + 15 })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">
+                      <button type="button" onClick={() => updateLayer(selected.id, { rotation: selected.rotation + 15 })} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                         15° ↻
                       </button>
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="contorno-camada" className="text-xs text-[var(--dim)]">
+                    <label htmlFor="contorno-camada" className="text-xs text-[var(--dim)] lg:text-sm">
                       Contorno: {selected.outlineWidthCm === 0 ? "sem contorno" : `${selected.outlineWidthCm.toFixed(2)} cm`}
                     </label>
                     <div className="flex items-center gap-2">
@@ -2290,24 +2290,24 @@ function AppInner() {
                     </div>
                   </div>
                   <div>
-                    <span className="text-xs text-[var(--dim)]">Posição — arraste na prévia ou centralize:</span>
+                    <span className="text-xs text-[var(--dim)] lg:text-sm">Posição — arraste na prévia ou centralize:</span>
                     <div className="mt-1 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => centerLayer(selected.id, "meio")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">Centralizar</button>
-                      <button type="button" onClick={() => centerLayer(selected.id, "horizontal")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">Centralizar ↔</button>
-                      <button type="button" onClick={() => centerLayer(selected.id, "vertical")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">Centralizar ↕</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "meio")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">Centralizar</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "horizontal")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">Centralizar ↔</button>
+                      <button type="button" onClick={() => centerLayer(selected.id, "vertical")} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">Centralizar ↕</button>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => moveLayer(selected.id, 1)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">
+                    <button type="button" onClick={() => moveLayer(selected.id, 1)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                       Trazer para frente
                     </button>
-                    <button type="button" onClick={() => moveLayer(selected.id, -1)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">
+                    <button type="button" onClick={() => moveLayer(selected.id, -1)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                       Mandar para trás
                     </button>
-                    <button type="button" onClick={() => duplicateLayer(selected.id)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold">
+                    <button type="button" onClick={() => duplicateLayer(selected.id)} className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                       Duplicar
                     </button>
-                    <button type="button" onClick={() => removeLayer(selected.id)} className="rounded-lg border border-rose-400/50 bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold text-rose-300">
+                    <button type="button" onClick={() => removeLayer(selected.id)} className="rounded-lg border border-rose-400/50 bg-[var(--surface-alt)] px-3 py-1.5 text-sm font-semibold text-rose-300 lg:text-base">
                       Excluir item
                     </button>
                   </div>
@@ -2326,13 +2326,13 @@ function AppInner() {
               >
                 {saveMutation.isPending ? "Salvando…" : projectId ? "Salvar alterações" : "Salvar etiqueta"}
               </button>
-              <button type="button" onClick={newBlank} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold">
+              <button type="button" onClick={newBlank} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold lg:text-base">
                 Nova etiqueta em branco
               </button>
-              {!dirty && projectId && <span className="text-sm text-emerald-300">Salvo ✓</span>}
-              {dirty && <span className="text-sm text-[var(--dim)]">Alterações não salvas</span>}
+              {!dirty && projectId && <span className="text-sm text-emerald-300 lg:text-base">Salvo ✓</span>}
+              {dirty && <span className="text-sm text-[var(--dim)] lg:text-base">Alterações não salvas</span>}
             </div>
-            {saveError && <p className="text-sm text-rose-300">{saveError}</p>}
+            {saveError && <p className="text-sm text-rose-300 lg:text-base">{saveError}</p>}
           </div>
         </section>
 
@@ -2341,14 +2341,14 @@ function AppInner() {
           <h2 className="font-display text-xl font-bold">
             Folha de <span className="grad-text">impressão</span>
           </h2>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
             A folha vai na horizontal: uma etiqueta do ladinho da outra, com espaçamento, e o app copia as fileiras para baixo até preencher a folha toda.
           </p>
 
           <div className="mt-3 grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <div className="flex flex-wrap items-end gap-3">
               <div>
-                <label htmlFor="papel" className="text-xs text-[var(--dim)]">
+                <label htmlFor="papel" className="text-xs text-[var(--dim)] lg:text-sm">
                   Papel
                 </label>
                 <select
@@ -2369,7 +2369,7 @@ function AppInner() {
                   type="button"
                   aria-pressed={sheet.landscape}
                   onClick={() => setSheet({ ...sheet, landscape: true })}
-                  className={`px-3 py-2 text-sm font-semibold ${sheet.landscape ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
+                  className={`px-3 py-2 text-sm font-semibold lg:text-base ${sheet.landscape ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
                 >
                   Horizontal
                 </button>
@@ -2377,13 +2377,13 @@ function AppInner() {
                   type="button"
                   aria-pressed={!sheet.landscape}
                   onClick={() => setSheet({ ...sheet, landscape: false })}
-                  className={`px-3 py-2 text-sm font-semibold ${!sheet.landscape ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
+                  className={`px-3 py-2 text-sm font-semibold lg:text-base ${!sheet.landscape ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
                 >
                   Vertical
                 </button>
               </div>
               <div>
-                <label htmlFor="margem" className="text-xs text-[var(--dim)]">
+                <label htmlFor="margem" className="text-xs text-[var(--dim)] lg:text-sm">
                   Margem (mm)
                 </label>
                 <input
@@ -2397,7 +2397,7 @@ function AppInner() {
                 />
               </div>
               <div>
-                <label htmlFor="espacamento" className="text-xs text-[var(--dim)]">
+                <label htmlFor="espacamento" className="text-xs text-[var(--dim)] lg:text-sm">
                   Espaçamento entre etiquetas (mm)
                 </label>
                 <input
@@ -2411,7 +2411,7 @@ function AppInner() {
                 />
               </div>
               <div>
-                <label htmlFor="folhas" className="text-xs text-[var(--dim)]">
+                <label htmlFor="folhas" className="text-xs text-[var(--dim)] lg:text-sm">
                   Número de folhas
                 </label>
                 <input
@@ -2426,7 +2426,7 @@ function AppInner() {
               </div>
             </div>
 
-            <p className="text-sm">
+            <p className="text-sm lg:text-base">
               {layout.perSheet > 0 ? (
                 <>
                   Cabem <strong>{layout.perSheet} etiquetas por folha</strong> ({layout.cols} colunas × {layout.rows} fileiras) ·{" "}
@@ -2461,14 +2461,14 @@ function AppInner() {
                 })}
               </div>
               {layout.perSheet > previewCells && (
-                <p className="mt-2 text-center text-xs text-[var(--dim)]">
+                <p className="mt-2 text-center text-xs text-[var(--dim)] lg:text-sm">
                   Prévia com as primeiras {previewCells} etiquetas — a folha baixada vem completa, com {layout.perSheet}.
                 </p>
               )}
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-sm font-bold">Baixar no tamanho:</span>
+              <span className="text-sm font-bold lg:text-base">Baixar no tamanho:</span>
               <div role="group" aria-label="Tamanho da folha para baixar" className="flex overflow-hidden rounded-lg border border-[var(--border)]">
                 {PAPERS.slice(0, 2).map((p) => (
                   <button
@@ -2476,13 +2476,13 @@ function AppInner() {
                     type="button"
                     aria-pressed={sheet.paperId === p.id}
                     onClick={() => setSheet({ ...sheet, paperId: p.id })}
-                    className={`px-4 py-2 text-sm font-bold ${sheet.paperId === p.id ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
+                    className={`px-4 py-2 text-sm font-bold lg:text-base ${sheet.paperId === p.id ? "grad-bg text-white" : "bg-[var(--surface-alt)]"}`}
                   >
                     {p.id === "a4" ? "A4" : "A3"} ({p.w} × {p.h} cm)
                   </button>
                 ))}
               </div>
-              <span className="text-xs text-[var(--dim)]">
+              <span className="text-xs text-[var(--dim)] lg:text-sm">
                 A prévia acima já mostra a folha cheia nesse tamanho: {layout.perSheet} etiquetas por folha {sheet.landscape ? "na horizontal" : "na vertical"}. Quem trabalha com sublimação em A3 é só escolher A3 aqui e baixar.
               </span>
             </div>
@@ -2507,7 +2507,7 @@ function AppInner() {
                 type="button"
                 onClick={exportLabelPng}
                 disabled={exporting}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 text-sm font-semibold disabled:opacity-60 lg:text-base"
               >
                 Baixar só a etiqueta em PNG
               </button>
@@ -2515,15 +2515,15 @@ function AppInner() {
                 type="button"
                 onClick={exportLabelPdf}
                 disabled={exporting}
-                className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 text-sm font-semibold disabled:opacity-60 lg:text-base"
               >
                 Baixar só a etiqueta em PDF
               </button>
             </div>
-            <p className="text-xs text-[var(--dim)]">
+            <p className="text-xs text-[var(--dim)] lg:text-sm">
               PNG e PDF saem em alta qualidade, prontos para imprimir: o PDF já vai com a página no tamanho real da folha ({layout.paper.w} × {layout.paper.h} cm) e o da etiqueta no tamanho dela ({design.widthCm} × {design.heightCm} cm) — é só imprimir em 100%, sem ajustar a escala. Para mais folhas, imprima a mesma folha {sheet.sheets > 1 ? `${sheet.sheets} vezes` : "quantas vezes precisar"}.
             </p>
-            {exportError && <p className="text-sm text-rose-300">{exportError}</p>}
+            {exportError && <p className="text-sm text-rose-300 lg:text-base">{exportError}</p>}
           </div>
         </section>
 
@@ -2532,7 +2532,7 @@ function AppInner() {
           <h2 className="font-display text-xl font-bold">
             Modelos <span className="grad-text">prontos</span>
           </h2>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
             Estilo convite, para clicar, escolher e editar: florzinha no canto, flores em aquarela, moldura floral, crochê com novelos de lã, linhas e botões de artesanato, as máquinas de costura coloridas — rosa, lilás floral, turquesa retrô, vermelha vintage e amarela — e os fundos prontos bem suaves: floralzinho, listradinho, poá e tecidinhos um em cima do outro. Todos já no tamanho certo e todos editáveis — troque a logo, o nome, o telefone, os ícones, a fonte (inclusive uma fonte sua, enviada do computador), a cor, o tamanho, a rotação e o contorno.
           </p>
           <button
@@ -2552,13 +2552,13 @@ function AppInner() {
                 </div>
                 <div className="flex items-center justify-between gap-2 p-3">
                   <div>
-                    <h3 className="text-sm font-bold">{t.name}</h3>
-                    <p className="text-xs text-[var(--dim)]">{t.detail}</p>
+                    <h3 className="text-sm font-bold lg:text-base">{t.name}</h3>
+                    <p className="text-xs text-[var(--dim)] lg:text-sm">{t.detail}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => useTemplate(t)}
-                    className="grad-bg shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-white"
+                    className="grad-bg shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base"
                   >
                     Usar este modelo
                   </button>
@@ -2574,11 +2574,11 @@ function AppInner() {
             Minhas <span className="grad-text">etiquetas</span>
           </h2>
           {projectsQuery.isPending ? (
-            <p className="mt-3 text-sm text-[var(--dim)]">Carregando…</p>
+            <p className="mt-3 text-sm text-[var(--dim)] lg:text-base">Carregando…</p>
           ) : projectsQuery.error ? (
-            <p className="mt-3 text-sm text-rose-300">Não foi possível carregar as etiquetas salvas.</p>
+            <p className="mt-3 text-sm text-rose-300 lg:text-base">Não foi possível carregar as etiquetas salvas.</p>
           ) : !projectsQuery.data || projectsQuery.data.projects.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--dim)]">
+            <p className="mt-3 text-sm text-[var(--dim)] lg:text-base">
               Nenhuma etiqueta salva ainda. Monte a sua no editor acima ou comece de um modelo pronto e toque em “Salvar etiqueta”.
             </p>
           ) : (
@@ -2591,13 +2591,13 @@ function AppInner() {
                     </div>
                   </div>
                   <div className="p-3">
-                    <h3 className="truncate text-sm font-bold">{p.name}</h3>
-                    <p className="text-xs text-[var(--dim)]">
+                    <h3 className="truncate text-sm font-bold lg:text-base">{p.name}</h3>
+                    <p className="text-xs text-[var(--dim)] lg:text-sm">
                       {p.design.widthCm} × {p.design.heightCm} cm · salva em{" "}
                       {new Date(p.updatedAt).toLocaleDateString("pt-BR")}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      <button type="button" onClick={() => openProject(p)} className="grad-bg rounded-lg px-3 py-1.5 text-sm font-bold text-white">
+                      <button type="button" onClick={() => openProject(p)} className="grad-bg rounded-lg px-3 py-1.5 text-sm font-bold text-white lg:text-base">
                         Abrir e editar
                       </button>
                       {confirmDeleteId === p.id ? (
@@ -2605,16 +2605,16 @@ function AppInner() {
                           <button
                             type="button"
                             onClick={() => deleteMutation.mutate(p.id)}
-                            className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white"
+                            className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white lg:text-base"
                           >
                             Confirmar exclusão
                           </button>
-                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm font-semibold">
+                          <button type="button" onClick={() => setConfirmDeleteId(null)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm font-semibold lg:text-base">
                             Cancelar
                           </button>
                         </>
                       ) : (
-                        <button type="button" onClick={() => setConfirmDeleteId(p.id)} className="rounded-lg border border-rose-400/50 px-3 py-1.5 text-sm font-semibold text-rose-300">
+                        <button type="button" onClick={() => setConfirmDeleteId(p.id)} className="rounded-lg border border-rose-400/50 px-3 py-1.5 text-sm font-semibold text-rose-300 lg:text-base">
                           Excluir
                         </button>
                       )}
@@ -2635,11 +2635,11 @@ function AppInner() {
                   <h2 className="font-display text-xl font-bold">
                     Todos os <span className="grad-text">modelos prontos</span>
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--dim)]">
+                  <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
                     São {TEMPLATES.length} modelos, todos já no tamanho certo e todos editáveis. Toque em “Usar este modelo” e ele abre no editor para você trocar o nome, a logo, a fonte, a cor e o que mais quiser.
                   </p>
                 </div>
-                <button type="button" onClick={() => setModelsOpen(false)} aria-label="Fechar a lista de modelos" className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-bold">
+                <button type="button" onClick={() => setModelsOpen(false)} aria-label="Fechar a lista de modelos" className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-bold lg:text-base">
                   Fechar
                 </button>
               </div>
@@ -2653,13 +2653,13 @@ function AppInner() {
                     </div>
                     <div className="flex items-center justify-between gap-2 p-3">
                       <div>
-                        <h3 className="text-sm font-bold">{t.name}</h3>
-                        <p className="text-xs text-[var(--dim)]">{t.detail}</p>
+                        <h3 className="text-sm font-bold lg:text-base">{t.name}</h3>
+                        <p className="text-xs text-[var(--dim)] lg:text-sm">{t.detail}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() => useTemplate(t)}
-                        className="grad-bg shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-white"
+                        className="grad-bg shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base"
                       >
                         Usar este modelo
                       </button>
@@ -2680,29 +2680,29 @@ function AppInner() {
                   <h2 className="font-display text-xl font-bold">
                     Pegar do <span className="grad-text">Drive</span>
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--dim)]">
+                  <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
                     Escolha um fundo digital ou um elemento e ele entra direto na sua etiqueta, já num tamanho bacana (sem ficar grandão) e selecionado para você posicionar, centralizar, aumentar, diminuir e girar.
                   </p>
                 </div>
-                <button type="button" onClick={() => setDriveOpen(false)} aria-label="Fechar o painel Pegar do Drive" className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-bold">
+                <button type="button" onClick={() => setDriveOpen(false)} aria-label="Fechar o painel Pegar do Drive" className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-bold lg:text-base">
                   Fechar
                 </button>
               </div>
 
-              <h3 className="mt-5 text-sm font-bold">Fundos digitais</h3>
+              <h3 className="mt-5 text-sm font-bold lg:text-base">Fundos digitais</h3>
               <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {DRIVE_FUNDOS.map((item) => (
                   <li key={`f-${item.key}`} className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]">
                     <img src={ASSETS[item.key.slice(6)]} alt="" className="h-24 w-full object-cover" />
                     <div className="p-2">
-                      <p className="truncate text-xs font-bold">{item.name}</p>
+                      <p className="truncate text-xs font-bold lg:text-sm">{item.name}</p>
                       <button
                         type="button"
                         onClick={() => {
                           addFundoLayer(item.key, item.blend);
                           if (fundoLayers.length < 2) setDriveOpen(false);
                         }}
-                        className="grad-bg mt-2 w-full rounded-lg px-2 py-1.5 text-xs font-bold text-white"
+                        className="grad-bg mt-2 w-full rounded-lg px-2 py-1.5 text-xs font-bold text-white lg:text-sm"
                       >
                         Usar como fundo
                       </button>
@@ -2711,7 +2711,7 @@ function AppInner() {
                 ))}
               </ul>
 
-              <h3 className="mt-5 text-sm font-bold">Elementos</h3>
+              <h3 className="mt-5 text-sm font-bold lg:text-base">Elementos</h3>
               <ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {DRIVE_ELEMENTOS.map((item) => (
                   <li key={`e-${item.key}`} className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]">
@@ -2719,11 +2719,11 @@ function AppInner() {
                       <img src={ASSETS[item.key.slice(6)]} alt="" className="max-h-24 w-full object-contain" />
                     </div>
                     <div className="p-2">
-                      <p className="truncate text-xs font-bold">{item.name}</p>
+                      <p className="truncate text-xs font-bold lg:text-sm">{item.name}</p>
                       <button
                         type="button"
                         onClick={() => addElementFromDrive(item.key, item.blend)}
-                        className="grad-bg mt-2 w-full rounded-lg px-2 py-1.5 text-xs font-bold text-white"
+                        className="grad-bg mt-2 w-full rounded-lg px-2 py-1.5 text-xs font-bold text-white lg:text-sm"
                       >
                         Adicionar elemento
                       </button>
@@ -2732,13 +2732,13 @@ function AppInner() {
                 ))}
               </ul>
 
-              <h3 className="mt-5 text-sm font-bold">Suas imagens já enviadas neste app</h3>
+              <h3 className="mt-5 text-sm font-bold lg:text-base">Suas imagens já enviadas neste app</h3>
               {driveQuery.isPending ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">Carregando suas imagens…</p>
+                <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">Carregando suas imagens…</p>
               ) : driveQuery.error ? (
-                <p className="mt-2 text-sm text-rose-300">Não foi possível carregar suas imagens agora.</p>
+                <p className="mt-2 text-sm text-rose-300 lg:text-base">Não foi possível carregar suas imagens agora.</p>
               ) : !driveQuery.data || driveQuery.data.keys.length === 0 ? (
-                <p className="mt-2 text-sm text-[var(--dim)]">
+                <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">
                   Nenhuma imagem enviada ainda. Quando você enviar uma logo, um elemento ou um fundo e salvar a etiqueta, ele aparece aqui para reaproveitar.
                 </p>
               ) : (
@@ -2749,11 +2749,11 @@ function AppInner() {
                         {urls[key] ? (
                           <img src={urls[key]} alt="" className="max-h-24 w-full object-contain" />
                         ) : (
-                          <span className="text-xs text-neutral-500">Carregando…</span>
+                          <span className="text-xs text-neutral-500 lg:text-sm">Carregando…</span>
                         )}
                       </div>
                       <div className="p-2">
-                        <p className="truncate text-xs font-bold">Sua imagem {i + 1}</p>
+                        <p className="truncate text-xs font-bold lg:text-sm">Sua imagem {i + 1}</p>
                         <div className="mt-2 grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
@@ -2761,11 +2761,11 @@ function AppInner() {
                               addFundoLayer(key);
                               if (fundoLayers.length < 2) setDriveOpen(false);
                             }}
-                            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs font-bold"
+                            className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs font-bold lg:text-sm"
                           >
                             Como fundo
                           </button>
-                          <button type="button" onClick={() => addElementFromDrive(key)} className="grad-bg rounded-lg px-2 py-1.5 text-xs font-bold text-white">
+                          <button type="button" onClick={() => addElementFromDrive(key)} className="grad-bg rounded-lg px-2 py-1.5 text-xs font-bold text-white lg:text-sm">
                             Elemento
                           </button>
                         </div>
@@ -2774,7 +2774,7 @@ function AppInner() {
                   ))}
                 </ul>
               )}
-              {uploadError && <p className="mt-3 text-sm text-rose-300">{uploadError}</p>}
+              {uploadError && <p className="mt-3 text-sm text-rose-300 lg:text-base">{uploadError}</p>}
             </div>
           </div>
         )}
@@ -2795,11 +2795,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10 lg:text-base"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-white/60 lg:text-sm">
             WiseMagic
           </span>
         </div>

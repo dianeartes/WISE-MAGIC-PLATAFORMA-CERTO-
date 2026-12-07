@@ -920,11 +920,11 @@ const TermsModal = ({ onClose }) => {
 
                 </div>
 
-                 <div className="space-y-6 text-sm text-white/80 leading-relaxed font-light">
+                 <div className="space-y-6 text-sm text-white/80 leading-relaxed font-light lg:text-base">
 
                     <section>
 
-                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400">1. Propriedade Exclusiva</h3>
+                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400 lg:text-sm">1. Propriedade Exclusiva</h3>
 
                         <p>O aplicativo Magic Studio e seus elementos de interface devem ser utilizados conforme estas condições. Marcas, conteúdos e tecnologias de terceiros permanecem pertencendo aos respectivos titulares.</p>
 
@@ -932,7 +932,7 @@ const TermsModal = ({ onClose }) => {
 
                     <section>
 
-                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400">2. Proibições Expressas</h3>
+                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400 lg:text-sm">2. Proibições Expressas</h3>
 
                         <p className="mb-2">É expressamente proibido:</p>
 
@@ -956,7 +956,7 @@ const TermsModal = ({ onClose }) => {
 
                     <section>
 
-                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400">3. Proibição de Engenharia Reversa</h3>
+                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400 lg:text-sm">3. Proibição de Engenharia Reversa</h3>
 
                         <p>É estritamente proibido realizar engenharia reversa, inspeção de código-fonte, tentativa de recriação ou modelagem deste aplicativo em qualquer plataforma, incluindo, mas não se limitando a, ferramentas de desenvolvimento como Gemini ou similares.</p>
 
@@ -964,7 +964,7 @@ const TermsModal = ({ onClose }) => {
 
                     <section>
 
-                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400">4. Uso Autorizado</h3>
+                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400 lg:text-sm">4. Uso Autorizado</h3>
 
                         <p>O acesso concedido ao usuário é exclusivamente para uso pessoal do Magic Studio. Este acesso não concede nenhum direito de reutilização, modificação, replicação, distribuição ou comercialização do conteúdo ou estrutura do aplicativo.</p>
 
@@ -972,13 +972,13 @@ const TermsModal = ({ onClose }) => {
 
                     <section>
 
-                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400">5. Penalidades</h3>
+                        <h3 className="font-bold text-white mb-2 uppercase text-xs tracking-widest text-purple-400 lg:text-sm">5. Penalidades</h3>
 
                         <p>O descumprimento destas condições poderá resultar em responsabilização civil e criminal conforme a legislação vigente, incluindo indenização por danos materiais e morais.</p>
 
                     </section>
 
-                    <div className="pt-4 border-t border-white/10 text-center text-xs text-white/50">
+                    <div className="pt-4 border-t border-white/10 text-center text-xs text-white/50 lg:text-sm">
 
                         <p>© 2026 Magic Studio. Todos os direitos reservados.</p>
 
@@ -1136,13 +1136,13 @@ const HistoryModal = ({ isOpen, onClose, history, onDelete, onUsePrompt, onDownl
 
                                             <motion.div initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} className="absolute right-0 top-16 w-56 bg-gray-900/95 backdrop-blur-xl border border-gray-700 rounded-xl shadow-2xl overflow-hidden z-50 text-white">
 
-                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium">Stories 9:16 Instagram</button>
+                                                <button onClick={() => handleDownloadClick('9:16')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium lg:text-base">Stories 9:16 Instagram</button>
 
-                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium">Feed 4:5 Instagram</button>
+                                                <button onClick={() => handleDownloadClick('4:5')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium lg:text-base">Feed 4:5 Instagram</button>
 
-                                                <button onClick={() => handleDownloadClick('2:3')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium">Vertical 2:3</button>
+                                                <button onClick={() => handleDownloadClick('2:3')} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-sm border-b border-gray-800 font-medium lg:text-base">Vertical 2:3</button>
 
-                                                <button onClick={() => handleDownloadClick(null)} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-xs text-white/50">Tamanho Original</button>
+                                                <button onClick={() => handleDownloadClick(null)} className="w-full text-left px-4 py-3 hover:bg-gray-800 text-xs text-white/50 lg:text-sm">Tamanho Original</button>
 
                                             </motion.div>
 
@@ -1220,15 +1220,15 @@ const EditorModal = ({ image, onClose, onSave }) => {
 
                     <div className="flex-1 space-y-2">
 
-                        <div className="flex justify-between items-center"><h3 className="text-sm font-bold text-white flex items-center gap-2"><IconEdit /> Edição Rápida</h3><button onClick={onClose} className="p-1 text-white/40 hover:text-white"><IconClose /></button></div>
+                        <div className="flex justify-between items-center"><h3 className="text-sm font-bold text-white flex items-center gap-2 lg:text-base"><IconEdit /> Edição Rápida</h3><button onClick={onClose} className="p-1 text-white/40 hover:text-white"><IconClose /></button></div>
 
-                        <textarea value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)} placeholder="O que mudar? (ex: cabelo loiro...)" className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-purple-500/50 outline-none h-20 resize-none" autoFocus />
+                        <textarea value={editPrompt} onChange={(e) => setEditPrompt(e.target.value)} placeholder="O que mudar? (ex: cabelo loiro...)" className="w-full bg-white/5 border border-white/10 rounded-lg p-2 text-sm text-white focus:border-purple-500/50 outline-none h-20 resize-none lg:text-base" autoFocus />
 
                     </div>
 
                 </div>
 
-                <GlassButton primary onClick={handleEdit} disabled={isProcessing || !editPrompt} className="w-full py-2 text-sm">{isProcessing ? "Processando..." : "Gerar Edição"}</GlassButton>
+                <GlassButton primary onClick={handleEdit} disabled={isProcessing || !editPrompt} className="w-full py-2 text-sm lg:text-base">{isProcessing ? "Processando..." : "Gerar Edição"}</GlassButton>
 
             </div>
 
@@ -1372,7 +1372,7 @@ const ResultCard = ({ img, index, onRegenerate, onZoom, onEdit, onSetScene, onSe
 
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="bg-white/5 border border-white/10 rounded-xl p-3">
 
-                        <p className="text-xs text-white/80 leading-relaxed font-light italic">"{caption}"</p>
+                        <p className="text-xs text-white/80 leading-relaxed font-light italic lg:text-sm">"{caption}"</p>
 
                         <button onClick={() => { navigator.clipboard.writeText(caption); }} className="mt-2 text-[9px] font-bold text-purple-400 hover:text-purple-300 uppercase tracking-wider flex items-center gap-1"><IconCopy /> Copiar</button>
 
@@ -1438,7 +1438,7 @@ const DownloadOptionsModal = ({ onClose, onConfirm }) => {
 
                             placeholder="Ex: Projeto Cyberpunk..." 
 
-                            className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-purple-500/50 outline-none transition-all" 
+                            className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-sm text-white focus:border-purple-500/50 outline-none transition-all lg:text-base" 
 
                             autoFocus
 
@@ -1462,7 +1462,7 @@ const DownloadOptionsModal = ({ onClose, onConfirm }) => {
 
                                 <div className="text-left">
 
-                                    <div className="text-sm font-bold text-white">Baixar Tudo (ZIP)</div>
+                                    <div className="text-sm font-bold text-white lg:text-base">Baixar Tudo (ZIP)</div>
 
                                     <div className="text-[10px] text-white/50">Alta Qualidade PNG</div>
 
@@ -1480,7 +1480,7 @@ const DownloadOptionsModal = ({ onClose, onConfirm }) => {
 
                                 <IconGrid className="mb-2 text-white/50 group-hover:text-blue-400" />
 
-                                <span className="text-xs font-bold text-white">Amostra Feed</span>
+                                <span className="text-xs font-bold text-white lg:text-sm">Amostra Feed</span>
 
                                 <span className="text-[9px] text-white/40">4:5</span>
 
@@ -1490,7 +1490,7 @@ const DownloadOptionsModal = ({ onClose, onConfirm }) => {
 
                                 <div className="mb-2 text-white/50 group-hover:text-pink-400"><IconGrid /></div>
 
-                                <span className="text-xs font-bold text-white">Amostra Stories</span>
+                                <span className="text-xs font-bold text-white lg:text-sm">Amostra Stories</span>
 
                                 <span className="text-[9px] text-white/40">9:16</span>
 
@@ -2472,7 +2472,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                                         placeholder="A descrição detalhada da cena da Foto 1 aparecerá aqui automaticamente após o upload para que você possa ler e editar..."
 
-                                        className="w-full bg-transparent border border-[#2a2b36] rounded-xl p-4 text-sm leading-relaxed text-white/70 focus:border-[#4b3589] outline-none transition-all h-28 resize-none custom-scrollbar" 
+                                        className="w-full bg-transparent border border-[#2a2b36] rounded-xl p-4 text-sm leading-relaxed text-white/70 focus:border-[#4b3589] outline-none transition-all h-28 resize-none custom-scrollbar lg:text-base" 
 
                                     />
 
@@ -2482,7 +2482,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                                     <label className="text-[10px] font-bold text-white/40 uppercase tracking-widest px-2 mb-2 block">Ajuste Fino (Opcional)</label>
 
-                                    <input type="text" value={fineTunePrompt} onChange={(e) => setFineTunePrompt(e.target.value)} placeholder="Ex: Adicionar óculos escuros, alterar cor do batom..." className="w-full bg-transparent border border-[#2a2b36] rounded-xl p-4 text-sm text-white/90 focus:border-[#4b3589] outline-none transition-all" />
+                                    <input type="text" value={fineTunePrompt} onChange={(e) => setFineTunePrompt(e.target.value)} placeholder="Ex: Adicionar óculos escuros, alterar cor do batom..." className="w-full bg-transparent border border-[#2a2b36] rounded-xl p-4 text-sm text-white/90 focus:border-[#4b3589] outline-none transition-all lg:text-base" />
 
                                 </div>
 
@@ -2496,7 +2496,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                                     {quantityOptions.map(opt => (
 
-                                        <button key={opt} onClick={() => setQuantity(opt)} className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all ${quantity === opt ? 'bg-[#4b3589] text-white shadow-lg' : 'text-white/40 hover:text-white/80 hover:bg-white/5'}`}>{opt}</button>
+                                        <button key={opt} onClick={() => setQuantity(opt)} className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold transition-all lg:text-sm ${quantity === opt ? 'bg-[#4b3589] text-white shadow-lg' : 'text-white/40 hover:text-white/80 hover:bg-white/5'}`}>{opt}</button>
 
                                     ))}
 
@@ -2515,7 +2515,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
                             </div>
 
                             {generateError ? (
-                                <p className="mt-4 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3">{generateError}</p>
+                                <p className="mt-4 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3 lg:text-base">{generateError}</p>
                             ) : null}
 
                         </GlassCard>
@@ -2560,7 +2560,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                                         disabled={isDownloading}
 
-                                        className="bg-[#4b3589] hover:bg-[#5e43aa] text-white font-bold px-8 py-4 rounded-full shadow-lg shadow-[#4b3589]/20 flex items-center gap-3 active:scale-95 transition-all text-xs tracking-widest uppercase border border-purple-500/20"
+                                        className="bg-[#4b3589] hover:bg-[#5e43aa] text-white font-bold px-8 py-4 rounded-full shadow-lg shadow-[#4b3589]/20 flex items-center gap-3 active:scale-95 transition-all text-xs tracking-widest uppercase border border-purple-500/20 lg:text-sm"
 
                                     >
 
