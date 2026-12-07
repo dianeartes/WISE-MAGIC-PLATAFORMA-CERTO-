@@ -215,7 +215,7 @@ function Dashboard({
   const s = stats.data;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4">
+    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4 lg:max-w-[1600px]">
       {/* Brand */}
       <header className="pt-6 text-center">
         <p className="font-[family-name:var(--font-script)] text-3xl text-[var(--accent-2)]">
@@ -680,7 +680,7 @@ function TemplatesPage({
   });
   const visible = TEMPLATES.filter((t) => category === "todas" || t.category === category);
   return (
-    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4">
+    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4 lg:max-w-[1600px]">
       <div className="flex items-center gap-2 pt-4">
         <button type="button" className={btnGhost} onClick={onBack} aria-label="Voltar ao painel">
           ← Painel
@@ -799,7 +799,7 @@ function LibraryPage({ onBack }: { onBack: () => void }) {
   const characters = (library.data?.images ?? []).filter((img) => img.kind === "personagem");
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4">
+    <main className="mx-auto w-full max-w-6xl px-3 pb-12 sm:px-4 lg:max-w-[1600px]">
       <div className="flex flex-wrap items-center gap-2 pt-4">
         <button type="button" className={btnGhost} onClick={onBack} aria-label="Voltar ao painel">
           ← Painel

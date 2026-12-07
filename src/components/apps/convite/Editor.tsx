@@ -459,7 +459,7 @@ function EditorInner({
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 pb-10 sm:px-4">
+    <div className="mx-auto w-full max-w-6xl px-3 pb-10 sm:px-4 lg:max-w-[1600px]">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-2 pt-4">
         <button type="button" className={btnGhost} onClick={onBack} aria-label="Voltar ao painel">
