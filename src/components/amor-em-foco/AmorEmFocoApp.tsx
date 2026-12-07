@@ -210,7 +210,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ image, onImageUpload, tit
         <div className="flex flex-col h-full relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-rose-600 to-pink-700 rounded-[2rem] blur opacity-30 group-hover:opacity-60 transition duration-500"></div>
             <div className="relative flex flex-col h-full bg-[#0a0003]/90 backdrop-blur-xl border border-rose-500/20 rounded-[2rem] p-4 transition-all">
-                <h2 className="text-sm font-bold mb-3 text-rose-300 flex items-center justify-center gap-2 uppercase tracking-widest">
+                <h2 className="text-sm lg:text-base font-bold mb-3 text-rose-300 flex items-center justify-center gap-2 uppercase tracking-widest">
                     {Icon && <Icon className="w-4 h-4 text-rose-500" />}
                     {title}
                 </h2>
@@ -239,7 +239,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ image, onImageUpload, tit
                             <div className={`w-14 h-14 rounded-full bg-rose-500/10 flex items-center justify-center mb-4 transition-all duration-300 ${isDragging ? 'scale-125 bg-rose-500/30 text-rose-300 shadow-[0_0_15px_rgba(225,29,72,0.5)]' : 'group-hover:bg-rose-500/20 group-hover:text-rose-400'}`}>
                                 <IconUpload />
                             </div>
-                            <p className="text-xs font-medium mb-1 leading-relaxed text-rose-400/80">{isDragging ? "Solte a imagem aqui!" : (placeholderText || "Clique para enviar")}</p>
+                            <p className="text-xs lg:text-sm font-medium mb-1 leading-relaxed text-rose-400/80">{isDragging ? "Solte a imagem aqui!" : (placeholderText || "Clique para enviar")}</p>
                         </div>
                     )}
                 </div>
@@ -320,7 +320,7 @@ const PhotoDisplay: React.FC<PhotoDisplayProps> = ({ imageUrl, onZoom, onDownloa
                     )}
                 </div>
             </div>
-             {caption && <div className="p-5 border-t border-rose-500/30 bg-[#050001]/60 backdrop-blur-md"><p className="text-rose-200/90 text-sm whitespace-pre-wrap font-sans leading-relaxed">{caption}</p></div>}
+             {caption && <div className="p-5 border-t border-rose-500/30 bg-[#050001]/60 backdrop-blur-md"><p className="text-rose-200/90 text-sm lg:text-base whitespace-pre-wrap font-sans leading-relaxed">{caption}</p></div>}
         </motion.div>
     );
 };
@@ -365,7 +365,7 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ isOpen, onClose, history, o
         <div className="fixed inset-0 z-[70] bg-[#050001]/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8" onClick={onClose}>
             <div className="bg-[#0a0003]/95 border border-rose-500/30 rounded-[2.5rem] w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden shadow-[0_0_50px_rgba(225,29,72,0.2)]" onClick={e => e.stopPropagation()}>
                 <div className="p-8 border-b border-rose-500/20 flex justify-between items-center bg-[#050001]/40">
-                    <h2 className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-500 flex items-center gap-4 tracking-tight">
+                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-500 flex items-center gap-4 tracking-tight">
                         <IconHistory /> Acervo do Casal
                     </h2>
                     <button onClick={onClose} className="p-3 bg-rose-950/50 border border-rose-500/20 hover:bg-rose-900/50 hover:text-rose-300 rounded-full text-rose-400/70 transition-colors"><IconX /></button>
@@ -374,8 +374,8 @@ const HistoryModal: React.FC<HistoryModalProps> = ({ isOpen, onClose, history, o
                     {history.length === 0 ? (
                         <div className="text-center py-32 flex flex-col items-center">
                             <div className="w-24 h-24 rounded-full bg-rose-950/50 flex items-center justify-center mb-6 text-rose-900 border border-rose-900/30"><IconHistory /></div>
-                            <p className="text-xl text-rose-400/60 font-medium">O álbum está vazio.</p>
-                            <p className="text-sm text-rose-500/40 mt-2">Gere sua primeira foto para começar.</p>
+                            <p className="text-xl lg:text-2xl text-rose-400/60 font-medium">O álbum está vazio.</p>
+                            <p className="text-sm lg:text-base text-rose-500/40 mt-2">Gere sua primeira foto para começar.</p>
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
@@ -703,28 +703,28 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
             <div className="relative flex flex-col pt-4 pb-20 z-10 w-full">
                 
                 {/* Header Compacto Flutuante */}
-                <header className="w-full p-6 flex justify-between items-center max-w-7xl mx-auto z-40">
+                <header className="w-full p-6 flex justify-between items-center max-w-7xl lg:max-w-[1600px] mx-auto z-40">
                     <div className="flex items-center gap-4">
                         {onClose && (
                             <button 
                                 onClick={onClose}
-                                className="px-4 py-2 bg-rose-950/60 border border-rose-500/30 hover:border-rose-500 rounded-full text-rose-200 text-xs font-bold uppercase tracking-widest transition-all"
+                                className="px-4 py-2 bg-rose-950/60 border border-rose-500/30 hover:border-rose-500 rounded-full text-rose-200 text-xs lg:text-sm font-bold uppercase tracking-widest transition-all"
                             >
                                 ← Voltar
                             </button>
                         )}
                         <div>
-                            <h1 className="text-3xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-rose-400 via-pink-500 to-red-500 neon-text">
+                            <h1 className="text-3xl lg:text-5xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-rose-400 via-pink-500 to-red-500 neon-text">
                                 AMOR EM FOCO
                             </h1>
-                            <p className="text-[10px] font-bold tracking-[0.3em] text-rose-300/60 uppercase mt-1">Studio Criativo</p>
+                            <p className="text-[10px] lg:text-xs font-bold tracking-[0.3em] text-rose-300/60 uppercase mt-1">Studio Criativo</p>
                         </div>
                     </div>
                     <button 
                         onClick={() => setIsHistoryOpen(true)}
                         className="flex items-center gap-3 bg-[#0a0003]/60 backdrop-blur-md border border-rose-500/30 px-6 py-3 rounded-full text-rose-200 neon-btn group cursor-pointer"
                     >
-                        <span className="text-xs font-bold tracking-widest uppercase">Acervo</span>
+                        <span className="text-xs lg:text-sm font-bold tracking-widest uppercase">Acervo</span>
                         <div className="w-6 h-6 rounded-full bg-rose-600 flex items-center justify-center text-[10px] font-black group-hover:shadow-[0_0_15px_#e11d48] transition-shadow text-rose-50">
                             {history.length}
                         </div>
@@ -732,11 +732,11 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                 </header>
 
                 {/* Container Principal Assimétrico */}
-                <main className="w-full max-w-7xl mx-auto px-4 sm:px-6 flex-1 flex flex-col pt-4">
+                <main className="w-full max-w-7xl lg:max-w-[1600px] mx-auto px-4 sm:px-6 flex-1 flex flex-col pt-4">
                     
                     {error && (
                         <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="bg-rose-950/90 border border-red-500 text-rose-100 px-6 py-4 rounded-2xl shadow-[0_0_30px_rgba(220,38,38,0.4)] flex items-center justify-between mb-8 backdrop-blur-md">
-                            <span className="font-medium text-sm">{error}</span>
+                            <span className="font-medium text-sm lg:text-base">{error}</span>
                             <button onClick={() => setError(null)} className="p-2 hover:bg-rose-500/30 rounded-full text-rose-300 cursor-pointer"><IconX /></button>
                         </motion.div>
                     )}
@@ -749,7 +749,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                             {/* Bloco 1: O Cenário */}
                             <div className="glass-card rounded-[2.5rem] p-6 sm:p-8">
                                 <div className="flex items-center justify-between mb-6">
-                                    <h2 className="text-xl font-bold text-rose-200 flex items-center gap-3 tracking-wide">
+                                    <h2 className="text-xl lg:text-2xl font-bold text-rose-200 flex items-center gap-3 tracking-wide">
                                         <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)]">1</div>
                                         Descreva a Cena
                                     </h2>
@@ -765,18 +765,18 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                 <textarea
                                     value={engineeredPrompt}
                                     onChange={(e) => setEngineeredPrompt(e.target.value)}
-                                    className="w-full h-32 bg-[#050001]/80 border border-rose-500/30 rounded-2xl py-5 px-6 text-rose-100 text-lg placeholder-rose-300/40 resize-none neon-focus focus:outline-none mb-4"
+                                    className="w-full h-32 bg-[#050001]/80 border border-rose-500/30 rounded-2xl py-5 px-6 text-rose-100 text-lg lg:text-xl placeholder-rose-300/40 resize-none neon-focus focus:outline-none mb-4"
                                     placeholder="Ex: Passeando de mãos dadas pelas ruas chuvosas de Tóquio..."
                                 />
                                 
                                 <div>
-                                    <p className="text-[10px] font-black text-rose-300/50 uppercase tracking-widest mb-3">Ideias Rápidas</p>
+                                    <p className="text-[10px] lg:text-xs font-black text-rose-300/50 uppercase tracking-widest mb-3">Ideias Rápidas</p>
                                     <div className="flex flex-wrap gap-2">
                                         {PRESET_SCENARIOS.map((scenario, idx) => (
                                             <button 
                                                 key={idx}
                                                 onClick={() => setEngineeredPrompt(scenario)}
-                                                className="text-xs font-medium bg-rose-950/40 hover:bg-rose-600 border border-rose-500/20 hover:border-rose-400 text-rose-200/80 hover:text-white px-4 py-2 rounded-full transition-all duration-300 truncate max-w-[200px] cursor-pointer"
+                                                className="text-xs lg:text-sm font-medium bg-rose-950/40 hover:bg-rose-600 border border-rose-500/20 hover:border-rose-400 text-rose-200/80 hover:text-white px-4 py-2 rounded-full transition-all duration-300 truncate max-w-[200px] cursor-pointer"
                                                 title={scenario}
                                             >
                                                 {scenario.split(' ').slice(0, 4).join(' ')}...
@@ -813,7 +813,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                             <div className="glass-card rounded-[2.5rem] p-6 sm:p-8 flex flex-col h-full relative overflow-hidden group">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-rose-600/20 rounded-full blur-[60px] pointer-events-none group-hover:bg-rose-500/30 transition-colors"></div>
                                 
-                                <h2 className="text-xl font-bold text-rose-200 flex items-center gap-3 tracking-wide mb-8">
+                                <h2 className="text-xl lg:text-2xl font-bold text-rose-200 flex items-center gap-3 tracking-wide mb-8">
                                     <div className="w-8 h-8 rounded-full bg-rose-600/30 text-rose-400 flex items-center justify-center text-sm font-black border border-rose-500/40 shadow-[0_0_15px_rgba(225,29,72,0.4)]">2</div>
                                     Ajustes Finais
                                 </h2>
@@ -821,25 +821,25 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                 <div className="space-y-8 flex-1">
                                     {/* Direção de Arte */}
                                     <div>
-                                        <label className="block text-[11px] font-black text-rose-300/70 mb-3 uppercase tracking-widest">Estilo / Roupas (Opcional)</label>
+                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Estilo / Roupas (Opcional)</label>
                                         <input 
                                             type="text" 
                                             placeholder="Ex: Roupas de inverno, luz de estúdio..." 
                                             value={variationPrompt} 
                                             onChange={(e) => setVariationPrompt(e.target.value)} 
-                                            className="w-full bg-[#050001]/80 border border-rose-500/30 rounded-2xl py-4 px-5 text-rose-100 text-sm neon-focus focus:outline-none placeholder-rose-300/40" 
+                                            className="w-full bg-[#050001]/80 border border-rose-500/30 rounded-2xl py-4 px-5 text-rose-100 text-sm lg:text-base neon-focus focus:outline-none placeholder-rose-300/40" 
                                         />
                                     </div>
 
                                     {/* Formato da Foto */}
                                     <div>
-                                        <label className="block text-[11px] font-black text-rose-300/70 mb-3 uppercase tracking-widest">Formato da Foto</label>
+                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Formato da Foto</label>
                                         <div className="grid grid-cols-2 gap-3">
                                             {['4:5', '9:16'].map(ratio => (
                                                 <button 
                                                     key={ratio} 
                                                     onClick={() => setSelectedRatio(ratio)}
-                                                    className={`py-4 rounded-2xl text-sm font-black transition-all duration-300 border cursor-pointer ${
+                                                    className={`py-4 rounded-2xl text-sm lg:text-base font-black transition-all duration-300 border cursor-pointer ${
                                                         selectedRatio === ratio 
                                                         ? 'bg-rose-600 border-rose-500 text-rose-50 shadow-[0_0_20px_rgba(225,29,72,0.6)] transform -translate-y-1' 
                                                         : 'bg-[#050001]/60 border-rose-500/20 text-rose-300/60 hover:bg-rose-950/60 hover:border-rose-500/40'
@@ -853,13 +853,13 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
 
                                     {/* Quantidade */}
                                     <div>
-                                        <label className="block text-[11px] font-black text-rose-300/70 mb-3 uppercase tracking-widest">Opções de Escolha</label>
+                                        <label className="block text-[11px] lg:text-xs font-black text-rose-300/70 mb-3 uppercase tracking-widest">Opções de Escolha</label>
                                         <div className="grid grid-cols-3 gap-3">
                                             {[2, 4, 6].map(n => (
                                                 <button 
                                                     key={n} 
                                                     onClick={() => setNumberOfImages(n)}
-                                                    className={`py-4 rounded-2xl text-sm font-black transition-all duration-300 border cursor-pointer ${
+                                                    className={`py-4 rounded-2xl text-sm lg:text-base font-black transition-all duration-300 border cursor-pointer ${
                                                         numberOfImages === n 
                                                         ? 'bg-rose-600 border-rose-500 text-rose-50 shadow-[0_0_20px_rgba(225,29,72,0.6)] transform -translate-y-1' 
                                                         : 'bg-[#050001]/60 border-rose-500/20 text-rose-300/60 hover:bg-rose-950/60 hover:border-rose-500/40'
@@ -876,7 +876,7 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                     <button 
                                         onClick={handleGenerateClick} 
                                         disabled={!personImage || !productImage || !engineeredPrompt.trim() || isLoading}
-                                        className="w-full bg-[#0a0003] border border-rose-500 text-rose-400 py-6 rounded-3xl font-black text-sm uppercase tracking-[0.2em] relative overflow-hidden neon-btn disabled:opacity-50 disabled:cursor-not-allowed group/btn cursor-pointer"
+                                        className="w-full bg-[#0a0003] border border-rose-500 text-rose-400 py-6 rounded-3xl font-black text-sm lg:text-base uppercase tracking-[0.2em] relative overflow-hidden neon-btn disabled:opacity-50 disabled:cursor-not-allowed group/btn cursor-pointer"
                                     >
                                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-rose-500/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
                                         
@@ -900,10 +900,10 @@ export const AmorEmFocoApp: React.FC<AmorEmFocoAppProps> = ({ onClose }) => {
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-[1px] bg-gradient-to-r from-transparent via-rose-500 to-transparent shadow-[0_0_20px_rgba(225,29,72,0.8)]"></div>
                                 
                                 <div className="flex flex-col sm:flex-row items-center justify-between mb-10 gap-4">
-                                    <h2 className="text-3xl font-black text-rose-100 tracking-tight flex items-center gap-3">
+                                    <h2 className="text-3xl lg:text-4xl font-black text-rose-100 tracking-tight flex items-center gap-3">
                                         Resultados <span className="text-rose-500 neon-text">8K</span>
                                     </h2>
-                                    <button onClick={() => { setGeneratedImages([]); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-bold text-rose-300/60 hover:text-rose-400 transition-colors uppercase tracking-widest flex items-center gap-2 cursor-pointer">
+                                    <button onClick={() => { setGeneratedImages([]); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs lg:text-sm font-bold text-rose-300/60 hover:text-rose-400 transition-colors uppercase tracking-widest flex items-center gap-2 cursor-pointer">
                                         <IconX /> Limpar Sessão
                                     </button>
                                 </div>

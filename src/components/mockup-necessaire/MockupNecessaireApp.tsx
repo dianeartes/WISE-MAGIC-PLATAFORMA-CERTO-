@@ -200,7 +200,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
 
       {/* HEADER SUPERIOR WISE MAGIC */}
       <header className="sticky top-0 z-40 border-b border-purple-900/40 bg-[#090217]/95 backdrop-blur-md px-4 py-3 sm:px-6">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <div className="max-w-7xl lg:max-w-[1600px] mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             {handleBack && (
               <button
@@ -220,10 +220,10 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 WM
               </span>
               <div>
-                <div className="font-extrabold text-sm sm:text-base tracking-wide text-white leading-tight">
+                <div className="font-extrabold text-sm sm:text-base lg:text-lg tracking-wide text-white leading-tight">
                   WISE MAGIC
                 </div>
-                <div className="text-[10px] text-pink-400 font-bold uppercase tracking-wider">
+                <div className="text-[10px] lg:text-xs text-pink-400 font-bold uppercase tracking-wider">
                   MOCKUP COM SUAS ESTAMPAS
                 </div>
               </div>
@@ -236,13 +236,13 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
 
       {/* SUBTÍTULO CENTRALIZADO (EXATAMENTE COMO NA FOTO) */}
       <div className="w-full text-center pt-6 pb-2 px-4">
-        <h2 className="text-sm sm:text-base md:text-lg font-bold text-zinc-300 tracking-wide">
+        <h2 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-zinc-300 tracking-wide">
           Personalize estampas, zíperes e alças com precisão
         </h2>
       </div>
 
       {/* ÁREA PRINCIPAL: GRID 2 COLUNAS (EXATAMENTE COMO NA FOTO) */}
-      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-4 flex-1 flex flex-col gap-6">
+      <main className="max-w-7xl lg:max-w-[1600px] mx-auto w-full px-4 sm:px-6 py-4 flex-1 flex flex-col gap-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
           
           {/* ======================================================== */}
@@ -253,7 +253,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             {/* CARD 1: FOTO DA PEÇA (BASE) */}
             <div className="rounded-2xl border border-purple-500/25 bg-[#120722]/90 backdrop-blur-md p-5 shadow-xl transition-all hover:border-purple-500/40">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-black text-sm sm:text-base text-white flex items-center gap-2">
+                <h3 className="font-black text-sm sm:text-base lg:text-lg text-white flex items-center gap-2">
                   <span className="text-blue-400">📸</span> 1. Foto da Peça (Base)
                 </h3>
                 {productPhotoUrl && (
@@ -263,7 +263,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       setProductPhotoUrl(null);
                       setProductPhotoName('');
                     }}
-                    className="text-[11px] text-zinc-400 hover:text-pink-400 flex items-center gap-1 font-semibold cursor-pointer"
+                    className="text-[11px] lg:text-xs text-zinc-400 hover:text-pink-400 flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     <Trash2 className="size-3.5" />
                     <span>Remover foto</span>
@@ -284,11 +284,11 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       className="size-24 rounded-lg object-contain bg-black/40 border border-purple-500/40 shadow-md p-1"
                     />
                     <div className="text-left flex-1 min-w-0">
-                      <div className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full mb-1 border border-emerald-500/30">
+                      <div className="inline-flex items-center gap-1 text-[10px] lg:text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full mb-1 border border-emerald-500/30">
                         <Check className="size-3" /> Foto do produto pronta
                       </div>
-                      <div className="text-xs font-bold text-white truncate">{productPhotoName || 'Foto da sua peça'}</div>
-                      <div className="text-[11px] text-pink-400 font-semibold mt-1 group-hover:underline">
+                      <div className="text-xs lg:text-sm font-bold text-white truncate">{productPhotoName || 'Foto da sua peça'}</div>
+                      <div className="text-[11px] lg:text-xs text-pink-400 font-semibold mt-1 group-hover:underline">
                         Clique para trocar por outra foto
                       </div>
                     </div>
@@ -296,10 +296,10 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 ) : (
                   <>
                     <Upload className="size-7 text-purple-400 group-hover:text-pink-400 transition-colors mb-2" />
-                    <span className="text-xs sm:text-sm font-bold text-zinc-300 group-hover:text-white transition-colors">
+                    <span className="text-xs sm:text-sm lg:text-base font-bold text-zinc-300 group-hover:text-white transition-colors">
                       Enviar foto da bolsa/necessaire
                     </span>
-                    <span className="text-[11px] text-zinc-500 mt-1">
+                    <span className="text-[11px] lg:text-xs text-zinc-500 mt-1">
                       Envie a foto real do seu produto para manter o mesmo formato
                     </span>
                   </>
@@ -309,7 +309,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
 
             {/* CARD 2: PERSONALIZAÇÃO (ESTAMPA, ZÍPER E ALÇA) */}
             <div className="rounded-2xl border border-purple-500/25 bg-[#120722]/90 backdrop-blur-md p-5 shadow-xl transition-all hover:border-purple-500/40">
-              <h3 className="font-black text-sm sm:text-base text-white flex items-center gap-2 mb-3.5">
+              <h3 className="font-black text-sm sm:text-base lg:text-lg text-white flex items-center gap-2 mb-3.5">
                 <span className="text-pink-400">🖼️</span> 2. Personalização
               </h3>
 
@@ -341,7 +341,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       </>
                     )}
                   </div>
-                  <span className="text-[10px] text-zinc-400 mt-2 truncate max-w-full text-center">
+                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 truncate max-w-full text-center">
                     {patternName || 'Enviar estampa'}
                   </span>
                 </div>
@@ -353,18 +353,18 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     className="relative size-24 sm:size-28 rounded-xl border border-purple-500/30 bg-[#160a2c]/80 flex flex-col items-center justify-center p-2 text-center cursor-pointer transition-all hover:border-pink-500/80 hover:bg-[#230f40] shadow-md group"
                     title="Clique para escolher a cor do zíper"
                   >
-                    <div className="text-[10px] font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
+                    <div className="text-[10px] lg:text-xs font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
                       ZÍPER
                     </div>
                     <div
                       className="size-10 sm:size-11 rounded-lg border border-white/20 shadow-inner transition-transform group-hover:scale-105"
                       style={{ backgroundColor: zipperColor }}
                     />
-                    <div className="text-[10px] font-mono font-bold text-zinc-400 mt-1.5 uppercase">
+                    <div className="text-[10px] lg:text-xs font-mono font-bold text-zinc-400 mt-1.5 uppercase">
                       {zipperColor}
                     </div>
                   </div>
-                  <span className="text-[10px] text-zinc-400 mt-2 font-medium">{zipperName}</span>
+                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 font-medium">{zipperName}</span>
                 </div>
 
                 {/* 3. QUADRADO: ALÇA COM QUADRADO PRETO E CÓDIGO HEX (CONFORME A FOTO) */}
@@ -374,18 +374,18 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     className="relative size-24 sm:size-28 rounded-xl border border-purple-500/30 bg-[#160a2c]/80 flex flex-col items-center justify-center p-2 text-center cursor-pointer transition-all hover:border-pink-500/80 hover:bg-[#230f40] shadow-md group"
                     title="Clique para escolher a cor da alça"
                   >
-                    <div className="text-[10px] font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
+                    <div className="text-[10px] lg:text-xs font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
                       ALÇA
                     </div>
                     <div
                       className="size-10 sm:size-11 rounded-lg border border-white/20 shadow-inner transition-transform group-hover:scale-105"
                       style={{ backgroundColor: strapColor }}
                     />
-                    <div className="text-[10px] font-mono font-bold text-zinc-400 mt-1.5 uppercase">
+                    <div className="text-[10px] lg:text-xs font-mono font-bold text-zinc-400 mt-1.5 uppercase">
                       {strapColor}
                     </div>
                   </div>
-                  <span className="text-[10px] text-zinc-400 mt-2 font-medium">{strapName}</span>
+                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 font-medium">{strapName}</span>
                 </div>
 
               </div>
@@ -396,7 +396,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                   type="button"
                   onClick={handleGenerate}
                   disabled={isGenerating || !productPhotoUrl || !patternUrl}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 py-3.5 px-6 font-black text-sm md:text-base uppercase tracking-wider text-white shadow-[0_0_22px_rgba(236,72,153,0.5)] transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(236,72,153,0.7)] cursor-pointer disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 py-3.5 px-6 font-black text-sm md:text-base lg:text-lg uppercase tracking-wider text-white shadow-[0_0_22px_rgba(236,72,153,0.5)] transition-all hover:brightness-110 hover:shadow-[0_0_30px_rgba(236,72,153,0.7)] cursor-pointer disabled:opacity-50"
                 >
                   {isGenerating ? (
                     <>
@@ -423,7 +423,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             <div className="rounded-2xl border border-purple-500/25 bg-[#120722]/90 backdrop-blur-md p-5 shadow-xl transition-all hover:border-purple-500/40 flex flex-col">
               
               <div className="flex items-center justify-between mb-3.5">
-                <h3 className="font-black text-sm sm:text-base text-white flex items-center gap-2">
+                <h3 className="font-black text-sm sm:text-base lg:text-lg text-white flex items-center gap-2">
                   <span className="text-emerald-400">🟢</span> Resultado Final
                 </h3>
                 {resultMockupUrl && (
@@ -431,7 +431,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     <button
                       type="button"
                       onClick={() => setIsHdModalOpen(true)}
-                      className="flex items-center gap-1 rounded-lg border border-purple-500/30 bg-[#1c0c33] px-2.5 py-1 text-xs font-bold text-zinc-300 hover:text-white hover:border-pink-500/50 cursor-pointer transition-all"
+                      className="flex items-center gap-1 rounded-lg border border-purple-500/30 bg-[#1c0c33] px-2.5 py-1 text-xs lg:text-sm font-bold text-zinc-300 hover:text-white hover:border-pink-500/50 cursor-pointer transition-all"
                       title="Visualização HD imersiva"
                     >
                       <Eye className="size-3.5 text-pink-400" />
@@ -448,7 +448,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1 text-xs font-bold text-white shadow-md hover:brightness-110 cursor-pointer"
+                      className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-1 text-xs lg:text-sm font-bold text-white shadow-md hover:brightness-110 cursor-pointer"
                       title="Baixar foto PNG em alta resolução"
                     >
                       <Download className="size-3.5" />
@@ -463,10 +463,10 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 {isGenerating ? (
                   <div className="flex flex-col items-center justify-center p-6 text-center text-zinc-300">
                     <div className="size-12 rounded-full border-4 border-pink-500 border-t-transparent animate-spin mb-3 shadow-[0_0_15px_rgba(236,72,153,0.5)]" />
-                    <span className="text-sm font-bold text-white">
+                    <span className="text-sm lg:text-base font-bold text-white">
                       {generationStage || 'Personalizando seu produto...'}
                     </span>
-                    <span className="text-xs text-zinc-400 mt-1 max-w-xs">
+                    <span className="text-xs lg:text-sm text-zinc-400 mt-1 max-w-xs">
                       Aplicando a estampa uniformemente no corpo da bolsa e preservando suas alças e sombras originais.
                     </span>
                   </div>
@@ -482,10 +482,10 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 ) : (
                   <div className="flex flex-col items-center justify-center p-6 text-center text-zinc-500">
                     <ImageIcon className="size-16 stroke-[1.2] text-zinc-700 mb-3" />
-                    <span className="text-sm font-semibold text-zinc-400">
+                    <span className="text-sm lg:text-base font-semibold text-zinc-400">
                       O resultado aparecerá aqui
                     </span>
-                    <span className="text-xs text-zinc-600 mt-1 max-w-xs">
+                    <span className="text-xs lg:text-sm text-zinc-600 mt-1 max-w-xs">
                       Envie a foto do seu produto e a estampa desejada, ajuste as cores e clique em "Gerar Peça Customizada".
                     </span>
                   </div>
@@ -494,7 +494,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
 
               {/* INFORMAÇÕES RESUMIDAS DA PEÇA */}
               {resultMockupUrl && !isGenerating && (
-                <div className="mt-3.5 pt-3 border-t border-purple-900/30 flex items-center justify-between text-xs text-zinc-400">
+                <div className="mt-3.5 pt-3 border-t border-purple-900/30 flex items-center justify-between text-xs lg:text-sm text-zinc-400">
                   <div className="flex items-center gap-3">
                     <span className="flex items-center gap-1">
                       <span className="size-2 rounded-full" style={{ backgroundColor: zipperColor }} />
@@ -521,20 +521,20 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
           
           {/* CARD 1: MAPEAMENTO DE ALÇA (AZUL / ÍNDIGO) */}
           <div className="rounded-xl border border-blue-500/40 bg-[#0d102b]/70 backdrop-blur-sm p-4 shadow-md transition-all hover:border-blue-400/60">
-            <h4 className="text-xs font-black uppercase tracking-wider text-blue-400 mb-1.5 flex items-center gap-1.5">
+            <h4 className="text-xs lg:text-sm font-black uppercase tracking-wider text-blue-400 mb-1.5 flex items-center gap-1.5">
               <span>MAPEAMENTO DE ALÇA</span>
             </h4>
-            <p className="text-xs leading-relaxed text-zinc-300">
+            <p className="text-xs lg:text-sm leading-relaxed text-zinc-300">
               A IA identifica alças de mão ou de ombro e aplica a cor selecionada mantendo a textura original.
             </p>
           </div>
 
           {/* CARD 2: ZÍPER & ACABAMENTOS (ROXO / LILÁS) */}
           <div className="rounded-xl border border-purple-500/40 bg-[#170a2a]/70 backdrop-blur-sm p-4 shadow-md transition-all hover:border-purple-400/60">
-            <h4 className="text-xs font-black uppercase tracking-wider text-purple-400 mb-1.5 flex items-center gap-1.5">
+            <h4 className="text-xs lg:text-sm font-black uppercase tracking-wider text-purple-400 mb-1.5 flex items-center gap-1.5">
               <span>ZÍPER & ACABAMENTOS</span>
             </h4>
-            <p className="text-xs leading-relaxed text-zinc-300">
+            <p className="text-xs lg:text-sm leading-relaxed text-zinc-300">
               Agora você pode combinar a cor do zíper com a alça ou criar contrastes criativos.
             </p>
           </div>
@@ -546,10 +546,10 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
               resultMockupUrl ? 'cursor-pointer' : ''
             }`}
           >
-            <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 mb-1.5 flex items-center gap-1.5">
+            <h4 className="text-xs lg:text-sm font-black uppercase tracking-wider text-amber-400 mb-1.5 flex items-center gap-1.5">
               <span>VISUALIZAÇÃO HD</span>
             </h4>
-            <p className="text-xs leading-relaxed text-zinc-300">
+            <p className="text-xs lg:text-sm leading-relaxed text-zinc-300">
               Clique no olho para uma visão imersiva. Ideal para aprovação rápida de protótipos.
             </p>
           </div>
@@ -564,7 +564,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="relative w-full max-w-md rounded-2xl border border-purple-500/40 bg-[#140827] p-5 shadow-2xl text-white">
             <div className="flex items-center justify-between pb-3 border-b border-purple-900/40 mb-4">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base lg:text-lg font-bold text-white flex items-center gap-2">
                 <span className="size-4 rounded-full" style={{ backgroundColor: zipperColor }} />
                 Cor do Zíper
               </h3>
@@ -589,7 +589,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 className="size-10 rounded-lg cursor-pointer bg-transparent border-0"
               />
               <div className="flex-1">
-                <div className="text-[11px] text-zinc-400">Código Hexadecimal:</div>
+                <div className="text-[11px] lg:text-xs text-zinc-400">Código Hexadecimal:</div>
                 <input
                   type="text"
                   value={zipperColor}
@@ -597,13 +597,13 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     setZipperColor(e.target.value);
                     setZipperName(e.target.value.toUpperCase());
                   }}
-                  className="font-mono text-sm font-bold uppercase text-white bg-transparent border-b border-purple-500/50 w-full focus:outline-none focus:border-pink-500"
+                  className="font-mono text-sm lg:text-base font-bold uppercase text-white bg-transparent border-b border-purple-500/50 w-full focus:outline-none focus:border-pink-500"
                 />
               </div>
             </div>
 
             {/* Paleta rápida de cores de zíper */}
-            <div className="text-[11px] font-bold text-purple-300 uppercase tracking-wider mb-2">
+            <div className="text-[11px] lg:text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">
               Cores populares de zíperes:
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -634,7 +634,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             <button
               type="button"
               onClick={() => setIsZipperPickerOpen(false)}
-              className="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-xs font-bold text-white uppercase tracking-wider cursor-pointer hover:brightness-110"
+              className="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-xs lg:text-sm font-bold text-white uppercase tracking-wider cursor-pointer hover:brightness-110"
             >
               Confirmar Cor do Zíper
             </button>
@@ -649,7 +649,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
           <div className="relative w-full max-w-md rounded-2xl border border-purple-500/40 bg-[#140827] p-5 shadow-2xl text-white">
             <div className="flex items-center justify-between pb-3 border-b border-purple-900/40 mb-4">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base lg:text-lg font-bold text-white flex items-center gap-2">
                 <span className="size-4 rounded-full" style={{ backgroundColor: strapColor }} />
                 Cor da Alça (Couro / Tecido)
               </h3>
@@ -674,7 +674,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 className="size-10 rounded-lg cursor-pointer bg-transparent border-0"
               />
               <div className="flex-1">
-                <div className="text-[11px] text-zinc-400">Código Hexadecimal:</div>
+                <div className="text-[11px] lg:text-xs text-zinc-400">Código Hexadecimal:</div>
                 <input
                   type="text"
                   value={strapColor}
@@ -682,13 +682,13 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     setStrapColor(e.target.value);
                     setStrapName(e.target.value.toUpperCase());
                   }}
-                  className="font-mono text-sm font-bold uppercase text-white bg-transparent border-b border-purple-500/50 w-full focus:outline-none focus:border-pink-500"
+                  className="font-mono text-sm lg:text-base font-bold uppercase text-white bg-transparent border-b border-purple-500/50 w-full focus:outline-none focus:border-pink-500"
                 />
               </div>
             </div>
 
             {/* Paleta rápida de cores de alça */}
-            <div className="text-[11px] font-bold text-purple-300 uppercase tracking-wider mb-2">
+            <div className="text-[11px] lg:text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">
               Cores populares de alças:
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -719,7 +719,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             <button
               type="button"
               onClick={() => setIsStrapPickerOpen(false)}
-              className="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-xs font-bold text-white uppercase tracking-wider cursor-pointer hover:brightness-110"
+              className="w-full mt-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-xs lg:text-sm font-bold text-white uppercase tracking-wider cursor-pointer hover:brightness-110"
             >
               Confirmar Cor da Alça
             </button>
@@ -756,7 +756,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
               alt="Visualização HD da Peça Customizada"
               className="max-h-[85vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-purple-500/30"
             />
-            <div className="mt-3 text-center text-xs text-zinc-400 font-medium">
+            <div className="mt-3 text-center text-xs lg:text-sm text-zinc-400 font-medium">
               Mockup em alta definição gerado com IA da Wise Magic
             </div>
           </div>
