@@ -1116,10 +1116,12 @@ async function inferenceComplete(
       };
     }
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // Chave no header x-goog-api-key, nunca na URL: as chaves novas de
+        // autorização do AI Studio (AQ. ...) só valem por header.
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         body: JSON.stringify(body),
         signal: controller.signal,
       },
