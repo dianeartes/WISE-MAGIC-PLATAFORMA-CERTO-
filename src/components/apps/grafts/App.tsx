@@ -487,7 +487,7 @@ function AppInner() {
     <div className="magic-grafts-app min-h-dvh bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim />
       <header className="hero-grad text-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-4 pb-3 sm:pt-6 sm:pb-5">
+        <div className="mx-auto flex max-w-6xl lg:max-w-[1600px] items-center gap-3 px-4 pt-4 pb-3 sm:pt-6 sm:pb-5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/20 sm:h-11 sm:w-11">
             <Wand2 size={22} />
           </span>
@@ -506,7 +506,7 @@ function AppInner() {
         <nav
           ref={navRef}
           aria-label="Módulos do aplicativo"
-          className="nav-scroll mx-auto flex max-w-6xl flex-nowrap gap-1.5 overflow-x-auto px-4 pb-3 sm:flex-wrap sm:overflow-x-visible sm:pb-4"
+          className="nav-scroll mx-auto flex max-w-6xl lg:max-w-[1600px] flex-nowrap gap-1.5 overflow-x-auto px-4 pb-3 sm:flex-wrap sm:overflow-x-visible sm:pb-4"
         >
           {TABS.map((t) => (
             <button
@@ -532,7 +532,7 @@ function AppInner() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-4 pb-16 sm:py-5">
+      <main className="mx-auto max-w-6xl lg:max-w-[1600px] px-4 py-4 pb-16 sm:py-5">
         {state.isPending ? (
           <p className="py-16 text-center text-[var(--dim)]">Carregando…</p>
         ) : state.isError || !data ? (
