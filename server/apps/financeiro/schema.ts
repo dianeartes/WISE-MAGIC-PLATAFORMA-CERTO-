@@ -37,6 +37,32 @@ export const pagamentos = sqliteTable("pagamentos", {
     .notNull()
     .default("PIX"),
   descricao: text("descricao").notNull().default(""),
+  // ID do recurso no Mercado Pago (preapproval:<id> ou payment:<id>) que
+  // gerou este lançamento. Serve para o webhook não lançar o mesmo
+  // pagamento duas vezes quando o Mercado Pago reenvia o aviso.
+  mercadoPagoId: text("mercado_pago_id").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// Pagamentos confirmados no Mercado Pago cujo e-mail do pagador não casa com
+// nenhuma conta WiseMagic. Não viram cliente nem lançamento: ficam aqui para
+// a dona conferir (o dinheiro entrou no Mercado Pago, mas não se sabe de quem
+// é a conta) e apagar quando resolver.
+export const pendencias = sqliteTable("pendencias", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  email: text("email").notNull().default(""),
+  valor: real("valor").notNull().default(0),
+  data: text("data").notNull().default(""),
+  formaPagamento: text("forma_pagamento", {
+    enum: ["PIX", "Cartão", "Dinheiro", "Boleto", "Outro"],
+  })
+    .notNull()
+    .default("Outro"),
+  descricao: text("descricao").notNull().default(""),
+  mercadoPagoId: text("mercado_pago_id").notNull().default(""),
+  motivo: text("motivo").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

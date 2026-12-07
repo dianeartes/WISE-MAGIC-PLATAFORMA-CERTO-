@@ -4,6 +4,10 @@ import { and, desc, eq, isNull } from "../../space-compat";
 import { getEffectiveSettings } from "../../db";
 import { checkMercadoPagoPayment } from "../../mercadopago";
 import {
+  recordSubscriptionPayment,
+  syncTelefoneToFinanceiro,
+} from "../financeiro/recordPayment";
+import {
   APP_DOMAIN as DOMAIN,
   PLAN_NAME,
   PLAN_PRICE_BRL,
@@ -232,6 +236,7 @@ async function authPayload(db: Db, user: typeof schema.users.$inferSelect) {
     id: user.id,
     name: user.name,
     email: user.email,
+    telefone: user.telefone ?? "",
     role: user.role as string,
     hasGoogle: user.googleSub != null && user.googleSub !== "",
     hasPassword: user.passwordHash != null,
@@ -244,6 +249,7 @@ const userPayloadSchema = z.object({
   id: z.number(),
   name: z.string(),
   email: z.string(),
+  telefone: z.string(),
   role: z.string(),
   hasGoogle: z.boolean(),
   hasPassword: z.boolean(),
@@ -289,6 +295,8 @@ export const Actions = {
       name: z.string().trim().min(2, "Informe seu nome").max(80),
       email: emailSchema,
       password: passwordSchema,
+      // WhatsApp opcional: a dona usa para falar com a cliente. Nunca exigido.
+      telefone: z.string().trim().max(30).default(""),
     }),
     response: z.object({
       token: z.string(),
@@ -317,6 +325,7 @@ export const Actions = {
           email: args.email,
           passwordHash: hash,
           passwordSalt: salt,
+          telefone: args.telefone,
           role: all.length === 0 ? "owner" : "member",
         })
         .returning();
@@ -593,6 +602,29 @@ export const Actions = {
     },
   }),
 
+  updateTelefone: defineAction({
+    description:
+      "Saves the signed-in account's WhatsApp (optional). The owner uses it to talk to the client; it is also synced to the Financeiro when the client is already registered there.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      telefone: z.string().trim().max(30).default(""),
+    }),
+    response: z.object({ user: userPayloadSchema }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const user = await userFromToken(db, args.token);
+      await db
+        .update(schema.users)
+        .set({ telefone: args.telefone })
+        .where(eq(schema.users.id, user.id));
+      // Leva o número para o Financeiro (só preenche quando está vazio lá).
+      await syncTelefoneToFinanceiro(user.email, args.telefone);
+      const fresh = { ...user, telefone: args.telefone };
+      ctx.invalidateQueries();
+      return { user: await authPayload(db, fresh) };
+    },
+  }),
+
   startSubscription: defineAction({
     description: "Marks the signed-in account's Mensal subscription as awaiting payment and returns the Mercado Pago link.",
     request: z.object({ token: z.string().min(10).max(200) }),
@@ -657,6 +689,20 @@ export const Actions = {
             updatedAt: new Date(),
           })
           .where(eq(schema.subscriptions.userId, user.id));
+        // O pagamento cai sozinho no Admin Financeiro (cliente, assinatura
+        // e pagamento). Sem o ID do recurso não há como evitar duplicata,
+        // então só lança quando o Mercado Pago devolveu os detalhes.
+        if (check.details) {
+          await recordSubscriptionPayment({
+            email: user.email,
+            mercadoPagoId: check.details.mercadoPagoId,
+            amountBRL: check.details.amountBRL,
+            approvedAt: check.details.approvedAt ?? undefined,
+            periodEnd: check.periodEnd ?? Date.now() + 30 * 24 * 60 * 60 * 1000,
+            formaPagamento: check.details.formaPagamento,
+            phone: check.details.phone || (user.telefone ?? ""),
+          });
+        }
         ctx.invalidateQueries();
         const after = await effectiveSubscription(db, user.id);
         return {

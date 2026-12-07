@@ -58,6 +58,26 @@ function nextId(rows: Array<{ id: number }>): number {
 }
 
 /**
+ * Expira a assinatura de um usuário pelo e-mail da conta (ex.: assinatura
+ * cancelada no Mercado Pago). Mantém o currentPeriodEnd; a leitura já trata
+ * "expired" como sem Premium. Devolve false quando não há conta.
+ */
+export function expireSubscriptionByEmail(email: string): boolean {
+  const store = readAuthStore();
+  const user = store.users.find(
+    (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
+  );
+  if (!user) return false;
+  const sub = effectiveSubscription(store, user.id);
+  if (sub.status === "active" || sub.status === "pending") {
+    sub.status = "expired";
+    sub.updatedAt = Date.now();
+    saveAuthStore(store);
+  }
+  return true;
+}
+
+/**
  * Ativa (ou renova) a assinatura Mensal de um usuário pelo e-mail da conta.
  * Usado pelo webhook do Mercado Pago quando o pagamento é confirmado.
  * Devolve null quando não existe conta com esse e-mail.

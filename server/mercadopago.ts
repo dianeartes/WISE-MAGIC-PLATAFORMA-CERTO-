@@ -20,7 +20,32 @@ import express, {
   type Router,
 } from "express";
 import { getEffectiveSettings } from "./db";
-import { activateSubscriptionByEmail, PLAN_PRICE_BRL, THIRTY_DAYS_MS } from "./subscriptions";
+import {
+  activateSubscriptionByEmail,
+  expireSubscriptionByEmail,
+  PLAN_PRICE_BRL,
+  THIRTY_DAYS_MS,
+} from "./subscriptions";
+import {
+  cancelSubscriptionFinance,
+  extractPhone,
+  mapFormaPagamento,
+  recordSubscriptionPayment,
+} from "./apps/financeiro/recordPayment";
+
+/** Detalhes do pagamento encontrado, para lançar no Admin Financeiro. */
+export interface MercadoPagoPaymentDetails {
+  /** "preapproval:<id>" ou "payment:<id>" — chave de idempotência. */
+  mercadoPagoId: string;
+  /** Quando o pagamento foi aprovado (ms) ou null. */
+  approvedAt: number | null;
+  /** Meio de pagamento já mapeado para o Financeiro. */
+  formaPagamento: "PIX" | "Cartão" | "Dinheiro" | "Boleto" | "Outro";
+  /** WhatsApp/telefone do pagador, quando o Mercado Pago trouxer. */
+  phone: string;
+  /** Valor pago, em reais. */
+  amountBRL: number;
+}
 
 function fetchWithTimeout(
   url: string,
@@ -37,8 +62,13 @@ function fetchWithTimeout(
 export async function checkMercadoPagoPayment(
   accessToken: string,
   email: string,
-): Promise<{ paid: boolean; periodEnd: number | null; reachable: boolean }> {
-  if (!accessToken) return { paid: false, periodEnd: null, reachable: false };
+): Promise<{
+  paid: boolean;
+  periodEnd: number | null;
+  reachable: boolean;
+  details: MercadoPagoPaymentDetails | null;
+}> {
+  if (!accessToken) return { paid: false, periodEnd: null, reachable: false, details: null };
   const headers = { Authorization: `Bearer ${accessToken}` };
   let reachable = false;
   try {
@@ -62,6 +92,18 @@ export async function checkMercadoPagoPayment(
           paid: true,
           periodEnd: Number.isFinite(npd) ? npd : Date.now() + THIRTY_DAYS_MS,
           reachable,
+          details: {
+            mercadoPagoId: `preapproval:${String(found["id"] ?? "")}`,
+            approvedAt: null,
+            formaPagamento: mapFormaPagamento(
+              null,
+              typeof found["payment_method_id"] === "string"
+                ? found["payment_method_id"]
+                : null,
+            ),
+            phone: extractPhone(found),
+            amountBRL: PLAN_PRICE_BRL,
+          },
         };
       }
     }
@@ -97,6 +139,18 @@ export async function checkMercadoPagoPayment(
               Date.now() + 24 * 60 * 60 * 1000,
             ),
             reachable,
+            details: {
+              mercadoPagoId: `payment:${String(p["id"] ?? "")}`,
+              approvedAt: Number.isFinite(approved) ? approved : null,
+              formaPagamento: mapFormaPagamento(
+                typeof p["payment_type_id"] === "string" ? p["payment_type_id"] : null,
+                typeof p["payment_method_id"] === "string"
+                  ? p["payment_method_id"]
+                  : null,
+              ),
+              phone: extractPhone(p),
+              amountBRL: amount,
+            },
           };
         }
       }
@@ -104,7 +158,7 @@ export async function checkMercadoPagoPayment(
   } catch {
     // Mercado Pago inalcançável: nada é liberado
   }
-  return { paid: false, periodEnd: null, reachable };
+  return { paid: false, periodEnd: null, reachable, details: null };
 }
 
 // --- Webhook ---------------------------------------------------------------
@@ -188,6 +242,11 @@ async function handleWebhook(
     // Assinatura (preapproval) ou pagamento: busca o recurso e confirma.
     let payerEmail: string | null = null;
     let periodEnd: number | null = null;
+    let approvedAt: number | null = null;
+    let amountBRL = PLAN_PRICE_BRL;
+    let formaPagamento: "PIX" | "Cartão" | "Dinheiro" | "Boleto" | "Outro" = "Outro";
+    let phone = "";
+    let cancelled = false;
     const isPreapproval =
       topic.includes("preapproval") || topic.includes("subscription");
     const url = isPreapproval
@@ -201,6 +260,12 @@ async function handleWebhook(
       );
       if (r.ok) {
         const d = (await r.json()) as Record<string, unknown>;
+        const paymentMethodId =
+          typeof d["payment_method_id"] === "string" ? d["payment_method_id"] : null;
+        const paymentTypeId =
+          typeof d["payment_type_id"] === "string" ? d["payment_type_id"] : null;
+        formaPagamento = mapFormaPagamento(paymentTypeId, paymentMethodId);
+        phone = extractPhone(d);
         if (isPreapproval) {
           const status = d["status"];
           payerEmail =
@@ -209,7 +274,9 @@ async function handleWebhook(
               "email"
             ] as string | undefined) ??
             null;
-          if (status === "authorized" && payerEmail) {
+          if (status === "cancelled" && payerEmail) {
+            cancelled = true;
+          } else if (status === "authorized" && payerEmail) {
             const npd =
               typeof d["next_payment_date"] === "string"
                 ? Date.parse(d["next_payment_date"])
@@ -234,6 +301,8 @@ async function handleWebhook(
                 ? Date.parse(d["date_approved"])
                 : NaN;
             const base = Number.isFinite(approved) ? approved : Date.now();
+            approvedAt = Number.isFinite(approved) ? approved : null;
+            amountBRL = amount;
             periodEnd = base + THIRTY_DAYS_MS;
           }
         }
@@ -242,8 +311,28 @@ async function handleWebhook(
       // Falha ao confirmar: responde 200 mesmo assim para o Mercado Pago não
       // reenviar em loop; o cliente pode usar "Já paguei — verificar agora".
     }
+    // Assinatura cancelada no Mercado Pago: marca "Cancelada" no Financeiro
+    // (mantendo o vencimento) e expira a assinatura da conta.
+    if (cancelled && payerEmail) {
+      await cancelSubscriptionFinance(payerEmail);
+      expireSubscriptionByEmail(payerEmail);
+      res.status(200).json({ received: true, activated: false, cancelled: true });
+      return;
+    }
     if (payerEmail && periodEnd) {
       const activated = activateSubscriptionByEmail(payerEmail, periodEnd);
+      // O pagamento cai sozinho no Admin Financeiro (cliente, assinatura e
+      // pagamento). Se o e-mail não casa com nenhuma conta, vira pendência
+      // para a dona conferir — nunca some em silêncio.
+      await recordSubscriptionPayment({
+        email: payerEmail,
+        mercadoPagoId: `${isPreapproval ? "preapproval" : "payment"}:${String(resourceId)}`,
+        amountBRL,
+        approvedAt: approvedAt ?? undefined,
+        periodEnd,
+        formaPagamento,
+        phone,
+      });
       res.status(200).json({ received: true, activated: !!activated });
       return;
     }

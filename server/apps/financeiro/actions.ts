@@ -35,6 +35,16 @@ const pagamentoOut = z.object({
   descricao: z.string(),
 });
 
+const pendenciaOut = z.object({
+  id: z.number(),
+  email: z.string(),
+  valor: z.number(),
+  data: z.string(),
+  forma_pagamento: z.string(),
+  descricao: z.string(),
+  motivo: z.string(),
+});
+
 const despesaOut = z.object({
   id: z.number(),
   descricao: z.string(),
@@ -63,6 +73,7 @@ export const Actions = {
       pagamentos: z.array(pagamentoOut),
       despesas: z.array(despesaOut),
       retiradas: z.array(retiradaOut),
+      pendencias: z.array(pendenciaOut),
     }),
     async handler(ctx) {
       const db = ctx.db<typeof schema>();
@@ -84,6 +95,14 @@ export const Actions = {
         .select()
         .from(schema.retiradas)
         .orderBy(desc(schema.retiradas.data), desc(schema.retiradas.id));
+      const pendencias = await db
+        .select()
+        .from(schema.pendencias)
+        .orderBy(desc(schema.pendencias.createdAt));
+      // Vencida é derivada na leitura, sem reescrever dados: assinatura Ativa
+      // com o vencimento já passado aparece como vencida no dashboard, para
+      // não parecer ativa quem não pagou a renovação.
+      const hoje = new Date().toISOString().slice(0, 10);
       return {
         clientes: clientes.map((c) => ({
           id: c.id,
@@ -100,7 +119,10 @@ export const Actions = {
           cliente_nome: nomePorId.get(a.clienteId) ?? "Cliente removido",
           plano: a.plano,
           valor: a.valor,
-          status: a.status,
+          status:
+            a.status === "Ativa" && a.proximoVencimento && a.proximoVencimento < hoje
+              ? "Vencida"
+              : a.status,
           data_inicio: a.dataInicio,
           proximo_vencimento: a.proximoVencimento,
         })),
@@ -125,6 +147,15 @@ export const Actions = {
           descricao: r.descricao,
           valor: r.valor,
           data: r.data,
+        })),
+        pendencias: pendencias.map((p) => ({
+          id: p.id,
+          email: p.email,
+          valor: p.valor,
+          data: p.data,
+          forma_pagamento: p.formaPagamento,
+          descricao: p.descricao,
+          motivo: p.motivo,
         })),
       };
     },
@@ -374,6 +405,19 @@ export const Actions = {
     async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
       const db = ctx.db<typeof schema>();
       await db.delete(schema.retiradas).where(eq(schema.retiradas.id, args.id));
+      ctx.invalidateQueries();
+      return { ok: true as const };
+    },
+  }),
+
+  deletePendencia: defineAction({
+    description:
+      "Apaga uma pendência de pagamento sem conta, depois que a dona conferiu e resolveu (criou a conta ou conferiu no Mercado Pago).",
+    request: z.object({ id: z.number().int().positive() }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      await db.delete(schema.pendencias).where(eq(schema.pendencias.id, args.id));
       ctx.invalidateQueries();
       return { ok: true as const };
     },

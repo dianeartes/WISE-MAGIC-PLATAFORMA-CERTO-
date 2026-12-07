@@ -2407,7 +2407,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
 
 
-            <div className="flex-1 w-full max-w-5xl mx-auto px-6 py-10 relative z-10">
+            <div className="flex-1 w-full max-w-5xl mx-auto px-6 py-10 relative z-10 lg:max-w-6xl">
 
                 <header className="relative flex flex-col md:flex-row items-center justify-between mb-8 gap-4">
 

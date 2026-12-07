@@ -224,7 +224,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
   return (
     <div className="min-h-screen bg-[#000000] text-white font-sans p-4 md:p-8 relative">
       {onClose && (
-        <div className="max-w-5xl mx-auto mb-4 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto mb-4 flex items-center justify-between lg:max-w-6xl">
           <button
             onClick={onClose}
             className="flex items-center gap-2 px-4 py-2 text-sm bg-[#1a1a1a] border border-[#333] hover:border-[#D4AF37] rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer"
