@@ -148,7 +148,7 @@ export const MagicPromptsApp: React.FC<MagicPromptsAppProps> = ({ onClose }) => 
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-white/80 hover:text-white hover:bg-white/10 hover:border-[#b58cff]/50 transition-all text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm"
+              className="px-3.5 py-1.5 rounded-xl bg-white/[0.06] border border-white/10 text-white/80 hover:text-white hover:bg-white/10 hover:border-[#b58cff]/50 transition-all text-xs font-semibold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-sm lg:text-sm"
               title="Voltar ao WiseMagic"
             >
               <span>←</span>
@@ -162,7 +162,7 @@ export const MagicPromptsApp: React.FC<MagicPromptsAppProps> = ({ onClose }) => 
               <Sparkles size={16} className="text-black" />
             </div>
             <div>
-              <span className="font-bold text-sm tracking-tight">
+              <span className="font-bold text-sm tracking-tight lg:text-base">
                 Magic <span className="text-[#c19cff]">Prompts</span>
               </span>
               <span className="hidden md:inline-block ml-2 text-[9px] uppercase tracking-[0.2em] text-white/35 font-mono">
@@ -301,7 +301,7 @@ const HomeView: React.FC<HomeViewProps> = ({
         } fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-white/[0.07] bg-[#0d0d10] px-5 py-6 transition-transform lg:static lg:translate-x-0`}
       >
         <div className="mb-6 flex items-center justify-between lg:hidden">
-          <span className="font-bold text-sm">Categorias</span>
+          <span className="font-bold text-sm lg:text-base">Categorias</span>
           <button
             onClick={() => setMobileSidebar(false)}
             className="p-1 text-white/50 hover:text-white"
@@ -348,7 +348,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                   )}
                 </span>
                 <span className="truncate">{category}</span>
-                <span className="ml-auto text-xs text-white/30 font-mono">{count}</span>
+                <span className="ml-auto text-xs text-white/30 font-mono lg:text-sm">{count}</span>
               </button>
             );
           })}
@@ -358,7 +358,7 @@ const HomeView: React.FC<HomeViewProps> = ({
         <div className="mt-auto pt-6 border-t border-white/[0.07] space-y-3">
           <button
             onClick={onGoToImagePrompt}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#b58cff]/30 bg-[#b58cff]/10 py-3 text-xs font-semibold text-[#d4bfff] hover:border-[#b58cff]/60 hover:bg-[#b58cff]/20 transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#b58cff]/30 bg-[#b58cff]/10 py-3 text-xs font-semibold text-[#d4bfff] hover:border-[#b58cff]/60 hover:bg-[#b58cff]/20 transition cursor-pointer lg:text-sm"
           >
             <WandSparkles size={15} />
             <span>Criar prompt com imagem</span>
@@ -372,13 +372,13 @@ const HomeView: React.FC<HomeViewProps> = ({
           {/* Header Banner */}
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#b58cff] font-mono">
+              <div className="mb-2 flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#b58cff] font-mono lg:text-sm">
                 <span className="h-px w-6 bg-[#b58cff]" /> acervo de engenharia de prompts
               </div>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
                 Prompts para <span className="gradient-text-magic">destravar</span> ideias.
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/50">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/50 lg:text-base">
                 Uma coleção visual de prompts testados para criação de fotografias, modelos,
                 artesanatos, marcas e cenários hiper-realistas.
               </p>
@@ -387,7 +387,7 @@ const HomeView: React.FC<HomeViewProps> = ({
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileSidebar(true)}
-                className="lg:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-xs text-white/70"
+                className="lg:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/10 text-xs text-white/70 lg:text-sm"
               >
                 <Menu size={16} />
                 <span>Categorias</span>
@@ -395,7 +395,7 @@ const HomeView: React.FC<HomeViewProps> = ({
 
               <button
                 onClick={onGoToImagePrompt}
-                className="flex items-center gap-2 rounded-full border border-[#b58cff]/40 bg-[#b58cff]/10 px-4 py-2 text-xs font-semibold text-[#d4bfff] hover:bg-[#b58cff]/20 transition shadow-sm"
+                className="flex items-center gap-2 rounded-full border border-[#b58cff]/40 bg-[#b58cff]/10 px-4 py-2 text-xs font-semibold text-[#d4bfff] hover:bg-[#b58cff]/20 transition shadow-sm lg:text-sm"
               >
                 <WandSparkles size={14} />
                 <span>Analisar Foto c/ IA</span>
@@ -414,7 +414,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Buscar por título, categoria, estilo ou palavra-chave..."
-                className="h-12 w-full rounded-xl border border-white/[0.09] bg-white/[0.035] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#b58cff]/60 focus:bg-white/[0.06]"
+                className="h-12 w-full rounded-xl border border-white/[0.09] bg-white/[0.035] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#b58cff]/60 focus:bg-white/[0.06] lg:text-base"
               />
             </div>
 
@@ -446,7 +446,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                 <select
                   value={sortOrder}
                   onChange={(e) => setSortOrder(e.target.value)}
-                  className="rounded-lg border border-white/10 bg-[#15151a] px-3 py-1.5 text-xs text-white/70 outline-none"
+                  className="rounded-lg border border-white/10 bg-[#15151a] px-3 py-1.5 text-xs text-white/70 outline-none lg:text-sm"
                 >
                   <option value="recent">Mais recentes</option>
                   <option value="az">Ordem alfabética (A-Z)</option>
@@ -475,7 +475,7 @@ const HomeView: React.FC<HomeViewProps> = ({
                   </button>
                 ))}
                 {!allTags.length && (
-                  <span className="text-xs text-white/35">
+                  <span className="text-xs text-white/35 lg:text-sm">
                     Nenhuma tag disponível no momento.
                   </span>
                 )}
@@ -484,7 +484,7 @@ const HomeView: React.FC<HomeViewProps> = ({
               {selectedTags.length > 0 && (
                 <button
                   onClick={() => setSelectedTags([])}
-                  className="mt-3 text-xs text-[#d4bfff] hover:underline cursor-pointer"
+                  className="mt-3 text-xs text-[#d4bfff] hover:underline cursor-pointer lg:text-sm"
                 >
                   Limpar filtros de tags
                 </button>
@@ -497,7 +497,7 @@ const HomeView: React.FC<HomeViewProps> = ({
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <span>{activeCategory}</span>
             </h2>
-            <span className="text-xs text-white/40 font-mono">
+            <span className="text-xs text-white/40 font-mono lg:text-sm">
               {visiblePrompts.length} {visiblePrompts.length === 1 ? 'prompt' : 'prompts'}
             </span>
           </div>
@@ -523,13 +523,13 @@ const HomeView: React.FC<HomeViewProps> = ({
               <p className="text-base font-semibold text-white/80">
                 Nenhum prompt disponível no momento
               </p>
-              <p className="mt-2 text-xs text-white/40 max-w-md mx-auto leading-relaxed">
+              <p className="mt-2 text-xs text-white/40 max-w-md mx-auto leading-relaxed lg:text-sm">
                 A biblioteca está limpa e pronta para receber novos prompts pelo administrador! Você também pode usar a ferramenta <strong>Criar com Imagem</strong> para extrair prompts de qualquer foto com IA.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
                   onClick={onGoToImagePrompt}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#b58cff] to-[#f45b9a] text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#b58cff] to-[#f45b9a] text-black text-xs font-bold uppercase tracking-wider hover:opacity-90 transition flex items-center gap-2 cursor-pointer shadow-sm lg:text-sm"
                 >
                   <WandSparkles size={14} />
                   <span>Criar Prompt com Imagem</span>
@@ -587,7 +587,7 @@ const PromptCard: React.FC<PromptCardProps> = ({ item, index, onCopy, onFavorite
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-90 group-hover:opacity-100"
           />
         ) : (
-          <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-purple-950/20 to-black text-white/30 text-xs">
+          <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-purple-950/20 to-black text-white/30 text-xs lg:text-sm">
             Sem capa
           </div>
         )}
@@ -623,7 +623,7 @@ const PromptCard: React.FC<PromptCardProps> = ({ item, index, onCopy, onFavorite
             {item.title}
           </h3>
           {item.description && (
-            <p className="mt-0.5 text-xs text-white/70 line-clamp-1 drop-shadow-sm">
+            <p className="mt-0.5 text-xs text-white/70 line-clamp-1 drop-shadow-sm lg:text-sm">
               {item.description}
             </p>
           )}
@@ -645,7 +645,7 @@ const PromptCard: React.FC<PromptCardProps> = ({ item, index, onCopy, onFavorite
         </div>
 
         {/* Prompt Preview Snippet */}
-        <div className="mb-4 rounded-xl bg-black/40 border border-white/[0.06] p-3 text-xs font-mono leading-relaxed text-white/60 line-clamp-3 select-all">
+        <div className="mb-4 rounded-xl bg-black/40 border border-white/[0.06] p-3 text-xs font-mono leading-relaxed text-white/60 line-clamp-3 select-all lg:text-sm">
           {item.prompt}
         </div>
 
@@ -795,7 +795,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
       <div className="mb-6 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/60 hover:text-white transition cursor-pointer"
+          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/60 hover:text-white transition cursor-pointer lg:text-sm"
         >
           <ArrowLeft size={16} />
           <span>Voltar para Biblioteca</span>
@@ -814,7 +814,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
           Transforme uma imagem em um <span className="gradient-text-magic">ponto de partida.</span>
         </h1>
-        <p className="mt-3 text-sm text-white/50 leading-relaxed">
+        <p className="mt-3 text-sm text-white/50 leading-relaxed lg:text-base">
           Envie qualquer foto ou arte. A Inteligência Artificial observará cada detalhe da cena,
           iluminação, enquadramento e paleta para gerar um prompt preciso e editável.
         </p>
@@ -867,8 +867,8 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
                   <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#b58cff]/20 to-[#f45b9a]/20 text-[#d4bfff]">
                     <ImagePlus size={26} />
                   </div>
-                  <p className="text-sm font-semibold text-white">Clique para enviar imagem</p>
-                  <p className="mt-1.5 text-xs text-white/40">PNG, JPG ou WEBP (até 8 MB)</p>
+                  <p className="text-sm font-semibold text-white lg:text-base">Clique para enviar imagem</p>
+                  <p className="mt-1.5 text-xs text-white/40 lg:text-sm">PNG, JPG ou WEBP (até 8 MB)</p>
                 </div>
               )}
               <input
@@ -903,7 +903,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
             type="button"
             disabled={!imageDataUrl || isGenerating}
             onClick={handleGeneratePrompt}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b58cff] to-[#f45b9a] py-3.5 text-sm font-bold text-black transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-lg shadow-purple-950/30"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b58cff] to-[#f45b9a] py-3.5 text-sm font-bold text-black transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-lg shadow-purple-950/30 lg:text-base"
           >
             {isGenerating ? (
               <>
@@ -956,7 +956,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="O prompt detalhado gerado pela IA aparecerá aqui. Você poderá ler, alterar palavras ou adicionar seus próprios toques criativos antes de copiar ou baixar."
-              className="w-full min-h-[340px] rounded-xl border border-white/[0.08] bg-black/30 p-4 font-mono text-xs leading-relaxed text-white/85 outline-none transition placeholder:text-white/25 focus:border-[#b58cff]/50 resize-y"
+              className="w-full min-h-[340px] rounded-xl border border-white/[0.08] bg-black/30 p-4 font-mono text-xs leading-relaxed text-white/85 outline-none transition placeholder:text-white/25 focus:border-[#b58cff]/50 resize-y lg:text-sm"
             />
           </div>
 
@@ -966,7 +966,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
                 <button
                   type="button"
                   onClick={handleCopyPrompt}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b58cff]/20 to-[#f45b9a]/20 border border-[#b58cff]/40 py-3 text-xs font-bold text-white hover:from-[#b58cff]/35 hover:to-[#f45b9a]/35 transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b58cff]/20 to-[#f45b9a]/20 border border-[#b58cff]/40 py-3 text-xs font-bold text-white hover:from-[#b58cff]/35 hover:to-[#f45b9a]/35 transition cursor-pointer lg:text-sm"
                 >
                   {copied ? <Check size={16} className="text-emerald-300" /> : <Clipboard size={16} />}
                   <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>
@@ -975,7 +975,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.07] border border-white/10 py-3 text-xs font-bold text-white hover:bg-white/15 transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-xl bg-white/[0.07] border border-white/10 py-3 text-xs font-bold text-white hover:bg-white/15 transition cursor-pointer lg:text-sm"
                 >
                   <Download size={16} />
                   <span>Baixar .TXT</span>

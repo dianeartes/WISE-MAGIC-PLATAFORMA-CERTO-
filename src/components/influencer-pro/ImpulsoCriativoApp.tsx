@@ -171,7 +171,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
           {onClose && (
             <button
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl bg-orange-600/30 hover:bg-orange-600/50 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-orange-600/30 hover:bg-orange-600/50 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer lg:text-base"
             >
               <ArrowLeft className="w-5 h-5" /> Voltar ao Painel
             </button>
@@ -187,7 +187,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
         {hasGenerated && (
           <button
             onClick={() => setHasGenerated(false)}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold text-sm hover:opacity-95 transition cursor-pointer flex items-center gap-2"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold text-sm hover:opacity-95 transition cursor-pointer flex items-center gap-2 lg:text-base"
           >
             ← Nova Campanha
           </button>
@@ -263,7 +263,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                       <>
                         <User className="w-8 h-8 text-orange-400 mb-2.5 group-hover:scale-110 transition" />
                         <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wide">Foto do(a) {modelType}</span>
-                        <span className="text-xs text-stone-400 mt-1">(Opcional)</span>
+                        <span className="text-xs text-stone-400 mt-1 lg:text-sm">(Opcional)</span>
                       </>
                     )}
                     <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'person')} className="hidden" />
@@ -285,7 +285,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                       <>
                         <Box className="w-8 h-8 text-emerald-400 mb-2.5 group-hover:scale-110 transition" />
                         <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wide">Produto / Elemento</span>
-                        <span className="text-xs text-stone-400 mt-1">(Opcional)</span>
+                        <span className="text-xs text-stone-400 mt-1 lg:text-sm">(Opcional)</span>
                       </>
                     )}
                     <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'product')} className="hidden" />
@@ -308,7 +308,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                     <>
                       <ImageIcon className="w-8 h-8 text-pink-400 mb-2 group-hover:scale-110 transition" />
                       <span className="text-xs sm:text-sm font-bold text-pink-400 uppercase tracking-wide">Estilo de Referência</span>
-                      <span className="text-xs text-stone-400 mt-1">(Opcional: Clonar Estilo/Vibe)</span>
+                      <span className="text-xs text-stone-400 mt-1 lg:text-sm">(Opcional: Clonar Estilo/Vibe)</span>
                     </>
                   )}
                   <input type="file" accept="image/*" onChange={(e) => handleFileUpload(e, 'style')} className="hidden" />
@@ -395,7 +395,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   </div>
                 ) : (
                   <>
-                    <div className="w-10 h-10 rounded-xl bg-purple-900/50 flex items-center justify-center font-bold text-orange-400 text-sm">©</div>
+                    <div className="w-10 h-10 rounded-xl bg-purple-900/50 flex items-center justify-center font-bold text-orange-400 text-sm lg:text-base">©</div>
                     <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wide">Upload do Logo</span>
                   </>
                 )}
@@ -502,7 +502,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   {/* Image Preview Box */}
                   <div className="aspect-square bg-black rounded-2xl relative flex items-center justify-center overflow-hidden border border-purple-500/25">
                     <img src={card.image} alt={card.title} className="w-full h-full object-cover" />
-                    <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-bold text-orange-300 border border-orange-500/30">
+                    <div className="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-black/60 backdrop-blur-md text-xs font-bold text-orange-300 border border-orange-500/30 lg:text-sm">
                       {card.title}
                     </div>
                   </div>
@@ -510,7 +510,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   {/* Suggestion of Caption Box */}
                   <div className="bg-[#120320] rounded-2xl p-5 border border-purple-500/30 space-y-3 flex-1 flex flex-col justify-between">
                     <div>
-                      <span className="text-xs font-black uppercase text-[#FF7F00] tracking-wider block mb-2">SUGESTÃO DE LEGENDA:</span>
+                      <span className="text-xs font-black uppercase text-[#FF7F00] tracking-wider block mb-2 lg:text-sm">SUGESTÃO DE LEGENDA:</span>
                       <p className="text-sm sm:text-base text-stone-200 leading-relaxed whitespace-pre-wrap">{card.caption}</p>
                     </div>
 
@@ -537,13 +537,13 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                   <div className="grid grid-cols-3 gap-3">
                     <button
                       onClick={() => alert(`Alternando formato do cartão ${card.title}...`)}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center lg:text-sm"
                     >
                       MUDAR PARA STORY
                     </button>
                     <button
                       onClick={() => alert(`Gerando novamente ${card.title}...`)}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center lg:text-sm"
                     >
                       GERAR NOVAMENTE
                     </button>
@@ -556,7 +556,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
                         link.click();
                         document.body.removeChild(link);
                       }}
-                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center"
+                      className="py-2.5 px-2 rounded-xl bg-black/60 border border-purple-500/30 text-xs font-bold text-orange-300 hover:bg-orange-500/20 transition cursor-pointer text-center lg:text-sm"
                     >
                       BAIXAR EM HD
                     </button>

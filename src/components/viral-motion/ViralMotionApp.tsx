@@ -227,7 +227,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
         <div className="max-w-5xl mx-auto mb-4 flex items-center justify-between md:max-w-6xl">
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-[#1a1a1a] border border-[#333] hover:border-[#D4AF37] rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-[#1a1a1a] border border-[#333] hover:border-[#D4AF37] rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer lg:text-base"
           >
             <ArrowLeft size={16} /> Voltar para Wise Magic
           </button>
@@ -256,7 +256,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
       <main className="max-w-5xl mx-auto bg-[#111111] p-10 rounded-2xl border border-[#222] shadow-xl space-y-6 md:max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
+            <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
               Produto ou Oferta
             </label>
             <input
@@ -270,7 +270,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
+            <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
               Público-Alvo
             </label>
             <input
@@ -287,7 +287,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
+            <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
               Objetivo da Campanha
             </label>
             <div className="relative">
@@ -312,7 +312,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
+            <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
               Quantidade de Vídeos
             </label>
             <div className="flex gap-4">
@@ -330,7 +330,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-400 mb-2">
+          <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
             Onde você vai criar o vídeo?
           </label>
           <div className="relative">
@@ -360,7 +360,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
               size={20}
             />
           </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-xs text-gray-500 lg:text-sm">
             O tamanho e o estilo do roteiro/prompt se ajustam à ferramenta escolhida.
           </p>
         </div>
@@ -415,7 +415,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
 
         {imageData.length > 0 && (
           <div>
-            <label className="block text-sm font-medium text-gray-400 mb-2">
+            <label className="block text-sm font-medium text-gray-400 mb-2 lg:text-base">
               🧩 O que a IA deve fazer com as imagens?
             </label>
             <textarea
@@ -425,7 +425,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
               placeholder="Ex: Coloque a mulher sentada na cadeira gamer. / A pessoa deve segurar o produto nas mãos."
               className="w-full bg-[#0a0a0a] border border-[#333] rounded-xl px-5 py-4 focus:border-purple-500 outline-none resize-none"
             />
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-gray-500 lg:text-sm">
               Enviou várias imagens? Descreva como combiná-las numa única cena (pessoa + cadeira, pessoa + produto, etc.). A IA junta tudo em cada vídeo.
             </p>
           </div>
@@ -464,7 +464,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
         )}
 
         {genError && (
-          <p className="text-red-400 text-center text-sm">{genError}</p>
+          <p className="text-red-400 text-center text-sm lg:text-base">{genError}</p>
         )}
       </main>
 
@@ -481,7 +481,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
                 </h3>
                 <button
                   onClick={() => copyToClipboard(v)}
-                  className={`px-6 py-3 border rounded-xl text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${copiedId === v.numero ? "bg-green-600 border-green-500 text-white" : "bg-[#1a1a1a] border-[#333] hover:border-purple-500"}`}
+                  className={`px-6 py-3 border rounded-xl text-sm font-bold flex items-center gap-2 transition-all cursor-pointer lg:text-base ${copiedId === v.numero ? "bg-green-600 border-green-500 text-white" : "bg-[#1a1a1a] border-[#333] hover:border-purple-500"}`}
                 >
                   {copiedId === v.numero ? (
                     <Check size={16} />
@@ -525,7 +525,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
                   <label className="text-[10px] font-bold text-gray-500 uppercase block mb-2">
                     🎬 GANCHO VISUAL
                   </label>
-                  <p className="text-sm italic text-amber-300">
+                  <p className="text-sm italic text-amber-300 lg:text-base">
                     {v.ganchoVisual}
                   </p>
                 </div>
@@ -562,7 +562,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
                 <h4 className="text-[10px] font-bold uppercase mb-6 text-gray-400">
                   🏗️ DIREÇÃO DE ARTE & VISUAIS
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-6 lg:text-base">
                   <div>
                     <span className="text-[10px] uppercase text-gray-600 block">
                       Personagem
@@ -591,7 +591,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
                 <label className="text-[10px] uppercase text-gray-500 mt-4 mb-2 block">
                   📸 PROMPT CINEMATOGRÁFICO (VIDEO AI)
                 </label>
-                <div className="bg-black p-5 rounded-xl border border-[#222] text-purple-400 text-sm font-mono">
+                <div className="bg-black p-5 rounded-xl border border-[#222] text-purple-400 text-sm font-mono lg:text-base">
                   {v.prompt}
                 </div>
               </div>

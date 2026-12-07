@@ -274,7 +274,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
             <button
               type="button"
               onClick={onClose}
-              className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 bg-[#16072b] px-3 py-1.5 text-xs font-bold text-zinc-300 hover:text-white hover:border-pink-500/60 transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 bg-[#16072b] px-3 py-1.5 text-xs font-bold text-zinc-300 hover:text-white hover:border-pink-500/60 transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95 lg:text-sm"
             >
               <ArrowLeft className="size-4 text-pink-400" />
               <span className="hidden sm:inline">VOLTAR AO WISEMAGIC</span>
@@ -282,7 +282,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
             </button>
 
             <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-black text-sm text-white shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-black text-sm text-white shadow-[0_0_15px_rgba(236,72,153,0.5)] lg:text-base">
                 WM
               </span>
               <div>
@@ -301,7 +301,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
               <button
                 type="button"
                 onClick={handleDownloadPng}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] hover:brightness-110 cursor-pointer transition-all"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] hover:brightness-110 cursor-pointer transition-all lg:text-sm"
               >
                 <Download className="size-3.5" />
                 <span>Baixar PNG</span>
@@ -356,7 +356,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
               <div className="text-sm sm:text-base font-bold text-white mb-0.5">
                 Carregue um arquivo para recortar
               </div>
-              <div className="text-[11px] sm:text-xs text-zinc-400 mb-4 max-w-xs">
+              <div className="text-[11px] sm:text-xs text-zinc-400 mb-4 max-w-xs lg:text-sm">
                 Escolha PNG, JPG, WEBP, BMP, GIF, TIFF ou AVIF.
               </div>
 
@@ -386,7 +386,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
               <div className="text-sm sm:text-base font-bold text-white mb-0.5">
                 Carregue uma imagem pela URL
               </div>
-              <div className="text-[11px] sm:text-xs text-zinc-400 mb-3 max-w-xs leading-tight">
+              <div className="text-[11px] sm:text-xs text-zinc-400 mb-3 max-w-xs leading-tight lg:text-sm">
                 Cole o link direto do arquivo PNG, JPG, WEBP, BMP, GIF, TIFF ou AVIF para o sistema buscar e preparar o preview.
               </div>
 
@@ -397,13 +397,13 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   onChange={(e) => setUrlInput(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleLoadFromUrl()}
                   placeholder="https://site.com/imagem.webp"
-                  className="w-full rounded-xl border border-purple-700/50 bg-[#0d041c] px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500 transition-colors shadow-inner"
+                  className="w-full rounded-xl border border-purple-700/50 bg-[#0d041c] px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500 transition-colors shadow-inner lg:text-sm"
                 />
                 <button
                   type="button"
                   onClick={handleLoadFromUrl}
                   disabled={isLoadingUrl || !urlInput.trim()}
-                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 shrink-0 rounded-xl border border-purple-500/40 bg-[#210940] hover:bg-[#2b0c53] px-3.5 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer disabled:opacity-50 transition-all active:scale-95 shadow-sm"
+                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 shrink-0 rounded-xl border border-purple-500/40 bg-[#210940] hover:bg-[#2b0c53] px-3.5 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer disabled:opacity-50 transition-all active:scale-95 shadow-sm lg:text-sm"
                 >
                   {isLoadingUrl ? (
                     <Loader2 className="size-3.5 animate-spin text-pink-400" />
@@ -422,7 +422,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
           {/* ======================================================== */}
           <div className="w-full flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-5">
             {/* Badge 1: Status da imagem */}
-            <div className="flex items-center gap-1.5 rounded-full border border-purple-600/30 bg-[#180731] px-3.5 py-1.5 text-xs text-zinc-300 shadow-inner">
+            <div className="flex items-center gap-1.5 rounded-full border border-purple-600/30 bg-[#180731] px-3.5 py-1.5 text-xs text-zinc-300 shadow-inner lg:text-sm">
               <ImageIcon className="size-3.5 text-pink-400" />
               {originalImageUrl ? (
                 <span className="font-semibold text-emerald-300 truncate max-w-[200px]">
@@ -434,7 +434,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
             </div>
 
             {/* Badge 2: Saída em PNG e PDF */}
-            <div className="flex items-center gap-1.5 rounded-full border border-purple-600/30 bg-[#180731] px-3.5 py-1.5 text-xs text-zinc-300 shadow-inner">
+            <div className="flex items-center gap-1.5 rounded-full border border-purple-600/30 bg-[#180731] px-3.5 py-1.5 text-xs text-zinc-300 shadow-inner lg:text-sm">
               <FileText className="size-3.5 text-pink-400" />
               <span>Saída em PNG e PDF</span>
             </div>
@@ -473,7 +473,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
           </div>
 
           {/* MENSAGEM DE STATUS INFORMATIVA (ESTILO DA FOTO) */}
-          <div className="w-full text-center text-xs text-zinc-400 mt-5 pt-3 border-t border-purple-900/30">
+          <div className="w-full text-center text-xs text-zinc-400 mt-5 pt-3 border-t border-purple-900/30 lg:text-sm">
             {isProcessing ? (
               <span className="text-pink-300 font-semibold animate-pulse">
                 {processStage || 'Processando imagem com precisão...'}
@@ -499,7 +499,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   <div className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-400 leading-tight">
                     ORIGINAL
                   </div>
-                  <div className="text-xs font-bold text-white leading-tight">
+                  <div className="text-xs font-bold text-white leading-tight lg:text-sm">
                     Imagem carregada
                   </div>
                 </div>
@@ -523,7 +523,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                     <div className="size-12 rounded-xl bg-purple-950/40 border border-purple-800/30 flex items-center justify-center mb-2">
                       <ImageIcon className="size-6 text-cyan-400/80 stroke-[1.5]" />
                     </div>
-                    <span className="text-xs text-zinc-400 font-medium">
+                    <span className="text-xs text-zinc-400 font-medium lg:text-sm">
                       Nenhuma imagem escolhida
                     </span>
                   </div>
@@ -538,7 +538,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   <div className="text-[10px] font-extrabold uppercase tracking-widest text-pink-400 leading-tight">
                     RESULTADO
                   </div>
-                  <div className="text-xs font-bold text-white leading-tight">
+                  <div className="text-xs font-bold text-white leading-tight lg:text-sm">
                     PNG sem fundo
                   </div>
                 </div>
@@ -590,7 +590,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                 {isProcessing ? (
                   <div className="flex flex-col items-center justify-center text-center p-4">
                     <div className="size-12 rounded-full border-4 border-pink-500 border-t-transparent animate-spin mb-3 shadow-[0_0_15px_rgba(236,72,153,0.5)]" />
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-white lg:text-sm">
                       {processStage || 'Recortando imagem...'}
                     </span>
                     <span className="text-[11px] text-zinc-400 mt-1">
@@ -608,7 +608,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                     <div className="size-12 rounded-xl bg-purple-950/40 border border-purple-800/30 flex items-center justify-center mb-2">
                       <Layers className="size-6 text-cyan-400/80 stroke-[1.5]" />
                     </div>
-                    <span className="text-xs text-zinc-400 font-medium">
+                    <span className="text-xs text-zinc-400 font-medium lg:text-sm">
                       O resultado aparece aqui
                     </span>
                   </div>
@@ -621,7 +621,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   <button
                     type="button"
                     onClick={handleDownloadPng}
-                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-4 py-2 text-xs font-bold text-white shadow-md hover:brightness-110 cursor-pointer active:scale-95 transition-all"
+                    className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-4 py-2 text-xs font-bold text-white shadow-md hover:brightness-110 cursor-pointer active:scale-95 transition-all lg:text-sm"
                   >
                     <Download className="size-3.5" />
                     <span>Baixar PNG</span>
@@ -630,7 +630,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   <button
                     type="button"
                     onClick={handleDownloadPdf}
-                    className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#250b48] hover:bg-[#310e5f] px-3.5 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer active:scale-95 transition-all"
+                    className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#250b48] hover:bg-[#310e5f] px-3.5 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer active:scale-95 transition-all lg:text-sm"
                   >
                     <FileText className="size-3.5 text-pink-400" />
                     <span>Baixar PDF</span>
@@ -639,7 +639,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#250b48] hover:bg-[#310e5f] px-3 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer active:scale-95 transition-all"
+                    className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#250b48] hover:bg-[#310e5f] px-3 py-2 text-xs font-bold text-zinc-200 hover:text-white cursor-pointer active:scale-95 transition-all lg:text-sm"
                   >
                     {copied ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" />}
                     <span>{copied ? 'Copiado!' : 'Copiar'}</span>
@@ -653,7 +653,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
           {/* ======================================================== */}
           {/* 6. RODAPÉ DE AVISOS (CONFORME A IMAGEM)                  */}
           {/* ======================================================== */}
-          <div className="w-full flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-zinc-400 mt-6 pt-3 border-t border-purple-900/40">
+          <div className="w-full flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-zinc-400 mt-6 pt-3 border-t border-purple-900/40 lg:text-sm">
             <div className="flex items-center gap-1.5">
               <Clock className="size-3.5 text-pink-400" />
               <span>O primeiro recorte pode demorar um pouco mais.</span>

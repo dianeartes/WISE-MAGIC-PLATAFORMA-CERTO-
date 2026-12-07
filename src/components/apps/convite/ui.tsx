@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 
 export const inputCls =
-  "w-full rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none";
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--bg-soft)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none lg:text-base";
 
-export const labelCls = "mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase";
+export const labelCls = "mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm";
 
 export const btnPrimary =
-  "magic-gradient magic-glow inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-white transition active:scale-[0.98] disabled:opacity-50";
+  "magic-gradient magic-glow inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-bold text-white transition active:scale-[0.98] disabled:opacity-50 lg:text-base";
 
 export const btnGhost =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm font-semibold text-[var(--text)] transition active:scale-[0.98] disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm font-semibold text-[var(--text)] transition active:scale-[0.98] disabled:opacity-50 lg:text-base";
 
 export const btnDanger =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm font-semibold text-red-300 transition active:scale-[0.98] disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-900/60 bg-red-950/40 px-3 py-2 text-sm font-semibold text-red-300 transition active:scale-[0.98] disabled:opacity-50 lg:text-base";
 
 export function readFileBase64(
   file: File,
