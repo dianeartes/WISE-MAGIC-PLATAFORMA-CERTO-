@@ -30,6 +30,24 @@ const passwordSchema = z
   .min(6, "A senha precisa de pelo menos 6 caracteres")
   .max(72);
 
+// WhatsApp obrigatório: a dona precisa do número para falar com a cliente.
+// Vale DDD + número (10 dígitos para fixo, 11 para celular); o valor é
+// guardado como digitado, sem normalizar para só dígitos no banco.
+const telefoneSchema = z.preprocess(
+  (v) => (typeof v === "string" ? v : ""),
+  z
+    .string()
+    .trim()
+    .max(30)
+    .refine(
+      (v) => {
+        const digits = v.replace(/\D/g, "");
+        return digits.length === 10 || digits.length === 11;
+      },
+      "Informe seu WhatsApp com DDD, só números",
+    ),
+);
+
 // Pure-JS SHA-256 (verified against node:crypto) for hashing session tokens
 // and recovery codes at rest; password hashing uses scrypt via privileged.
 function sha256Hex(input: string): string {
@@ -295,8 +313,8 @@ export const Actions = {
       name: z.string().trim().min(2, "Informe seu nome").max(80),
       email: emailSchema,
       password: passwordSchema,
-      // WhatsApp opcional: a dona usa para falar com a cliente. Nunca exigido.
-      telefone: z.string().trim().max(30).default(""),
+      // WhatsApp obrigatório: nome, e-mail e WhatsApp para criar a conta.
+      telefone: telefoneSchema,
     }),
     response: z.object({
       token: z.string(),
@@ -604,10 +622,10 @@ export const Actions = {
 
   updateTelefone: defineAction({
     description:
-      "Saves the signed-in account's WhatsApp (optional). The owner uses it to talk to the client; it is also synced to the Financeiro when the client is already registered there.",
+      "Saves the signed-in account's WhatsApp (required). The owner uses it to talk to the client; it is also synced to the Financeiro when the client is already registered there.",
     request: z.object({
       token: z.string().min(10).max(200),
-      telefone: z.string().trim().max(30).default(""),
+      telefone: telefoneSchema,
     }),
     response: z.object({ user: userPayloadSchema }),
     async handler(ctx, args) {

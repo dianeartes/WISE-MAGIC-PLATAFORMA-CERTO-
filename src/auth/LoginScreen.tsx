@@ -2,6 +2,7 @@ import "./theme.css";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "../lib/space-client";
+import { isValidPhone } from "../meu-atelie/utils/phoneMask";
 import { api } from "./api";
 import {
   FIELDS,
@@ -150,6 +151,10 @@ function AuthScreen({
                     setError("Informe seu nome para criar a conta.");
                     return;
                   }
+                  if (!isValidPhone(telefone)) {
+                    setError("Informe seu WhatsApp com DDD, só números.");
+                    return;
+                  }
                   register.mutate();
                 } else {
                   login.mutate();
@@ -175,7 +180,7 @@ function AuthScreen({
               {tab === "register" && (
                 <div>
                   <label htmlFor="reg-telefone" className="mb-1 block text-sm font-semibold">
-                    WhatsApp <span className="font-normal text-[var(--dim)]">(opcional)</span>
+                    WhatsApp
                   </label>
                   <input
                     id="reg-telefone"
@@ -188,8 +193,8 @@ function AuthScreen({
                     onChange={(e) => setTelefone(e.target.value)}
                   />
                   <p className="mt-1 text-xs text-[var(--dim)]">
-                    Só para a dona da plataforma falar com você sobre a assinatura. Não é
-                    obrigatório.
+                    Obrigatório. É por aqui que a dona da plataforma fala com
+                    você sobre a assinatura.
                   </p>
                 </div>
               )}
@@ -419,6 +424,102 @@ function AuthScreen({
   );
 }
 
+
+// Tela obrigatória do WhatsApp: quem entra pelo Google (que não traz
+// telefone) ou tem conta antiga sem WhatsApp precisa informar o número
+// antes de entrar na plataforma. Não tem como pular — só Sair.
+export function TelefoneGateScreen({
+  token,
+  user,
+  onLogout,
+}: {
+  token: string;
+  user: User;
+  onLogout: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [telefone, setTelefone] = useState("");
+  const [error, setError] = useState("");
+  const logoutMut = useMutation({
+    mutationFn: async () => await api.logout({ token }),
+    onSuccess: onLogout,
+    onError: onLogout,
+  });
+  const saveMut = useMutation({
+    mutationFn: async () =>
+      await api.updateTelefone({ token, telefone: telefone.trim() }),
+    onSuccess: () => {
+      setError("");
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (e) => setError(errMsg(e)),
+  });
+
+  return (
+    <div className="min-h-screen bg-[var(--bg,#100420)] text-[var(--text,#fff)]">
+      <main className="mx-auto w-full max-w-xl px-4 pb-10 pt-6">
+        <div className="magic-card rounded-3xl p-6">
+          <p className="text-sm text-[var(--dim)]">Falta só um passo</p>
+          <h1 className="font-display mt-1 text-2xl font-extrabold">
+            Olá, {user.name.split(" ")[0]}! Qual é o seu WhatsApp?
+          </h1>
+          <p className="mt-2 text-sm text-[var(--dim)]">
+            O WhatsApp é obrigatório para entrar na WiseMagic: é por ele que
+            a dona da plataforma fala com você sobre a assinatura. Informe
+            com DDD, só números.
+          </p>
+          <form
+            className="mt-5 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setError("");
+              if (!isValidPhone(telefone)) {
+                setError("Informe seu WhatsApp com DDD, só números.");
+                return;
+              }
+              saveMut.mutate();
+            }}
+          >
+            <div>
+              <label htmlFor="gate-telefone" className="mb-1 block text-sm font-semibold">
+                WhatsApp
+              </label>
+              <input
+                id="gate-telefone"
+                className="field"
+                placeholder="(00) 00000-0000"
+                autoComplete="tel"
+                inputMode="tel"
+                {...FIELDS.updateTelefone.telefone}
+                value={telefone}
+                onChange={(e) => setTelefone(e.target.value)}
+              />
+            </div>
+            {error && (
+              <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm text-[var(--bad)]">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={saveMut.isPending}
+              className="magic-gradient w-full rounded-xl py-3 font-bold text-white disabled:opacity-60"
+            >
+              {saveMut.isPending ? "Salvando…" : "Salvar meu WhatsApp e entrar"}
+            </button>
+          </form>
+          <button
+            type="button"
+            className="mt-4 w-full py-1 text-sm text-[var(--dim)] underline"
+            onClick={() => logoutMut.mutate()}
+          >
+            Sair
+          </button>
+        </div>
+      </main>
+    </div>
+  );
+}
 
 export function AccountScreen({
   token,
@@ -651,9 +752,9 @@ export function AccountScreen({
           >
             <h2 className="font-display font-bold">Meu WhatsApp</h2>
             <p className="mt-1 text-sm text-[var(--dim)]">
-              Opcional. É por aqui que a dona da plataforma fala com você sobre a
-              assinatura. Quem entrou pelo Google e não informou na hora de criar a
-              conta pode colocar agora.
+              Cadastrado na sua conta. É por aqui que a dona da plataforma
+              fala com você sobre a assinatura. Precisa trocar o número?
+              Coloque o novo aqui e salve.
             </p>
             <div className="mt-3">
               <label htmlFor="meu-telefone" className="mb-1 block text-sm font-semibold">

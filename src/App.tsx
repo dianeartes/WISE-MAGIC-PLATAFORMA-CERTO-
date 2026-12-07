@@ -19,6 +19,7 @@ import { ToolModal } from './components/ToolModal.tsx';
 import { ScreenId } from './types.ts';
 import { FavoritesProvider } from './context/FavoritesContext.tsx';
 import { AuthProvider, useAuth } from './auth/AuthContext.tsx';
+import { isValidPhone } from './meu-atelie/utils/phoneMask.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/space-client.ts';
 import MeuAtelieApp from './meu-atelie/App.tsx';
@@ -54,6 +55,7 @@ const QrMagicStudioApp = React.lazy(() => import('./components/qr-magic-studio/Q
 // Aplicativos portados do Muse (um por vez, começando pelo login).
 const LoginScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.LoginScreen })));
 const AccountScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.AccountScreen })));
+const TelefoneGateScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.TelefoneGateScreen })));
 const MagicGraftsApp = React.lazy(() => import('./components/apps/grafts/App.tsx').then((m) => ({ default: m.App })));
 const MagicConviteApp = React.lazy(() => import('./components/apps/convite/App.tsx').then((m) => ({ default: m.App })));
 const MagicCosturaApp = React.lazy(() => import('./components/apps/costura/App.tsx').then((m) => ({ default: m.App })));
@@ -117,6 +119,15 @@ function AppShell() {
     !!user &&
     user.role !== "owner" &&
     user.subscription?.status !== "active";
+
+  // Portão do WhatsApp: cliente sem WhatsApp válido não entra — nem na
+  // tela de assinatura. A dona é isenta (a conta dela pode não ter
+  // telefone salvo e não pode ficar travada fora do próprio admin).
+  const needsTelefone =
+    !!token &&
+    !!user &&
+    user.role !== "owner" &&
+    !isValidPhone(user.telefone);
 
   const handleOpenTool = (tool: string) => {
     if (
@@ -409,6 +420,24 @@ function AppShell() {
         }
       >
         <LoginScreen />
+      </React.Suspense>
+    );
+  }
+
+  // Portão do WhatsApp: cliente sem WhatsApp válido informa o número
+  // antes de qualquer outra tela — inclusive antes da tela de assinatura.
+  // A dona passa direto. Depois de salvar, a tela some sozinha.
+  if (!isDirectStore && needsTelefone && token && user) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+            <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+            <p className="text-sm font-bold text-purple-300">Abrindo sua conta...</p>
+          </div>
+        }
+      >
+        <TelefoneGateScreen token={token} user={user} onLogout={logout} />
       </React.Suspense>
     );
   }
