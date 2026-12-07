@@ -109,15 +109,15 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
             SM
           </span>
           <div>
-            <div className="font-display text-base font-extrabold tracking-wide text-white">STUDIO DE MOLDES</div>
-            <div className="text-[11px] text-zinc-400">Sublimação e costura criativa</div>
+            <div className="font-display text-base lg:text-lg font-extrabold tracking-wide text-white">STUDIO DE MOLDES</div>
+            <div className="text-[11px] lg:text-xs text-zinc-400">Sublimação e costura criativa</div>
           </div>
           <div className="ml-auto flex items-center gap-2.5">
             {onBackToWiseMagic && (
               <button
                 type="button"
                 onClick={onBackToWiseMagic}
-                className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#180a2e] px-4 py-2 text-xs font-bold uppercase text-white transition-all hover:border-pink-500/60 hover:bg-[#250e47] cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#180a2e] px-4 py-2 text-xs lg:text-sm font-bold uppercase text-white transition-all hover:border-pink-500/60 hover:bg-[#250e47] cursor-pointer"
                 title="Voltar ao WiseMagic"
               >
                 <ArrowLeft className="size-3.5 text-pink-400" />
@@ -128,7 +128,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
             <button
               type="button"
               onClick={() => setPicking(true)}
-              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-4 py-2 text-xs font-bold uppercase text-white shadow-[0_0_15px_rgba(236,72,153,0.45)] transition-all hover:shadow-[0_0_22px_rgba(236,72,153,0.65)] hover:brightness-110 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-4 py-2 text-xs lg:text-sm font-bold uppercase text-white shadow-[0_0_15px_rgba(236,72,153,0.45)] transition-all hover:shadow-[0_0_22px_rgba(236,72,153,0.65)] hover:brightness-110 cursor-pointer"
             >
               <Plus className="size-4" /> NOVO PROJETO
             </button>
@@ -140,17 +140,17 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
         <section className="relative mb-10 overflow-hidden rounded-[28px] border border-purple-700/50 bg-gradient-to-br from-[#1c0c32] via-[#120722] to-[#0a0314] p-8 md:p-12 shadow-2xl">
           <div className="pointer-events-none absolute -right-20 -top-24 size-96 rounded-full bg-pink-500/15 blur-3xl" />
           <div className="pointer-events-none absolute right-1/3 -bottom-24 size-80 rounded-full bg-purple-600/15 blur-3xl" />
-          <div className="relative max-w-2xl">
-            <div className="text-xs font-extrabold tracking-wider text-pink-500 uppercase mb-3">
+          <div className="relative max-w-2xl lg:max-w-4xl">
+            <div className="text-xs lg:text-sm font-extrabold tracking-wider text-pink-500 uppercase mb-3">
               Sem CorelDRAW, sem complicação
             </div>
-            <h1 className="text-3xl md:text-5xl font-black leading-tight tracking-tight text-white">
+            <h1 className="text-3xl md:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
               Escolha o molde, aplique a estampa e{" "}
               <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-pink-500 bg-clip-text text-transparent">
                 imprima na medida certa.
               </span>
             </h1>
-            <p className="mt-4 text-sm md:text-base leading-relaxed text-zinc-300">
+            <p className="mt-4 text-sm md:text-base lg:text-lg leading-relaxed text-zinc-300">
               Até três papéis digitais dentro do contorno, nomes, frases e bonequinhas. Depois crie
               10 ou 20 variações da mesma peça trocando só a estampa.
             </p>
@@ -158,14 +158,14 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
               <button
                 type="button"
                 onClick={() => setPicking(true)}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(236,72,153,0.5)] transition hover:brightness-110 hover:shadow-[0_0_28px_rgba(236,72,153,0.7)] cursor-pointer"
+                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-5 py-3 text-xs lg:text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(236,72,153,0.5)] transition hover:brightness-110 hover:shadow-[0_0_28px_rgba(236,72,153,0.7)] cursor-pointer"
               >
                 <Scissors className="size-4" /> ESCOLHER UM GABARITO
               </button>
               <button
                 type="button"
                 onClick={() => setPlotterOpen(true)}
-                className="flex items-center gap-2 rounded-xl border border-purple-500/40 bg-[#160c24]/90 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:border-purple-500/70 hover:bg-[#25123d] cursor-pointer"
+                className="flex items-center gap-2 rounded-xl border border-purple-500/40 bg-[#160c24]/90 px-5 py-3 text-xs lg:text-sm font-bold uppercase tracking-wider text-white transition hover:border-purple-500/70 hover:bg-[#25123d] cursor-pointer"
               >
                 <Printer className="size-4" /> MONTAGEM PARA PLOTTER
               </button>
@@ -175,11 +175,11 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
 
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <div className="text-[11px] font-extrabold tracking-wider text-pink-500 uppercase">Meus projetos</div>
-            <h2 className="mt-0.5 text-xl md:text-2xl font-extrabold text-white">Continue de onde parou</h2>
+            <div className="text-[11px] lg:text-xs font-extrabold tracking-wider text-pink-500 uppercase">Meus projetos</div>
+            <h2 className="mt-0.5 text-xl md:text-2xl lg:text-3xl font-extrabold text-white">Continue de onde parou</h2>
           </div>
           {projects && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs lg:text-sm text-zinc-400">
               {projects.length} projeto(s) salvos neste aparelho
             </span>
           )}
@@ -194,14 +194,14 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
         ) : projects.length === 0 ? (
           <div className="rounded-[24px] border border-dashed border-purple-800/50 bg-[#0d0519]/60 p-12 text-center">
             <Scissors className="mx-auto size-12 text-pink-500/60 mb-3" />
-            <p className="text-base font-bold text-white">Nenhum projeto salvo ainda</p>
-            <p className="mt-1 text-xs text-zinc-400 max-w-sm mx-auto">
+            <p className="text-base lg:text-lg font-bold text-white">Nenhum projeto salvo ainda</p>
+            <p className="mt-1 text-xs lg:text-sm text-zinc-400 max-w-sm lg:max-w-md mx-auto">
               Você ainda não tem projetos criados neste navegador ou dispositivo. Clique no botão abaixo para escolher um gabarito e começar!
             </p>
             <button
               type="button"
               onClick={() => setPicking(true)}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] transition hover:brightness-110 hover:shadow-[0_0_22px_rgba(236,72,153,0.6)] cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 px-5 py-2.5 text-xs lg:text-sm font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] transition hover:brightness-110 hover:shadow-[0_0_22px_rgba(236,72,153,0.6)] cursor-pointer"
             >
               <Plus className="size-4" /> ESCOLHER UM GABARITO
             </button>
@@ -231,8 +231,8 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
                 </button>
                 <div className="flex items-start gap-1 p-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-semibold">{p.name}</h3>
-                    <p className="text-[11px] text-muted-foreground">
+                    <h3 className="truncate text-sm lg:text-base font-semibold">{p.name}</h3>
+                    <p className="text-[11px] lg:text-xs text-muted-foreground">
                       Editado em {new Date(p.updatedAt).toLocaleDateString("pt-BR")} às{" "}
                       {new Date(p.updatedAt).toLocaleTimeString("pt-BR", {
                         hour: "2-digit",

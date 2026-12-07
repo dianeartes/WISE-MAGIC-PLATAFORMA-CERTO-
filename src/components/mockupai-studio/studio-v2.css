@@ -358,3 +358,23 @@
   font-size: 11px;
   resize: vertical;
 }
+
+/* Só no computador (a partir de 1024px): letra maior no MockupAI Studio. O celular não muda nada. */
+@media (min-width: 1024px) {
+  .wm2-app { font-size: 17px; }
+  .wm2-sidebar-heading h2 { font-size: 26px; }
+  .wm2-sidebar-heading p, .wm2-field-group textarea, .wm2-field textarea, .wm2-field select, .wm2-field-group select { font-size: 15px; }
+  .wm2-field-group>label, .wm2-field>span, .wm2-export-row>label:first-child, .wm2-heading-line>label { font-size: 13px; }
+  .wm2-primary, .wm2-secondary { font-size: 15px; }
+  .wm2-tabs button { font-size: 15px; }
+  .wm2-page-head p { font-size: 15px; }
+  .wm2-card-title h2 { font-size: 19px; }
+  .wm2-card-title p { font-size: 14px; }
+  .wm2-editor-tools button { font-size: 13px; }
+  .wm2-art-footer, .wm2-selection-bar label, .wm2-export-buttons>button:not(.wm2-primary) { font-size: 13px; }
+  .wm2-settings-bar label>span { font-size: 12px; }
+  .wm2-settings-bar select, .wm2-dimension input { font-size: 15px; }
+  .wm2-preview-download b { font-size: 15px; }
+  .wm2-preview-download p { font-size: 13px; }
+  .wm2-hint, .wm2-empty, .wm2-mirror { font-size: 14px; }
+}

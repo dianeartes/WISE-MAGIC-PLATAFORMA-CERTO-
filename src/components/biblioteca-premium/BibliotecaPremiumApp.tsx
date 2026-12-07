@@ -59,7 +59,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
               {onBack && (
                 <button
                   onClick={onBack}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all cursor-pointer mr-1"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs lg:text-sm uppercase tracking-wider border border-white/15 transition-all cursor-pointer mr-1"
                 >
                   <ArrowLeft className="size-4" />
                   <span className="hidden sm:inline">Voltar</span>
@@ -69,10 +69,10 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
                 <Sparkles className="size-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-black tracking-tight leading-tight">
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-black tracking-tight leading-tight">
                   Biblioteca <span className="bg-gradient-to-r from-[#a855f7] to-[#ec4899] bg-clip-text text-transparent">Premium</span>
                 </h1>
-                <p className="text-[11px] text-zinc-400 font-medium">
+                <p className="text-[11px] lg:text-sm text-zinc-400 font-medium">
                   Moldes, artes, fotos para divulgação e vídeos
                 </p>
               </div>
@@ -97,7 +97,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   placeholder="Buscar por nome, categoria ou tema..."
-                  className="h-11 w-full rounded-full bg-transparent pl-11 pr-5 text-xs sm:text-sm text-white placeholder:text-zinc-500 outline-none"
+                  className="h-11 w-full rounded-full bg-transparent pl-11 pr-5 text-xs sm:text-sm lg:text-base text-white placeholder:text-zinc-500 outline-none"
                 />
               </div>
             </div>
@@ -107,7 +107,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
           <button
             onClick={carregarDados}
             title="Recarregar projetos"
-            className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-xs font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer"
+            className="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-xs lg:text-sm font-semibold text-zinc-300 hover:text-white transition-all cursor-pointer"
           >
             <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
@@ -119,7 +119,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col">
         {/* Hero Section */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1d0b38] via-[#290d45] to-[#1a0733] border-2 border-purple-500/35 p-6 sm:p-10 text-center shadow-[0_10px_40px_rgba(168,85,247,0.25)] mb-8">
-          <div className="relative z-10 max-w-3xl mx-auto">
+          <div className="relative z-10 max-w-3xl lg:max-w-4xl mx-auto">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-900/60 border border-purple-400/40 text-[11px] font-bold uppercase tracking-widest text-pink-300 mb-3">
               <Sparkles className="size-3.5 text-pink-400" /> Vitrine Digital Oficial
             </span>
@@ -129,7 +129,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
                 em um só lugar
               </span>
             </h2>
-            <p className="mt-3 text-xs sm:text-base text-purple-200/80 leading-relaxed max-w-2xl mx-auto">
+            <p className="mt-3 text-xs sm:text-base lg:text-lg text-purple-200/80 leading-relaxed max-w-2xl lg:max-w-3xl mx-auto">
               Moldes em tamanho real, artes prontas para sublimação, fotos de alta qualidade para suas redes sociais e vídeos passo a passo para você costurar e vender.
             </p>
           </div>
@@ -144,7 +144,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
                 <button
                   key={cat}
                   onClick={() => setCategoriaAtiva(cat)}
-                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold tracking-wide transition-all cursor-pointer ${
+                  className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm lg:text-base font-bold tracking-wide transition-all cursor-pointer ${
                     ativo
                       ? 'bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white shadow-[0_0_18px_rgba(236,72,153,0.5)] scale-105'
                       : 'bg-[#180c2e] hover:bg-[#231242] text-zinc-300 hover:text-white border border-purple-500/30'
@@ -161,7 +161,7 @@ export function BibliotecaPremiumApp({ onBack }: { onBack?: () => void }) {
         {loading ? (
           <div className="flex-1 flex flex-col items-center justify-center py-20 gap-4">
             <div className="size-12 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
-            <p className="text-sm font-bold text-purple-300 animate-pulse">
+            <p className="text-sm lg:text-base font-bold text-purple-300 animate-pulse">
               Carregando os arquivos da Biblioteca Premium...
             </p>
           </div>

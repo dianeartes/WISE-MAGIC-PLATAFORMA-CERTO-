@@ -1717,12 +1717,12 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-6xl px-4 pb-16">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-16 lg:max-w-7xl">
         <header className="pb-2 pt-6">
           <h1 className="font-display text-3xl font-extrabold leading-tight">
             Etiqueta <span className="grad-text">Mágica</span>
           </h1>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
             Crie etiquetas para sublimação no tamanho que você quiser, com a sua logo, seus elementos e o seu fundo — e monte a folha cheia para imprimir.
           </p>
           <button
@@ -1751,7 +1751,7 @@ function AppInner() {
                 onRotateStart={handleRotateStart}
               />
             </div>
-            <p className="mt-3 text-center text-xs text-[var(--dim)]">
+            <p className="mt-3 text-center text-xs text-[var(--dim)] lg:text-sm">
               {design.widthCm} × {design.heightCm} cm · toque em um item: aparece o contorno ao redor dele todo, com os quatro quadradinhos nos cantos — arraste um quadradinho para aumentar ou diminuir, arraste a bolinha de cima para girar e arraste o meio para mover. Vale também para as imagens de fundo
               {design.seamCm > 0 ? " · as faixas clarinhas das pontas são a margem de costura, sempre da mesma cor — só o centro muda de cor e de fundo" : ""}
             </p>

@@ -99,11 +99,11 @@ export function StatCard({
 }) {
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-      <p className="text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <p className="text-xs lg:text-sm font-semibold tracking-wide text-[var(--dim)] uppercase">
         {label}
       </p>
-      <p className="mt-1 text-2xl font-bold">{value}</p>
-      {sub ? <p className="text-xs text-[var(--dim)]">{sub}</p> : null}
+      <p className="mt-1 text-2xl lg:text-3xl font-bold">{value}</p>
+      {sub ? <p className="text-xs lg:text-sm text-[var(--dim)]">{sub}</p> : null}
     </div>
   );
 }
