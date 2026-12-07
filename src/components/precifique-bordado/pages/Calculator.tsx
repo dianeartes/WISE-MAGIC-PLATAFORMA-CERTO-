@@ -1114,11 +1114,11 @@ export default function Calculator() {
             <Button 
               variant="outline" 
               onClick={() => setShowManualModal(true)} 
-              className="border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-bold uppercase tracking-wider text-xs gap-2 rounded-xl h-10 cursor-pointer shadow-xs"
+              className="border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-bold uppercase tracking-wider text-xs gap-2 rounded-xl h-10 cursor-pointer shadow-xs lg:text-sm"
             >
               <BookOpen size={16} /> Passo a Passo (Manual)
             </Button>
-            <Button variant="ghost" onClick={() => navigate('/')} className="hover:text-brand-caramel font-bold uppercase tracking-widest text-xs">
+            <Button variant="ghost" onClick={() => navigate('/')} className="hover:text-brand-caramel font-bold uppercase tracking-widest text-xs lg:text-sm">
               <ArrowLeft size={18} className="mr-2" /> Painel
             </Button>
           </div>
@@ -1130,14 +1130,14 @@ export default function Calculator() {
             <CardHeader className="pb-2 border-b border-brand-sand/50">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <CardTitle className="text-brand-olive font-serif text-xl">Informações do Projeto</CardTitle>
-                <span className="text-xs font-bold text-brand-olive bg-brand-sand/30 px-3 py-1 rounded-full border border-brand-sand/60">
+                <span className="text-xs font-bold text-brand-olive bg-brand-sand/30 px-3 py-1 rounded-full border border-brand-sand/60 lg:text-sm">
                   {quantity > 1 ? `Encomenda de ${quantity} peças iguais` : 'Peça individual única'}
                 </span>
               </div>
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-6 pt-6">
               <div className="space-y-2">
-                <Label htmlFor="projectName" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Nome do Projeto</Label>
+                <Label htmlFor="projectName" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Nome do Projeto</Label>
                 <Input 
                   id="projectName" 
                   value={projectName} 
@@ -1147,7 +1147,7 @@ export default function Calculator() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="clientName" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Nome do Cliente</Label>
+                <Label htmlFor="clientName" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Nome do Cliente</Label>
                 <Input 
                   id="clientName" 
                   value={clientName} 
@@ -1160,7 +1160,7 @@ export default function Calculator() {
               {/* 1. Quantidade de Peças Iguais */}
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
-                  <Label htmlFor="quantity" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <Label htmlFor="quantity" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                     <Package size={15} className="text-brand-caramel" />
                     Quantidade de Peças Iguais
                   </Label>
@@ -1189,7 +1189,7 @@ export default function Calculator() {
 
               {/* 6. Opção de quem fornece a peça base */}
               <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark block">
+                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark block lg:text-sm">
                   Quem Fornece a Peça Base?
                 </Label>
                 <div className="grid grid-cols-2 gap-2">
@@ -1226,7 +1226,7 @@ export default function Calculator() {
               {/* 5. Custo de criação ou compra da matriz */}
               <div className="space-y-2 md:col-span-2 pt-2 border-t border-brand-sand/40">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <Label htmlFor="matrixCost" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <Label htmlFor="matrixCost" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                     <Scissors size={14} className="text-brand-caramel" />
                     Custo de Criação ou Compra da Matriz (R$)
                   </Label>
@@ -1253,12 +1253,12 @@ export default function Calculator() {
                         onChange={e => setMatrixSplit(e.target.checked)} 
                         className="w-4 h-4 rounded text-brand-olive accent-brand-olive cursor-pointer"
                       />
-                      <span className="text-xs font-bold text-amber-950">
+                      <span className="text-xs font-bold text-amber-950 lg:text-sm">
                         Ratear entre as {quantity} peças: <strong className="text-[#2E7D32]">R$ {(matrixCost / quantity).toFixed(2)} / peça</strong>
                       </span>
                     </label>
                   ) : (
-                    <div className="text-xs text-brand-muted italic">
+                    <div className="text-xs text-brand-muted italic lg:text-sm">
                       {typeof matrixCost === 'number' && matrixCost > 0 
                         ? `Custo total de R$ ${matrixCost.toFixed(2)} aplicado integralmente neste bordado.`
                         : 'Sem custo adicional de matriz.'}
@@ -1290,7 +1290,7 @@ export default function Calculator() {
                   >
                     <Save size={13} /> Salvar Padrão do Ateliê
                   </Button>
-                  <span className="text-xs font-bold text-amber-900 bg-amber-100/80 px-3 py-1 rounded-full border border-amber-300 flex items-center gap-1.5 self-start sm:self-auto shadow-2xs">
+                  <span className="text-xs font-bold text-amber-900 bg-amber-100/80 px-3 py-1 rounded-full border border-amber-300 flex items-center gap-1.5 self-start sm:self-auto shadow-2xs lg:text-sm">
                     <Wrench size={13} className="text-amber-700" /> Reserva Máquina Ativa
                   </span>
                 </div>
@@ -1299,7 +1299,7 @@ export default function Calculator() {
             <CardContent className="grid md:grid-cols-2 gap-8 pt-6">
               <div className="space-y-6">
                 <div className="space-y-3">
-                  <Label htmlFor="points" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Total de Pontos (Matrix)</Label>
+                  <Label htmlFor="points" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Total de Pontos (Matrix)</Label>
                   <Input 
                     id="points" 
                     type="number" 
@@ -1310,11 +1310,11 @@ export default function Calculator() {
                     className="sand-input h-14 text-lg"
                     placeholder="Ex: 5000"
                   />
-                  <p className="text-xs text-brand-dark italic font-bold">Total de pontos da matriz (ex: 12277).</p>
+                  <p className="text-xs text-brand-dark italic font-bold lg:text-sm">Total de pontos da matriz (ex: 12277).</p>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="valuePerThousand" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Valor por 1.000 Pontos (R$)</Label>
+                    <Label htmlFor="valuePerThousand" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Valor por 1.000 Pontos (R$)</Label>
                     <button 
                       onClick={() => setShowValueHelper(!showValueHelper)}
                       className="text-[10px] text-brand-caramel font-black underline uppercase"
@@ -1332,7 +1332,7 @@ export default function Calculator() {
                               type="number" 
                               value={targetIncome === '' ? '' : targetIncome} 
                               onChange={e => setTargetIncome(e.target.value === '' ? '' : Number(e.target.value))} 
-                              className="h-8 text-xs h-10" 
+                              className="h-8 text-xs h-10 lg:text-sm" 
                             />
                           </div>
                           <div className="grid grid-cols-2 gap-2">
@@ -1342,7 +1342,7 @@ export default function Calculator() {
                                 type="number" 
                                 value={workHoursMonth === '' ? '' : workHoursMonth} 
                                 onChange={e => setWorkHoursMonth(e.target.value === '' ? '' : Number(e.target.value))} 
-                                className="h-8 text-xs h-10" 
+                                className="h-8 text-xs h-10 lg:text-sm" 
                               />
                             </div>
                             <div className="space-y-1">
@@ -1351,11 +1351,11 @@ export default function Calculator() {
                                 type="number" 
                                 value={machineSPM === '' ? '' : machineSPM} 
                                 onChange={e => setMachineSPM(e.target.value === '' ? '' : Number(e.target.value))} 
-                                className="h-8 text-xs h-10" 
+                                className="h-8 text-xs h-10 lg:text-sm" 
                               />
                             </div>
                           </div>
-                          <Button onClick={calculateValuePerThousand} className="h-10 w-full olive-btn text-xs font-bold uppercase">Calcular Valor Sugerido</Button>
+                          <Button onClick={calculateValuePerThousand} className="h-10 w-full olive-btn text-xs font-bold uppercase lg:text-sm">Calcular Valor Sugerido</Button>
                         </div>
                         <p className="text-[9px] text-brand-muted italic leading-tight">O PPB (pontos por minuto) padrão é 600.</p>
                      </div>
@@ -1381,7 +1381,7 @@ export default function Calculator() {
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="labor" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Sua Mão de Obra p/ Hora (R$)</Label>
+                    <Label htmlFor="labor" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Sua Mão de Obra p/ Hora (R$)</Label>
                     <button 
                       onClick={() => setShowLaborHelper(!showLaborHelper)}
                       className="text-[10px] text-brand-caramel font-black underline uppercase"
@@ -1400,7 +1400,7 @@ export default function Calculator() {
                               type="number" 
                               value={laborTargetIncome === '' ? '' : laborTargetIncome} 
                               onChange={e => setLaborTargetIncome(e.target.value === '' ? '' : Number(e.target.value))} 
-                              className="h-10 text-sm sand-input" 
+                              className="h-10 text-sm sand-input lg:text-base" 
                               placeholder="Ex: 2000"
                             />
                           </div>
@@ -1410,7 +1410,7 @@ export default function Calculator() {
                               type="number" 
                               value={laborHoursMonth === '' ? '' : laborHoursMonth} 
                               onChange={e => setLaborHoursMonth(e.target.value === '' ? '' : Number(e.target.value))} 
-                              className="h-10 text-sm sand-input" 
+                              className="h-10 text-sm sand-input lg:text-base" 
                               placeholder="Ex: 88 (4h por dia, 22 dias)"
                             />
                           </div>
@@ -1428,7 +1428,7 @@ export default function Calculator() {
                               });
                               toast.success('Mão de obra salva no padrão do seu ateliê!');
                             }} 
-                            className="h-10 w-full olive-btn text-xs font-bold uppercase cursor-pointer"
+                            className="h-10 w-full olive-btn text-xs font-bold uppercase cursor-pointer lg:text-sm"
                           >
                             Definir Minha Hora e Salvar no Ateliê
                           </Button>
@@ -1458,7 +1458,7 @@ export default function Calculator() {
                 {/* 3. Consumo Estimado de Linha e Bobina */}
                 <div className="space-y-3 bg-stone-50 p-4 rounded-2xl border-2 border-brand-sand">
                   <div className="flex justify-between items-center">
-                    <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                    <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                       🧵 Linha e Bobina
                     </Label>
                     <div className="flex bg-brand-sand/40 p-0.5 rounded-lg text-[10px] font-bold">
@@ -1549,7 +1549,7 @@ export default function Calculator() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <Label htmlFor="timeMin" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">
+                      <Label htmlFor="timeMin" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">
                         Minutos na Máquina
                       </Label>
                       <Input 
@@ -1565,7 +1565,7 @@ export default function Calculator() {
                       <p className="text-[9px] text-brand-muted font-bold">Tempo bordando</p>
                     </div>
                     <div className="space-y-1">
-                      <Label htmlFor="prepFinishTimeMin" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">
+                      <Label htmlFor="prepFinishTimeMin" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">
                         Preparação / Acabamento
                       </Label>
                       <Input 
@@ -1597,7 +1597,7 @@ export default function Calculator() {
 
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="energyCost" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Energia p/ Hora (R$)</Label>
+                    <Label htmlFor="energyCost" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Energia p/ Hora (R$)</Label>
                     <button 
                       onClick={() => setShowEnergyHelper(!showEnergyHelper)}
                       className="text-[10px] text-brand-caramel font-black underline uppercase"
@@ -1616,7 +1616,7 @@ export default function Calculator() {
                             type="number" 
                             value={totalBill === '' ? '' : totalBill} 
                             onChange={e => setTotalBill(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-8 text-xs h-10" 
+                            className="h-8 text-xs h-10 lg:text-sm" 
                             placeholder="Ex: 450"
                           />
                         </div>
@@ -1626,7 +1626,7 @@ export default function Calculator() {
                             type="number" 
                             value={hoursPerDay === '' ? '' : hoursPerDay} 
                             onChange={e => setHoursPerDay(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-8 text-xs h-10" 
+                            className="h-8 text-xs h-10 lg:text-sm" 
                             placeholder="Ex: 6"
                           />
                         </div>
@@ -1636,7 +1636,7 @@ export default function Calculator() {
                             type="number" 
                             value={daysPerMonth === '' ? '' : daysPerMonth} 
                             onChange={e => setDaysPerMonth(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-8 text-xs h-10" 
+                            className="h-8 text-xs h-10 lg:text-sm" 
                             placeholder="Ex: 22"
                           />
                         </div>
@@ -1673,7 +1673,7 @@ export default function Calculator() {
                 {/* Reserva para Conserto e Manutenção da Máquina de Bordar */}
                 <div className="space-y-3 bg-amber-50/70 p-4 rounded-2xl border-2 border-amber-200">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="maintenanceRate" className="text-xs uppercase tracking-wider font-extrabold text-amber-950 flex items-center gap-1.5">
+                    <Label htmlFor="maintenanceRate" className="text-xs uppercase tracking-wider font-extrabold text-amber-950 flex items-center gap-1.5 lg:text-sm">
                       <Wrench size={14} className="text-amber-700" />
                       Reserva Conserto Máquina (R$/Hora)
                     </Label>
@@ -1691,7 +1691,7 @@ export default function Calculator() {
                       <p className="text-[11px] text-amber-900 font-bold uppercase tracking-wider">
                         Caixinha para Conserto e Revisão da Máquina:
                       </p>
-                      <p className="text-xs text-stone-700 leading-relaxed font-medium">
+                      <p className="text-xs text-stone-700 leading-relaxed font-medium lg:text-sm">
                         Esse dinheiro é retirado do bordado para você guardar na caixinha. Quando a máquina precisar de revisão preventiva, troca de peças, agulhas ou visita técnica, o dinheiro já estará disponível sem sair do seu bolso!
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -1701,7 +1701,7 @@ export default function Calculator() {
                             type="number" 
                             value={maintenanceAnnualEstimate === '' ? '' : maintenanceAnnualEstimate} 
                             onChange={e => setMaintenanceAnnualEstimate(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 360"
                           />
                           <p className="text-[9px] text-stone-500 font-medium">Revisões, agulhas e peças (ex: R$ 360 a 600/ano)</p>
@@ -1712,20 +1712,20 @@ export default function Calculator() {
                             type="number" 
                             value={maintenanceHoursMonth === '' ? '' : maintenanceHoursMonth} 
                             onChange={e => setMaintenanceHoursMonth(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 10"
                           />
                           <p className="text-[9px] text-stone-500 font-medium">Média de horas que a máquina borda no mês</p>
                         </div>
                       </div>
                       <div className="pt-2 border-t border-amber-200 flex flex-col sm:flex-row items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-amber-950">
+                        <span className="text-xs font-bold text-amber-950 lg:text-sm">
                           Sugerido: <strong className="text-emerald-700 font-black">R$ {(((typeof maintenanceAnnualEstimate === 'number' ? maintenanceAnnualEstimate : 360) / (((typeof maintenanceHoursMonth === 'number' ? maintenanceHoursMonth : 10) || 1) * 12)) || 3).toFixed(2)}/h</strong>
                         </span>
                         <Button 
                           type="button"
                           onClick={calculateMaintenancePerHour} 
-                          className="h-9 w-full sm:w-auto bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold uppercase px-4 cursor-pointer"
+                          className="h-9 w-full sm:w-auto bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold uppercase px-4 cursor-pointer lg:text-sm"
                         >
                           Definir Reserva de Conserto
                         </Button>
@@ -1766,7 +1766,7 @@ export default function Calculator() {
                 {/* 2. Depreciação da Máquina de Bordar */}
                 <div className="space-y-3 bg-stone-50 p-4 rounded-2xl border-2 border-brand-sand">
                   <div className="flex justify-between items-center">
-                    <Label htmlFor="depreciationRate" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                    <Label htmlFor="depreciationRate" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                       <TrendingUp size={14} className="text-brand-olive" />
                       Depreciação da Máquina (R$/Hora)
                     </Label>
@@ -1784,7 +1784,7 @@ export default function Calculator() {
                       <p className="text-[11px] text-brand-olive font-bold uppercase tracking-wider">
                         Cálculo de Depreciação (Desgaste e Renovação):
                       </p>
-                      <p className="text-xs text-stone-700 leading-relaxed font-medium">
+                      <p className="text-xs text-stone-700 leading-relaxed font-medium lg:text-sm">
                         A depreciação reserva o dinheiro do desgaste do equipamento para que você possa trocá-lo ou renová-lo no futuro sem descapitalizar seu negócio.
                       </p>
                       <div className="grid grid-cols-2 gap-3 pt-1">
@@ -1794,7 +1794,7 @@ export default function Calculator() {
                             type="number" 
                             value={machinePurchaseValue === '' ? '' : machinePurchaseValue} 
                             onChange={e => setMachinePurchaseValue(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 6000"
                           />
                         </div>
@@ -1804,7 +1804,7 @@ export default function Calculator() {
                             type="number" 
                             value={machineResidualValue === '' ? '' : machineResidualValue} 
                             onChange={e => setMachineResidualValue(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 1500"
                           />
                         </div>
@@ -1814,7 +1814,7 @@ export default function Calculator() {
                             type="number" 
                             value={machineLifespanYears === '' ? '' : machineLifespanYears} 
                             onChange={e => setMachineLifespanYears(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 5"
                           />
                         </div>
@@ -1824,13 +1824,13 @@ export default function Calculator() {
                             type="number" 
                             value={machineUsageHoursMonth === '' ? '' : machineUsageHoursMonth} 
                             onChange={e => setMachineUsageHoursMonth(e.target.value === '' ? '' : Number(e.target.value))} 
-                            className="h-10 text-sm sand-input bg-white" 
+                            className="h-10 text-sm sand-input bg-white lg:text-base" 
                             placeholder="Ex: 50"
                           />
                         </div>
                       </div>
                       <div className="pt-2 border-t border-brand-sand flex flex-col sm:flex-row items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-brand-dark">
+                        <span className="text-xs font-bold text-brand-dark lg:text-sm">
                           Sugerido: <strong className="text-emerald-700 font-black">
                             R$ {(
                               Math.max(0, (Number(machinePurchaseValue) || 6000) - (Number(machineResidualValue) || 1500)) / 
@@ -1841,7 +1841,7 @@ export default function Calculator() {
                         <Button 
                           type="button"
                           onClick={calculateDepreciationPerHour} 
-                          className="h-9 w-full sm:w-auto olive-btn text-white text-xs font-bold uppercase px-4 cursor-pointer"
+                          className="h-9 w-full sm:w-auto olive-btn text-white text-xs font-bold uppercase px-4 cursor-pointer lg:text-sm"
                         >
                           Definir Depreciação
                         </Button>
@@ -1889,18 +1889,18 @@ export default function Calculator() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 gap-4">
                   <div>
                     <CardTitle className="text-brand-olive font-serif text-2xl">Materiais do Bordado</CardTitle>
-                    <p className="text-xs text-brand-dark/80 font-bold mt-1">
+                    <p className="text-xs text-brand-dark/80 font-bold mt-1 lg:text-sm">
                       Foco 100% no bordado: apenas o tecido base e a entretela necessários para o projeto.
                     </p>
                   </div>
                   <TabsList className="bg-brand-beige border-2 border-brand-sand p-1 h-auto">
-                    <TabsTrigger value="fabrics" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4">
+                    <TabsTrigger value="fabrics" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4 lg:text-sm">
                       🧵 Tecidos
                     </TabsTrigger>
-                    <TabsTrigger value="interlining" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4">
+                    <TabsTrigger value="interlining" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4 lg:text-sm">
                       ✂️ Entretela
                     </TabsTrigger>
-                    <TabsTrigger value="materials" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4">
+                    <TabsTrigger value="materials" className="data-[state=active]:bg-brand-olive data-[state=active]:text-white uppercase text-xs font-bold tracking-widest py-2 px-4 lg:text-sm">
                       Outros (Opcional)
                     </TabsTrigger>
                   </TabsList>
@@ -1909,7 +1909,7 @@ export default function Calculator() {
               <CardContent className="bg-white/50 pt-6">
                 <TabsContent value="fabrics" className="space-y-4 py-4 mt-0">
                   <div className="bg-brand-sand/10 p-5 rounded-3xl border-2 border-brand-sand/50 mb-6">
-                    <p className="text-xs font-black text-brand-olive uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <p className="text-xs font-black text-brand-olive uppercase tracking-widest mb-4 flex items-center gap-2 lg:text-sm">
                       <CalcIcon size={14} /> Calcular por Tamanho do Corte / Bastidor
                     </p>
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -1919,7 +1919,7 @@ export default function Calculator() {
                           placeholder="Ex: Tricoline"
                           value={fabricNameInput} 
                           onChange={e => setFabricNameInput(e.target.value)} 
-                          className="h-10 text-sm sand-input" 
+                          className="h-10 text-sm sand-input lg:text-base" 
                         />
                       </div>
                       <div className="space-y-1">
@@ -1928,7 +1928,7 @@ export default function Calculator() {
                           type="number" 
                           value={fabricCutHeight} 
                           onChange={e => setFabricCutHeight(Number(e.target.value))} 
-                          className="h-10 text-sm sand-input" 
+                          className="h-10 text-sm sand-input lg:text-base" 
                         />
                       </div>
                       <div className="space-y-1">
@@ -1937,7 +1937,7 @@ export default function Calculator() {
                           type="number" 
                           value={fabricCutWidth} 
                           onChange={e => setFabricCutWidth(Number(e.target.value))} 
-                          className="h-10 text-sm sand-input" 
+                          className="h-10 text-sm sand-input lg:text-base" 
                         />
                       </div>
                       <div className="space-y-1">
@@ -1947,7 +1947,7 @@ export default function Calculator() {
                           step="0.01" 
                           value={fabricPricePerMeter} 
                           onChange={e => setFabricPricePerMeter(Number(e.target.value))} 
-                          className="h-10 text-sm sand-input" 
+                          className="h-10 text-sm sand-input lg:text-base" 
                         />
                       </div>
                       <div className="space-y-1">
@@ -1956,13 +1956,13 @@ export default function Calculator() {
                           type="number" 
                           value={fabricRollWidth} 
                           onChange={e => setFabricRollWidth(Number(e.target.value))} 
-                          className="h-10 text-sm sand-input" 
+                          className="h-10 text-sm sand-input lg:text-base" 
                         />
                       </div>
                     </div>
                     <div className="mt-4 pt-3 border-t border-brand-sand/30 space-y-3">
                       <div className="flex justify-between items-center bg-white p-3 rounded-xl border border-brand-sand/50 shadow-inner">
-                        <span className="text-xs font-bold text-brand-olive uppercase tracking-wider">Custo Estimado do Corte:</span>
+                        <span className="text-xs font-bold text-brand-olive uppercase tracking-wider lg:text-sm">Custo Estimado do Corte:</span>
                         <span className="text-lg font-black text-[#2E7D32]">R$ {((fabricCutHeight * fabricCutWidth) * (fabricPricePerMeter / (100 * fabricRollWidth))).toFixed(2)}</span>
                       </div>
                       <Button 
@@ -1978,47 +1978,47 @@ export default function Calculator() {
                     <div key={item.id} className="flex gap-3 items-end bg-white p-3 rounded-2xl border border-brand-sand/50 shadow-sm">
                       <div className="flex-1 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Nome do Tecido</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" value={item.name} onChange={e => updateMaterial('fabric', item.id, 'name', e.target.value)} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" value={item.name} onChange={e => updateMaterial('fabric', item.id, 'name', e.target.value)} />
                       </div>
                       <div className="w-24 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Custo (R$)</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('fabric', item.id, 'cost', Number(e.target.value))} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('fabric', item.id, 'cost', Number(e.target.value))} />
                       </div>
                       <div className="w-16 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Qtd</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" type="number" value={item.quantity} onChange={e => updateMaterial('fabric', item.id, 'quantity', Number(e.target.value))} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" value={item.quantity} onChange={e => updateMaterial('fabric', item.id, 'quantity', Number(e.target.value))} />
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => removeMaterial('fabric', item.id)} className="text-destructive h-10 w-10">
                         <Trash2 size={16} />
                       </Button>
                     </div>
                   ))}
-                  <Button variant="outline" onClick={() => addMaterial('fabric')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide">
+                  <Button variant="outline" onClick={() => addMaterial('fabric')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide lg:text-sm">
                     <Plus size={16} className="mr-2" /> Adicionar Tecido ou Peça Pronta (ex: Toalha, Body, Fralda)
                   </Button>
                 </TabsContent>
 
                 <TabsContent value="interlining" className="space-y-4 py-4 mt-0">
                   <div className="bg-brand-sand/10 p-5 rounded-3xl border-2 border-brand-sand/50 mb-6">
-                    <p className="text-xs font-black text-brand-olive uppercase tracking-widest mb-4 flex items-center gap-2">
+                    <p className="text-xs font-black text-brand-olive uppercase tracking-widest mb-4 flex items-center gap-2 lg:text-sm">
                       <CalcIcon size={14} /> Calcular por Tamanho do Bastidor
                     </p>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold">Altura Bastidor (cm)</Label>
-                        <Input type="number" value={hoopHeight} onChange={e => setHoopHeight(Number(e.target.value))} className="h-10 text-sm sand-input" />
+                        <Input type="number" value={hoopHeight} onChange={e => setHoopHeight(Number(e.target.value))} className="h-10 text-sm sand-input lg:text-base" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold">Largura Bastidor (cm)</Label>
-                        <Input type="number" value={hoopWidth} onChange={e => setHoopWidth(Number(e.target.value))} className="h-10 text-sm sand-input" />
+                        <Input type="number" value={hoopWidth} onChange={e => setHoopWidth(Number(e.target.value))} className="h-10 text-sm sand-input lg:text-base" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold">Preço do Metro (R$)</Label>
-                        <Input type="number" value={interliningPricePerMeter} onChange={e => setInterliningPricePerMeter(Number(e.target.value))} className="h-10 text-sm sand-input" />
+                        <Input type="number" value={interliningPricePerMeter} onChange={e => setInterliningPricePerMeter(Number(e.target.value))} className="h-10 text-sm sand-input lg:text-base" />
                       </div>
                       <div className="space-y-1">
                         <Label className="text-[10px] font-bold">Largura do Rolo (cm)</Label>
-                        <Input type="number" value={interliningRollWidth} onChange={e => setInterliningRollWidth(Number(e.target.value))} className="h-10 text-sm sand-input" />
+                        <Input type="number" value={interliningRollWidth} onChange={e => setInterliningRollWidth(Number(e.target.value))} className="h-10 text-sm sand-input lg:text-base" />
                       </div>
                     </div>
                     <Button 
@@ -2035,15 +2035,15 @@ export default function Calculator() {
                       <div key={item.id} className="flex gap-3 items-end bg-white p-3 rounded-2xl border border-brand-sand/50 shadow-sm">
                         <div className="flex-1 space-y-1">
                           <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Entretela</Label>
-                          <Input className="h-10 text-xs bg-brand-beige/20" value={item.name} onChange={e => updateMaterial('interlining', item.id, 'name', e.target.value)} />
+                          <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" value={item.name} onChange={e => updateMaterial('interlining', item.id, 'name', e.target.value)} />
                         </div>
                         <div className="w-24 space-y-1">
                           <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Custo (R$)</Label>
-                          <Input className="h-10 text-xs bg-brand-beige/20" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('interlining', item.id, 'cost', Number(e.target.value))} />
+                          <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('interlining', item.id, 'cost', Number(e.target.value))} />
                         </div>
                         <div className="w-16 space-y-1">
                           <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Qtd</Label>
-                          <Input className="h-10 text-xs bg-brand-beige/20" type="number" value={item.quantity} onChange={e => updateMaterial('interlining', item.id, 'quantity', Number(e.target.value))} />
+                          <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" value={item.quantity} onChange={e => updateMaterial('interlining', item.id, 'quantity', Number(e.target.value))} />
                         </div>
                         <Button variant="ghost" size="icon" onClick={() => removeMaterial('interlining', item.id)} className="text-destructive h-10 w-10">
                           <Trash2 size={16} />
@@ -2051,14 +2051,14 @@ export default function Calculator() {
                       </div>
                     ))}
                   </div>
-                  <Button variant="outline" onClick={() => addMaterial('interlining')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide">
+                  <Button variant="outline" onClick={() => addMaterial('interlining')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide lg:text-sm">
                     <Plus size={16} className="mr-2" /> Adicionar Entretela Manualmente
                   </Button>
                 </TabsContent>
 
                 <TabsContent value="materials" className="space-y-4 py-4 mt-0">
                   <div className="bg-brand-sand/15 p-4 rounded-2xl border border-brand-sand/50 mb-2">
-                    <p className="text-xs text-brand-dark font-medium leading-relaxed">
+                    <p className="text-xs text-brand-dark font-medium leading-relaxed lg:text-sm">
                       <strong>Insumos adicionais opcionais:</strong> utilize somente se você for usar algum material extra no bordado (como plástico hidrossolúvel para toalhas felpudas ou termocolante). Se o seu foco for apenas o bordado tradicional, basta preencher <strong>Tecidos</strong> e <strong>Entretela</strong>.
                     </p>
                   </div>
@@ -2066,22 +2066,22 @@ export default function Calculator() {
                     <div key={item.id} className="flex gap-3 items-end bg-white p-3 rounded-2xl border border-brand-sand/50 shadow-sm">
                       <div className="flex-1 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Insumo Extra</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" placeholder="Ex: Plástico hidrossolúvel" value={item.name} onChange={e => updateMaterial('material', item.id, 'name', e.target.value)} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" placeholder="Ex: Plástico hidrossolúvel" value={item.name} onChange={e => updateMaterial('material', item.id, 'name', e.target.value)} />
                       </div>
                       <div className="w-24 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Custo (R$)</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('material', item.id, 'cost', Number(e.target.value))} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" step="0.01" value={item.cost} onChange={e => updateMaterial('material', item.id, 'cost', Number(e.target.value))} />
                       </div>
                       <div className="w-16 space-y-1">
                         <Label className="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Qtd</Label>
-                        <Input className="h-10 text-xs bg-brand-beige/20" type="number" value={item.quantity} onChange={e => updateMaterial('material', item.id, 'quantity', Number(e.target.value))} />
+                        <Input className="h-10 text-xs bg-brand-beige/20 lg:text-sm" type="number" value={item.quantity} onChange={e => updateMaterial('material', item.id, 'quantity', Number(e.target.value))} />
                       </div>
                       <Button variant="ghost" size="icon" onClick={() => removeMaterial('material', item.id)} className="text-destructive h-10 w-10">
                         <Trash2 size={16} />
                       </Button>
                     </div>
                   ))}
-                  <Button variant="outline" onClick={() => addMaterial('material')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide">
+                  <Button variant="outline" onClick={() => addMaterial('material')} className="w-full border-dashed border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 rounded-xl h-12 font-bold text-xs uppercase tracking-wide lg:text-sm">
                     <Plus size={16} className="mr-2" /> Adicionar Insumo Opcional
                   </Button>
                 </TabsContent>
@@ -2094,7 +2094,7 @@ export default function Calculator() {
             <CardHeader className="pb-2 border-b border-brand-sand/50">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <CardTitle className="text-brand-olive font-serif text-xl">Precificação, Taxas e Margem de Lucro</CardTitle>
-                <span className="text-xs font-bold text-brand-dark bg-brand-sand/40 px-3 py-1 rounded-full border border-brand-sand/60">
+                <span className="text-xs font-bold text-brand-dark bg-brand-sand/40 px-3 py-1 rounded-full border border-brand-sand/60 lg:text-sm">
                   {pricingStrategy === 'margin' ? '📊 Margem Real sobre a Venda' : '🏷️ Markup sobre o Custo'}
                 </span>
               </div>
@@ -2102,7 +2102,7 @@ export default function Calculator() {
             <CardContent className="space-y-6 pt-6">
               {/* Estratégia: Markup vs Margem Real */}
               <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark block">
+                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark block lg:text-sm">
                   Estratégia de Cálculo do Preço
                 </Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2116,7 +2116,7 @@ export default function Calculator() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-black uppercase text-brand-olive">🏷️ Acréscimo sobre o Custo (Markup)</span>
+                      <span className="text-xs font-black uppercase text-brand-olive lg:text-sm">🏷️ Acréscimo sobre o Custo (Markup)</span>
                       {pricingStrategy === 'markup' && <Check size={16} className="text-brand-olive" />}
                     </div>
                     <p className="text-[11px] text-stone-600 leading-tight">
@@ -2134,7 +2134,7 @@ export default function Calculator() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs font-black uppercase text-brand-olive">📊 Margem de Lucro Real (% da Venda)</span>
+                      <span className="text-xs font-black uppercase text-brand-olive lg:text-sm">📊 Margem de Lucro Real (% da Venda)</span>
                       {pricingStrategy === 'margin' && <Check size={16} className="text-brand-olive" />}
                     </div>
                     <p className="text-[11px] text-stone-600 leading-tight">
@@ -2147,7 +2147,7 @@ export default function Calculator() {
               {/* Porcentagem de Lucro */}
               <div className="space-y-3 bg-stone-50 p-4 rounded-2xl border border-brand-sand/60">
                 <div className="flex justify-between items-center">
-                  <Label htmlFor="profit" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <Label htmlFor="profit" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                     <Percent size={14} className="text-brand-caramel" />
                     {pricingStrategy === 'margin' ? 'Margem de Lucro Desejada (% sobre a Venda)' : 'Porcentagem de Acréscimo de Lucro (%)'}
                   </Label>
@@ -2175,7 +2175,7 @@ export default function Calculator() {
               {/* 7. Taxas de Pagamento e Outras Despesas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-brand-sand/40">
                 <div className="space-y-2">
-                  <Label htmlFor="paymentFee" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <Label htmlFor="paymentFee" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                     <DollarSign size={14} className="text-brand-caramel" />
                     Taxa da Maquininha / Pagamento (%)
                   </Label>
@@ -2194,7 +2194,7 @@ export default function Calculator() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="salesExpenses" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5">
+                  <Label htmlFor="salesExpenses" className="text-xs uppercase tracking-wider font-extrabold text-brand-dark flex items-center gap-1.5 lg:text-sm">
                     <Package size={14} className="text-brand-caramel" />
                     Embalagem e Despesas de Venda (R$/Peça)
                   </Label>
@@ -2222,7 +2222,7 @@ export default function Calculator() {
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-8 pt-6">
               <div className="space-y-4">
-                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Foto da Peça/Matriz</Label>
+                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Foto da Peça/Matriz</Label>
                 <div className="flex flex-col items-center gap-4">
                    {productImage ? (
                      <div className="relative group w-full min-h-[220px] md:min-h-[280px] aspect-video rounded-2xl overflow-hidden border-2 border-brand-sand">
@@ -2239,14 +2239,14 @@ export default function Calculator() {
                    ) : (
                      <label className="flex flex-col items-center justify-center w-full min-h-[220px] md:min-h-[280px] aspect-video border-2 border-dashed border-brand-sand rounded-2xl cursor-pointer hover:bg-brand-sand/10 transition-colors">
                        <Plus className="text-brand-caramel mb-2" />
-                       <span className="text-xs font-bold text-brand-muted">Enviar Foto da Peça</span>
+                       <span className="text-xs font-bold text-brand-muted lg:text-sm">Enviar Foto da Peça</span>
                        <input type="file" className="hidden" accept="image/*" onChange={e => handleImageUpload(e, setProductImage)} />
                      </label>
                    )}
                 </div>
               </div>
               <div className="space-y-4">
-                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark">Logo do Cliente (Para Relatórios)</Label>
+                <Label className="text-xs uppercase tracking-wider font-extrabold text-brand-dark lg:text-sm">Logo do Cliente (Para Relatórios)</Label>
                 <div className="flex flex-col items-center gap-4">
                    {clientLogo ? (
                      <div className="relative group w-full min-h-[220px] md:min-h-[280px] aspect-video rounded-2xl overflow-hidden border-2 border-brand-sand bg-white flex items-center justify-center p-4">
@@ -2263,7 +2263,7 @@ export default function Calculator() {
                    ) : (
                      <label className="flex flex-col items-center justify-center w-full min-h-[220px] md:min-h-[280px] aspect-video border-2 border-dashed border-brand-sand rounded-2xl cursor-pointer hover:bg-brand-sand/10 transition-colors">
                        <Plus className="text-brand-caramel mb-2" />
-                       <span className="text-xs font-bold text-brand-muted">Enviar Logo do Cliente</span>
+                       <span className="text-xs font-bold text-brand-muted lg:text-sm">Enviar Logo do Cliente</span>
                        <input type="file" className="hidden" accept="image/*" onChange={e => handleImageUpload(e, setClientLogo)} />
                      </label>
                    )}
@@ -2319,7 +2319,7 @@ export default function Calculator() {
                 </div>
 
                 {/* Tag de Encomenda / Fornecimento */}
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4 bg-brand-sand/30 p-2.5 rounded-xl border border-brand-sand/60 text-xs font-bold text-brand-dark">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4 bg-brand-sand/30 p-2.5 rounded-xl border border-brand-sand/60 text-xs font-bold text-brand-dark lg:text-sm">
                   <span>
                     {results.quantity > 1 ? `📦 Lote com ${results.quantity} peças iguais` : 'Peça individual única'}
                   </span>
@@ -2331,14 +2331,14 @@ export default function Calculator() {
                 <div className="space-y-3 mb-8">
                   {/* Custo Pontos da Matriz */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
-                    <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Custo Pontos da Matriz</span>
+                    <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Custo Pontos da Matriz</span>
                     <span className="text-base font-bold text-brand-dark">R$ {Number(results.custoBordado || 0).toFixed(2)}</span>
                   </div>
 
                   {/* Mão de Obra do Artesão (tempo de máquina + preparação/acabamento) */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                     <div className="flex flex-col text-left">
-                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Mão de Obra do Artesão</span>
+                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Mão de Obra do Artesão</span>
                       <span className="text-[10px] text-brand-muted">
                         ({results.tempoTotalMin || 0} min: {results.tempoMaquinaMin || 0} min máquina + {results.tempoPrepMin || 0} min preparação/acabamento)
                       </span>
@@ -2349,7 +2349,7 @@ export default function Calculator() {
                   {/* Energia Elétrica SEPARADA */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                     <div className="flex flex-col text-left">
-                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Energia Elétrica</span>
+                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Energia Elétrica</span>
                       <span className="text-[10px] text-brand-muted">
                         ({results.tempoMaquinaMin || 0} min na máquina)
                       </span>
@@ -2360,7 +2360,7 @@ export default function Calculator() {
                   {/* Linha e Bobina SEPARADA */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                     <div className="flex flex-col text-left">
-                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Consumo de Linha e Bobina</span>
+                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Consumo de Linha e Bobina</span>
                       <span className="text-[10px] text-brand-muted">
                         {threadCalculationMode === 'auto' ? `(Base de ${((points || 0)/1000).toFixed(1)}k pontos)` : '(Custo manual informado)'}
                       </span>
@@ -2371,7 +2371,7 @@ export default function Calculator() {
                   {/* Destaque da Reserva de Manutenção e Conserto */}
                   <div className="flex justify-between items-center py-2.5 px-3 bg-amber-500/10 rounded-xl border border-amber-500/30">
                     <div className="flex flex-col text-left">
-                      <span className="text-amber-950 text-xs uppercase tracking-wider font-black flex items-center gap-1.5">
+                      <span className="text-amber-950 text-xs uppercase tracking-wider font-black flex items-center gap-1.5 lg:text-sm">
                         <Wrench size={14} className="text-amber-700" /> Reserva Conserto da Máquina
                       </span>
                       <span className="text-[10px] text-amber-800 font-semibold">(Guardado p/ revisão e conserto)</span>
@@ -2384,7 +2384,7 @@ export default function Calculator() {
                   {/* Depreciação da Máquina de Bordar */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                     <div className="flex flex-col text-left">
-                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold flex items-center gap-1">
+                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold flex items-center gap-1 lg:text-sm">
                         <TrendingUp size={13} className="text-brand-olive" /> Depreciação da Máquina
                       </span>
                       <span className="text-[10px] text-brand-muted">
@@ -2400,7 +2400,7 @@ export default function Calculator() {
                   {results.custoMatrizTotal !== undefined && results.custoMatrizTotal > 0 && (
                     <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                       <div className="flex flex-col text-left">
-                        <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Matriz do Bordado</span>
+                        <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Matriz do Bordado</span>
                         {results.quantity > 1 && (
                           <span className="text-[10px] text-brand-muted">
                             (R$ {results.custoMatrizTotal.toFixed(2)} total rateado entre {results.quantity} peças)
@@ -2416,7 +2416,7 @@ export default function Calculator() {
                   {/* Tecidos e Entretela */}
                   <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                     <div className="flex flex-col text-left">
-                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Tecido e Entretela</span>
+                      <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Tecido e Entretela</span>
                       {results.pieceProvidedBy === 'client' ? (
                         <span className="text-[10px] text-emerald-800 font-bold">
                           Peça do cliente (Tecido R$ 0,00 | Entretela: R$ {Number(results.custoEntretelas || 0).toFixed(2)})
@@ -2438,7 +2438,7 @@ export default function Calculator() {
                   {((results.taxaPagamentoValor || 0) > 0 || (results.outrasDespesasValor || 0) > 0) && (
                     <div className="flex justify-between items-center py-2 border-b border-brand-sand/40">
                       <div className="flex flex-col text-left">
-                        <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold">Taxas e Embalagem</span>
+                        <span className="text-brand-dark/70 text-xs uppercase tracking-wider font-bold lg:text-sm">Taxas e Embalagem</span>
                         <span className="text-[10px] text-brand-muted">
                           (Taxa: R$ {(results.taxaPagamentoValor || 0).toFixed(2)} | Despesas: R$ {(results.outrasDespesasValor || 0).toFixed(2)})
                         </span>
@@ -2467,15 +2467,15 @@ export default function Calculator() {
                   {/* Custos e Lucro com suporte a Lote / Peça Unitária */}
                   {results.quantity > 1 ? (
                     <div className="bg-brand-sand/20 p-4 rounded-2xl border border-brand-sand/60 space-y-2 mt-4">
-                      <div className="flex justify-between items-center text-xs font-bold text-brand-dark">
+                      <div className="flex justify-between items-center text-xs font-bold text-brand-dark lg:text-sm">
                         <span>Custo Unitário (1 peça):</span>
-                        <span className="font-black text-sm">R$ {results.unitCost.toFixed(2)}</span>
+                        <span className="font-black text-sm lg:text-base">R$ {results.unitCost.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between items-center text-sm font-black text-brand-dark pt-1 border-t border-brand-sand/50">
+                      <div className="flex justify-between items-center text-sm font-black text-brand-dark pt-1 border-t border-brand-sand/50 lg:text-base">
                         <span>Custo Total do Lote ({results.quantity} peças):</span>
                         <span className="text-lg text-brand-dark">R$ {results.totalCost.toFixed(2)}</span>
                       </div>
-                      <div className="flex justify-between items-center text-sm font-black text-brand-caramel pt-1 border-t border-brand-sand/50">
+                      <div className="flex justify-between items-center text-sm font-black text-brand-caramel pt-1 border-t border-brand-sand/50 lg:text-base">
                         <span>Lucro Total ({profitPercent}% {results.pricingStrategy === 'margin' ? 'Margem Real' : 'Markup'}):</span>
                         <span className="text-lg">R$ {results.profit.toFixed(2)}</span>
                       </div>
@@ -2501,7 +2501,7 @@ export default function Calculator() {
                       <>
                         <span className="text-brand-olive text-[10px] uppercase tracking-[0.2em] font-black mb-1 block">Sugestão Unitária</span>
                         <div className="text-3xl font-black text-brand-olive font-sans leading-none drop-shadow-sm mb-3">
-                          R$ {results.unitPrice.toFixed(2)} <span className="text-sm font-bold text-stone-600">/ peça</span>
+                          R$ {results.unitPrice.toFixed(2)} <span className="text-sm font-bold text-stone-600 lg:text-base">/ peça</span>
                         </div>
                         <div className="pt-2 border-t border-brand-olive/20">
                           <span className="text-brand-dark text-[10px] uppercase tracking-wider font-black block">Valor Total do Lote ({results.quantity} un)</span>
@@ -2545,10 +2545,10 @@ export default function Calculator() {
                 <Button variant="outline" onClick={() => {
                   setShowResult(false);
                   setSaving(false);
-                }} className="rounded-xl border-brand-muted/30 h-14 uppercase font-bold text-xs">
+                }} className="rounded-xl border-brand-muted/30 h-14 uppercase font-bold text-xs lg:text-sm">
                    <ArrowLeft size={16} className="mr-2" /> Voltar
                 </Button>
-                <Button onClick={handleSave} disabled={saving} className="olive-btn h-14 flex items-center justify-center p-0 font-bold uppercase text-xs">
+                <Button onClick={handleSave} disabled={saving} className="olive-btn h-14 flex items-center justify-center p-0 font-bold uppercase text-xs lg:text-sm">
                   {saving ? 'Gravando...' : <><Save size={20} className="mr-2" /> Salvar</>}
                 </Button>
                 <Button variant="outline" onClick={() => exportPDF('client')} className="rounded-xl border-2 border-brand-caramel text-brand-caramel hover:bg-brand-caramel/5 h-14 flex items-center justify-center gap-2 font-bold uppercase text-[10px]">

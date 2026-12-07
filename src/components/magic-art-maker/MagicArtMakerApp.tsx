@@ -139,7 +139,7 @@ const IconArrowPath = ({className="w-6 h-6"}) => <svg xmlns="http://www.w3.org/2
 // --- Componentes UI ---
 
 const Button = ({ children, onClick, disabled, primary = false, className = '' }) => {
-    const baseClass = "px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 relative overflow-hidden z-10";
+    const baseClass = "px-5 py-2.5 rounded-lg font-semibold text-sm transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 relative overflow-hidden z-10 lg:text-base";
     const themeClass = primary 
         ? "bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white hover:opacity-90 shadow-lg shadow-pink-700/30" 
         : "bg-gray-800 text-gray-200 hover:bg-gray-700 border border-gray-700";
@@ -577,7 +577,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                 <div className="max-w-4xl mx-auto pt-4 flex justify-start md:max-w-5xl lg:max-w-6xl">
                     <button
                         onClick={onClose}
-                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer shadow-lg hover:opacity-90"
+                        className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer shadow-lg hover:opacity-90 lg:text-base"
                     >
                         <ArrowLeft className="w-5 h-5" /> Voltar ao Painel
                     </button>
@@ -635,7 +635,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                     Seu Prompt criado com magia
                 </h2>
 
-                <p className="text-sm text-gray-400 mb-2 font-medium tracking-wider uppercase">
+                <p className="text-sm text-gray-400 mb-2 font-medium tracking-wider uppercase lg:text-base">
                     POR <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 bg-[length:200%_auto] animate-[gradient-text-flow_3s_ease_infinite]">
                         Diane Arts
                     </span>
@@ -645,7 +645,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
             <main className="max-w-4xl mx-auto grid grid-cols-1 gap-8 pb-20 md:max-w-5xl lg:max-w-6xl">
                 {/* --- Passo 1: Foto de Referência --- */}
                 <StepCard number="1" title="Foto de Referência" status={getStatus(1)}>
-                    <p className="text-gray-400 text-sm mb-4">Envie ou arraste uma imagem para extrair o estilo fotográfico como um prompt.</p>
+                    <p className="text-gray-400 text-sm mb-4 lg:text-base">Envie ou arraste uma imagem para extrair o estilo fotográfico como um prompt.</p>
                     <div className="flex items-center gap-4">
                          <div 
                             className={`w-32 h-32 rounded-xl flex-shrink-0 bg-gray-900/50 flex items-center justify-center cursor-pointer hover:bg-gray-800/50 transition-all duration-300 dashed-border overflow-hidden backdrop-blur-md ${isDragging ? 'ring-2 ring-orange-500 scale-105 bg-gray-800/50' : ''}`}
@@ -661,7 +661,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                             ) : (
                                 <div className="text-center text-gray-500">
                                     <IconUpload className="w-8 h-8 mx-auto" />
-                                    <span className="text-xs mt-1 block">Enviar</span>
+                                    <span className="text-xs mt-1 block lg:text-sm">Enviar</span>
                                 </div>
                             )}
                         </div>
@@ -673,13 +673,13 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -10 }}
-                                    className="bg-black/40 p-3 rounded-lg text-xs text-gray-300 relative backdrop-blur-sm border border-gray-800 flex flex-col gap-2"
+                                    className="bg-black/40 p-3 rounded-lg text-xs text-gray-300 relative backdrop-blur-sm border border-gray-800 flex flex-col gap-2 lg:text-sm"
                                 >
                                     <label className="font-semibold text-orange-400">Prompt Gerado (Você pode editar e adicionar detalhes):</label>
                                     <textarea 
                                         value={generatedPrompt} 
                                         onChange={(e) => setGeneratedPrompt(e.target.value)}
-                                        className="w-full bg-black/50 p-2 rounded border border-gray-700 text-gray-300 text-xs resize-y min-h-[100px] outline-none focus:border-orange-500 transition-colors"
+                                        className="w-full bg-black/50 p-2 rounded border border-gray-700 text-gray-300 text-xs resize-y min-h-[100px] outline-none focus:border-orange-500 transition-colors lg:text-sm"
                                     />
                                     <button 
                                         onClick={handleCopyPrompt}
@@ -716,7 +716,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                          transition={{ duration: 0.5, ease: "easeInOut" }}
                     >
                         <StepCard number="2" title="Sua Foto" status={getStatus(2)}>
-                            <p className="text-gray-400 text-sm mb-4">Agora, envie a foto que você deseja transformar.</p>
+                            <p className="text-gray-400 text-sm mb-4 lg:text-base">Agora, envie a foto que você deseja transformar.</p>
                             <div 
                                 className="w-full h-48 bg-gray-900/50 rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-800/50 transition-colors dashed-border overflow-hidden backdrop-blur-md"
                                 onClick={() => userFileInputRef.current.click()}
@@ -739,14 +739,14 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                                     animate={{ opacity: 1, y: 0 }}
                                     transition={{ delay: 0.2 }}
                                 >
-                                    <label className="block text-sm font-medium text-gray-300 mb-2 text-center">
+                                    <label className="block text-sm font-medium text-gray-300 mb-2 text-center lg:text-base">
                                         Deseja mudar algo? (Opcional)
                                     </label>
                                     <textarea
                                         value={extraInstructions}
                                         onChange={(e) => setExtraInstructions(e.target.value)}
                                         placeholder="Ex: Mudar cabelo para ruivo, fundo noturno, usar jaqueta de couro..."
-                                        className="w-full bg-black/50 p-3 rounded-xl border border-gray-700 text-gray-300 text-sm resize-y min-h-[80px] outline-none focus:border-orange-500 transition-colors"
+                                        className="w-full bg-black/50 p-3 rounded-xl border border-gray-700 text-gray-300 text-sm resize-y min-h-[80px] outline-none focus:border-orange-500 transition-colors lg:text-base"
                                     />
                                 </motion.div>
                             )}
@@ -766,10 +766,10 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                      >
                         <StepCard number="3" title="Resultado" status={getStatus(3)}>
                             <div className="flex flex-col items-center w-full">
-                                <p className="text-gray-400 text-sm mb-4">Pronto! Escolha a quantidade e clique abaixo para criar suas novas imagens.</p>
+                                <p className="text-gray-400 text-sm mb-4 lg:text-base">Pronto! Escolha a quantidade e clique abaixo para criar suas novas imagens.</p>
                                 
                                 <div className="mb-6 w-full max-w-sm">
-                                    <label className="block text-sm font-medium text-gray-300 mb-3 text-center">Quantidade de Imagens</label>
+                                    <label className="block text-sm font-medium text-gray-300 mb-3 text-center lg:text-base">Quantidade de Imagens</label>
                                     <div className="flex justify-center gap-3">
                                         {[2, 4, 6, 9].map(num => (
                                             <button
@@ -822,7 +822,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                                                     </>}
                                                     {image.status === 'failed' && (
                                                         <div className="text-center text-gray-400 p-2 flex flex-col items-center justify-center h-full">
-                                                            <p className="text-xs mb-2 text-orange-400 text-center px-1">
+                                                            <p className="text-xs mb-2 text-orange-400 text-center px-1 lg:text-sm">
                                                                 {image.errorMsg === 'Filtro de segurança' ? 'Bloqueado (Segurança)' : 'Falhou'}
                                                             </p>
                                                             <button
@@ -842,7 +842,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                                         </div>
 
                                         <div className="mt-6 text-center">
-                                            <p className="text-sm text-gray-400 font-medium tracking-wider uppercase">
+                                            <p className="text-sm text-gray-400 font-medium tracking-wider uppercase lg:text-base">
                                                 POR <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 bg-[length:200%_auto] animate-[gradient-text-flow_3s_ease_infinite]">
                                                     Diane Arts
                                                 </span>
@@ -864,8 +864,8 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                                                                 exit={{ opacity: 0, y: -10 }}
                                                                 className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 bg-gray-900/95 border border-gray-700 rounded-lg shadow-xl overflow-hidden z-10 backdrop-blur-md"
                                                             >
-                                                                <button onClick={() => handleDownloadPreview('2:3')} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-orange-500/20 transition-colors">Formato 2:3</button>
-                                                                <button onClick={() => handleDownloadPreview('9:16')} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-orange-500/20 transition-colors">Formato 9:16 (Story)</button>
+                                                                <button onClick={() => handleDownloadPreview('2:3')} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-orange-500/20 transition-colors lg:text-base">Formato 2:3</button>
+                                                                <button onClick={() => handleDownloadPreview('9:16')} className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-orange-500/20 transition-colors lg:text-base">Formato 9:16 (Story)</button>
                                                             </motion.div>
                                                         )}
                                                     </AnimatePresence>

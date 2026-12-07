@@ -87,11 +87,11 @@ function categoryName(
 
 function StatusBadge({ published }: { published: boolean }) {
   return published ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-medium text-emerald-300">
+    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-xs font-medium text-emerald-300 lg:text-sm">
       <Eye className="h-3 w-3" aria-hidden /> Publicado
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300">
+    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300 lg:text-sm">
       <EyeOff className="h-3 w-3" aria-hidden /> Rascunho
     </span>
   );
@@ -110,7 +110,7 @@ function StatCard({
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center gap-2 text-[var(--dim)]">
         {icon}
-        <span className="text-xs font-medium uppercase tracking-wide">
+        <span className="text-xs font-medium uppercase tracking-wide lg:text-sm">
           {label}
         </span>
       </div>
@@ -157,7 +157,7 @@ function PlayerModal({
           />
         </div>
         {tutorial.description ? (
-          <p className="mt-3 text-sm text-[var(--dim)]">
+          <p className="mt-3 text-sm text-[var(--dim)] lg:text-base">
             {tutorial.description}
           </p>
         ) : null}
@@ -193,12 +193,12 @@ function ConfirmDialog({
           <TriangleAlert className="h-5 w-5" aria-hidden />
           <h3 className="text-lg font-semibold text-[var(--text)]">{title}</h3>
         </div>
-        <p className="mt-2 text-sm text-[var(--dim)]">{body}</p>
+        <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">{body}</p>
         <div className="mt-5 flex gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)]"
+            className="flex-1 rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] lg:text-base"
           >
             Cancelar
           </button>
@@ -206,7 +206,7 @@ function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="flex-1 rounded-xl bg-red-500/90 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex-1 rounded-xl bg-red-500/90 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 lg:text-base"
           >
             {pending ? "Excluindo…" : confirmLabel}
           </button>
@@ -279,14 +279,14 @@ function TutorialForm({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none";
+    "w-full rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none lg:text-base";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label
           htmlFor="tutorial-youtube-url"
-          className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[var(--text)]"
+          className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-[var(--text)] lg:text-base"
         >
           <Link2 className="h-4 w-4 text-[var(--accent)]" aria-hidden />
           Link do YouTube
@@ -301,7 +301,7 @@ function TutorialForm({
           className={inputClass}
         />
         {linkTouched && !previewId ? (
-          <p className="mt-1.5 text-xs text-[var(--danger)]">
+          <p className="mt-1.5 text-xs text-[var(--danger)] lg:text-sm">
             Esse link ainda não parece ser de um vídeo do YouTube.
           </p>
         ) : null}
@@ -315,7 +315,7 @@ function TutorialForm({
                 loading="lazy"
               />
             </div>
-            <p className="bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--dim)]">
+            <p className="bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--dim)] lg:text-sm">
               Vídeo reconhecido — é essa miniatura que vai aparecer para os
               clientes.
             </p>
@@ -326,7 +326,7 @@ function TutorialForm({
       <div>
         <label
           htmlFor="tutorial-title"
-          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
+          className="mb-1.5 block text-sm font-medium text-[var(--text)] lg:text-base"
         >
           Título do tutorial
         </label>
@@ -343,7 +343,7 @@ function TutorialForm({
       <div>
         <label
           htmlFor="tutorial-description"
-          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
+          className="mb-1.5 block text-sm font-medium text-[var(--text)] lg:text-base"
         >
           Descrição <span className="text-[var(--dim)]">(opcional)</span>
         </label>
@@ -361,7 +361,7 @@ function TutorialForm({
       <div>
         <label
           htmlFor="tutorial-category"
-          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
+          className="mb-1.5 block text-sm font-medium text-[var(--text)] lg:text-base"
         >
           Categoria
         </label>
@@ -379,7 +379,7 @@ function TutorialForm({
           ))}
         </select>
         {categories.length === 0 ? (
-          <p className="mt-1.5 text-xs text-[var(--dim)]">
+          <p className="mt-1.5 text-xs text-[var(--dim)] lg:text-sm">
             Você ainda não criou categorias. Dá para criar na aba Categorias e
             organizar os tutoriais depois.
           </p>
@@ -393,9 +393,9 @@ function TutorialForm({
           onChange={(e) => setPublished(e.target.checked)}
           className="h-5 w-5 accent-fuchsia-500"
         />
-        <span className="text-sm text-[var(--text)]">
+        <span className="text-sm text-[var(--text)] lg:text-base">
           Publicado
-          <span className="block text-xs text-[var(--dim)]">
+          <span className="block text-xs text-[var(--dim)] lg:text-sm">
             Marcado, o vídeo aparece para os clientes. Desmarcado, fica como
             rascunho, só aqui no admin.
           </span>
@@ -403,7 +403,7 @@ function TutorialForm({
       </label>
 
       {formError ? (
-        <p role="alert" className="text-sm text-[var(--danger)]">
+        <p role="alert" className="text-sm text-[var(--danger)] lg:text-base">
           {formError}
         </p>
       ) : null}
@@ -412,14 +412,14 @@ function TutorialForm({
         <button
           type="button"
           onClick={onDone}
-          className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)]"
+          className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] lg:text-base"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={mutation.isPending}
-          className="accent-gradient flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="accent-gradient flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 lg:text-base"
         >
           {mutation.isPending
             ? "Salvando…"
@@ -524,10 +524,10 @@ function TutorialCard({
       <div className="p-4">
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge published={tutorial.published} />
-          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--dim)]">
+          <span className="rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--dim)] lg:text-sm">
             {categoryName(categories, tutorial.categoryId)}
           </span>
-          <span className="ml-auto inline-flex items-center gap-1 text-xs text-[var(--dim)]">
+          <span className="ml-auto inline-flex items-center gap-1 text-xs text-[var(--dim)] lg:text-sm">
             <Eye className="h-3.5 w-3.5" aria-hidden /> {tutorial.views}
           </span>
         </div>
@@ -535,11 +535,11 @@ function TutorialCard({
           {tutorial.title}
         </h3>
         {tutorial.description ? (
-          <p className="mt-1 line-clamp-2 text-sm text-[var(--dim)]">
+          <p className="mt-1 line-clamp-2 text-sm text-[var(--dim)] lg:text-base">
             {tutorial.description}
           </p>
         ) : null}
-        <p className="mt-2 text-xs text-[var(--dim)]">
+        <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
           Adicionado em {formatDate(tutorial.createdAt)}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -547,7 +547,7 @@ function TutorialCard({
             type="button"
             onClick={onEdit}
             aria-label={`Editar ${tutorial.title}`}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] lg:text-sm"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden /> Editar
           </button>
@@ -559,7 +559,7 @@ function TutorialCard({
                 ? `Despublicar ${tutorial.title}`
                 : `Publicar ${tutorial.title}`
             }
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] lg:text-sm"
           >
             {tutorial.published ? (
               <>
@@ -593,7 +593,7 @@ function TutorialCard({
             type="button"
             onClick={onDelete}
             aria-label={`Excluir ${tutorial.title}`}
-            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-medium text-[var(--danger)]"
+            className="ml-auto inline-flex items-center gap-1 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-medium text-[var(--danger)] lg:text-sm"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden /> Excluir
           </button>
@@ -651,7 +651,7 @@ function ClientTutorialCard({
           {tutorial.title}
         </h3>
         {tutorial.description ? (
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
             {tutorial.description}
           </p>
         ) : null}
@@ -659,7 +659,7 @@ function ClientTutorialCard({
           <button
             type="button"
             onClick={onStop}
-            className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+            className="mt-3 inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] lg:text-sm"
           >
             <X className="h-3.5 w-3.5" aria-hidden /> Fechar vídeo
           </button>
@@ -729,7 +729,7 @@ function CategoriesManager({
       >
         <label
           htmlFor="new-category-name"
-          className="mb-1.5 block text-sm font-medium text-[var(--text)]"
+          className="mb-1.5 block text-sm font-medium text-[var(--text)] lg:text-base"
         >
           Nova categoria
         </label>
@@ -740,29 +740,29 @@ function CategoriesManager({
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Ex.: Começando na plataforma"
-            className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none"
+            className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none lg:text-base"
           />
           <button
             type="submit"
             disabled={createMutation.isPending}
-            className="accent-gradient inline-flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            className="accent-gradient inline-flex items-center gap-1 rounded-xl px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50 lg:text-base"
           >
             <Plus className="h-4 w-4" aria-hidden /> Criar
           </button>
         </div>
         {addError ? (
-          <p role="alert" className="mt-2 text-sm text-[var(--danger)]">
+          <p role="alert" className="mt-2 text-sm text-[var(--danger)] lg:text-base">
             {addError}
           </p>
         ) : null}
-        <p className="mt-2 text-xs text-[var(--dim)]">
+        <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
           Categorias organizam a área de tutoriais que os clientes veem, como
           “Começando na plataforma”, “Criar Moldes” ou “Financeiro”.
         </p>
       </form>
 
       {categories.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)]">
+        <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)] lg:text-base">
           Nenhuma categoria ainda. Os tutoriais sem categoria aparecem juntos
           numa lista só.
         </p>
@@ -788,7 +788,7 @@ function CategoriesManager({
                 >
                   <label
                     htmlFor={`rename-category-${cat.id}`}
-                    className="block text-sm font-medium text-[var(--text)]"
+                    className="block text-sm font-medium text-[var(--text)] lg:text-base"
                   >
                     Renomear categoria
                   </label>
@@ -798,13 +798,13 @@ function CategoriesManager({
                       {...FIELDS.renameCategory.name}
                       value={editingName}
                       onChange={(e) => setEditingName(e.target.value)}
-                      className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                      className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2.5 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none lg:text-base"
                     />
                     <button
                       type="submit"
                       disabled={renameMutation.isPending}
                       aria-label="Salvar novo nome"
-                      className="accent-gradient inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                      className="accent-gradient inline-flex items-center rounded-xl px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50 lg:text-base"
                     >
                       <Check className="h-4 w-4" aria-hidden />
                     </button>
@@ -812,13 +812,13 @@ function CategoriesManager({
                       type="button"
                       onClick={() => setEditingId(null)}
                       aria-label="Cancelar renomear"
-                      className="inline-flex items-center rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm text-[var(--text)]"
+                      className="inline-flex items-center rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm text-[var(--text)] lg:text-base"
                     >
                       <X className="h-4 w-4" aria-hidden />
                     </button>
                   </div>
                   {editError ? (
-                    <p role="alert" className="text-sm text-[var(--danger)]">
+                    <p role="alert" className="text-sm text-[var(--danger)] lg:text-base">
                       {editError}
                     </p>
                   ) : null}
@@ -833,7 +833,7 @@ function CategoriesManager({
                     <p className="truncate font-medium text-[var(--text)]">
                       {cat.name}
                     </p>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs text-[var(--dim)] lg:text-sm">
                       {cat.tutorialCount}{" "}
                       {cat.tutorialCount === 1 ? "tutorial" : "tutoriais"} ·{" "}
                       {cat.publishedCount} publicado
@@ -848,7 +848,7 @@ function CategoriesManager({
                       setEditError(null);
                     }}
                     aria-label={`Renomear categoria ${cat.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] lg:text-sm"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden /> Renomear
                   </button>
@@ -856,7 +856,7 @@ function CategoriesManager({
                     type="button"
                     onClick={() => onRequestDelete(cat)}
                     aria-label={`Excluir categoria ${cat.name}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-medium text-[var(--danger)]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-400/30 px-2.5 py-1.5 text-xs font-medium text-[var(--danger)] lg:text-sm"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden /> Excluir
                   </button>
@@ -1029,13 +1029,13 @@ function AppInner() {
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
 
       <header className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 md:max-w-6xl">
-        <p className="text-xs font-medium uppercase tracking-widest text-[var(--dim)]">
+        <p className="text-xs font-medium uppercase tracking-widest text-[var(--dim)] lg:text-sm">
           WiseMesk · Área do dono
         </p>
         <h1 className="font-display mt-1 text-3xl font-semibold">
           Admin <span className="text-gradient">Tutoriais</span>
         </h1>
-        <p className="mt-1 max-w-xl text-sm text-[var(--dim)]">
+        <p className="mt-1 max-w-xl text-sm text-[var(--dim)] lg:text-base">
           Cole o link do YouTube dos seus vídeos de passo a passo e eles
           aparecem na área de tutoriais dos clientes.
         </p>
@@ -1064,18 +1064,18 @@ function AppInner() {
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:max-w-6xl">
         {overview.isPending ? (
-          <p className="py-16 text-center text-sm text-[var(--dim)]">
+          <p className="py-16 text-center text-sm text-[var(--dim)] lg:text-base">
             Carregando tutoriais…
           </p>
         ) : overview.isError ? (
           <div className="py-16 text-center">
-            <p className="text-sm text-[var(--danger)]">
+            <p className="text-sm text-[var(--danger)] lg:text-base">
               Não foi possível carregar os tutoriais.
             </p>
             <button
               type="button"
               onClick={() => void overview.refetch()}
-              className="mt-3 rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium"
+              className="mt-3 rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-medium lg:text-base"
             >
               Tentar de novo
             </button>
@@ -1130,7 +1130,7 @@ function AppInner() {
                     <h2 className="mt-3 font-display text-xl font-semibold">
                       Nenhum tutorial ainda
                     </h2>
-                    <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">
+                    <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)] lg:text-base">
                       Grave o passo a passo, suba no YouTube e cole o link
                       aqui. O vídeo aparece na hora na área de tutoriais dos
                       clientes, sem você precisar mexer em mais nada.
@@ -1156,7 +1156,7 @@ function AppInner() {
                             />
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-medium">{t.title}</p>
-                              <p className="text-xs text-[var(--dim)]">
+                              <p className="text-xs text-[var(--dim)] lg:text-sm">
                                 {categoryName(categories, t.categoryId)} ·{" "}
                                 {formatDate(t.createdAt)}
                               </p>
@@ -1185,7 +1185,7 @@ function AppInner() {
                               <span className="flex-1 truncate font-medium">
                                 {cat.name}
                               </span>
-                              <span className="text-sm text-[var(--dim)]">
+                              <span className="text-sm text-[var(--dim)] lg:text-base">
                                 {cat.publishedCount} publicado
                                 {cat.publishedCount === 1 ? "" : "s"} de{" "}
                                 {cat.tutorialCount}
@@ -1209,7 +1209,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={openNewForm}
-                    className="accent-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+                    className="accent-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white lg:text-base"
                   >
                     <Plus className="h-4 w-4" aria-hidden /> Novo tutorial
                   </button>
@@ -1226,7 +1226,7 @@ function AppInner() {
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar por título ou descrição…"
                     aria-label="Buscar tutoriais"
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-9 pr-3 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none lg:text-base"
                   />
                 </div>
 
@@ -1260,7 +1260,7 @@ function AppInner() {
                 </div>
 
                 {filteredTutorials.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)]">
+                  <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)] lg:text-base">
                     {tutorials.length === 0
                       ? "Nenhum tutorial cadastrado ainda. Toque em “Novo tutorial” e cole o link do primeiro vídeo."
                       : "Nenhum tutorial bate com essa busca ou filtro."}
@@ -1319,13 +1319,13 @@ function AppInner() {
                   <h2 className="font-display text-xl font-semibold">
                     Como os clientes veem
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--dim)]">
+                  <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
                     Só os tutoriais publicados aparecem aqui, na ordem que
                     você organizou. Rascunhos ficam só no admin.
                   </p>
                 </div>
                 {clientGroups.length === 0 ? (
-                  <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)]">
+                  <p className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--dim)] lg:text-base">
                     Nenhum tutorial publicado ainda. Publique um tutorial para
                     ele aparecer nesta área.
                   </p>
@@ -1407,11 +1407,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10 lg:text-base"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-white/60 lg:text-sm">
             WiseMagic
           </span>
         </div>

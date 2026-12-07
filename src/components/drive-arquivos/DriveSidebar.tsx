@@ -64,7 +64,7 @@ export const DriveSidebar: React.FC<DriveSidebarProps> = ({
                 >
                   {cat.name}
                 </h3>
-                <p className="text-[11px] lg:text-xs font-medium text-purple-300/70 mt-0.5">
+                <p className="text-[11px] lg:text-sm font-medium text-purple-300/70 mt-0.5">
                   {cat.count} {cat.count === 1 ? 'arquivo' : 'arquivos'}
                 </p>
               </div>

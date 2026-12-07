@@ -64,7 +64,7 @@ function SupplyQuickAdd({
   const available = SUPPLY_PRESETS.filter((p) => !present.has(p.name.toLowerCase()));
   return (
     <div>
-      <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
         Adicionar rápido — toque no material que a peça gasta
       </p>
       <div className="flex flex-wrap gap-2">
@@ -74,17 +74,17 @@ function SupplyQuickAdd({
             type="button"
             aria-label={`Adicionar ${p.name}`}
             onClick={() => onAdd({ ...p })}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[#b79cff14] px-3.5 py-1.5 text-sm font-semibold text-[var(--text)] transition active:scale-[0.97]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[#b79cff14] px-3.5 py-1.5 text-sm font-semibold text-[var(--text)] transition active:scale-[0.97] lg:text-base"
           >
             <Plus size={15} /> {p.name}
-            <span className="text-xs font-normal text-[var(--dim)]">{fmt(p.qtyPerUnit)} {p.unit}</span>
+            <span className="text-xs font-normal text-[var(--dim)] lg:text-sm">{fmt(p.qtyPerUnit)} {p.unit}</span>
           </button>
         ))}
         <button
           type="button"
           aria-label="Adicionar outro aviamento"
           onClick={() => onAdd({ name: "Novo aviamento", qtyPerUnit: 1, unit: "un", roll: false, safetyPct: 0, where: "" })}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-dashed border-[var(--border)] px-3.5 py-1.5 text-sm font-semibold text-[var(--dim)] transition active:scale-[0.97]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-dashed border-[var(--border)] px-3.5 py-1.5 text-sm font-semibold text-[var(--dim)] transition active:scale-[0.97] lg:text-base"
         >
           <Plus size={15} /> Outro aviamento
         </button>
@@ -117,7 +117,7 @@ function StatusBadge({ status }: { status: string }) {
     validado: { label: "Validado", cls: "bg-[#1d4d33] text-[#7be0a3]" },
   };
   const s = map[status] ?? map["rascunho"]!;
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${s.cls}`}>{s.label}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold lg:text-sm ${s.cls}`}>{s.label}</span>;
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -127,7 +127,7 @@ function SectionTitle({ children }: { children: ReactNode }) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">{label}</span>
+      <span className="mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">{label}</span>
       {children}
     </label>
   );
@@ -194,7 +194,7 @@ function GhostBtn({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition active:scale-[0.98] disabled:opacity-40 ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-4 py-2 text-sm font-semibold text-[var(--text)] transition active:scale-[0.98] disabled:opacity-40 lg:text-base ${className}`}
     >
       {children}
     </button>
@@ -274,7 +274,7 @@ export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricW
           <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} fill={colorOf(p.material)} fillOpacity={0.75} stroke="#12101a" strokeWidth={0.3} />
         ))}
       </svg>
-      <p className="mt-1 text-center text-xs text-[var(--dim)]">
+      <p className="mt-1 text-center text-xs text-[var(--dim)] lg:text-sm">
         Largura útil {fmt(fabricWidth)} {unit} × comprimento estimado {fmt(nest.usedLength)} {unit}
       </p>
       <ul className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
@@ -284,7 +284,7 @@ export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricW
             <span className="min-w-0 flex-1 font-semibold break-words">
               {l.name}
               {l.count > 1 ? <span className="font-normal text-[var(--dim)]"> · {l.count}× no encaixe</span> : null}
-              {l.material ? <span className="block text-xs font-normal text-[var(--dim)]">{l.material}</span> : null}
+              {l.material ? <span className="block text-xs font-normal text-[var(--dim)] lg:text-sm">{l.material}</span> : null}
             </span>
             <span className="shrink-0 text-[var(--dim)]">{fmt(l.w)} × {fmt(l.h)} {unit}</span>
           </li>
@@ -325,7 +325,7 @@ function Home({
         <h2 className="font-display text-[30px] leading-none">
           Cálculo de <span className="grad-text">material</span>
         </h2>
-        <p className="mt-1.5 text-sm text-[var(--dim)]">
+        <p className="mt-1.5 text-sm text-[var(--dim)] lg:text-base">
           Cadastre a peça com a sua foto e saiba quanto material ela gasta: tecido, aviamentos e o que falta comprar.
         </p>
       </div>
@@ -378,7 +378,7 @@ function Home({
         {patterns.length === 0 ? (
           <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
             <p className="text-[15px] font-semibold">Nenhuma peça cadastrada ainda</p>
-            <p className="mx-auto mt-1 max-w-[300px] text-sm text-[var(--dim)]">
+            <p className="mx-auto mt-1 max-w-[300px] text-sm text-[var(--dim)] lg:text-base">
               Toque em “Calcular a minha peça”, envie a foto da peça que você vai costurar e descubra o gasto de material dela.
             </p>
             <PrimaryBtn className="mt-4" onClick={() => go({ kind: "nova" })}>
@@ -386,7 +386,7 @@ function Home({
             </PrimaryBtn>
           </div>
         ) : filtered.length === 0 ? (
-          <p className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-sm text-[var(--dim)]">
+          <p className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-sm text-[var(--dim)] lg:text-base">
             Nenhuma peça encontrada nesta busca.
           </p>
         ) : null}
@@ -539,7 +539,7 @@ function Detail({
           <div className="absolute top-3 left-3 flex gap-2">
             <StatusBadge status={pattern.status} />
             {pattern.origin === "biblioteca" && (
-              <span className="rounded-full bg-[#12101acc] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">MODELO DEMONSTRATIVO</span>
+              <span className="rounded-full bg-[#12101acc] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)] lg:text-sm">MODELO DEMONSTRATIVO</span>
             )}
           </div>
         </div>
@@ -547,7 +547,7 @@ function Detail({
         <div className="flex gap-2">
           <StatusBadge status={pattern.status} />
           {pattern.origin === "biblioteca" && (
-            <span className="rounded-full bg-[#b79cff22] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">MODELO DEMONSTRATIVO</span>
+            <span className="rounded-full bg-[#b79cff22] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)] lg:text-sm">MODELO DEMONSTRATIVO</span>
           )}
         </div>
       )}
@@ -577,7 +577,7 @@ function Detail({
 
       {pattern.description && <p className="mt-4 text-[15px] leading-relaxed text-[#ddd7ee]">{pattern.description}</p>}
 
-      <div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3 lg:text-base">
         {[
           ["Categoria", pattern.category],
           ["Construção", pattern.constructionType || "—"],
@@ -596,18 +596,18 @@ function Detail({
 
       <SectionTitle>Medidas finais da receita</SectionTitle>
       {recipe.params.length === 0 ? (
-        <p className="text-sm text-[var(--dim)]">Nenhum parâmetro cadastrado.</p>
+        <p className="text-sm text-[var(--dim)] lg:text-base">Nenhum parâmetro cadastrado.</p>
       ) : (
         <div className="flex flex-wrap gap-2">
           {recipe.params.map((p) => (
-            <span key={p.key} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm">
+            <span key={p.key} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm lg:text-base">
               {p.label || p.key}: <strong>{fmt(p.value)} {pattern.unit}</strong>
             </span>
           ))}
-          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm lg:text-base">
             Margem de costura: <strong>{fmt(pattern.seamMargin)} {pattern.unit}</strong>
           </span>
-          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm lg:text-base">
             Margem de acabamento: <strong>{fmt(pattern.finishMargin)} {pattern.unit}</strong>
           </span>
         </div>
@@ -619,42 +619,42 @@ function Detail({
           <div key={i} className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-bold">{cp.part.name}</span>
-              <span className="text-sm text-[var(--dim)]">
+              <span className="text-sm text-[var(--dim)] lg:text-base">
                 {cp.part.material || "—"} · {cp.part.qty}× por peça
               </span>
             </div>
             {cp.cutL !== null && cp.cutW !== null ? (
               <p className="mt-1 text-[15px]">
                 Cortar <strong className="text-[var(--accent)]">{fmt(cp.cutL)} × {fmt(cp.cutW)} {pattern.unit}</strong>
-                <span className="block text-xs text-[var(--dim)]">
+                <span className="block text-xs text-[var(--dim)] lg:text-sm">
                   {cp.part.formulaL} = {fmt(cp.cutL)} · {cp.part.formulaW} = {fmt(cp.cutW)}
                   {cp.part.allowRotate ? " · pode girar no encaixe" : " · sentido do fio fixo"}
                 </span>
               </p>
             ) : (
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-[#ffd479]">
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-[#ffd479] lg:text-base">
                 <TriangleAlert size={15} /> {cp.errorL ?? cp.errorW}
               </p>
             )}
-            {cp.part.notes && <p className="mt-1 text-xs text-[var(--dim)]">{cp.part.notes}</p>}
+            {cp.part.notes && <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">{cp.part.notes}</p>}
           </div>
         ))}
-        {recipe.parts.length === 0 && <p className="text-sm text-[var(--dim)]">Nenhuma parte cadastrada nesta receita.</p>}
+        {recipe.parts.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Nenhuma parte cadastrada nesta receita.</p>}
       </div>
 
       <SectionTitle>Aviamentos por peça</SectionTitle>
       {recipe.supplies.length === 0 ? (
-        <p className="text-sm text-[var(--dim)]">
+        <p className="text-sm text-[var(--dim)] lg:text-base">
           Nenhum material cadastrado: sem zíper, cursor, viés e o resto, o cálculo não sabe o gasto desta peça.
           Adicione na etapa Consumo do cálculo, na tela de nova peça ou editando a receita.
         </p>
       ) : (
         <ul className="space-y-1.5">
           {recipe.supplies.map((s, i) => (
-            <li key={i} className="flex justify-between gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+            <li key={i} className="flex justify-between gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm lg:text-base">
               <span className="min-w-0 flex-1 font-semibold break-words">
                 {s.name}
-                {s.where.trim() && <span className="block text-xs font-normal text-[var(--dim)]">onde vai: {s.where}</span>}
+                {s.where.trim() && <span className="block text-xs font-normal text-[var(--dim)] lg:text-sm">onde vai: {s.where}</span>}
               </span>
               <span className="shrink-0 text-right text-[var(--dim)]">
                 {fmt(s.qtyPerUnit)} {s.unit}{s.roll ? ` · rolo/metro (+${fmt(s.safetyPct)}% segurança)` : ""}
@@ -665,7 +665,7 @@ function Detail({
       )}
 
       <SectionTitle>Instruções</SectionTitle>
-      <p className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 text-sm whitespace-pre-wrap text-[#ddd7ee]">
+      <p className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 text-sm whitespace-pre-wrap text-[#ddd7ee] lg:text-base">
         {pattern.instructions.trim() ? pattern.instructions : "Sem instruções cadastradas nesta receita. Edite o molde para escrever o passo a passo."}
       </p>
 
@@ -687,14 +687,14 @@ function Detail({
           </GhostBtn>
         )}
       </div>
-      <p className="mt-2 text-xs text-[var(--dim)]">
+      <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
         Marque como testado depois de costurar uma peça de amostra e conferir as medidas. Só marque como validado quando a receita estiver conferida e aprovada.
       </p>
 
       {recipe.history.length > 0 && (
         <>
           <SectionTitle>Histórico da receita</SectionTitle>
-          <ul className="space-y-1 text-sm text-[var(--dim)]">
+          <ul className="space-y-1 text-sm text-[var(--dim)] lg:text-base">
             {[...recipe.history].reverse().slice(0, 8).map((h, i) => (
               <li key={i}>
                 v{h.version} · {new Date(h.at).toLocaleDateString("pt-BR")} — {h.note}
@@ -722,14 +722,14 @@ function Detail({
       <div className="mt-6 border-t border-[var(--border)] pt-4">
         {confirmDelete ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-[#ff9db1]">Excluir esta peça para sempre?</span>
+            <span className="text-sm font-semibold text-[#ff9db1] lg:text-base">Excluir esta peça para sempre?</span>
             <GhostBtn onClick={() => delMut.mutate()} disabled={delMut.isPending}>
               <Trash2 size={16} /> Sim, excluir
             </GhostBtn>
             <GhostBtn onClick={() => setConfirmDelete(false)}>Cancelar</GhostBtn>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#ff9db1]">
+          <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#ff9db1] lg:text-base">
             <Trash2 size={16} /> Excluir peça
           </button>
         )}
@@ -811,7 +811,7 @@ function PhotoStart({
   return (
     <div>
       <BackBar title="Calcular a minha peça" onBack={back} />
-      <p className="mb-4 text-sm text-[var(--dim)]">
+      <p className="mb-4 text-sm text-[var(--dim)] lg:text-base">
         Comece pela foto: é a sua peça, com a sua foto, que vai ser calculada — tecido, aviamentos e aproveitamento.
       </p>
 
@@ -824,7 +824,7 @@ function PhotoStart({
         {preview ? (
           <span className="relative block">
             <img src={preview} alt="Foto da sua peça" className="h-56 w-full object-cover" />
-            <span className="absolute right-3 bottom-3 rounded-full bg-[#12101acc] px-3 py-1.5 text-xs font-bold text-white">
+            <span className="absolute right-3 bottom-3 rounded-full bg-[#12101acc] px-3 py-1.5 text-xs font-bold text-white lg:text-sm">
               Toque para trocar a foto
             </span>
           </span>
@@ -883,7 +883,7 @@ function PhotoStart({
       </div>
       <div className="mt-1">
         <SectionTitle>O que esta peça gasta?</SectionTitle>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm text-[var(--dim)] lg:text-base">
           Toque nos materiais que a peça usa — zíper, cursor, viés, elástico… — e ajuste quanto cada peça gasta.
           É com esta lista que o app calcula o gasto total de material.
         </p>
@@ -927,7 +927,7 @@ function PhotoStart({
                   >
                     {SUPPLY_UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                   </select>
-                  <span className="text-sm text-[var(--dim)]">por peça</span>
+                  <span className="text-sm text-[var(--dim)] lg:text-base">por peça</span>
                 </div>
                 <input
                   {...FIELDS.createPattern.recipe.supplies.where}
@@ -944,8 +944,8 @@ function PhotoStart({
         <SupplyQuickAdd supplies={picked} onAdd={(s) => setPicked((ps) => [...ps, s])} />
       </div>
 
-      {nameError && <p className="mt-2 text-sm font-semibold text-[#ff9db1]">{nameError}</p>}
-      {saveError && <p className="mt-2 text-sm font-semibold text-[#ff9db1]">{saveError}</p>}
+      {nameError && <p className="mt-2 text-sm font-semibold text-[#ff9db1] lg:text-base">{nameError}</p>}
+      {saveError && <p className="mt-2 text-sm font-semibold text-[#ff9db1] lg:text-base">{saveError}</p>}
 
       <div className="mt-5 grid gap-2 pb-2">
         <PrimaryBtn onClick={start} disabled={createMut.isPending}>
@@ -955,7 +955,7 @@ function PhotoStart({
           <Pencil size={16} /> Montar a receita completa no editor
         </GhostBtn>
       </div>
-      <p className="text-xs text-[var(--dim)]">
+      <p className="text-xs text-[var(--dim)] lg:text-sm">
         A peça nasce com uma receita inicial de painéis (frente e costas). No cálculo e no editor você ajusta medidas,
         partes, margens e aviamentos até ficar do seu jeito.
       </p>
@@ -1120,7 +1120,7 @@ function Editor({
           </select>
         </Field>
       </div>
-      {nameError && <p className="mt-1 text-sm font-semibold text-[#ff9db1]">{nameError}</p>}
+      {nameError && <p className="mt-1 text-sm font-semibold text-[#ff9db1] lg:text-base">{nameError}</p>}
 
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Field label="Categoria personalizada (opcional)">
@@ -1171,7 +1171,7 @@ function Editor({
       </div>
 
       <SectionTitle>Parâmetros de entrada (medidas finais)</SectionTitle>
-      <p className="mb-2 text-xs text-[var(--dim)]">
+      <p className="mb-2 text-xs text-[var(--dim)] lg:text-sm">
         A “chave” é o nome usado nas fórmulas (ex.: largura). As variáveis margemCostura e margemAcabamento já existem.
       </p>
       <div className="space-y-2">
@@ -1216,7 +1216,7 @@ function Editor({
       </GhostBtn>
 
       <SectionTitle>Partes de corte</SectionTitle>
-      <p className="mb-2 text-xs text-[var(--dim)]">
+      <p className="mb-2 text-xs text-[var(--dim)] lg:text-sm">
         Cada parte tem fórmulas próprias de comprimento e largura. Exemplo da spec: largura + margemCostura * 2.
         Formatos com recortes ou curvas entram no encaixe como estimativa.
       </p>
@@ -1260,20 +1260,20 @@ function Editor({
                 </Field>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
-                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm lg:text-base">
                   <input type="checkbox" className="h-5 w-5 accent-[#b79cff]" checked={part.allowRotate}
                     onChange={(e) => upd({ allowRotate: e.target.checked })} />
                   Pode girar no encaixe
                 </label>
                 {preview && preview.cutL !== null && preview.cutW !== null ? (
-                  <span className="text-sm text-[var(--ok)]">
+                  <span className="text-sm text-[var(--ok)] lg:text-base">
                     Corte calculado: {fmt(preview.cutL)} × {fmt(preview.cutW)} {form.unit}
                   </span>
                 ) : (
-                  <span className="text-sm text-[#ffd479]">{preview?.errorL ?? preview?.errorW ?? "Confira as fórmulas."}</span>
+                  <span className="text-sm text-[#ffd479] lg:text-base">{preview?.errorL ?? preview?.errorW ?? "Confira as fórmulas."}</span>
                 )}
                 <button type="button" aria-label={`Remover parte ${i + 1}`}
-                  className="ml-auto inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[#ff9db1]"
+                  className="ml-auto inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[#ff9db1] lg:text-base"
                   onClick={() => setRecipe({ ...form.recipe, parts: form.recipe.parts.filter((_, j) => j !== i) })}>
                   <Trash2 size={15} /> Remover
                 </button>
@@ -1337,13 +1337,13 @@ function Editor({
                 </Field>
               </div>
               <div className="mt-2 flex items-center gap-3">
-                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm">
+                <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm lg:text-base">
                   <input type="checkbox" className="h-5 w-5 accent-[#b79cff]" checked={s.roll}
                     onChange={(e) => upd({ roll: e.target.checked })} />
                   Vendido em rolo/metro (aplica a margem de segurança)
                 </label>
                 <button type="button" aria-label={`Remover aviamento ${i + 1}`}
-                  className="ml-auto inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[#ff9db1]"
+                  className="ml-auto inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[#ff9db1] lg:text-base"
                   onClick={() => setRecipe({ ...form.recipe, supplies: form.recipe.supplies.filter((_, j) => j !== i) })}>
                   <Trash2 size={15} /> Remover
                 </button>
@@ -1358,7 +1358,7 @@ function Editor({
           onAdd={(s) => setRecipe({ ...form.recipe, supplies: [...form.recipe.supplies, s] })}
         />
       </div>
-      <p className="mt-2 text-xs text-[var(--dim)]">
+      <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
         É esta lista que o cálculo usa para somar quanto de cada material a peça gasta no total: zíper, cursor, viés, elástico e tudo o mais que entrar aqui.
       </p>
 
@@ -1377,7 +1377,7 @@ function Editor({
         </div>
       )}
 
-      {saveError && <p className="mt-3 text-sm font-semibold text-[#ff9db1]">{saveError}</p>}
+      {saveError && <p className="mt-3 text-sm font-semibold text-[#ff9db1] lg:text-base">{saveError}</p>}
       <div className="mt-5 flex flex-wrap gap-2 pb-2">
         <PrimaryBtn onClick={save} disabled={saveMut.isPending}>
           <Check size={18} /> {pattern ? `Salvar receita (v${pattern.version + 1})` : "Salvar molde"}
@@ -1574,7 +1574,7 @@ function GuidedFlow({
   return (
     <div>
       <BackBar title={`Calcular: ${pattern.name}`} onBack={back} />
-      <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[var(--dim)]">
+      <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[var(--dim)] lg:text-sm">
         <span>Etapa {step + 1} de 10 — {FLOW_STEPS[step]}</span>
         <span>{Math.round(((step + 1) / 10) * 100)}%</span>
       </div>
@@ -1616,14 +1616,14 @@ function GuidedFlow({
             }}
           />
           <h3 className="font-display mt-3 text-xl">{pattern.name}</h3>
-          <p className="mt-1 text-sm text-[var(--dim)]">{pattern.category} · receita v{pattern.version} · status: {pattern.status}</p>
+          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">{pattern.category} · receita v{pattern.version} · status: {pattern.status}</p>
           {pattern.origin === "biblioteca" && (
-            <p className="mt-3 flex gap-2 rounded-[12px] border border-[#ffd47955] bg-[#ffd47914] p-3 text-sm text-[#ffd479]">
+            <p className="mt-3 flex gap-2 rounded-[12px] border border-[#ffd47955] bg-[#ffd47914] p-3 text-sm text-[#ffd479] lg:text-base">
               <TriangleAlert size={17} className="shrink-0" />
               Modelo demonstrativo: as fórmulas ainda não foram validadas. Costure uma peça de teste e confira as medidas antes de produzir em quantidade.
             </p>
           )}
-          <p className="mt-3 text-sm text-[#ddd7ee]">{pattern.description}</p>
+          <p className="mt-3 text-sm text-[#ddd7ee] lg:text-base">{pattern.description}</p>
         </div>
       )}
 
@@ -1636,7 +1636,7 @@ function GuidedFlow({
           ))}
           <NumInput label={`Margem de costura (${pattern.unit})`} step={0.1} value={seam} onChange={setSeam} />
           <NumInput label={`Margem de acabamento (${pattern.unit})`} step={0.1} value={finish} onChange={setFinish} />
-          <p className="text-xs text-[var(--dim)] sm:col-span-2">
+          <p className="text-xs text-[var(--dim)] sm:col-span-2 lg:text-sm">
             As margens só entram no corte se as fórmulas da receita as usarem (variável margemCostura). Nada é somado automaticamente por fora da fórmula.
           </p>
         </div>
@@ -1648,7 +1648,7 @@ function GuidedFlow({
             <input aria-label="Tipo de construção" className={inputCls} value={construction}
               onChange={(e) => setConstruction(e.target.value)} />
           </Field>
-          <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="grid grid-cols-2 gap-2 text-sm lg:text-base">
             {[["Tecido", pattern.fabricType || "—"], ["Estampa", pattern.printDirection || "—"], ["Reforços", pattern.reinforcements || "—"]].map(([k, v]) => (
               <div key={k} className="min-w-0 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
                 <span className="block text-[11px] font-bold tracking-wide text-[var(--dim)] uppercase">{k}</span>
@@ -1656,7 +1656,7 @@ function GuidedFlow({
               </div>
             ))}
           </div>
-          <p className="text-xs text-[var(--dim)]">Para mudar tecido, estampa ou reforços de forma permanente, edite a receita do molde.</p>
+          <p className="text-xs text-[var(--dim)] lg:text-sm">Para mudar tecido, estampa ou reforços de forma permanente, edite a receita do molde.</p>
         </div>
       )}
 
@@ -1672,7 +1672,7 @@ function GuidedFlow({
                     onClick={() => setParts((ps) => ps.map((p, j) => (j === i ? { ...p, qty: Math.max(1, p.qty - 1) } : p)))}>
                     −
                   </button>
-                  <span className="min-w-[52px] text-center text-sm font-semibold">{cp.part.qty}× / peça</span>
+                  <span className="min-w-[52px] text-center text-sm font-semibold lg:text-base">{cp.part.qty}× / peça</span>
                   <button type="button" aria-label={`Aumentar quantidade de ${cp.part.name}`}
                     className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] text-lg"
                     onClick={() => setParts((ps) => ps.map((p, j) => (j === i ? { ...p, qty: p.qty + 1 } : p)))}>
@@ -1681,29 +1681,29 @@ function GuidedFlow({
                 </span>
               </div>
               {cp.cutL !== null && cp.cutW !== null ? (
-                <p className="mt-1 text-sm">
+                <p className="mt-1 text-sm lg:text-base">
                   Cortar <strong className="text-[var(--accent)]">{fmt(cp.cutL)} × {fmt(cp.cutW)} {pattern.unit}</strong>
-                  <span className="block text-xs text-[var(--dim)]">
+                  <span className="block text-xs text-[var(--dim)] lg:text-sm">
                     {cp.part.formulaL} = {fmt(cp.cutL)} · {cp.part.formulaW} = {fmt(cp.cutW)} · material: {cp.part.material || "—"}
                     {cp.part.allowRotate ? " · pode girar" : " · fio fixo"}
                   </span>
                 </p>
               ) : (
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-[#ffd479]">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-[#ffd479] lg:text-base">
                   <TriangleAlert size={15} /> {cp.errorL ?? cp.errorW}
                 </p>
               )}
             </div>
           ))}
           {hasErrors && (
-            <p className="text-sm text-[#ffd479]">Há partes com erro de fórmula. Corrija na receita (Editar receita) ou ajuste as medidas da etapa 2.</p>
+            <p className="text-sm text-[#ffd479] lg:text-base">Há partes com erro de fórmula. Corrija na receita (Editar receita) ou ajuste as medidas da etapa 2.</p>
           )}
         </div>
       )}
 
       {step === 4 && (
         <div className="mx-auto max-w-[280px] text-center">
-          <p className="mb-3 text-sm text-[var(--dim)]">Quantas peças desta produção?</p>
+          <p className="mb-3 text-sm text-[var(--dim)] lg:text-base">Quantas peças desta produção?</p>
           <div className="flex items-center justify-center gap-4">
             <button type="button" aria-label="Diminuir quantidade de peças"
               className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-2xl"
@@ -1715,7 +1715,7 @@ function GuidedFlow({
               className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] text-2xl"
               onClick={() => setQty((q) => q + 1)}>+</button>
           </div>
-          <p className="mt-4 text-sm text-[var(--dim)]">
+          <p className="mt-4 text-sm text-[var(--dim)] lg:text-base">
             Total de partes a cortar: {parts.reduce((acc, p) => acc + p.qty, 0) * qty}
           </p>
         </div>
@@ -1725,16 +1725,16 @@ function GuidedFlow({
         <div>
           {suppliesCalc.length > 0 && (
             <div className="mb-3 rounded-[14px] border border-[var(--accent)] bg-[#b79cff14] p-3">
-              <p className="text-xs font-bold tracking-wide text-[var(--dim)] uppercase">
+              <p className="text-xs font-bold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
                 Material total para {qty} peça(s)
               </p>
-              <ul className="mt-1.5 space-y-1 text-sm">
+              <ul className="mt-1.5 space-y-1 text-sm lg:text-base">
                 {suppliesCalc.map((sc, i) => (
                   <li key={i} className="flex items-baseline justify-between gap-2">
                     <span className="min-w-0 flex-1 font-semibold break-words">
                       {sc.supply.name}
                       {sc.supply.where.trim() && (
-                        <span className="block text-xs font-normal text-[var(--dim)]">onde vai: {sc.supply.where}</span>
+                        <span className="block text-xs font-normal text-[var(--dim)] lg:text-sm">onde vai: {sc.supply.where}</span>
                       )}
                     </span>
                     <span className="shrink-0 text-right">
@@ -1744,14 +1744,14 @@ function GuidedFlow({
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-[var(--dim)]">
+              <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
                 Some a isso o tecido da etapa de aproveitamento: é todo o material que esta produção gasta.
               </p>
             </div>
           )}
           <div className="space-y-2">
             {suppliesCalc.map((sc, i) => (
-              <div key={i} className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
+              <div key={i} className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3 text-sm lg:text-base">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold">{sc.supply.name}</span>
                   <button
@@ -1801,7 +1801,7 @@ function GuidedFlow({
                   const have = stockCover(stock, sc.supply.name, sc.supply.unit);
                   const left = round2(have - sc.purchase);
                   return (
-                    <p className="mt-1.5 text-xs text-[var(--dim)]">
+                    <p className="mt-1.5 text-xs text-[var(--dim)] lg:text-sm">
                       Estoque: {fmt(have)} {sc.supply.unit} · {left >= 0 ? `sobra prevista de ${fmt(left)} ${sc.supply.unit}` : `faltam ${fmt(-left)} ${sc.supply.unit}`}
                     </p>
                   );
@@ -1809,7 +1809,7 @@ function GuidedFlow({
               </div>
             ))}
             {suppliesCalc.length === 0 && (
-              <p className="rounded-[12px] border-2 border-dashed border-[var(--border)] p-3 text-sm text-[var(--dim)]">
+              <p className="rounded-[12px] border-2 border-dashed border-[var(--border)] p-3 text-sm text-[var(--dim)] lg:text-base">
                 Esta peça ainda não tem nenhum material cadastrado, por isso o cálculo não sabe o gasto dela.
                 Toque nos materiais abaixo — zíper, cursor, viés, elástico… — e informe quanto cada peça gasta,
                 que o app soma o total de todo o material para você.
@@ -1819,18 +1819,18 @@ function GuidedFlow({
           <div className="mt-4">
             <SupplyQuickAdd supplies={flowSupplies} onAdd={(s) => setFlowSupplies((ss) => [...ss, s])} />
           </div>
-          {suppliesError && <p className="mt-2 text-sm font-semibold text-[#ff9db1]">{suppliesError}</p>}
+          {suppliesError && <p className="mt-2 text-sm font-semibold text-[#ff9db1] lg:text-base">{suppliesError}</p>}
           {suppliesDirty && (
             <div className="mt-4">
               <PrimaryBtn onClick={() => saveSuppliesMut.mutate()} disabled={saveSuppliesMut.isPending}>
                 <Check size={17} /> {saveSuppliesMut.isPending ? "Salvando…" : "Salvar estes materiais na peça"}
               </PrimaryBtn>
-              <p className="mt-2 text-xs text-[var(--dim)]">
+              <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
                 Os totais acima já valem neste cálculo. Salvando, a peça guarda esta lista de materiais para as próximas vezes.
               </p>
             </div>
           )}
-          <p className="mt-3 text-xs text-[var(--dim)]">
+          <p className="mt-3 text-xs text-[var(--dim)] lg:text-sm">
             Consumo técnico = consumo por peça × quantidade de peças: é o gasto total do lote. A perda estimada só se aplica a materiais de rolo/metro, com a margem de segurança da receita.
             Aqui é só quantidade de material — preço não entra neste cálculo.
           </p>
@@ -1851,17 +1851,17 @@ function GuidedFlow({
             <button
               type="button"
               aria-label="Usar painel de 50 por 70"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[#b79cff14] px-3.5 text-sm font-semibold transition active:scale-[0.97]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--accent)] bg-[#b79cff14] px-3.5 text-sm font-semibold transition active:scale-[0.97] lg:text-base"
               onClick={() => { setFabricWidth(50); setAvailable("70"); }}
             >
               Painel 50 × 70 {pattern.unit}
             </button>
-            <span className="text-xs text-[var(--dim)]">Trabalha com painel de sublimação? Um toque põe largura 50 e comprimento 70 — o encaixe recalcula sozinho.</span>
+            <span className="text-xs text-[var(--dim)] lg:text-sm">Trabalha com painel de sublimação? Um toque põe largura 50 e comprimento 70 — o encaixe recalcula sozinho.</span>
           </div>
 
           <div className="mt-4">
-            <p className="mb-1 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">Repetir as partes nestes materiais</p>
-            <p className="mb-2 text-xs text-[var(--dim)]">
+            <p className="mb-1 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">Repetir as partes nestes materiais</p>
+            <p className="mb-2 text-xs text-[var(--dim)] lg:text-sm">
               Marcando os materiais, o MESMO conjunto de partes é cortado em cada um deles — por exemplo tecido, nylon 600 e napa —
               e o app calcula sozinho o gasto de cada material, por peça e pelo lote.
             </p>
@@ -1875,7 +1875,7 @@ function GuidedFlow({
                     aria-pressed={on}
                     aria-label={`Repetir partes em ${m}`}
                     onClick={() => setRepeatMaterials((ms) => (on ? ms.filter((x) => x !== m) : [...ms, m]))}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition active:scale-[0.97] ${on ? "grad-bg border-transparent text-white" : "border-[var(--border)] text-[var(--dim)]"}`}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition active:scale-[0.97] lg:text-base ${on ? "grad-bg border-transparent text-white" : "border-[var(--border)] text-[var(--dim)]"}`}
                   >
                     {on && <Check size={14} />} {m}
                   </button>
@@ -1885,10 +1885,10 @@ function GuidedFlow({
           </div>
 
           <div className="mt-4">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">Partes que entram no painel</p>
+            <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">Partes que entram no painel</p>
             <div className="space-y-1.5">
               {cutParts.map((cp, i) => (
-                <label key={i} className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm">
+                <label key={i} className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm lg:text-base">
                   <input
                     type="checkbox"
                     className="h-5 w-5 shrink-0 accent-[#b79cff]"
@@ -1915,28 +1915,28 @@ function GuidedFlow({
                 {fn.nest.ok ? (
                   <>
                     <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-                    <div className="mt-2 flex flex-wrap gap-2 text-sm">
+                    <div className="mt-2 flex flex-wrap gap-2 text-sm lg:text-base">
                       <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Comprimento: <strong>{fmt(fn.nest.usedLength)} {pattern.unit}</strong></span>
                       <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Aproveitamento: <strong>{fmt(fn.nest.utilizationPct)}%</strong></span>
                       <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Peças: <strong>{fn.nest.placed.length}</strong></span>
                     </div>
                     {fn.nest.isEstimate && (
-                      <p className="mt-2 flex gap-1.5 text-sm text-[#ffd479]"><TriangleAlert size={16} className="shrink-0" /> Estimativa: há partes com recortes, curvas ou formato não retangular — o comprimento real pode variar.</p>
+                      <p className="mt-2 flex gap-1.5 text-sm text-[#ffd479] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> Estimativa: há partes com recortes, curvas ou formato não retangular — o comprimento real pode variar.</p>
                     )}
                     {fn.nest.exceedsAvailable && (
-                      <p className="mt-2 flex gap-1.5 text-sm text-[#ff9db1]"><TriangleAlert size={16} className="shrink-0" /> O comprimento necessário ({fmt(fn.nest.usedLength)} {pattern.unit}) passa do disponível ({available}).</p>
+                      <p className="mt-2 flex gap-1.5 text-sm text-[#ff9db1] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> O comprimento necessário ({fmt(fn.nest.usedLength)} {pattern.unit}) passa do disponível ({available}).</p>
                     )}
                   </>
                 ) : (
-                  <p className="flex gap-1.5 rounded-[12px] border border-[#ff9db155] bg-[#ff9db114] p-3 text-sm text-[#ff9db1]">
+                  <p className="flex gap-1.5 rounded-[12px] border border-[#ff9db155] bg-[#ff9db114] p-3 text-sm text-[#ff9db1] lg:text-base">
                     <TriangleAlert size={16} className="shrink-0" /> {fn.nest.reason ?? "Não foi possível encaixar."}
                   </p>
                 )}
               </div>
             ))}
-            {nests.length === 0 && <p className="text-sm text-[var(--dim)]">Sem partes calculadas para encaixar.</p>}
+            {nests.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Sem partes calculadas para encaixar.</p>}
           </div>
-          <p className="mt-3 text-xs text-[var(--dim)]">
+          <p className="mt-3 text-xs text-[var(--dim)] lg:text-sm">
             Encaixe bidimensional por faixas: respeita o sentido do fio e só gira as peças que a receita permite girar.
             Com materiais marcados acima, o mesmo conjunto de partes é encaixado uma vez em cada material, e o comprimento de cada um já sai multiplicado pela quantidade de peças — sem conta na mão.
           </p>
@@ -1946,7 +1946,7 @@ function GuidedFlow({
       {step === 7 && (
         <div className="space-y-2">
           {shopping.map((r, i) => (
-            <div key={i} className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm">
+            <div key={i} className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm lg:text-base">
               <span className="min-w-0 flex-1 font-semibold break-words">{r.name}</span>
               <span className="text-right text-[var(--dim)]">
                 precisa <strong className="text-[var(--text)]">{fmt(r.need)} {r.unit}</strong> · tem <strong className="text-[var(--text)]">{fmt(r.have)}</strong>
@@ -1956,21 +1956,21 @@ function GuidedFlow({
               </span>
             </div>
           ))}
-          {shopping.length === 0 && <p className="text-sm text-[var(--dim)]">Nada para comparar: cadastre aviamentos na receita ou itens no estoque.</p>}
-          <p className="text-xs text-[var(--dim)]">O estoque não é descontado aqui — só quando a produção é confirmada no Planejador.</p>
+          {shopping.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Nada para comparar: cadastre aviamentos na receita ou itens no estoque.</p>}
+          <p className="text-xs text-[var(--dim)] lg:text-sm">O estoque não é descontado aqui — só quando a produção é confirmada no Planejador.</p>
         </div>
       )}
 
       {step === 8 && (
         <div>
           {shopping.filter((r) => r.missing > 0).length === 0 ? (
-            <p className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 text-center text-sm">
+            <p className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 text-center text-sm lg:text-base">
               <Check size={18} className="mr-1 inline text-[var(--ok)]" /> O estoque cobre tudo desta produção. Nada para comprar.
             </p>
           ) : (
             <ul className="space-y-2">
               {shopping.filter((r) => r.missing > 0).map((r, i) => (
-                <li key={i} className="flex justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm">
+                <li key={i} className="flex justify-between rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm lg:text-base">
                   <span className="min-w-0 flex-1 font-semibold break-words">{r.name}</span>
                   <strong className="text-[var(--accent2)]">{fmt(r.missing)} {r.unit}</strong>
                 </li>
@@ -1984,11 +1984,11 @@ function GuidedFlow({
         <div>
           <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4">
             <h4 className="font-display text-lg">{pattern.name} — {qty} peça(s)</h4>
-            <p className="mt-1 text-sm text-[var(--dim)]">
+            <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
               {cutParts.filter((cp) => cp.cutL !== null).length} tipos de parte · {suppliesCalc.length} aviamentos ·{" "}
               {nests.filter((fn) => fn.nest.ok).length} tecido(s) encaixado(s)
             </p>
-            <ul className="mt-3 space-y-1 text-sm">
+            <ul className="mt-3 space-y-1 text-sm lg:text-base">
               {cutParts.map((cp, i) => (
                 <li key={i}>
                   {cp.part.name}: {cp.cutL !== null ? `${fmt(cp.cutL ?? 0)} × ${fmt(cp.cutW ?? 0)} ${pattern.unit} × ${cp.part.qty * qty}` : "erro na fórmula"}
@@ -2076,17 +2076,17 @@ function Ficha({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <h3 className="font-display text-xl">{pattern.name}</h3>
           <StatusBadge status={pattern.status} />
-          <span className="text-sm text-[var(--dim)]">receita v{pattern.version}</span>
+          <span className="text-sm text-[var(--dim)] lg:text-base">receita v{pattern.version}</span>
         </div>
 
         <SectionTitle>Medidas finais</SectionTitle>
         <div className="flex flex-wrap gap-2">
           {recipe.params.map((p) => (
-            <span key={p.key} className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm">
+            <span key={p.key} className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm lg:text-base">
               {p.label || p.key}: <strong>{fmt(p.value)} {pattern.unit}</strong>
             </span>
           ))}
-          <span className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm">
+          <span className="rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm lg:text-base">
             Margens: costura {fmt(pattern.seamMargin)} · acabamento {fmt(pattern.finishMargin)} {pattern.unit}
           </span>
         </div>
@@ -2107,8 +2107,8 @@ function Ficha({
                   {cp.cutL !== null ? `${fmt(cp.cutL)} × ${fmt(cp.cutW ?? 0)}` : "erro"}
                 </text>
               </svg>
-              <p className="mt-1 text-sm font-bold">{cp.part.name}</p>
-              <p className="text-xs text-[var(--dim)]">
+              <p className="mt-1 text-sm font-bold lg:text-base">{cp.part.name}</p>
+              <p className="text-xs text-[var(--dim)] lg:text-sm">
                 {cp.part.material || "—"} · {cp.part.qty} por peça · {cp.part.qty * qty} no total
                 {cp.cutL !== null ? "" : ` · ${cp.errorL ?? cp.errorW ?? ""}`}
               </p>
@@ -2119,11 +2119,11 @@ function Ficha({
         <SectionTitle>Consumo de tecido</SectionTitle>
         {nests.map((fn) => (
           <div key={fn.material} className="mb-3">
-            <p className="mb-1.5 text-sm font-bold">{fn.material}</p>
+            <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
             {fn.nest.ok ? (
               <>
                 <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-                <p className="mt-1 text-sm text-[var(--dim)]">
+                <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
                   Comprimento estimado {fmt(fn.nest.usedLength)} {pattern.unit} · aproveitamento {fmt(fn.nest.utilizationPct)}%
                   {fn.nest.isEstimate ? " · estimativa (partes com recortes/curvas)" : ""}
                   {(() => {
@@ -2133,18 +2133,18 @@ function Ficha({
                 </p>
               </>
             ) : (
-              <p className="text-sm text-[#ff9db1]">{fn.nest.reason}</p>
+              <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
             )}
           </div>
         ))}
 
         <SectionTitle>Materiais e aviamentos</SectionTitle>
-        <ul className="space-y-1.5 text-sm">
+        <ul className="space-y-1.5 text-sm lg:text-base">
           {suppliesCalc.map((sc, i) => (
             <li key={i} className="flex justify-between gap-2 rounded-[10px] bg-[var(--surface2)] px-3 py-2">
               <span className="min-w-0 flex-1 font-semibold break-words">
                 {sc.supply.name}
-                {sc.supply.where.trim() && <span className="block text-xs font-normal text-[var(--dim)]">onde vai: {sc.supply.where}</span>}
+                {sc.supply.where.trim() && <span className="block text-xs font-normal text-[var(--dim)] lg:text-sm">onde vai: {sc.supply.where}</span>}
               </span>
               <span className="shrink-0 text-right">{fmt(sc.purchase)} {sc.supply.unit}{sc.supply.roll ? " (c/ segurança)" : ""}</span>
             </li>
@@ -2153,7 +2153,7 @@ function Ficha({
         </ul>
 
         <SectionTitle>Instruções</SectionTitle>
-        <p className="text-sm whitespace-pre-wrap text-[#ddd7ee]">
+        <p className="text-sm whitespace-pre-wrap text-[#ddd7ee] lg:text-base">
           {pattern.instructions.trim() ? pattern.instructions : "Sem instruções cadastradas na receita."}
         </p>
       </div>
@@ -2299,7 +2299,7 @@ function Production({
   return (
     <div>
       <h2 className="font-display text-[26px]">Planejador de <span className="grad-text">produção</span></h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
         Junte vários modelos numa produção só: o consumo é consolidado, comparado com o estoque e vira lista de compras.
         O estoque só é descontado quando você confirma a produção.
       </p>
@@ -2349,7 +2349,7 @@ function Production({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{pattern.name}</span>
-                <button type="button" className="text-xs font-semibold text-[var(--accent)]"
+                <button type="button" className="text-xs font-semibold text-[var(--accent)] lg:text-sm"
                   onClick={() => go({ kind: "detail", id: pattern.id })}>
                   Ver molde
                 </button>
@@ -2372,7 +2372,7 @@ function Production({
           );
         })}
         {items.length === 0 && (
-          <p className="rounded-[12px] border border-dashed border-[var(--border)] p-4 text-center text-sm text-[var(--dim)]">
+          <p className="rounded-[12px] border border-dashed border-[var(--border)] p-4 text-center text-sm text-[var(--dim)] lg:text-base">
             Nenhum modelo na produção ainda. Escolha um modelo acima para começar — ex.: 20 necessaires, 15 estojos, 30 bolsinhas.
           </p>
         )}
@@ -2383,7 +2383,7 @@ function Production({
           <SectionTitle>Consumo consolidado × estoque</SectionTitle>
           <div className="space-y-2">
             {consolidated.rows.map((r, i) => (
-              <div key={i} className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm">
+              <div key={i} className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm lg:text-base">
                 <span className="min-w-0 flex-1 font-semibold break-words">{r.name}</span>
                 <span className="text-right text-[var(--dim)]">
                   precisa <strong className="text-[var(--text)]">{fmt(r.need)} {r.unit}</strong> · estoque <strong className="text-[var(--text)]">{fmt(r.have)}</strong>
@@ -2393,7 +2393,7 @@ function Production({
                 </span>
               </div>
             ))}
-            {consolidated.rows.length === 0 && <p className="text-sm text-[var(--dim)]">Sem consumo calculado para estes itens.</p>}
+            {consolidated.rows.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Sem consumo calculado para estes itens.</p>}
           </div>
           <PrimaryBtn className="mt-3" onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
             <ListChecks size={18} /> Salvar produção
@@ -2403,7 +2403,7 @@ function Production({
 
       <SectionTitle>Produções salvas</SectionTitle>
       <div className="space-y-3 pb-2">
-        {plans.length === 0 && <p className="text-sm text-[var(--dim)]">Nenhuma produção salva ainda.</p>}
+        {plans.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Nenhuma produção salva ainda.</p>}
         {plans.map((plan) => {
           const planItems = parsePlanItems(plan.items);
           const snap = parseSnapshot(plan.snapshot);
@@ -2411,12 +2411,12 @@ function Production({
             <div key={plan.id} className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-lg">{plan.name}</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${plan.status === "confirmado" ? "bg-[#1d4d33] text-[#7be0a3]" : "bg-[#35304d] text-[#c9c2dd]"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold lg:text-sm ${plan.status === "confirmado" ? "bg-[#1d4d33] text-[#7be0a3]" : "bg-[#35304d] text-[#c9c2dd]"}`}>
                   {plan.status === "confirmado" ? "Confirmada" : "Planejada"}
                 </span>
-                <span className="text-xs text-[var(--dim)]">{new Date(plan.createdAt).toLocaleDateString("pt-BR")}</span>
+                <span className="text-xs text-[var(--dim)] lg:text-sm">{new Date(plan.createdAt).toLocaleDateString("pt-BR")}</span>
               </div>
-              <p className="mt-1 text-sm text-[var(--dim)]">
+              <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
                 {planItems.map((it) => `${it.qty}× ${it.patternName}`).join(" · ")}
               </p>
               {snap.lines && snap.lines.length > 0 && (
@@ -2432,7 +2432,7 @@ function Production({
                 )}
                 {confirmingId === plan.id && (
                   <>
-                    <span className="w-full text-sm font-semibold text-[#ffd479]">Confirmar desconta o consumo do estoque. Continuar?</span>
+                    <span className="w-full text-sm font-semibold text-[#ffd479] lg:text-base">Confirmar desconta o consumo do estoque. Continuar?</span>
                     <GhostBtn onClick={() => confirmMut.mutate(plan.id)} disabled={confirmMut.isPending}>
                       <Check size={15} /> Sim, confirmar e baixar estoque
                     </GhostBtn>
@@ -2493,7 +2493,7 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
   return (
     <div>
       <h2 className="font-display text-[26px]">Estoque do <span className="grad-text">ateliê</span></h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
         Cadastre o que você tem: tecidos (pelo nome do material da receita, ex.: “Tecido externo”), zíper, cursores, viés…
         O nome precisa ser igual ao da receita para o cálculo comparar.
       </p>
@@ -2516,7 +2516,7 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
               value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
           </Field>
         </div>
-        {nameError && <p className="mt-2 text-sm font-semibold text-[#ff9db1]">{nameError}</p>}
+        {nameError && <p className="mt-2 text-sm font-semibold text-[#ff9db1] lg:text-base">{nameError}</p>}
         <div className="mt-3 flex gap-2">
           <PrimaryBtn
             disabled={saveMut.isPending}
@@ -2541,7 +2541,7 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
 
       <div className="mt-4 space-y-2 pb-2">
         {stock.length === 0 && (
-          <p className="rounded-[12px] border border-dashed border-[var(--border)] p-4 text-center text-sm text-[var(--dim)]">
+          <p className="rounded-[12px] border border-dashed border-[var(--border)] p-4 text-center text-sm text-[var(--dim)] lg:text-base">
             Estoque vazio. Adicione os materiais que você já tem no ateliê.
           </p>
         )}
@@ -2550,9 +2550,9 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
             <Package size={18} className="shrink-0 text-[var(--accent)]" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{s.name}</span>
-              <span className="text-xs text-[var(--dim)]">unidade: {s.unit}</span>
+              <span className="text-xs text-[var(--dim)] lg:text-sm">unidade: {s.unit}</span>
             </span>
-            <strong className="text-lg">{fmt(s.quantity)} <span className="text-sm text-[var(--dim)]">{s.unit}</span></strong>
+            <strong className="text-lg">{fmt(s.quantity)} <span className="text-sm text-[var(--dim)] lg:text-base">{s.unit}</span></strong>
             <button type="button" aria-label={`Editar ${s.name}`}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)]"
               onClick={() => { setEditingId(s.id); setName(s.name); setUnit(s.unit); setQuantity(s.quantity); }}>
@@ -2560,7 +2560,7 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
             </button>
             {deletingId === s.id ? (
               <button type="button" aria-label={`Confirmar exclusão de ${s.name}`}
-                className="flex h-11 items-center rounded-full bg-[#5d2233] px-3 text-sm font-bold text-[#ff9db1]"
+                className="flex h-11 items-center rounded-full bg-[#5d2233] px-3 text-sm font-bold text-[#ff9db1] lg:text-base"
                 onClick={() => delMut.mutate(s.id)}>
                 Excluir?
               </button>
@@ -2695,22 +2695,22 @@ function AppInner() {
             <h1 className="font-display text-[22px] leading-none whitespace-nowrap">
               Magic <span className="grad-text">Costura</span>
             </h1>
-            <p className="text-xs whitespace-nowrap text-[var(--dim)]">Cálculo de material</p>
+            <p className="text-xs whitespace-nowrap text-[var(--dim)] lg:text-sm">Cálculo de material</p>
           </div>
           <button
             type="button"
             onClick={() => go({ kind: "nova" })}
-            className="grad-bg ml-auto inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-white"
+            className="grad-bg ml-auto inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-bold whitespace-nowrap text-white lg:text-base"
           >
             <Camera size={16} /> Nova peça
           </button>
         </header>
 
         {patternsQuery.isPending ? (
-          <p className="py-16 text-center text-sm text-[var(--dim)]">Carregando suas peças…</p>
+          <p className="py-16 text-center text-sm text-[var(--dim)] lg:text-base">Carregando suas peças…</p>
         ) : patternsQuery.isError ? (
           <div className="py-16 text-center">
-            <p className="text-sm text-[#ff9db1]">Não foi possível carregar os moldes.</p>
+            <p className="text-sm text-[#ff9db1] lg:text-base">Não foi possível carregar os moldes.</p>
             <GhostBtn className="mt-3" onClick={() => patternsQuery.refetch()}>Tentar de novo</GhostBtn>
           </div>
         ) : (
@@ -2721,7 +2721,7 @@ function AppInner() {
               <Detail pattern={currentPattern} go={go} back={home} />
             )}
             {screen.kind === "detail" && !currentPattern && (
-              <p className="py-10 text-center text-sm text-[var(--dim)]">Esta peça não está mais cadastrada.</p>
+              <p className="py-10 text-center text-sm text-[var(--dim)] lg:text-base">Esta peça não está mais cadastrada.</p>
             )}
             {screen.kind === "editor" && (
               <Editor
@@ -2766,7 +2766,7 @@ function AppInner() {
           <button
             type="button"
             onClick={() => go({ kind: "nova" })}
-            className="flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-[var(--dim)]"
+            className="flex min-h-[58px] flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-[var(--dim)] lg:text-sm"
           >
             <Camera size={21} />
             Nova peça
@@ -2789,11 +2789,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10 lg:text-base"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-white/60 lg:text-sm">
             WiseMagic
           </span>
         </div>
