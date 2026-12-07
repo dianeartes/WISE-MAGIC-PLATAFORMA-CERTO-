@@ -139,9 +139,10 @@ export function MagicSplitApp({ onClose }: MagicSplitAppProps) {
     });
   };
 
-  // Global smooth dragging listener
+  // Arrastar da linha de corte — Pointer Events (mouse e toque). Antes era
+  // só mousemove/mouseup, então no celular o dedo não movia a linha.
   useEffect(() => {
-    const handleGlobalMouseMove = (e: MouseEvent) => {
+    const handleGlobalPointerMove = (e: PointerEvent) => {
       if (!draggingLineId || !imageWrapperRef.current) return;
       const rect = imageWrapperRef.current.getBoundingClientRect();
       const line = lines.find(l => l.id === draggingLineId);
@@ -158,17 +159,19 @@ export function MagicSplitApp({ onClose }: MagicSplitAppProps) {
       }
     };
 
-    const handleGlobalMouseUp = () => {
+    const handleGlobalPointerUp = () => {
       setDraggingLineId(null);
     };
 
     if (draggingLineId) {
-      window.addEventListener('mousemove', handleGlobalMouseMove);
-      window.addEventListener('mouseup', handleGlobalMouseUp);
+      window.addEventListener('pointermove', handleGlobalPointerMove);
+      window.addEventListener('pointerup', handleGlobalPointerUp);
+      window.addEventListener('pointercancel', handleGlobalPointerUp);
     }
     return () => {
-      window.removeEventListener('mousemove', handleGlobalMouseMove);
-      window.removeEventListener('mouseup', handleGlobalMouseUp);
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      window.removeEventListener('pointerup', handleGlobalPointerUp);
+      window.removeEventListener('pointercancel', handleGlobalPointerUp);
     };
   }, [draggingLineId, lines]);
 
@@ -415,15 +418,28 @@ export function MagicSplitApp({ onClose }: MagicSplitAppProps) {
                     return (
                       <div
                         key={line.id}
-                        onMouseDown={() => setDraggingLineId(line.id)}
+                        onPointerDown={(e) => {
+                          e.preventDefault();
+                          setDraggingLineId(line.id);
+                        }}
                         title="Arraste para reposicionar a linha de corte."
-                        className={`absolute z-20 transition-all ${
+                        // Área de toque de 24px (a linha visível continua com
+                        // 3px no meio): no celular a linha fina era impossível
+                        // de pegar com o dedo. touch-none evita que a página
+                        // role no meio do arraste.
+                        className={`absolute z-20 touch-none transition-all ${
                           isH
-                            ? 'left-0 right-0 h-[3px] bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 shadow-[0_0_12px_rgba(236,72,153,0.9)] cursor-[ns-resize]'
-                            : 'top-0 bottom-0 w-[3px] bg-gradient-to-b from-pink-500 via-fuchsia-500 to-purple-500 shadow-[0_0_12px_rgba(236,72,153,0.9)] cursor-[ew-resize]'
+                            ? 'left-0 right-0 h-6 -translate-y-1/2 cursor-[ns-resize]'
+                            : 'top-0 bottom-0 w-6 -translate-x-1/2 cursor-[ew-resize]'
                         }`}
                         style={isH ? { top: `${line.pos}%` } : { left: `${line.pos}%` }}
                       >
+                        <div
+                          aria-hidden
+                          className={isH
+                            ? 'absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-purple-500 shadow-[0_0_12px_rgba(236,72,153,0.9)]'
+                            : 'absolute inset-y-0 left-1/2 w-[3px] -translate-x-1/2 bg-gradient-to-b from-pink-500 via-fuchsia-500 to-purple-500 shadow-[0_0_12px_rgba(236,72,153,0.9)]'}
+                        />
                         <div
                           onClick={(e) => {
                             e.stopPropagation();

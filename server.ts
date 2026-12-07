@@ -29,6 +29,40 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  // O Nginx é o único proxy na frente do app: confia só nele para o IP
+  // real do visitante (o limite de tentativas abaixo precisa do IP certo;
+  // sem isso, todo mundo pareceria vir do 127.0.0.1).
+  app.set('trust proxy', 'loopback');
+
+  // Freio contra força bruta no login: no máximo 30 tentativas de
+  // entrar/criar conta/recuperar senha por IP a cada 10 minutos. Uso
+  // normal nunca chega perto disso; um robô tentando senhas é barrado
+  // com 429. Só em memória — reiniciar o servidor zera a contagem.
+  const authAttempts = new Map<string, { count: number; resetAt: number }>();
+  const AUTH_LIMIT = 30;
+  const AUTH_WINDOW_MS = 10 * 60 * 1000;
+  app.use('/api/auth', (req, res, next) => {
+    if (req.method !== 'POST') return next();
+    const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    const now = Date.now();
+    if (authAttempts.size > 1000) {
+      for (const [k, v] of authAttempts) if (now > v.resetAt) authAttempts.delete(k);
+    }
+    const rec = authAttempts.get(ip);
+    if (!rec || now > rec.resetAt) {
+      authAttempts.set(ip, { count: 1, resetAt: now + AUTH_WINDOW_MS });
+      return next();
+    }
+    rec.count += 1;
+    if (rec.count > AUTH_LIMIT) {
+      return res.status(429).json({
+        success: false,
+        error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+      });
+    }
+    next();
+  });
+
   // Webhook do Mercado Pago ANTES do express.json: a assinatura do webhook
   // é calculada sobre o corpo cru, e o roteador usa express.raw.
   app.use('/api/mercadopago', mercadopagoRouter());
