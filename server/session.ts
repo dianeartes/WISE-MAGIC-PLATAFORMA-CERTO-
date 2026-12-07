@@ -42,16 +42,24 @@ function sessionToken(req: Request): string | null {
   return null;
 }
 
+/** Devolve o usuário dono de um token de sessão, ou null quando o token
+ * é inválido ou a sessão expirou. Usado pelo login HTTP e pelo WebSocket
+ * da Live API (que recebe o token na URL, fora do Express). */
+export function getUserByToken(token: string): AuthUser | null {
+  if (!token || !token.trim()) return null;
+  const store = readAuthStore();
+  const session = store.sessions.find(
+    (s) => s.tokenHash === sha256Hex(token.trim()),
+  );
+  if (!session || session.expiresAt < Date.now()) return null;
+  return store.users.find((u) => u.id === session.userId) ?? null;
+}
+
 /** Devolve o usuário da sessão do pedido, ou null quando não há sessão. */
 export function getSessionUser(req: Request): AuthUser | null {
   const token = sessionToken(req);
   if (!token) return null;
-  const store = readAuthStore();
-  const session = store.sessions.find(
-    (s) => s.tokenHash === sha256Hex(token),
-  );
-  if (!session || session.expiresAt < Date.now()) return null;
-  return store.users.find((u) => u.id === session.userId) ?? null;
+  return getUserByToken(token);
 }
 
 /** true quando a conta é da dona ou tem assinatura ativa e não vencida. */

@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
+import { sessionTokenHeaders } from '../../lib/space-client';
 
 // --- Funções Auxiliares ---
 
@@ -12,39 +13,32 @@ const toBase64 = file => new Promise((resolve, reject) => {
     reader.onerror = error => reject(error);
 });
 
-// Sistema de tentativas automáticas para contornar falhas temporárias
-const fetchWithRetry = (url, options, retries = 5, backoff = 1000) => {
-    return new Promise((resolve, reject) => {
-        const attempt = async (retryCount, delay) => {
-            try {
-                const response = await fetch(url, options);
-                if (!response.ok) {
-                    if (retryCount > 0) {
-                        setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
-                    } else {
-                        const errorData = await response.json().catch(() => ({}));
-                        reject(new Error(`A solicitação da API falhou com o status ${response.status}: ${errorData.error?.message || 'Erro de comunicação.'}`));
-                    }
-                } else {
-                    resolve(await response.json());
-                }
-            } catch (error) {
-                if (retryCount > 0) {
-                    setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
-                } else {
-                    reject(error);
-                }
-            }
-        };
-        attempt(retries, backoff);
+// --- Funções da API Gemini & Imagen ---
+// A chave do Gemini fica SÓ no servidor e nunca vem para o navegador:
+// as chamadas vão para /api/gemini/*, que usa a chave salva no Admin API.
+// Antes o app chamava o Google direto com a chave vazia ("") e não
+// funcionava; agora usa a chave da dona, protegida no servidor.
+
+const GEMINI_CONTENT_URL = '/api/gemini/generate-content';
+const GEMINI_IMAGE_URL = '/api/gemini/generate-image';
+
+const postGemini = async (url: string, payload: unknown) => {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+        body: JSON.stringify(payload),
     });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+        throw new Error(data?.error?.message || data?.error || `A solicitação da API falhou com o status ${res.status}.`);
+    }
+    return data;
 };
 
-// --- Funções da API Gemini & Imagen ---
+const textFromGemini = (result: any): string | null =>
+    result?.text || result?.candidates?.[0]?.content?.parts?.[0]?.text || null;
 
 const generatePromptFromImage = async (base64ImageData) => {
-    const apiKey = ""; 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
     
     const userInstruction = `Sua única missão, como o mais renomado engenheiro de prompts de imagem, fotógrafo de classe mundial e crítico de arte, é ser absolutamente OBCECADO pelos detalhes da imagem de referência. Você deve realizar uma dissecação forense, extraindo CADA ELEMENTO VISÍVEL: o fundo, o cenário, a profundidade de campo, cada fonte de iluminação, o estilo exato da roupa, a pose precisa, todos os acessórios, as texturas, as cores, a composição. TUDO. Seu objetivo é criar um prompt tão detalhado que a imagem generada seja indistinguível do estilo original.
 
@@ -72,13 +66,9 @@ A photorealistic [shot type] of a person wearing [detailed clothing and accessor
         }],
     };
 
-    const result = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
+    const result = await postGemini(GEMINI_CONTENT_URL, payload);
 
-    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+    const text = textFromGemini(result);
     if (text) {
         return text.replace("Modelo de Prompt:", "").trim();
     } else {
@@ -87,8 +77,6 @@ A photorealistic [shot type] of a person wearing [detailed clothing and accessor
 };
 
 const extractUserFeatures = async (base64ImageData) => {
-    const apiKey = ""; 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
     
     const userInstruction = `Analyze this person's face. Write an extremely detailed physical description of their face (gender, age, ethnicity, face shape, jawline, nose shape, lip shape, eye shape and color, eyebrow shape, skin tone, exact hair color, hair style and length, facial hair if any, and any distinctive marks). Do not describe their expression, clothing, or the background. Write a single, highly dense paragraph in English designed to perfectly recreate their exact likeness in a text-to-image AI.`;
 
@@ -101,13 +89,9 @@ const extractUserFeatures = async (base64ImageData) => {
         }],
     };
 
-    const result = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
+    const result = await postGemini(GEMINI_CONTENT_URL, payload);
 
-    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+    const text = textFromGemini(result);
     if (text) {
         return text.trim();
     } else {
@@ -116,23 +100,20 @@ const extractUserFeatures = async (base64ImageData) => {
 };
 
 const generateImageWithImagen = async (stylePrompt, userFeatures, extraInstructions) => {
-    const apiKey = "";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
-
     const finalPrompt = `A photorealistic portrait photograph. Subject: ${userFeatures}. Setting, lighting, clothing, and atmosphere exactly as described here: ${stylePrompt}. ${extraInstructions ? `Mandatory modifications: ${extraInstructions}` : ''}. High resolution, highly detailed face.`;
 
+    // O servidor gera com o modelo de imagem do Gemini a partir do mesmo
+    // prompt (o Imagen direto do navegador precisaria da chave no JS).
     const payload = {
-        instances: { prompt: finalPrompt },
-        parameters: { sampleCount: 1 }
+        instances: [{ prompt: finalPrompt }],
+        parameters: { aspectRatio: '1:1' }
     };
 
-    const result = await fetchWithRetry(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
+    const result = await postGemini(GEMINI_IMAGE_URL, payload);
 
-    if (result.predictions && result.predictions[0]) {
+    if (result.imageUrl) {
+        return result.imageUrl;
+    } else if (result.predictions && result.predictions[0]) {
         return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
     } else if (result.error) {
         throw new Error(result.error.message || "Erro na geração da imagem.");

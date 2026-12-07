@@ -3,6 +3,30 @@ import path from 'node:path';
 import { Request, Response } from 'express';
 import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
 import { WebSocketServer, WebSocket } from 'ws';
+import { getUserByToken, hasPremiumAccess } from './session';
+
+/**
+ * Tira a chave de qualquer texto antes de ir para o log: se a mensagem de
+ * erro do Google trouxer a chave no meio (URL, detalhe), ela é apagada.
+ * Log nenhum pode vazar a chave.
+ */
+function redactKey(text: string): string {
+  const key = getGeminiApiKey();
+  if (key && text.includes(key)) {
+    return text.split(key).join('[chave oculta]');
+  }
+  return text;
+}
+
+function safeMessage(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return redactKey(msg);
+}
+
+/** Mensagem de erro segura para devolver/logar: nunca contém a chave. */
+export function sanitizeGeminiError(err: unknown): string {
+  return safeMessage(err);
+}
 
 /**
  * Chave do Gemini salva no Admin API WiseMagic (tabela api_config, linha
@@ -154,7 +178,7 @@ export async function handleGenerateContent(req: Request, res: Response) {
         ],
       });
     } catch (sdkErr: any) {
-      console.warn('[Gemini API Server] SDK call failed, attempting fallback:', sdkErr?.message);
+      console.warn('[Gemini API Server] SDK call failed, attempting fallback:', safeMessage(sdkErr));
       // Fallback: server-side REST with GEMINI_API_KEY, trying primary then backup models
       const fallbackModels = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025'];
       let lastResult: any = null;
@@ -183,17 +207,17 @@ export async function handleGenerateContent(req: Request, res: Response) {
             break;
           }
         } catch (fetchErr) {
-          console.warn(`[Gemini API Server] Model ${m} fallback error:`, fetchErr);
+          console.warn(`[Gemini API Server] Model ${m} fallback error:`, safeMessage(fetchErr));
         }
       }
 
       return res.status(lastStatus).json(lastResult || { error: { message: 'Serviço temporariamente indisponível. Tente novamente em instantes.' } });
     }
   } catch (err: any) {
-    console.error('[Gemini API Server Error]:', err);
+    console.error('[Gemini API Server Error]:', safeMessage(err));
     return res.status(500).json({
       ok: false,
-      error: { message: err?.message || 'Erro ao processar conteúdo com IA.' },
+      error: { message: safeMessage(err) || 'Erro ao processar conteúdo com IA.' },
     });
   }
 }
@@ -281,7 +305,7 @@ export async function handleGenerateImage(req: Request, res: Response) {
         });
       }
     } catch (sdkErr: any) {
-      console.warn('[Gemini API Server] Image SDK generation fallback:', sdkErr?.message);
+      console.warn('[Gemini API Server] Image SDK generation fallback:', safeMessage(sdkErr));
     }
 
     // Direct server-side REST fallback with GEMINI_API_KEY
@@ -313,10 +337,10 @@ export async function handleGenerateImage(req: Request, res: Response) {
       error: { message: 'A IA não retornou imagem válida.' },
     });
   } catch (err: any) {
-    console.error('[Gemini Image Server Error]:', err);
+    console.error('[Gemini Image Server Error]:', safeMessage(err));
     return res.status(500).json({
       ok: false,
-      error: { message: err?.message || 'Falha na geração de imagem com IA.' },
+      error: { message: safeMessage(err) || 'Falha na geração de imagem com IA.' },
     });
   }
 }
@@ -354,23 +378,45 @@ export async function handleStreamContent(req: Request, res: Response) {
     res.write('data: [DONE]\n\n');
     res.end();
   } catch (err: any) {
-    console.error('[Gemini Stream Error]:', err);
+    console.error('[Gemini Stream Error]:', safeMessage(err));
     if (!res.headersSent) {
-      res.status(500).json({ ok: false, error: err?.message || 'Erro no streaming da IA.' });
+      res.status(500).json({ ok: false, error: safeMessage(err) || 'Erro no streaming da IA.' });
     } else {
-      res.write(`data: ${JSON.stringify({ error: err?.message })}\n\n`);
+      res.write(`data: ${JSON.stringify({ error: safeMessage(err) })}\n\n`);
       res.end();
     }
   }
 }
 
 /**
- * Set up server-side WebSocket for Gemini Live API
+ * Set up server-side WebSocket for Gemini Live API.
+ *
+ * O WebSocket NÃO passa pelo Express, então o guarda do apiRouter não o
+ * alcança: sem a verificação abaixo, qualquer pessoa na internet poderia
+ * abrir essa conexão e gastar a chave da dona sem nem ter conta. Por isso
+ * a conexão só é aceita com token de sessão válido (?token=<token>) de
+ * dona ou de cliente com assinatura ativa; sem isso, fecha com 4401/4403.
  */
 export function setupLiveApiWebSocket(server: any) {
   const wss = new WebSocketServer({ server, path: '/api/gemini/live-ws' });
 
-  wss.on('connection', async (clientWs: WebSocket) => {
+  wss.on('connection', async (clientWs: WebSocket, req: any) => {
+    let token = '';
+    try {
+      token = new URL(req?.url ?? '', 'http://localhost').searchParams.get('token') ?? '';
+    } catch {
+      token = '';
+    }
+    const user = getUserByToken(token);
+    if (!user) {
+      clientWs.close(4401, 'Entre na sua conta para continuar.');
+      return;
+    }
+    if (!hasPremiumAccess(user)) {
+      clientWs.close(4403, 'Assine o Plano Mensal para usar a IA.');
+      return;
+    }
+    console.log(`[IA] ${new Date().toISOString()} ${user.email} live-ws conectado`);
     try {
       const ai = getGeminiClient();
       const session = await ai.live.connect({
@@ -414,7 +460,7 @@ export function setupLiveApiWebSocket(server: any) {
             });
           }
         } catch (err) {
-          console.error('[Live API WS Input Error]:', err);
+          console.error('[Live API WS Input Error]:', safeMessage(err));
         }
       });
 
@@ -422,7 +468,7 @@ export function setupLiveApiWebSocket(server: any) {
         try { session.close(); } catch {}
       });
     } catch (err) {
-      console.error('[Live API WS Session Init Error]:', err);
+      console.error('[Live API WS Session Init Error]:', safeMessage(err));
       clientWs.send(JSON.stringify({ error: 'Live API connection error' }));
       clientWs.close();
     }

@@ -18,6 +18,7 @@ import express, { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { authorize } from "./session";
+import { getGeminiApiKey } from "./gemini";
 
 export { z };
 export type { Request, Response };
@@ -1090,7 +1091,11 @@ async function inferenceComplete(
   prompt: string,
   opts?: { schema?: z.ZodTypeAny; model?: string },
 ): Promise<any> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  // A chave vale a mesma do resto da plataforma: primeiro GEMINI_API_KEY
+  // do .env, senão a chave salva no Admin API WiseMagic. Antes só lia o
+  // .env, então no servidor a IA dos prompts não funcionava mesmo com a
+  // chave salva no admin. A chave nunca sai do servidor.
+  const apiKey = getGeminiApiKey();
   if (!apiKey) {
     throw new Error(
       'A chave do Gemini ainda não foi cadastrada. Cadastre no Admin Magic Prompts, na seção de Inteligência Artificial.',
