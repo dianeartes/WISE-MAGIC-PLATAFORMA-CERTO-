@@ -67,7 +67,7 @@ export function DriveArquivosApp({
     <div className="min-h-screen bg-[#100420] text-white flex flex-col font-sans selection:bg-pink-500 selection:text-white">
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-[#140628]/95 backdrop-blur-xl border-b border-purple-500/25 px-4 sm:px-8 py-3.5">
-        <div className="mx-auto flex max-w-[1600px] flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-[1920px] flex-col md:flex-row items-center justify-between gap-4">
           {/* Logo & Voltar */}
           <div className="flex items-center gap-3 w-full md:w-auto justify-between">
             <div className="flex items-center gap-3">
@@ -114,7 +114,7 @@ export function DriveArquivosApp({
       </header>
 
       {/* Main Two-Column Layout (Categories on side like Attachment 2, Grid like Attachment 1) */}
-      <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col md:flex-row gap-6 items-start">
+      <main className="flex-1 max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col md:flex-row gap-6 items-start">
         {/* Left Side: Categories Panel */}
         <DriveSidebar
           categories={categories}

@@ -114,7 +114,7 @@ function PromptCard({
       ) : (
         <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-[var(--surface-2)] text-[var(--dim)]">
           <ImagePlus className="h-8 w-8" aria-hidden />
-          <span className="text-xs">Sem foto de referência</span>
+          <span className="text-xs lg:text-sm">Sem foto de referência</span>
         </div>
       )}
       <div className="flex flex-1 flex-col p-4">
@@ -123,7 +123,7 @@ function PromptCard({
             <h3 className="font-display text-base font-bold leading-snug">
               {prompt.title}
             </h3>
-            <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
+            <p className="mt-0.5 text-xs lg:text-sm font-medium uppercase tracking-wide text-[var(--accent)]">
               {prompt.categoryName}
             </p>
           </div>
@@ -145,15 +145,15 @@ function PromptCard({
           </button>
         </div>
         {prompt.description && (
-          <p className="mt-2 text-sm text-[var(--dim)]">{prompt.description}</p>
+          <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">{prompt.description}</p>
         )}
         <div className="mt-3 max-h-36 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-3">
-          <p className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--text)]">
+          <p className="whitespace-pre-wrap font-mono text-xs lg:text-sm leading-relaxed text-[var(--text)]">
             {prompt.promptText}
           </p>
         </div>
         {copyFailed && (
-          <p role="alert" className="mt-2 text-xs text-[var(--danger)]">
+          <p role="alert" className="mt-2 text-xs lg:text-sm text-[var(--danger)]">
             Não foi possível copiar automaticamente. Segure o texto para
             selecionar e copiar.
           </p>
@@ -162,7 +162,7 @@ function PromptCard({
           <button
             type="button"
             onClick={handleCopy}
-            className="accent-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-white"
+            className="accent-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm lg:text-base font-bold text-white"
           >
             {copied ? (
               <Check className="h-4 w-4" aria-hidden />
@@ -171,7 +171,7 @@ function PromptCard({
             )}
             {copied ? "Copiado!" : "Copiar prompt"}
           </button>
-          <span className="text-xs text-[var(--dim)]">
+          <span className="text-xs lg:text-sm text-[var(--dim)]">
             {prompt.copies === 1
               ? "1 cópia"
               : `${prompt.copies} cópias`}
@@ -197,21 +197,21 @@ function PromptCard({
         </div>
         {confirmDelete && (
           <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-base text-[var(--dim)]">
               Excluir <strong className="text-[var(--text)]">{prompt.title}</strong>?
             </p>
             <button
               type="button"
               onClick={() => onConfirmDelete(prompt.id)}
               disabled={deleting}
-              className="rounded-full bg-[var(--danger)] px-4 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+              className="rounded-full bg-[var(--danger)] px-4 py-1.5 text-xs lg:text-sm font-bold text-white disabled:opacity-60"
             >
               Excluir
             </button>
             <button
               type="button"
               onClick={onCancelDelete}
-              className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs text-[var(--dim)] hover:text-[var(--text)]"
+              className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs lg:text-sm text-[var(--dim)] hover:text-[var(--text)]"
             >
               Cancelar
             </button>
@@ -566,7 +566,7 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-[1600px]">
         {/* Brand strip */}
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <span className="accent-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
@@ -576,17 +576,17 @@ function AppInner() {
             <p className="font-display text-base font-bold leading-tight">
               Magic <span className="text-gradient">Prompts</span>
             </p>
-            <p className="text-xs text-[var(--dim)]">
+            <p className="text-xs lg:text-sm text-[var(--dim)]">
               Admin — acervo de engenharia de prompts
             </p>
           </div>
-          <span className="ml-auto hidden text-xs text-[var(--dim)] sm:block">
+          <span className="ml-auto hidden text-xs lg:text-sm text-[var(--dim)] sm:block">
             Só você vê esta tela
           </span>
         </div>
 
         <div ref={formRef} className="scroll-mt-6">
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+          <p className="mt-8 text-xs lg:text-sm font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             — Acervo de engenharia de prompts
           </p>
           <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
@@ -601,7 +601,7 @@ function AppInner() {
               </>
             )}
           </h1>
-          <p className="mt-2 max-w-xl text-sm text-[var(--dim)]">
+          <p className="mt-2 max-w-xl text-sm lg:text-base text-[var(--dim)]">
             Uma coleção visual de prompts testados para criação de fotografias,
             modelos, artesanatos, marcas e cenários hiper-realistas. Cadastre a
             foto, cole o texto — e a cliente copia do outro lado.
@@ -609,12 +609,12 @@ function AppInner() {
         </div>
 
         {loading ? (
-          <p className="mt-10 flex items-center gap-2 text-sm text-[var(--dim)]">
+          <p className="mt-10 flex items-center gap-2 text-sm lg:text-base text-[var(--dim)]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             Carregando…
           </p>
         ) : loadError ? (
-          <p className="mt-10 text-sm text-[var(--danger)]">
+          <p className="mt-10 text-sm lg:text-base text-[var(--danger)]">
             Não foi possível carregar os dados. Feche e abra o painel de novo.
           </p>
         ) : (
@@ -623,15 +623,15 @@ function AppInner() {
             <div className="mt-6 grid grid-cols-3 gap-3">
               <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 <p className="font-display text-2xl font-extrabold">{prompts.length}</p>
-                <p className="text-xs text-[var(--dim)]">prompts cadastrados</p>
+                <p className="text-xs lg:text-sm text-[var(--dim)]">prompts cadastrados</p>
               </div>
               <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 <p className="font-display text-2xl font-extrabold">{favoriteCount}</p>
-                <p className="text-xs text-[var(--dim)]">favoritos</p>
+                <p className="text-xs lg:text-sm text-[var(--dim)]">favoritos</p>
               </div>
               <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 <p className="font-display text-2xl font-extrabold">{totalCopies}</p>
-                <p className="text-xs text-[var(--dim)]">cópias do texto</p>
+                <p className="text-xs lg:text-sm text-[var(--dim)]">cópias do texto</p>
               </div>
             </div>
 
@@ -647,14 +647,14 @@ function AppInner() {
 
                 <div className="mt-5">
                   <span className={labelCls}>Foto do prompt</span>
-                  <p className="mb-2 text-xs text-[var(--dim)]">
+                  <p className="mb-2 text-xs lg:text-sm text-[var(--dim)]">
                     É a foto que a cliente vê para saber do que o prompt se trata.
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="accent-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white"
+                      className="accent-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm lg:text-base font-semibold text-white"
                     >
                       <Upload className="h-4 w-4" aria-hidden />
                       Escolher foto
@@ -668,13 +668,13 @@ function AppInner() {
                           else setExistingImageUrl(null);
                           if (fileInputRef.current) fileInputRef.current.value = "";
                         }}
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--dim)] hover:text-[var(--text)]"
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs lg:text-sm text-[var(--dim)] hover:text-[var(--text)]"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden />
                         Remover foto
                       </button>
                     ) : (
-                      <span className="text-xs text-[var(--dim)]">
+                      <span className="text-xs lg:text-sm text-[var(--dim)]">
                         Nenhuma foto escolhida
                       </span>
                     )}
@@ -745,14 +745,14 @@ function AppInner() {
                   <textarea
                     id="prompt-text"
                     {...FIELDS.createPrompt.promptText}
-                    className="min-h-40 w-full rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 font-mono text-sm text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]"
+                    className="min-h-40 w-full rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 font-mono text-sm lg:text-base text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]"
                     placeholder="Cole aqui o texto completo do prompt — é esse texto que a cliente vai copiar e colar..."
                     value={promptText}
                     onChange={(e) => setPromptText(e.target.value)}
                   />
                 </div>
 
-                <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm">
+                <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-sm lg:text-base">
                   <input
                     type="checkbox"
                     checked={isFavorite}
@@ -763,12 +763,12 @@ function AppInner() {
                 </label>
 
                 {formError && (
-                  <p role="alert" className="mt-4 text-sm text-[var(--danger)]">
+                  <p role="alert" className="mt-4 text-sm lg:text-base text-[var(--danger)]">
                     {formError}
                   </p>
                 )}
                 {savedNote && !formError && (
-                  <p className="mt-4 flex items-center gap-1.5 text-sm text-emerald-400">
+                  <p className="mt-4 flex items-center gap-1.5 text-sm lg:text-base text-emerald-400">
                     <Check className="h-4 w-4" aria-hidden />
                     Prompt salvo! Ele já aparece na coleção abaixo.
                   </p>
@@ -779,7 +779,7 @@ function AppInner() {
                     type="button"
                     onClick={handleSubmit}
                     disabled={saving}
-                    className="accent-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                    className="accent-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-60"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                     {editingId !== null ? "Salvar alterações" : "Salvar prompt"}
@@ -788,7 +788,7 @@ function AppInner() {
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm text-[var(--dim)] hover:text-[var(--text)]"
+                      className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm lg:text-base text-[var(--dim)] hover:text-[var(--text)]"
                     >
                       Cancelar edição
                     </button>
@@ -801,7 +801,7 @@ function AppInner() {
                 aria-label="Prévia de como a cliente vê o prompt"
                 className="h-fit rounded-3xl border border-dashed border-[var(--border)] p-4 lg:sticky lg:top-6"
               >
-                <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--dim)]">
+                <p className="mb-3 flex items-center gap-1.5 text-xs lg:text-sm font-semibold uppercase tracking-wide text-[var(--dim)]">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden />
                   Como a cliente vai ver
                 </p>
@@ -815,7 +815,7 @@ function AppInner() {
                   ) : (
                     <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-[var(--surface-2)] text-[var(--dim)]">
                       <ImagePlus className="h-8 w-8" aria-hidden />
-                      <span className="px-4 text-center text-xs">
+                      <span className="px-4 text-center text-xs lg:text-sm">
                         A foto aparece aqui, em cima
                       </span>
                     </div>
@@ -824,16 +824,16 @@ function AppInner() {
                     <h3 className="font-display text-base font-bold leading-snug">
                       {title.trim() || "Título do prompt"}
                     </h3>
-                    <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-[var(--accent)]">
+                    <p className="mt-0.5 text-xs lg:text-sm font-medium uppercase tracking-wide text-[var(--accent)]">
                       {categoryName.trim() || "Categoria"}
                     </p>
                     {description.trim() && (
-                      <p className="mt-2 text-sm text-[var(--dim)]">
+                      <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">
                         {description.trim()}
                       </p>
                     )}
                     <div className="mt-3 max-h-32 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 py-3">
-                      <p className="whitespace-pre-wrap font-mono text-xs leading-relaxed">
+                      <p className="whitespace-pre-wrap font-mono text-xs lg:text-sm leading-relaxed">
                         {promptText.trim() ||
                           "O texto do prompt aparece aqui embaixo, pronto pra copiar..."}
                       </p>
@@ -842,7 +842,7 @@ function AppInner() {
                       type="button"
                       onClick={handlePreviewCopy}
                       disabled={!promptText.trim()}
-                      className="accent-gradient mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                      className="accent-gradient mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm lg:text-base font-bold text-white disabled:opacity-50"
                     >
                       {previewCopied ? (
                         <Check className="h-4 w-4" aria-hidden />
@@ -861,7 +861,7 @@ function AppInner() {
               <h2 className="font-display text-xl font-extrabold tracking-tight">
                 Categorias
               </h2>
-              <p className="mt-1 text-sm text-[var(--dim)]">
+              <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
                 São as mesmas da tela da cliente: Fotografia, Conteúdo, Marca,
                 Produto e Artesanato — e você pode adicionar outras.
               </p>
@@ -884,14 +884,14 @@ function AppInner() {
                   type="button"
                   onClick={handleAddCategory}
                   disabled={addCategory.isPending}
-                  className="accent-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                  className="accent-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
                   Adicionar
                 </button>
               </div>
               {categoryError && (
-                <p role="alert" className="mt-3 text-sm text-[var(--danger)]">
+                <p role="alert" className="mt-3 text-sm lg:text-base text-[var(--danger)]">
                   {categoryError}
                 </p>
               )}
@@ -899,10 +899,10 @@ function AppInner() {
                 {categories.map((c) => (
                   <span
                     key={c.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-4 pr-1.5 text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-4 pr-1.5 text-sm lg:text-base"
                   >
                     {c.name}
-                    <span className="text-xs text-[var(--dim)]">
+                    <span className="text-xs lg:text-sm text-[var(--dim)]">
                       {c.promptCount > 0
                         ? c.promptCount === 1
                           ? "· 1 prompt"
@@ -920,7 +920,7 @@ function AppInner() {
                   </span>
                 ))}
                 {categories.length === 0 && (
-                  <p className="text-sm text-[var(--dim)]">
+                  <p className="text-sm lg:text-base text-[var(--dim)]">
                     Nenhuma categoria ainda. Adicione a primeira acima.
                   </p>
                 )}
@@ -940,7 +940,7 @@ function AppInner() {
                   <h2 className="font-display text-lg font-bold leading-tight">
                     Inteligência Artificial — API do aplicativo
                   </h2>
-                  <p className="text-xs text-[var(--dim)]">
+                  <p className="text-xs lg:text-sm text-[var(--dim)]">
                     Uma chave só, para todos os recursos de IA da WiseMesk
                   </p>
                 </div>
@@ -957,7 +957,7 @@ function AppInner() {
                 </span>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[var(--dim)]">
+              <p className="mt-4 text-sm lg:text-base leading-relaxed text-[var(--dim)]">
                 Quando você cadastrar a chave da API aqui, ela passa a valer
                 para o aplicativo inteiro: é ela que liga o{" "}
                 <strong className="text-[var(--text)]">Analisar Foto com IA</strong>{" "}
@@ -1035,12 +1035,12 @@ function AppInner() {
                     setAiSavedNote(false);
                   }}
                 />
-                <p className="mt-1.5 text-xs text-[var(--dim)]">
+                <p className="mt-1.5 text-xs lg:text-sm text-[var(--dim)]">
                   A chave fica guardada no servidor e nunca aparece inteira na
                   tela — só os 4 últimos caracteres.
                 </p>
                 {aiConfig?.hasKey && (
-                  <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-sm">
+                  <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-sm lg:text-base">
                     <input
                       type="checkbox"
                       checked={aiClearKey}
@@ -1054,16 +1054,16 @@ function AppInner() {
 
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
-                  <p className="flex items-center gap-2 text-sm font-semibold">
+                  <p className="flex items-center gap-2 text-sm lg:text-base font-semibold">
                     <ScanSearch className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                     Analisar Foto com IA
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+                  <p className="mt-1 text-xs lg:text-sm leading-relaxed text-[var(--dim)]">
                     {aiConfig?.status === "configured"
                       ? "Pronto para ativar com a API cadastrada."
                       : "Aguardando a API — a cliente envia uma foto e a IA extrai o prompt dela."}
                   </p>
-                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm">
+                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm lg:text-base">
                     <input
                       type="checkbox"
                       checked={aiAnalyze}
@@ -1077,16 +1077,16 @@ function AppInner() {
                   </label>
                 </div>
                 <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
-                  <p className="flex items-center gap-2 text-sm font-semibold">
+                  <p className="flex items-center gap-2 text-sm lg:text-base font-semibold">
                     <Wand2 className="h-4 w-4 text-[var(--accent)]" aria-hidden />
                     Criar Prompt com Imagem
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">
+                  <p className="mt-1 text-xs lg:text-sm leading-relaxed text-[var(--dim)]">
                     {aiConfig?.status === "configured"
                       ? "Pronto para ativar com a API cadastrada."
                       : "Aguardando a API — gera o texto do prompt a partir de qualquer foto."}
                   </p>
-                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm">
+                  <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm lg:text-base">
                     <input
                       type="checkbox"
                       checked={aiCreateFromImage}
@@ -1102,12 +1102,12 @@ function AppInner() {
               </div>
 
               {aiError && (
-                <p role="alert" className="mt-4 text-sm text-[var(--danger)]">
+                <p role="alert" className="mt-4 text-sm lg:text-base text-[var(--danger)]">
                   {aiError}
                 </p>
               )}
               {aiSavedNote && !aiError && (
-                <p className="mt-4 flex items-center gap-1.5 text-sm text-emerald-400">
+                <p className="mt-4 flex items-center gap-1.5 text-sm lg:text-base text-emerald-400">
                   <Check className="h-4 w-4" aria-hidden />
                   Configuração salva!
                   {aiConfig?.status === "configured"
@@ -1124,7 +1124,7 @@ function AppInner() {
                   saveAi.mutate();
                 }}
                 disabled={saveAi.isPending}
-                className="accent-gradient mt-6 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                className="accent-gradient mt-6 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-60"
               >
                 {saveAi.isPending && (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -1139,7 +1139,7 @@ function AppInner() {
                 <h2 className="font-display text-xl font-extrabold tracking-tight">
                   Prompts cadastrados
                   {prompts.length > 0 && (
-                    <span className="ml-2 text-sm font-medium text-[var(--dim)]">
+                    <span className="ml-2 text-sm lg:text-base font-medium text-[var(--dim)]">
                       {prompts.length}
                     </span>
                   )}
@@ -1234,7 +1234,7 @@ function AppInner() {
                       ? "Nenhum prompt disponível no momento"
                       : "Nenhum prompt encontrado"}
                   </p>
-                  <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">
+                  <p className="mx-auto mt-1 max-w-md text-sm lg:text-base text-[var(--dim)]">
                     {prompts.length === 0
                       ? "A biblioteca está limpa e pronta para receber novos prompts pelo administrador! Cadastre o primeiro no formulário acima: foto em cima, texto do prompt embaixo."
                       : "Tente outra busca ou outro filtro de categoria."}
@@ -1261,11 +1261,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white hover:bg-white/10"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs lg:text-sm font-bold uppercase tracking-wider text-white/60">
             WiseMagic
           </span>
         </div>

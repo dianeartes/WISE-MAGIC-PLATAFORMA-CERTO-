@@ -1028,7 +1028,7 @@ function AppInner() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
 
-      <header className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 md:max-w-6xl">
+      <header className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-6 md:max-w-6xl lg:max-w-[1600px]">
         <p className="text-xs font-medium uppercase tracking-widest text-[var(--dim)] lg:text-sm">
           WiseMesk · Área do dono
         </p>
@@ -1062,7 +1062,7 @@ function AppInner() {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:max-w-6xl">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 md:max-w-6xl lg:max-w-[1600px]">
         {overview.isPending ? (
           <p className="py-16 text-center text-sm text-[var(--dim)] lg:text-base">
             Carregando tutoriais…
