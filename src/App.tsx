@@ -108,7 +108,15 @@ function AppShell() {
   const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
-  const { token, user, logout } = useAuth();
+  const { token, user, isPending, logout } = useAuth();
+
+  // Sem assinatura ativa, cliente não entra: só a dona passa sem pagar.
+  // (A vitrine pública da loja, isDirectStore, não passa por este portão.)
+  const needsPaywall =
+    !!token &&
+    !!user &&
+    user.role !== "owner" &&
+    user.subscription?.status !== "active";
 
   const handleOpenTool = (tool: string) => {
     if (
@@ -378,11 +386,78 @@ function AppShell() {
     );
   }
 
+  // Sessão salva, conferindo a conta: espera carregar para não piscar a
+  // tela de pagamento para quem já pagou (ou a home para quem não pagou).
+  if (!isDirectStore && token && isPending) {
+    return (
+      <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+        <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+        <p className="text-sm font-bold text-purple-300">Abrindo sua conta...</p>
+      </div>
+    );
+  }
+
+  // Sessão inválida (expirou no servidor): volta para o login.
+  if (!isDirectStore && token && !user) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+            <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+            <p className="text-sm font-bold text-purple-300">Abrindo a WiseMagic...</p>
+          </div>
+        }
+      >
+        <LoginScreen />
+      </React.Suspense>
+    );
+  }
+
+  // Portão de pagamento: cliente sem assinatura ativa não vê home, menu,
+  // ferramentas nem botão nenhum — só a tela de assinatura (com o botão
+  // "Já paguei — verificar agora" e Sair, da Minha Conta). A dona passa
+  // direto. Quando o pagamento confirmar, a tela some sozinha.
+  if (!isDirectStore && needsPaywall && token && user) {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+            <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+            <p className="text-sm font-bold text-purple-300">Abrindo sua conta...</p>
+          </div>
+        }
+      >
+        <div className="min-h-screen bg-[var(--bg,#100420)] text-[var(--text,#fff)]">
+          <main className="mx-auto w-full max-w-xl px-4 pb-10 pt-6">
+            <div className="mb-4 rounded-3xl border border-pink-500/40 bg-gradient-to-br from-purple-900/60 to-pink-900/40 p-6 text-center">
+              <p className="text-2xl font-extrabold">Assine para entrar na WiseMagic ✨</p>
+              <p className="mt-2 text-sm text-white/80">
+                O Plano Mensal libera todas as ferramentas: criar com IA,
+                moldes, mockups, precificar e organizar seu ateliê, tudo num
+                só lugar. Você entra agora e paga no Mercado Pago.
+              </p>
+              <p className="mt-2 text-lg font-extrabold text-pink-300">
+                Mensal R$ 49,90
+              </p>
+            </div>
+            <AccountScreen token={token} user={user} onLogout={logout} />
+          </main>
+        </div>
+      </React.Suspense>
+    );
+  }
+
   // When 'meu-atelie' is active, render full-featured store & atelier management workspace
   if (activeScreen === 'meu-atelie') {
     return (
       <FavoritesProvider>
-        <MeuAtelieApp onBackToWiseMagic={() => setActiveScreen('inicio')} />
+        {/* Vitrine pública sem login (ou sem assinatura): só a loja, sem
+            caminho para o painel do ateliê. Quem está logado e pagou (ou é
+            a dona) vê o painel normalmente. */}
+        <MeuAtelieApp
+          storefrontOnly={isDirectStore && (!token || needsPaywall)}
+          onBackToWiseMagic={() => setActiveScreen('inicio')}
+        />
       </FavoritesProvider>
     );
   }

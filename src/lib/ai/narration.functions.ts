@@ -1,3 +1,4 @@
+import { sessionTokenHeaders } from "../space-client";
 export type GenerateNarrationInput = {
   data: {
     text: string;
@@ -14,7 +15,7 @@ export async function generateNarration({ data }: GenerateNarrationInput): Promi
   try {
     const res = await fetch("/api/ai/narration", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...sessionTokenHeaders() },
       body: JSON.stringify(data),
     });
     if (!res.ok) {

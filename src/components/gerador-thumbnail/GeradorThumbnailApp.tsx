@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { sessionTokenHeaders } from "../../lib/space-client";
 import {
   AlertCircle,
   ArrowLeft,
@@ -182,7 +183,7 @@ Responda com um único parágrafo claro e direto em português, pronto para ser 
 
       const res = await fetch('/api/gemini/generate-content', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           model: 'gemini-3.8-flash',
           systemInstruction: { parts: [{ text: systemInstruction }] },
@@ -300,7 +301,7 @@ Responda com um único parágrafo claro e direto em português, pronto para ser 
 
       const res = await fetch('/api/gemini/generate-image', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           model: 'gemini-nano-banana-2.1',
           prompt: promptSegments.join(' '),

@@ -17,6 +17,7 @@ import path from 'node:path';
 import express, { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { authorize } from "./session";
 
 export { z };
 export type { Request, Response };
@@ -1183,7 +1184,12 @@ export function createModuleRouter(
   moduleName: string,
   Actions: Record<string, ActionDef>,
   schemaModule: Record<string, unknown>,
-  opts?: { storeFile?: string },
+  opts?: {
+    storeFile?: string;
+    /** Guarda aplicado a TODAS as ações do módulo: "premium" (dona ou
+     * assinatura ativa) ou "owner" (só a dona). Sem guarda, público. */
+    guard?: "premium" | "owner";
+  },
 ): Router {
   const router = Router();
   const db = new JsonDb(moduleName, schemaModule, opts?.storeFile);
@@ -1194,6 +1200,12 @@ export function createModuleRouter(
     if (!def) {
       res.status(404).json({ success: false, error: 'Ação não encontrada.' });
       return;
+    }
+    // Portão de acesso: sem sessão (ou sem assinatura / sem ser dono), a
+    // ação nem chega a rodar. O token vem no cabeçalho x-session-token ou
+    // Authorization (veja src/lib/space-client.ts) ou no corpo { token }.
+    if (opts?.guard) {
+      if (!authorize(req, res, opts.guard)) return;
     }
     const args = (req.body ?? {}) as Record<string, unknown>;
     const parsed = def.request.safeParse(args);

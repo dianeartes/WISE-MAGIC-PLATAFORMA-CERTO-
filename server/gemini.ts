@@ -1,11 +1,46 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Request, Response } from 'express';
 import { GoogleGenAI, Modality, LiveServerMessage } from '@google/genai';
 import { WebSocketServer, WebSocket } from 'ws';
 
+/**
+ * Chave do Gemini salva no Admin API WiseMagic (tabela api_config, linha
+ * id = 1, em data/apps/api-wisemagic.json). O arquivo é o mesmo que o
+ * JsonDb do módulo api-wisemagic lê e escreve — aqui lemos direto, sem
+ * passar pelo roteador de actions. A chave completa nunca sai do servidor.
+ */
+function readSavedApiKey(): string | null {
+  try {
+    const file = path.resolve(process.cwd(), 'data', 'apps', 'api-wisemagic.json');
+    const raw = fs.readFileSync(file, 'utf-8');
+    const data = JSON.parse(raw) as Record<string, unknown>;
+    const rows = Array.isArray(data.api_config) ? data.api_config : [];
+    const row = (rows.find((r) => (r as Record<string, unknown>)?.id === 1) ?? rows[0]) as
+      | Record<string, unknown>
+      | undefined;
+    const key = row?.apiKey ?? row?.api_key;
+    return typeof key === 'string' && key.trim() ? key.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Chave do Gemini para o servidor, sem lançar erro quando falta.
+ * Ordem: 1) GEMINI_API_KEY do .env (manda no servidor); 2) chave salva no
+ * Admin API WiseMagic (a dona salva pela tela do admin, sem tocar no .env).
+ */
+export function getGeminiApiKey(): string | null {
+  const envKey = process.env.GEMINI_API_KEY?.trim();
+  if (envKey) return envKey;
+  return readSavedApiKey();
+}
+
 function getApiKey(): string {
-  const key = process.env.GEMINI_API_KEY;
+  const key = getGeminiApiKey();
   if (!key) {
-    throw new Error('GEMINI_API_KEY não configurada no ambiente do servidor.');
+    throw new Error('Chave do Gemini não configurada: salve a chave no Admin API da WiseMagic ou configure GEMINI_API_KEY no .env do servidor.');
   }
   return key;
 }

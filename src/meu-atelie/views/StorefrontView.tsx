@@ -49,9 +49,12 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
   artisanIdOverride,
   initialProfile,
 }) => {
+  // De quem é a loja: 1) artesã do endereço (?loja= / /loja/<id> /
+  // ?artisanId=), 2) conta logada vendo a própria loja, 3) vitrine da
+  // plataforma (a dona) quando ninguém está logado. Nunca inventa outra
+  // artesã: sem id explícito e sem login, é a loja da dona.
   const rawTarget = artisanIdOverride || getActiveArtisanId();
-  const targetArtisanId =
-    rawTarget && !rawTarget.toLowerCase().includes('mariana') ? rawTarget : 'dianearts58@gmail.com';
+  const targetArtisanId = rawTarget || 'dianearts58@gmail.com';
 
   const [loading, setLoading] = useState(!initialProfile);
   const [artisanInfo, setArtisanInfo] = useState<any>(initialProfile || null);

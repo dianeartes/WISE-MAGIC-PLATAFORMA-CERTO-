@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { sessionTokenHeaders } from "../../lib/space-client";
 import {
   ArrowLeft,
   Image as ImageIcon,
@@ -112,7 +113,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
       try {
         const response = await fetch('/api/mockup-necessaire/generate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
           body: JSON.stringify({
             baseImage: productPhotoUrl,
             patternImage: patternUrl,

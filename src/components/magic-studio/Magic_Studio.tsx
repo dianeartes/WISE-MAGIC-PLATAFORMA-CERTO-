@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { sessionTokenHeaders } from "../../lib/space-client";
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -493,7 +494,7 @@ const generateImageWithRetry = async (payload, totalAttempts = 3) => {
                 const imageParts = payload?.contents?.[0]?.parts?.filter(p => p.inlineData) || [];
                 const srvRes = await fetch('/api/gemini/generate-image', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
                     body: JSON.stringify({
                         prompt: textPart,
                         imageParts: imageParts,
@@ -573,7 +574,7 @@ const generatePromptFromImage = async (base64Image) => {
     try {
         const srvRes = await fetch('/api/gemini/generate-content', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
             body: JSON.stringify(payload)
         });
         if (srvRes.ok) {
@@ -610,7 +611,7 @@ const generateCaptionFromImage = async (base64Image) => {
     try {
         const srvRes = await fetch('/api/gemini/generate-content', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
             body: JSON.stringify(payload)
         });
         if (srvRes.ok) {

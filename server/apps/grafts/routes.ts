@@ -6,4 +6,6 @@ export const grafts_router = createModuleRouter(
   "grafts",
   Actions,
   schema as unknown as Record<string, unknown>,
+  // Só entra quem pagou (ou a dona): sem sessão/assinatura a ação é recusada.
+  { guard: "premium" },
 );

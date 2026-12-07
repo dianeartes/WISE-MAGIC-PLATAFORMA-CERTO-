@@ -373,7 +373,8 @@ function Home({
         ))}
       </div>
 
-      <div className="mt-5 space-y-3">
+      {/* Lista de peças: 1 coluna no celular, 2 no computador. */}
+      <div className="mt-5 space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
         {patterns.length === 0 ? (
           <div className="rounded-[14px] border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
             <p className="text-[15px] font-semibold">Nenhuma peça cadastrada ainda</p>
@@ -2683,7 +2684,9 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28">
+      {/* No computador o app usa a tela toda (até 6xl); no celular continua
+          igual, ocupando a largura cheia e empilhado. */}
+      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 lg:max-w-6xl">
         <header className="mb-4 flex items-center gap-2.5">
           <span className="grad-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-white">
             <Scissors size={20} />
@@ -2742,7 +2745,7 @@ function AppInner() {
       </main>
 
       <nav className="fixed right-0 bottom-0 left-0 z-20 border-t border-[var(--border)] bg-[#171423f2] pb-safe backdrop-blur">
-        <div className="mx-auto flex max-w-3xl">
+        <div className="mx-auto flex max-w-3xl lg:max-w-6xl">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.key;

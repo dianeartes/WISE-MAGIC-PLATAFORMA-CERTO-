@@ -269,12 +269,68 @@ function sanitizeId(id: string): string {
 }
 
 function getArtisanFilePath(artisanId: string): string {
-  const safe = sanitizeId(artisanId || 'dianearts58_gmail_com');
+  const safe = sanitizeId(artisanId);
+  if (!safe) throw new Error('Identificação da artesã ausente.');
   return path.join(DATA_DIR, `artisan_${safe}.json`);
 }
 
 function createDefaultData(artisanId: string): ArtisanData {
   const isDiane = artisanId.includes('diane') || artisanId === 'default' || artisanId === 'diane-arts';
+
+  // Artesã nova (cliente que acabou de assinar): começa com o ateliê vazio
+  // e o perfil neutro com os dados dela — sem nome, produtos, clientes ou
+  // pedidos de demonstração de outra artesã.
+  if (!isDiane) {
+    const prefix = (artisanId.split('@')[0] || 'atelie').replace(/[^a-zA-Z0-9._-]/g, '');
+    const displayName = prefix
+      ? prefix.charAt(0).toUpperCase() + prefix.slice(1)
+      : 'Meu Ateliê';
+    const profile: ArtisanProfile = {
+      id: artisanId,
+      name: displayName,
+      artisanName: displayName,
+      email: artisanId.includes('@') ? artisanId : '',
+      phone: '',
+      slug: slugify(prefix || 'atelie'),
+      instagram: '',
+      youtube: '',
+      facebook: '',
+      pixKey: '',
+      address: '',
+      bio: 'Meu ateliê na WiseMagic.',
+      logo: '',
+      banner: '',
+      bannerTagline: '',
+      banners: [],
+      fontSizePreference: 'large',
+      primaryColor: '#7219B6',
+      storeTheme: {
+        primaryColor: '#7219B6',
+        secondaryColor: '#E615A8',
+        buttonColor: '#E615A8',
+        accentColor: '#BA66F2',
+        backgroundColor: '#FAF7F2',
+        titleColor: '#310B48',
+        textColor: '#33243E',
+      },
+      reminderDaysBefore: 2,
+      deliveryOptions: [
+        { name: 'Retirada no Ateliê (Sem custo)', price: 0 },
+        { name: 'Entrega Expressa / Motoboy (Grande SP)', price: 18.0 },
+        { name: 'Envio Correios (PAC / Sedex)', price: 28.5 },
+      ],
+    };
+    return {
+      profile,
+      products: [],
+      clients: [],
+      orders: [],
+      tasks: [],
+      quotes: [],
+      financeEntries: [],
+      techSheets: [],
+    };
+  }
 
   const defaultSlug = isDiane ? 'diane-artes' : 'mariana-bordados';
 
@@ -916,19 +972,20 @@ function enrichOrderPhotos(data: ArtisanData): void {
   }
 }
 
-export function readArtisanData(artisanId: string): ArtisanData {
-  // If target is mariana, default, empty or generic, redirect to dianearts58@gmail.com
-  const normalizedId =
-    !artisanId || artisanId === 'default' || artisanId.toLowerCase().includes('mariana')
-      ? 'dianearts58@gmail.com'
-      : artisanId;
+/**
+ * Procura o arquivo da artesã SEM criar nada e SEM cair em outro arquivo.
+ * Devolve null quando não existe artesã com esse id/slug/e-mail — a vitrine
+ * pública usa isso para responder 404 em vez de mostrar a loja da dona.
+ */
+export function findArtisanData(artisanId: string): ArtisanData | null {
+  const normalizedId = (artisanId || "").trim();
+  if (!normalizedId) return null;
 
   const filePath = getArtisanFilePath(normalizedId);
   if (fs.existsSync(filePath)) {
     try {
       const raw = fs.readFileSync(filePath, 'utf-8');
       const data = JSON.parse(raw) as ArtisanData;
-      // Ensure slug exists on profile
       if (!data.profile.slug) {
         data.profile.slug = slugify(data.profile.name || data.profile.id);
       }
@@ -942,7 +999,7 @@ export function readArtisanData(artisanId: string): ArtisanData {
     }
   }
 
-  // If not found directly by filename, scan all stored artisan files to match by slug, email or atelier name
+  // Busca por slug, e-mail ou nome do ateliê entre os arquivos existentes.
   try {
     const files = fs.readdirSync(DATA_DIR).filter((f) => f.startsWith('artisan_') && f.endsWith('.json'));
     const targetSlug = slugify(normalizedId);
@@ -964,38 +1021,39 @@ export function readArtisanData(artisanId: string): ArtisanData {
         nameSlug === targetSlug ||
         artisanNameSlug === targetSlug ||
         emailPrefix === targetSlug ||
-        file.includes(targetSlug) ||
-        (targetSlug.includes('diane') && file.includes('diane'))
+        file.includes(targetSlug)
       ) {
         enrichOrderPhotos(data);
         return data;
       }
     }
-
-    // Always prefer existing Diane file if available
-    const dianeFile = files.find((f) => f.includes('diane'));
-    if (dianeFile) {
-      const fullPath = path.join(DATA_DIR, dianeFile);
-      const raw = fs.readFileSync(fullPath, 'utf-8');
-      const data = JSON.parse(raw) as ArtisanData;
-      enrichOrderPhotos(data);
-      return data;
-    }
   } catch (scanErr) {
     console.error('Error scanning artisan files for slug match:', scanErr);
   }
 
-  // If still not found, create new default data
-  const defaultData = createDefaultData('dianearts58@gmail.com');
-  saveArtisanData('dianearts58@gmail.com', defaultData);
+  return null;
+}
+
+export function readArtisanData(artisanId: string): ArtisanData {
+  const normalizedId = (artisanId || "").trim();
+  if (!normalizedId) {
+    throw new Error('Identificação da artesã ausente.');
+  }
+  const found = findArtisanData(normalizedId);
+  if (found) return found;
+
+  // Artesã nova (ex.: cliente que acabou de assinar): cria o arquivo DELA,
+  // vazio, com o perfil neutro — nunca o arquivo da dona.
+  const defaultData = createDefaultData(normalizedId);
+  saveArtisanData(normalizedId, defaultData);
   return defaultData;
 }
 
 export function saveArtisanData(artisanId: string, data: ArtisanData): void {
-  const targetId =
-    !artisanId || artisanId === 'default' || artisanId.toLowerCase().includes('mariana')
-      ? 'dianearts58@gmail.com'
-      : artisanId;
+  const targetId = (artisanId || "").trim();
+  if (!targetId) {
+    throw new Error('Identificação da artesã ausente.');
+  }
   const filePath = getArtisanFilePath(targetId);
   const tempPath = `${filePath}.tmp`;
   fs.writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf-8');
