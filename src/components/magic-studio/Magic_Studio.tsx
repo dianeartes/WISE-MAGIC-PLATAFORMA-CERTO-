@@ -28,14 +28,6 @@ import {
 
 
 
-// --- Configuração do Modelo de IA ---
-
-const IMAGE_MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent`;
-
-const TEXT_MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent`;
-
-
-
 // --- Inicialização do Firebase (Fora do Componente para evitar Tela Branca) ---
 
 let auth = null;
@@ -482,9 +474,12 @@ const fetchWithRetry = (url, options, retries = 5, backoff = 1000) => {
 
 // --- LÓGICA DE GERAÇÃO BLINDADA ---
 
+// A chave do Gemini fica SÓ no servidor: a geração vai para
+// /api/gemini/generate-image, que usa a chave salva no Admin API. O
+// fallback direto para o Google foi removido — ele exigia a chave no
+// navegador (VITE_GEMINI_API_KEY), e chave no JS do navegador vaza.
 const generateImageWithRetry = async (payload, totalAttempts = 3) => {
     let lastError;
-    const clientKey = (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || "";
 
     for (let attempt = 1; attempt <= totalAttempts; attempt++) {
         try {
@@ -511,19 +506,6 @@ const generateImageWithRetry = async (payload, totalAttempts = 3) => {
                 console.warn('[Magic Studio] Proxy servidor indisponível, tentando fallback:', srvErr);
             }
 
-            // Tentativa 2: Fallback direto se houver clientKey configurada
-            if (clientKey) {
-                const apiUrl = `${IMAGE_MODEL_URL}?key=${clientKey}`;
-                const result = await fetchWithRetry(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
-                if (base64Data) return `data:image/png;base64,${base64Data}`;
-            }
-
             lastError = new Error("A API não retornou dados de imagem.");
         } catch (error) {
             lastError = error;
@@ -541,8 +523,6 @@ const generateImageWithRetry = async (payload, totalAttempts = 3) => {
 // --- NOVA LÓGICA DE PROMPT (Baseada no código de Fidelidade) ---
 
 const generatePromptFromImage = async (base64Image) => {
-    const clientKey = (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || "";
-
     // Prompt "Forensic Dissection" otimizado para v3.1 / Nano Banana 2
     const systemPrompt = `Sua única missão, como o mais renomado engenheiro de prompts de imagem, fotógrafo de classe mundial e crítico de arte especialista na engine Nano Banana 2 (v3.1), é ser absolutamente OBCECADO pelos detalhes da imagem de referência. Você deve realizar uma dissecação forense, extraindo CADA ELEMENTO VISÍVEL: o fundo, o cenário, a profundidade de campo, cada fonte de iluminação, o estilo exato da roupa, a pose precisa, todos os acessórios, as texturas, as cores, a composição. TUDO. Seu objetivo é criar um prompt tão detalhado que a imagem gerada seja indistinguível do estilo original, otimizado para hiper-realismo.
 
@@ -586,17 +566,10 @@ const generatePromptFromImage = async (base64Image) => {
         console.warn('[Magic Studio] generatePrompt fallback client:', e);
     }
 
-    if (clientKey) {
-        const apiUrl = `${TEXT_MODEL_URL}?key=${clientKey}`;
-        const result = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return result.candidates?.[0]?.content?.parts?.[0]?.text;
-    }
-
     throw new Error('Serviço de análise de imagem indisponível.');
 };
 
 const generateCaptionFromImage = async (base64Image) => {
-    const clientKey = (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || "";
     const imageWithoutPrefix = base64Image.split(',')[1];
     const payload = {
         contents: [{
@@ -620,12 +593,6 @@ const generateCaptionFromImage = async (base64Image) => {
             if (text) return text.trim();
         }
     } catch (e) {}
-
-    if (clientKey) {
-        const apiUrl = `${TEXT_MODEL_URL}?key=${clientKey}`;
-        const result = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return result.candidates?.[0]?.content?.parts?.[0]?.text;
-    }
 
     return "Ensaio fotográfico exclusivo gerado no Magic Studio ✨ #fotografia #ensaio #ia";
 };

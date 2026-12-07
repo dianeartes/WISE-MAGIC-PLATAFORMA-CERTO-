@@ -1,7 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { handleGenerateContent, handleGenerateImage, handleStreamContent, getGeminiApiKey } from './gemini';
+import { handleGenerateContent, handleGenerateImage, handleStreamContent, getGeminiApiKey, sanitizeGeminiError } from './gemini';
 import { getSessionUser, requirePremium } from './session';
+import { geminiRateLimit, geminiPayloadLimit } from './gemini-limits';
 import {
   readArtisanData,
   findArtisanData,
@@ -1344,7 +1345,7 @@ apiRouter.get('/notifications', (req: Request, res: Response) => {
 // -------------------------------------------------------------
 // MOCKUPAI STUDIO / CANECAS - AI PROXY ROUTES
 // -------------------------------------------------------------
-apiRouter.post('/ai/narration', async (req: Request, res: Response) => {
+apiRouter.post('/ai/narration', geminiPayloadLimit('text'), geminiRateLimit('text'), async (req: Request, res: Response) => {
   const key = getGeminiApiKey();
   if (!key) {
     return res.status(400).json({
@@ -1389,7 +1390,7 @@ apiRouter.post('/ai/narration', async (req: Request, res: Response) => {
   }
 });
 
-apiRouter.post('/ai/scene', async (req: Request, res: Response) => {
+apiRouter.post('/ai/scene', geminiPayloadLimit('image'), geminiRateLimit('image'), async (req: Request, res: Response) => {
   // A IA de cenários liga sozinha quando há chave válida (no .env ou salva
   // no Admin API); não precisa mais de variável de ativação.
   const key = getGeminiApiKey();
@@ -1451,7 +1452,7 @@ apiRouter.post('/ai/scene', async (req: Request, res: Response) => {
 // -------------------------------------------------------------
 // MOCKUP NECESSAIRE & BOLSAS - AI CUSTOMIZATION API ROUTE
 // -------------------------------------------------------------
-apiRouter.post('/mockup-necessaire/generate', async (req: Request, res: Response) => {
+apiRouter.post('/mockup-necessaire/generate', geminiPayloadLimit('image'), geminiRateLimit('image'), async (req: Request, res: Response) => {
   const { baseImage, patternImage, zipperColor, zipperColorName, strapColor, strapColorName } = req.body || {};
 
   if (!baseImage) {
@@ -1589,8 +1590,8 @@ A prioridade máxima é a fidelidade ao produto original.`;
       message: 'A IA não retornou a imagem processada. Tente novamente.',
     });
   } catch (err: any) {
-    console.error('Erro na API de mockup necessaire:', err);
-    const msg = String(err?.message || '');
+    console.error('Erro na API de mockup necessaire:', sanitizeGeminiError(err));
+    const msg = sanitizeGeminiError(err);
     if (
       msg.includes('RESOURCE_EXHAUSTED') ||
       msg.includes('quota') ||
@@ -1607,7 +1608,7 @@ A prioridade máxima é a fidelidade ao produto original.`;
     }
     return res.status(500).json({
       ok: false,
-      message: err.message || 'Falha ao processar com a IA. Tente novamente.',
+      message: 'Falha ao processar com a IA. Tente novamente.',
     });
   }
 });
@@ -1654,7 +1655,7 @@ apiRouter.get('/proxy-image', async (req: Request, res: Response) => {
 // -------------------------------------------------------------
 // REMOVER FUNDO IA (GEMINI BACKEND FALLBACK)
 // -------------------------------------------------------------
-apiRouter.post('/remove-bg', async (req: Request, res: Response) => {
+apiRouter.post('/remove-bg', geminiPayloadLimit('image'), geminiRateLimit('image'), async (req: Request, res: Response) => {
   const { image } = req.body || {};
   if (!image) {
     return res.status(400).json({ ok: false, message: 'Nenhuma imagem enviada para recorte.' });
@@ -1709,18 +1710,18 @@ Preserve sharp, accurate edges, fine details and all foreground colors. Do not c
 
     return res.status(400).json({ ok: false, message: 'A IA não retornou o recorte.' });
   } catch (err: any) {
-    console.error('Erro na remoção de fundo com IA:', err);
-    return res.status(500).json({ ok: false, message: err.message || 'Falha ao processar com IA.' });
+    console.error('Erro na remoção de fundo com IA:', sanitizeGeminiError(err));
+    return res.status(500).json({ ok: false, message: 'Falha ao processar com IA.' });
   }
 });
 
 // -------------------------------------------------------------
 // CENTRALIZED SERVER-SIDE GEMINI API ENDPOINTS
 // -------------------------------------------------------------
-apiRouter.post('/gemini/generate-content', handleGenerateContent);
-apiRouter.post('/gemini/generate-image', handleGenerateImage);
-apiRouter.post('/gemini/stream', handleStreamContent);
-apiRouter.post('/gemini/proxy', handleGenerateContent);
+apiRouter.post('/gemini/generate-content', geminiPayloadLimit('image'), geminiRateLimit('text'), handleGenerateContent);
+apiRouter.post('/gemini/generate-image', geminiPayloadLimit('image'), geminiRateLimit('image'), handleGenerateImage);
+apiRouter.post('/gemini/stream', geminiPayloadLimit('text'), geminiRateLimit('text'), handleStreamContent);
+apiRouter.post('/gemini/proxy', geminiPayloadLimit('image'), geminiRateLimit('text'), handleGenerateContent);
 
 
 

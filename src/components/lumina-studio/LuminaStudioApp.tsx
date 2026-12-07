@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { sessionTokenHeaders } from '../../lib/space-client';
 
 // --- Funções Auxiliares de Imagem ---
 const toBase64 = (file: File) => new Promise((resolve, reject) => {
@@ -59,37 +60,6 @@ const createCompositeImage = async (base64Img1: string, base64Img2: string) => {
     });
 };
 
-const fetchWithRetry = (url: string, options: RequestInit, retries = 0, backoff = 2000) => {
-    return new Promise((resolve, reject) => {
-        const attempt = async (retryCount: number, delay: number) => {
-            try {
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 60000); 
-                
-                const response = await fetch(url, { ...options, signal: controller.signal });
-                clearTimeout(timeoutId);
-
-                if (!response.ok) {
-                    if ((response.status === 429 || response.status === 503) && retryCount > 0) {
-                        setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
-                    } else {
-                        reject(new Error(`Erro API (${response.status})`));
-                    }
-                } else {
-                    const data = await response.json();
-                    resolve(data);
-                }
-            } catch (error) {
-                if (retryCount > 0) {
-                    setTimeout(() => attempt(retryCount - 1, delay * 2), delay);
-                } else {
-                    reject(error instanceof Error ? error : new Error("Erro desconhecido"));
-                }
-            }
-        };
-        attempt(retries, backoff);
-    });
-};
 
 // Gera prévia local de estúdio quando nenhuma chave de API estiver configurada
 // Gera prévia local de estúdio no formato horizontal 16:9 conforme solicitado
@@ -192,77 +162,64 @@ const generateLocalStudioPreview = async (base64Image: string, index: number, sc
 };
 
 // --- SERVIÇOS DE IA COM TRATAMENTO OFFLINE SEGURO ---
+// A chave do Gemini fica SÓ no servidor e nunca vem para o navegador:
+// as chamadas vão para /api/gemini/*, que usa a chave salva no Admin API.
+// Se o servidor recusar (sem login, sem assinatura ou limite do dia),
+// cai no texto/prévia local de sempre, sem erro na tela.
 
-const getApiKey = () => {
-    return (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || "";
+const GEMINI_CONTENT_URL = '/api/gemini/generate-content';
+const GEMINI_IMAGE_URL = '/api/gemini/generate-image';
+
+const postGemini = async (url: string, payload: unknown) => {
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+        body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`IA indisponível (${res.status})`);
+    return res.json();
 };
 
 const analyzeSceneImage = async (base64Image: string) => {
-    const apiKey = getApiKey();
-    if (!apiKey) {
-        return "Cenário de estúdio profissional minimalista com iluminação suave, reflexos elegantes e estética editorial de alta classe.";
-    }
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
     const imageWithoutPrefix = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
     const payload = {
         contents: [{ parts: [{ text: "Describe the scene style and lighting for reproduction. English." }, { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }] }]
     };
     try {
-        const result: any = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return result.candidates?.[0]?.content?.parts?.[0]?.text || "Cinematic scene";
-    } catch { return "Cinematic scene"; }
+        const result: any = await postGemini(GEMINI_CONTENT_URL, payload);
+        return result.text || result.candidates?.[0]?.content?.parts?.[0]?.text || "Cinematic scene";
+    } catch { return "Cenário de estúdio profissional minimalista com iluminação suave, reflexos elegantes e estética editorial de alta classe."; }
 };
 
 const analyzeImageDetails = async (base64Image: string, type: 'product' | 'person') => {
-    const apiKey = getApiKey();
-    if (!apiKey) {
-        return type === 'product'
-            ? "Produto artesanal com acabamento refinado, textura bem definida e visual premium."
-            : "Modelo em pose confiante, iluminação suave realçando traços e expressão comercial elegante.";
-    }
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+    const fallback = type === 'product'
+        ? "Produto artesanal com acabamento refinado, textura bem definida e visual premium."
+        : "Modelo em pose confiante, iluminação suave realçando traços e expressão comercial elegante.";
     const prompt = type === 'product' ? "Describe this product FORENSICALLY (material, color hex, shape, logo). Ignore background. English." : "Describe person features (hair, face). English.";
     const imageWithoutPrefix = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
     const payload = {
         contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }] }]
     };
     try {
-        const result: any = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return result.candidates?.[0]?.content?.parts?.[0]?.text || "Detailed subject";
-    } catch { return "Detailed subject"; }
+        const result: any = await postGemini(GEMINI_CONTENT_URL, payload);
+        return result.text || result.candidates?.[0]?.content?.parts?.[0]?.text || "Detailed subject";
+    } catch { return fallback; }
 };
 
 const generateCaptionForImage = async (base64Image: string) => {
-    const apiKey = getApiKey();
-    if (!apiKey) {
-        return "Nova coleção exclusiva disponível! ✨\nPeças feitas com dedicação e qualidade premium para encantar. Garanta a sua e eleve seu estilo! 🛍️💖\n\n#artesanato #novidade #compredequemfaz #estilo";
-    }
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
     const imageWithoutPrefix = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
     const payload = { contents: [{ parts: [{ text: "Crie uma legenda curta e vendedora para Instagram sobre esta imagem. Use emojis." }, { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }] }] };
     try {
-        const result: any = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        return result.candidates?.[0]?.content?.parts?.[0]?.text || "Confira esta novidade! ✨";
-    } catch { return "Nova coleção disponível! ✨"; }
+        const result: any = await postGemini(GEMINI_CONTENT_URL, payload);
+        return result.text || result.candidates?.[0]?.content?.parts?.[0]?.text || "Confira esta novidade! ✨";
+    } catch { return "Nova coleção exclusiva disponível! ✨\nPeças feitas com dedicação e qualidade premium para encantar. Garanta a sua e eleve seu estilo! 🛍️💖\n\n#artesanato #novidade #compredequemfaz #estilo"; }
 };
 
 const generateImageWithRetry = async (payload: any, totalAttempts = 2, fallbackBase64?: string, index = 0): Promise<string> => {
-    const apiKey = getApiKey();
-    // Se a chave não estiver configurada ainda (o usuário irá colocar sua própria API mais tarde),
-    // gera localmente a prévia fotográfica de estúdio sem gerar erros de rede no console!
-    if (!apiKey) {
-        if (fallbackBase64) {
-            await new Promise(res => setTimeout(res, 600));
-            return await generateLocalStudioPreview(fallbackBase64, index);
-        }
-        throw new Error("Envie uma imagem para gerar.");
-    }
-
     for (let attempt = 1; attempt <= totalAttempts; attempt++) {
         try {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
-            const result: any = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            const base64Data = result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
+            const result: any = await postGemini(GEMINI_IMAGE_URL, payload);
+            const base64Data = result?.imageUrl?.split(',')[1] || result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
             if (base64Data) return `data:image/png;base64,${base64Data}`;
         } catch (e) {
             // Silencioso para não poluir console

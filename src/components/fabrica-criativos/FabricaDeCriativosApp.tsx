@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
+import { sessionTokenHeaders } from '../../lib/space-client';
 import { 
   Upload, 
   Download, 
@@ -46,7 +47,12 @@ import {
   ArrowLeft
 } from 'lucide-react';
 
-const apiKey = "";
+// A chave do Gemini fica SÓ no servidor e nunca vem para o navegador:
+// as chamadas vão para /api/gemini/*, que usa a chave salva no Admin API.
+// Antes o app chamava o Google direto com a chave vazia ("") e não
+// funcionava; agora usa a chave da dona, protegida no servidor.
+const GEMINI_CONTENT_URL = '/api/gemini/generate-content';
+const GEMINI_IMAGE_URL = '/api/gemini/generate-image';
 
 const fetchWithRetry = async (url, options, maxRetries = 5) => {
   let delay = 1000;
@@ -443,9 +449,9 @@ export function FabricaDeCriativosApp({ onClose }: FabricaDeCriativosAppProps) {
         RETORNE JSON: { "variations": [{ "h": "Manchete com *Destaque*", "s": "Subtexto curto", "visual": "descrição", "caption": "Legenda" }, ...] }`;
       }
       
-      const textRes = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+      const textRes = await fetchWithRetry(GEMINI_CONTENT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           contents: [{ parts: [{ text: `Gere o conteúdo criativo para: ${mainHeadline}.` }] }],
           systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -457,9 +463,9 @@ export function FabricaDeCriativosApp({ onClose }: FabricaDeCriativosAppProps) {
       const variationsToProcess = aiResponse.variations.slice(0, slideCount);
 
       const imagePromises = variationsToProcess.map((v) => 
-        fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`, {
+        fetchWithRetry(GEMINI_IMAGE_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
           body: JSON.stringify({
             contents: [{
               parts: [
@@ -501,9 +507,9 @@ export function FabricaDeCriativosApp({ onClose }: FabricaDeCriativosAppProps) {
       const floatPromptRaw = floatingElements === 'custom' ? customFloatingElements : (floatingElements === 'nenhum' ? '' : floatingElements);
       const floatPrompt = floatPromptRaw ? ` Adicione elementos flutuantes: ${floatPromptRaw}.` : '';
       
-      const res = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`, {
+      const res = await fetchWithRetry(GEMINI_IMAGE_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           contents: [{
             parts: [

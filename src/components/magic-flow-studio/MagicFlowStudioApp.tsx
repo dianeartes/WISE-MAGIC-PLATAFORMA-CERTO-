@@ -140,8 +140,11 @@ const fetchWithRetry = (url: string, options: any, retries = 5, backoff = 1000):
     });
 };
 
+// A chave do Gemini fica SÓ no servidor: a geração vai para
+// /api/gemini/generate-image, que usa a chave salva no Admin API. O
+// fallback direto para o Google foi removido — ele exigia a chave no
+// navegador (VITE_GEMINI_API_KEY), e chave no JS do navegador vaza.
 const generateImageWithRetry = async (payload: any, totalAttempts = 3) => {
-    const clientKey = (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_API_KEY) || "";
     const textPart = payload?.contents?.[0]?.parts?.find((p: any) => p.text)?.text || '';
     const imageParts = payload?.contents?.[0]?.parts?.filter((p: any) => p.inlineData) || [];
 
@@ -168,19 +171,6 @@ const generateImageWithRetry = async (payload: any, totalAttempts = 3) => {
                 console.warn('[Magic Flow Studio] Proxy backend indisponível, tentando fallback:', srvErr);
             }
 
-            // Tentativa 2: Fallback direto se houver clientKey configurada
-            if (clientKey) {
-                const model = 'gemini-2.5-flash-image-preview';
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${clientKey}`;
-                const options = {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                };
-                const result = await fetchWithRetry(apiUrl, options);
-                const base64Data = result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
-                if (base64Data) return `data:image/png;base64,${base64Data}`;
-            }
         } catch (error) {
             console.error(`Tentativa ${attempt} falhou`, error);
         }

@@ -1,8 +1,14 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
+import { sessionTokenHeaders } from '../../lib/space-client';
 import { Upload, Download, Camera, Wand2, Layout, Smartphone, AlertCircle, Loader2, FileText, Sparkles, Type, Move, HelpCircle, Target, Zap, CheckCircle, MessageSquare, Baby, Users, User, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 
-const API_KEY = ""; // A chave é injetada pelo ambiente
+// A chave do Gemini fica SÓ no servidor e nunca vem para o navegador:
+// as chamadas vão para /api/gemini/*, que usa a chave salva no Admin API.
+// Antes o app chamava o Google direto com a chave vazia ("") e não
+// funcionava; agora usa a chave da dona, protegida no servidor.
+const GEMINI_CONTENT_URL = '/api/gemini/generate-content';
+const GEMINI_IMAGE_URL = '/api/gemini/generate-image';
 
 const TYPOGRAPHY_STYLES = {
   'Revista/Dourado': {
@@ -127,9 +133,9 @@ export function AdsStudioProApp({ onClose }: AdsStudioProAppProps) {
     let attempt = 0;
     while(attempt < 5) {
       try {
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${API_KEY}`, {
+        const response = await fetch(GEMINI_IMAGE_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
           body: JSON.stringify(payload)
         });
         const data = await response.json();
@@ -180,9 +186,9 @@ export function AdsStudioProApp({ onClose }: AdsStudioProAppProps) {
     `;
 
     try {
-      const textResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${API_KEY}`, {
+      const textResponse = await fetch(GEMINI_CONTENT_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           contents: [{ parts: [{ text: promptText }, { inlineData: { mimeType: mimeType, data: imageBase64 } }] }],
           generationConfig: { responseMimeType: "application/json" }

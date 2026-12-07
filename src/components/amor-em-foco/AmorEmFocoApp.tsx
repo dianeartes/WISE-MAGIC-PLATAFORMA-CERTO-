@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { sessionTokenHeaders } from '../../lib/space-client';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { 
   getAuth, 
@@ -17,9 +18,14 @@ import {
   doc 
 } from 'firebase/firestore';
 
-const getApiKey = () => {
-    return (typeof process !== 'undefined' && process.env?.VITE_GEMINI_API_KEY) || "";
-};
+// --- API de IA pelo servidor ---
+// A chave do Gemini fica SÓ no servidor e nunca vem para o navegador:
+// as chamadas vão para /api/gemini/*, que usa a chave salva no Admin API.
+// Antes o app tentava ler VITE_GEMINI_API_KEY no navegador — além de não
+// funcionar, se essa variável existisse no build a chave vazava no JS.
+
+const GEMINI_CONTENT_URL = '/api/gemini/generate-content';
+const GEMINI_IMAGE_URL = '/api/gemini/generate-image';
 
 // --- Configuração do Firebase ---
 let app: any;
@@ -109,31 +115,26 @@ const SURPRISE_SCENARIOS = [
 
 // --- API Calls ---
 const generateCaptionForImage = async (base64Image: string) => {
-    const apiKey = getApiKey(); 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
     const systemPrompt = `Você é um especialista em redes sociais. Crie uma legenda humana, apaixonada e romântica em português para esta foto de um casal. Use emojis adequados. Inclua hashtags como #Casal #Amor #VidaADois #Momentos.`;
     const imageWithoutPrefix = base64Image.includes(',') ? base64Image.split(',')[1] : base64Image;
     const payload = {
         contents: [{ parts: [{ text: "Legenda romântica para este post de casal." }, { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }] }],
         systemInstruction: { parts: [{ text: systemPrompt }] },
     };
-    const result = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    return result.candidates?.[0]?.content?.parts?.[0]?.text || "Erro na legenda.";
+    const result = await fetchWithRetry(GEMINI_CONTENT_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() }, body: JSON.stringify(payload) });
+    return result.text || result.candidates?.[0]?.content?.parts?.[0]?.text || "Erro na legenda.";
 };
 
 const generateImageWithRetry = async (payload: any, totalAttempts = 3) => {
-    const apiKey = getApiKey(); 
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
-    
     const finalPayload = {
-        ...payload,
+        contents: payload.contents,
         generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
     };
 
     for (let attempt = 1; attempt <= totalAttempts; attempt++) {
         try {
-            const result = await fetchWithRetry(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(finalPayload) });
-            const base64Data = result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
+            const result = await fetchWithRetry(GEMINI_IMAGE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() }, body: JSON.stringify(finalPayload) });
+            const base64Data = result?.imageUrl?.split(',')[1] || result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
             if (base64Data) return `data:image/png;base64,${base64Data}`;
         } catch (error) {}
         if (attempt < totalAttempts) await new Promise(res => setTimeout(res, 2500 * Math.pow(2, attempt - 1)));
