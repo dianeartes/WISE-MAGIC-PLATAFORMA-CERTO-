@@ -98,7 +98,7 @@ function FileVisual({
       aria-label={file.name}
     >
       <Archive className="h-14 w-14" strokeWidth={1.4} />
-      <span className="px-3 text-center text-xs font-semibold tracking-wide uppercase">
+      <span className="px-3 text-center text-xs lg:text-sm font-semibold tracking-wide uppercase">
         Pacote ZIP sem foto de capa
       </span>
     </div>
@@ -127,20 +127,20 @@ function FileCard({
       >
         <FileVisual file={file} />
         {file.kind === "zip" && !file.hasCover && (
-          <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold tracking-wide text-amber-300 uppercase">
+          <span className="absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-1 text-[11px] lg:text-sm font-bold tracking-wide text-amber-300 uppercase">
             Sem capa
           </span>
         )}
       </button>
       <div className="flex flex-1 flex-col gap-2 p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[var(--accent)] uppercase">
+          <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10px] lg:text-sm font-bold tracking-wider text-[var(--accent)] uppercase">
             {file.categoryName}
           </span>
-          <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[var(--dim)] uppercase">
+          <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] lg:text-sm font-bold tracking-wider text-[var(--dim)] uppercase">
             {file.formatLabel}
           </span>
-          <span className="ml-auto text-[11px] text-[var(--dim)]">
+          <span className="ml-auto text-[11px] lg:text-sm text-[var(--dim)]">
             {formatSize(file.sizeBytes)}
           </span>
         </div>
@@ -148,11 +148,11 @@ function FileCard({
           {file.name}
         </h3>
         {file.description && (
-          <p className="line-clamp-2 text-sm text-[var(--dim)]">
+          <p className="line-clamp-2 text-sm lg:text-base text-[var(--dim)]">
             {file.description}
           </p>
         )}
-        <p className="flex items-center gap-1.5 text-xs text-[var(--dim)]">
+        <p className="flex items-center gap-1.5 text-xs lg:text-sm text-[var(--dim)]">
           <Download className="h-3.5 w-3.5" aria-hidden />
           {file.downloads}{" "}
           {file.downloads === 1 ? "download" : "downloads"}
@@ -162,7 +162,7 @@ function FileCard({
             type="button"
             onClick={() => download.mutate(file.id)}
             disabled={download.isPending}
-            className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--orange)] px-4 text-sm font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
+            className="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--orange)] px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
           >
             <Download className="h-4 w-4" aria-hidden />
             Baixar
@@ -170,7 +170,7 @@ function FileCard({
           <button
             type="button"
             onClick={() => onPreview(file)}
-            className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm font-bold text-[var(--text)] transition hover:bg-[var(--surface-3)]"
+            className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm lg:text-base font-bold text-[var(--text)] transition hover:bg-[var(--surface-3)]"
           >
             <Eye className="h-4 w-4" aria-hidden />
             Ver
@@ -251,22 +251,22 @@ function PreviewModal({
         <FileVisual file={file} className="max-h-[55vh] w-full object-contain" />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[var(--accent)] uppercase">
+        <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-[10px] lg:text-sm font-bold tracking-wider text-[var(--accent)] uppercase">
           {file.categoryName}
         </span>
-        <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-bold tracking-wider text-[var(--dim)] uppercase">
+        <span className="rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] lg:text-sm font-bold tracking-wider text-[var(--dim)] uppercase">
           {file.formatLabel}
         </span>
-        <span className="text-xs text-[var(--dim)]">
+        <span className="text-xs lg:text-sm text-[var(--dim)]">
           {file.fileName} · {formatSize(file.sizeBytes)} · {file.downloads}{" "}
           downloads
         </span>
       </div>
       {file.description && (
-        <p className="mt-3 text-sm text-[var(--dim)]">{file.description}</p>
+        <p className="mt-3 text-sm lg:text-base text-[var(--dim)]">{file.description}</p>
       )}
       {file.kind === "zip" && !file.hasCover && (
-        <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+        <p className="mt-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-sm lg:text-base text-amber-200">
           Este pacote ZIP ainda não tem foto de capa — a cliente vê só o cartão
           do pacote. Edite o arquivo para colocar a foto.
         </p>
@@ -275,7 +275,7 @@ function PreviewModal({
         type="button"
         onClick={() => download.mutate(file.id)}
         disabled={download.isPending}
-        className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--orange)] px-4 text-sm font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
+        className="mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--orange)] px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
       >
         <Download className="h-4 w-4" aria-hidden />
         Baixar arquivo
@@ -400,12 +400,12 @@ function EditModal({
                 <button
                   type="button"
                   onClick={() => coverInputRef.current?.click()}
-                  className="flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm font-bold hover:bg-[var(--surface-3)]"
+                  className="flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm lg:text-base font-bold hover:bg-[var(--surface-3)]"
                 >
                   <ImagePlus className="h-4 w-4" aria-hidden />
                   {file.hasCover ? "Trocar a foto" : "Colocar foto de capa"}
                 </button>
-                <p className="mt-1.5 text-xs text-[var(--dim)]">
+                <p className="mt-1.5 text-xs lg:text-sm text-[var(--dim)]">
                   É essa foto que a cliente vê antes de baixar o pacote.
                 </p>
               </div>
@@ -427,7 +427,7 @@ function EditModal({
           </div>
         )}
         {error && (
-          <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200">
+          <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm lg:text-base text-red-200">
             {error}
           </p>
         )}
@@ -438,7 +438,7 @@ function EditModal({
             setError(null);
             update.mutate();
           }}
-          className="accent-gradient flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold tracking-wide text-white uppercase transition disabled:opacity-60"
+          className="accent-gradient flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition disabled:opacity-60"
         >
           <Check className="h-4 w-4" aria-hidden />
           {update.isPending ? "Salvando…" : "Salvar alterações"}
@@ -535,14 +535,14 @@ function UploadPanel({ categories }: { categories: Category[] }) {
       <h2 className="font-display text-2xl font-bold">
         Enviar <span className="text-gradient">novo arquivo</span>
       </h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
         Envie do seu computador: papéis e elementos em PNG/JPG, ou pacotes em
         ZIP. Assim que salvar, o arquivo aparece no Drive para a cliente
         baixar.
       </p>
 
       {doneName && (
-        <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-2.5 text-sm text-emerald-200">
+        <p className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3.5 py-2.5 text-sm lg:text-base text-emerald-200">
           <Check className="h-4 w-4 shrink-0" aria-hidden />
           “{doneName}” foi enviado e já está no Drive.
         </p>
@@ -567,10 +567,10 @@ function UploadPanel({ categories }: { categories: Category[] }) {
             ) : (
               <Upload className="h-12 w-12 text-[var(--accent)]" aria-hidden />
             )}
-            <span className="text-sm font-bold">
+            <span className="text-sm lg:text-base font-bold">
               {file ? file.name : "Toque para escolher o arquivo"}
             </span>
-            <span className="text-xs text-[var(--dim)]">
+            <span className="text-xs lg:text-sm text-[var(--dim)]">
               {file
                 ? formatSize(file.size)
                 : "PNG, JPG ou ZIP — até 48 MB"}
@@ -606,7 +606,7 @@ function UploadPanel({ categories }: { categories: Category[] }) {
                   <ImagePlus className="h-8 w-8" aria-hidden />
                 )}
               </button>
-              <p className="text-sm text-[var(--dim)]">
+              <p className="text-sm lg:text-base text-[var(--dim)]">
                 Como não dá para ver dentro do ZIP, é esta foto que a cliente
                 vê no cartão antes de baixar. Escolha uma imagem que mostre o
                 que tem no pacote.
@@ -674,7 +674,7 @@ function UploadPanel({ categories }: { categories: Category[] }) {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200">
+          <p className="rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm lg:text-base text-red-200">
             {error}
           </p>
         )}
@@ -687,7 +687,7 @@ function UploadPanel({ categories }: { categories: Category[] }) {
             setDoneName(null);
             upload.mutate();
           }}
-          className="accent-gradient flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-extrabold tracking-wide text-white uppercase transition disabled:opacity-50"
+          className="accent-gradient flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition disabled:opacity-50"
         >
           <Upload className="h-4 w-4" aria-hidden />
           {upload.isPending
@@ -695,7 +695,7 @@ function UploadPanel({ categories }: { categories: Category[] }) {
             : "Enviar para o Drive"}
         </button>
         {isImage && (
-          <p className="text-center text-xs text-[var(--dim)]">
+          <p className="text-center text-xs lg:text-sm text-[var(--dim)]">
             A própria imagem aparece no cartão da cliente, igual à foto do
             aplicativo.
           </p>
@@ -753,7 +753,7 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
       <h2 className="font-display text-2xl font-bold">
         Categorias do <span className="text-gradient">Drive</span>
       </h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
         São as categorias que aparecem no menu lateral do Drive da cliente.
       </p>
 
@@ -775,7 +775,7 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
         <button
           type="submit"
           disabled={add.isPending || !newName.trim()}
-          className="accent-gradient flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-extrabold tracking-wide text-white uppercase transition disabled:opacity-50"
+          className="accent-gradient flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition disabled:opacity-50"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Adicionar
@@ -783,7 +783,7 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
       </form>
 
       {error && (
-        <p className="mt-3 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200">
+        <p className="mt-3 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm lg:text-base text-red-200">
           {error}
         </p>
       )}
@@ -811,14 +811,14 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
                   type="button"
                   disabled={rename.isPending || !editName.trim()}
                   onClick={() => rename.mutate({ id: c.id, name: editName.trim() })}
-                  className="flex min-h-10 items-center gap-1 rounded-xl bg-emerald-500/20 px-3 text-sm font-bold text-emerald-300 disabled:opacity-50"
+                  className="flex min-h-10 items-center gap-1 rounded-xl bg-emerald-500/20 px-3 text-sm lg:text-base font-bold text-emerald-300 disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" aria-hidden /> Salvar
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingId(null)}
-                  className="flex min-h-10 items-center rounded-xl border border-[var(--border)] px-3 text-sm font-bold text-[var(--dim)]"
+                  className="flex min-h-10 items-center rounded-xl border border-[var(--border)] px-3 text-sm lg:text-base font-bold text-[var(--dim)]"
                 >
                   Cancelar
                 </button>
@@ -829,7 +829,7 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
                   <p className="font-display truncate text-base font-bold tracking-wide uppercase">
                     {c.name}
                   </p>
-                  <p className="text-xs text-[var(--dim)]">
+                  <p className="text-xs lg:text-sm text-[var(--dim)]">
                     {c.fileCount}{" "}
                     {c.fileCount === 1 ? "arquivo" : "arquivos"}
                   </p>
@@ -852,14 +852,14 @@ function CategoriesPanel({ categories }: { categories: Category[] }) {
                       type="button"
                       disabled={remove.isPending}
                       onClick={() => remove.mutate(c.id)}
-                      className="flex min-h-10 items-center rounded-xl bg-red-500/20 px-3 text-sm font-bold text-red-300 disabled:opacity-50"
+                      className="flex min-h-10 items-center rounded-xl bg-red-500/20 px-3 text-sm lg:text-base font-bold text-red-300 disabled:opacity-50"
                     >
                       Confirmar exclusão
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(null)}
-                      className="flex min-h-10 items-center rounded-xl border border-[var(--border)] px-3 text-sm font-bold text-[var(--dim)]"
+                      className="flex min-h-10 items-center rounded-xl border border-[var(--border)] px-3 text-sm lg:text-base font-bold text-[var(--dim)]"
                     >
                       Cancelar
                     </button>
@@ -898,12 +898,12 @@ function StatCard({
     <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-center gap-2 text-[var(--dim)]">
         {icon}
-        <span className="text-xs font-bold tracking-wider uppercase">
+        <span className="text-xs lg:text-sm font-bold tracking-wider uppercase">
           {label}
         </span>
       </div>
       <p className="font-display mt-2 text-3xl font-extrabold">{value}</p>
-      <p className="mt-0.5 text-xs text-[var(--dim)]">{sub}</p>
+      <p className="mt-0.5 text-xs lg:text-sm text-[var(--dim)]">{sub}</p>
     </div>
   );
 }
@@ -1000,7 +1000,7 @@ function AppInner() {
     <div className="min-h-screen">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
 
-      <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 pt-5 pb-3">
+      <header className="mx-auto flex w-full max-w-7xl flex-wrap lg:max-w-[1600px] items-center gap-3 px-4 pt-5 pb-3">
         <div className="flex items-center gap-3">
           <span className="accent-gradient flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg shadow-fuchsia-900/40">
             <FolderOpen className="h-6 w-6" aria-hidden />
@@ -1009,7 +1009,7 @@ function AppInner() {
             <h1 className="font-display text-[22px] leading-tight font-extrabold">
               Drive de <span className="text-gradient">Arquivos</span>
             </h1>
-            <p className="text-xs text-[var(--dim)]">
+            <p className="text-xs lg:text-sm text-[var(--dim)]">
               Fundos, Elementos, Corujinhas e Ilustrações — painel do
               administrador
             </p>
@@ -1023,7 +1023,7 @@ function AppInner() {
           <input
             type="search"
             aria-label="Buscar arquivos"
-            className="w-full rounded-full border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-4 pl-10 text-sm placeholder:text-[var(--dim)] focus:border-[var(--accent-pink)] focus:outline-none"
+            className="w-full rounded-full border border-[var(--border)] bg-[var(--surface)] py-2.5 pr-4 pl-10 text-sm lg:text-base placeholder:text-[var(--dim)] focus:border-[var(--accent-pink)] focus:outline-none"
             placeholder="Buscar arquivos, corujinhas, fundos, papéis…"
             value={search}
             onChange={(e) => {
@@ -1036,7 +1036,7 @@ function AppInner() {
 
       <nav
         aria-label="Seções do admin do Drive"
-        className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 pb-4"
+        className="mx-auto flex w-full max-w-7xl gap-2 lg:max-w-[1600px] overflow-x-auto px-4 pb-4"
       >
         {navItems.map((item) => (
           <button
@@ -1056,15 +1056,15 @@ function AppInner() {
         ))}
       </nav>
 
-      <main className="mx-auto w-full max-w-7xl px-4 pb-10">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-10 lg:max-w-[1600px]">
         {tab === "inicio" && (
           <section>
             {overview.isPending ? (
-              <p className="py-10 text-center text-sm text-[var(--dim)]">
+              <p className="py-10 text-center text-sm lg:text-base text-[var(--dim)]">
                 Carregando…
               </p>
             ) : overview.isError ? (
-              <p className="py-10 text-center text-sm text-red-300">
+              <p className="py-10 text-center text-sm lg:text-base text-red-300">
                 Não foi possível carregar o painel. Tente de novo.
               </p>
             ) : overview.data ? (
@@ -1108,7 +1108,7 @@ function AppInner() {
                     <p className="font-display mt-3 text-lg font-bold">
                       Nenhum arquivo no Drive ainda
                     </p>
-                    <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">
+                    <p className="mx-auto mt-1 max-w-md text-sm lg:text-base text-[var(--dim)]">
                       Envie o primeiro papel ou elemento em PNG, ou um pacote
                       ZIP com a foto de capa, e ele aparece aqui e no Drive da
                       cliente.
@@ -1116,7 +1116,7 @@ function AppInner() {
                     <button
                       type="button"
                       onClick={() => setTab("enviar")}
-                      className="accent-gradient mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold tracking-wide text-white uppercase"
+                      className="accent-gradient mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase"
                     >
                       <Upload className="h-4 w-4" aria-hidden />
                       Enviar arquivo
@@ -1146,10 +1146,10 @@ function AppInner() {
                             {i + 1}
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-bold">
+                            <span className="block truncate text-sm lg:text-base font-bold">
                               {f.name}
                             </span>
-                            <span className="block text-xs text-[var(--dim)]">
+                            <span className="block text-xs lg:text-sm text-[var(--dim)]">
                               {f.categoryName} · {f.formatLabel} ·{" "}
                               {f.downloads} downloads
                             </span>
@@ -1173,7 +1173,7 @@ function AppInner() {
                   <h2 className="font-display text-lg font-bold">
                     Categorias
                   </h2>
-                  <span className="text-xs text-[var(--dim)]">
+                  <span className="text-xs lg:text-sm text-[var(--dim)]">
                     {categories.length + 1} opções
                   </span>
                 </div>
@@ -1190,7 +1190,7 @@ function AppInner() {
                   >
                     <FolderOpen className="h-5 w-5 shrink-0" aria-hidden />
                     <span>
-                      <span className="block text-sm font-extrabold tracking-wide uppercase">
+                      <span className="block text-sm lg:text-base font-extrabold tracking-wide uppercase">
                         Tudo
                       </span>
                       <span
@@ -1220,10 +1220,10 @@ function AppInner() {
                           aria-hidden
                         />
                         <span className="min-w-0">
-                          <span className="block max-w-44 truncate text-sm font-extrabold tracking-wide uppercase lg:max-w-none">
+                          <span className="block max-w-44 truncate text-sm lg:text-base font-extrabold tracking-wide uppercase lg:max-w-none">
                             {c.name}
                           </span>
-                          <span className="block text-xs text-[var(--dim)]">
+                          <span className="block text-xs lg:text-sm text-[var(--dim)]">
                             {c.fileCount}{" "}
                             {c.fileCount === 1 ? "arquivo" : "arquivos"}
                           </span>
@@ -1242,21 +1242,21 @@ function AppInner() {
                 <h2 className="font-display text-lg font-extrabold tracking-wide uppercase">
                   {selectedCategory ? selectedCategory.name : "Tudo"}
                 </h2>
-                <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">
+                <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-0.5 text-xs lg:text-sm font-bold text-[var(--accent)]">
                   {files.length} {files.length === 1 ? "item" : "itens"}
                 </span>
-                <span className="ml-auto hidden text-xs text-[var(--dim)] md:block">
+                <span className="ml-auto hidden text-xs lg:text-sm text-[var(--dim)] md:block">
                   É assim que a cliente vê: foto grande no cartão, com BAIXAR
                   e VER.
                 </span>
               </div>
 
               {filesQuery.isPending ? (
-                <p className="py-10 text-center text-sm text-[var(--dim)]">
+                <p className="py-10 text-center text-sm lg:text-base text-[var(--dim)]">
                   Carregando arquivos…
                 </p>
               ) : filesQuery.isError ? (
-                <p className="py-10 text-center text-sm text-red-300">
+                <p className="py-10 text-center text-sm lg:text-base text-red-300">
                   Não foi possível carregar os arquivos. Tente de novo.
                 </p>
               ) : files.length === 0 ? (
@@ -1270,7 +1270,7 @@ function AppInner() {
                       ? "Nenhum arquivo encontrado para essa busca"
                       : "Nenhum arquivo aqui ainda"}
                   </p>
-                  <p className="mx-auto mt-1 max-w-md text-sm text-[var(--dim)]">
+                  <p className="mx-auto mt-1 max-w-md text-sm lg:text-base text-[var(--dim)]">
                     {search.trim()
                       ? "Tente outro nome, ou limpe a busca para ver tudo."
                       : "Envie papéis e elementos em PNG ou pacotes ZIP do seu computador para eles aparecerem no Drive da cliente."}
@@ -1279,7 +1279,7 @@ function AppInner() {
                     <button
                       type="button"
                       onClick={() => setTab("enviar")}
-                      className="accent-gradient mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-extrabold tracking-wide text-white uppercase"
+                      className="accent-gradient mx-auto mt-4 flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase"
                     >
                       <Upload className="h-4 w-4" aria-hidden />
                       Enviar arquivo
@@ -1314,13 +1314,13 @@ function AppInner() {
       )}
       {deleting && (
         <Modal title="Excluir arquivo" onClose={() => setDeleting(null)}>
-          <p className="text-sm text-[var(--dim)]">
+          <p className="text-sm lg:text-base text-[var(--dim)]">
             Excluir <strong className="text-[var(--text)]">{deleting.name}</strong>{" "}
             do Drive? O arquivo some para a cliente também e não dá para
             desfazer.
           </p>
           {deleteError && (
-            <p className="mt-3 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200">
+            <p className="mt-3 rounded-xl border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm lg:text-base text-red-200">
               {deleteError}
             </p>
           )}
@@ -1328,7 +1328,7 @@ function AppInner() {
             <button
               type="button"
               onClick={() => setDeleting(null)}
-              className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 text-sm font-bold"
+              className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-4 text-sm lg:text-base font-bold"
             >
               Cancelar
             </button>
@@ -1336,7 +1336,7 @@ function AppInner() {
               type="button"
               disabled={deleteFile.isPending}
               onClick={() => deleteFile.mutate(deleting.id)}
-              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm font-extrabold tracking-wide text-white uppercase transition disabled:opacity-60"
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 px-4 text-sm lg:text-base font-extrabold tracking-wide text-white uppercase transition disabled:opacity-60"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
               {deleteFile.isPending ? "Excluindo…" : "Excluir"}
@@ -1356,7 +1356,7 @@ function TopDownloadButton({ id }: { id: number }) {
       onClick={() => download.mutate(id)}
       disabled={download.isPending}
       aria-label="Baixar arquivo"
-      className="flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--orange)] px-3 text-xs font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
+      className="flex min-h-9 items-center gap-1.5 rounded-lg bg-[var(--orange)] px-3 text-xs lg:text-sm font-extrabold tracking-wide text-white uppercase transition hover:bg-[var(--orange-dark)] disabled:opacity-60"
     >
       <Download className="h-3.5 w-3.5" aria-hidden />
       Baixar
@@ -1376,11 +1376,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white hover:bg-white/10"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs lg:text-sm font-bold uppercase tracking-wider text-white/60">
             WiseMagic
           </span>
         </div>

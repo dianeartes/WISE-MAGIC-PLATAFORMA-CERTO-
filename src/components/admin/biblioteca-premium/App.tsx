@@ -47,7 +47,7 @@ function LinkChip({ href, label }: { href: string; label: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs text-[var(--dim)] hover:text-[var(--text)]"
+      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-1 text-xs lg:text-sm text-[var(--dim)] hover:text-[var(--text)]"
     >
       <ExternalLink className="h-3 w-3" aria-hidden />
       {label}
@@ -309,7 +309,7 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-[1600px]">
         {/* Brand strip from the reference screen */}
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <span className="accent-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
@@ -319,7 +319,7 @@ function AppInner() {
             <p className="text-base font-bold leading-tight">
               Biblioteca <span className="text-gradient">Premium</span>
             </p>
-            <p className="text-xs text-[var(--dim)]">
+            <p className="text-xs lg:text-sm text-[var(--dim)]">
               Seus projetos, moldes e materiais
             </p>
           </div>
@@ -337,18 +337,18 @@ function AppInner() {
               </>
             )}
           </h1>
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">
             Assim que salvar, o projeto aparece automaticamente na tela principal.
           </p>
         </div>
 
         {loading ? (
-          <p className="mt-10 flex items-center gap-2 text-sm text-[var(--dim)]">
+          <p className="mt-10 flex items-center gap-2 text-sm lg:text-base text-[var(--dim)]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             Carregando…
           </p>
         ) : loadError ? (
-          <p className="mt-10 text-sm text-[var(--danger)]">
+          <p className="mt-10 text-sm lg:text-base text-[var(--danger)]">
             Não foi possível carregar os dados. Feche e abra o painel de novo.
           </p>
         ) : (
@@ -363,7 +363,7 @@ function AppInner() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="accent-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white"
+                  className="accent-gradient inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm lg:text-base font-semibold text-white"
                 >
                   <Upload className="h-4 w-4" aria-hidden />
                   Escolher Imagem
@@ -383,14 +383,14 @@ function AppInner() {
                         else setExistingImageUrl(null);
                         if (fileInputRef.current) fileInputRef.current.value = "";
                       }}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs text-[var(--dim)] hover:text-[var(--text)]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs lg:text-sm text-[var(--dim)] hover:text-[var(--text)]"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden />
                       Remover imagem
                     </button>
                   </>
                 ) : (
-                  <span className="text-xs text-[var(--dim)]">
+                  <span className="text-xs lg:text-sm text-[var(--dim)]">
                     Nenhuma imagem escolhida (opcional)
                   </span>
                 )}
@@ -446,7 +446,7 @@ function AppInner() {
                 <textarea
                   id="proj-description"
                   {...FIELDS.createProject.description}
-                  className="min-h-24 w-full rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]"
+                  className="min-h-24 w-full rounded-3xl border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-sm lg:text-base text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]"
                   placeholder="Uma breve descrição do projeto..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -509,12 +509,12 @@ function AppInner() {
               </div>
 
               {formError && (
-                <p role="alert" className="mt-4 text-sm text-[var(--danger)]">
+                <p role="alert" className="mt-4 text-sm lg:text-base text-[var(--danger)]">
                   {formError}
                 </p>
               )}
               {savedNote && !formError && (
-                <p className="mt-4 flex items-center gap-1.5 text-sm text-emerald-400">
+                <p className="mt-4 flex items-center gap-1.5 text-sm lg:text-base text-emerald-400">
                   <Check className="h-4 w-4" aria-hidden />
                   Projeto salvo! Ele já aparece na biblioteca.
                 </p>
@@ -525,7 +525,7 @@ function AppInner() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={saving}
-                  className="accent-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                  className="accent-gradient inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-60"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                   {editingId !== null ? "Salvar alterações" : "Salvar projeto"}
@@ -534,7 +534,7 @@ function AppInner() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm text-[var(--dim)] hover:text-[var(--text)]"
+                    className="rounded-full border border-[var(--border)] px-5 py-2.5 text-sm lg:text-base text-[var(--dim)] hover:text-[var(--text)]"
                   >
                     Cancelar edição
                   </button>
@@ -545,7 +545,7 @@ function AppInner() {
             {/* ---------- Categories ---------- */}
             <section aria-label="Categorias" className="mt-12">
               <h2 className="text-xl font-extrabold tracking-tight">Categorias</h2>
-              <p className="mt-1 text-sm text-[var(--dim)]">
+              <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
                 Adicione quantos nomes quiser — eles aparecem nos filtros da biblioteca.
               </p>
               <div className="mt-4 flex gap-2">
@@ -567,14 +567,14 @@ function AppInner() {
                   type="button"
                   onClick={handleAddCategory}
                   disabled={addCategory.isPending}
-                  className="accent-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60"
+                  className="accent-gradient inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-60"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
                   Adicionar
                 </button>
               </div>
               {categoryError && (
-                <p role="alert" className="mt-3 text-sm text-[var(--danger)]">
+                <p role="alert" className="mt-3 text-sm lg:text-base text-[var(--danger)]">
                   {categoryError}
                 </p>
               )}
@@ -582,10 +582,10 @@ function AppInner() {
                 {categories.map((c) => (
                   <span
                     key={c.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-4 pr-1.5 text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-4 pr-1.5 text-sm lg:text-base"
                   >
                     {c.name}
-                    <span className="text-xs text-[var(--dim)]">
+                    <span className="text-xs lg:text-sm text-[var(--dim)]">
                       {c.projectCount > 0
                         ? c.projectCount === 1
                           ? "· 1 projeto"
@@ -603,7 +603,7 @@ function AppInner() {
                   </span>
                 ))}
                 {categories.length === 0 && (
-                  <p className="text-sm text-[var(--dim)]">
+                  <p className="text-sm lg:text-base text-[var(--dim)]">
                     Nenhuma categoria ainda. Adicione a primeira acima.
                   </p>
                 )}
@@ -616,7 +616,7 @@ function AppInner() {
                 <h2 className="text-xl font-extrabold tracking-tight">
                   Projetos cadastrados
                   {projects.length > 0 && (
-                    <span className="ml-2 text-sm font-medium text-[var(--dim)]">
+                    <span className="ml-2 text-sm lg:text-base font-medium text-[var(--dim)]">
                       {projects.length}
                     </span>
                   )}
@@ -655,10 +655,10 @@ function AppInner() {
                         </span>
                       )}
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-sm font-extrabold uppercase tracking-wide">
+                        <h3 className="truncate text-sm lg:text-base font-extrabold uppercase tracking-wide">
                           {p.name}
                         </h3>
-                        <p className="text-xs text-[var(--dim)]">{p.categoryName}</p>
+                        <p className="text-xs lg:text-sm text-[var(--dim)]">{p.categoryName}</p>
                         {(p.driveMoldeUrl ||
                           p.driveArtesUrl ||
                           p.driveDivulgacaoUrl ||
@@ -692,7 +692,7 @@ function AppInner() {
                     </div>
                     {confirmDeleteId === p.id && (
                       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
-                        <p className="text-sm text-[var(--dim)]">
+                        <p className="text-sm lg:text-base text-[var(--dim)]">
                           Excluir <strong className="text-[var(--text)]">{p.name}</strong>{" "}
                           da biblioteca?
                         </p>
@@ -700,14 +700,14 @@ function AppInner() {
                           type="button"
                           onClick={() => deleteProject.mutate(p.id)}
                           disabled={deleteProject.isPending}
-                          className="rounded-full bg-[var(--danger)] px-4 py-1.5 text-xs font-bold text-white disabled:opacity-60"
+                          className="rounded-full bg-[var(--danger)] px-4 py-1.5 text-xs lg:text-sm font-bold text-white disabled:opacity-60"
                         >
                           Excluir
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs text-[var(--dim)] hover:text-[var(--text)]"
+                          className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs lg:text-sm text-[var(--dim)] hover:text-[var(--text)]"
                         >
                           Cancelar
                         </button>
@@ -716,7 +716,7 @@ function AppInner() {
                   </article>
                 ))}
                 {filteredProjects.length === 0 && (
-                  <p className="rounded-3xl border border-dashed border-[var(--border)] px-5 py-8 text-center text-sm text-[var(--dim)]">
+                  <p className="rounded-3xl border border-dashed border-[var(--border)] px-5 py-8 text-center text-sm lg:text-base text-[var(--dim)]">
                     {projects.length === 0
                       ? "Nenhum projeto cadastrado ainda. Cadastre o primeiro no formulário acima."
                       : "Nenhum projeto encontrado para essa busca."}
@@ -743,11 +743,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white hover:bg-white/10"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs lg:text-sm font-bold uppercase tracking-wider text-white/60">
             WiseMagic
           </span>
         </div>

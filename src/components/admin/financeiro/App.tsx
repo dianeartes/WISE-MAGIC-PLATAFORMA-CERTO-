@@ -133,11 +133,11 @@ function StatCard({
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <div className="flex items-start justify-between gap-2">
-        <p className="text-xs font-medium tracking-wide text-[var(--dim)] uppercase">{label}</p>
+        <p className="text-xs lg:text-sm font-medium tracking-wide text-[var(--dim)] uppercase">{label}</p>
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${tones[tone]}`}>{icon}</span>
       </div>
       <p className="font-display mt-1 text-2xl font-bold break-words">{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-[var(--dim)]">{hint}</p> : null}
+      {hint ? <p className="mt-0.5 text-xs lg:text-sm text-[var(--dim)]">{hint}</p> : null}
     </div>
   );
 }
@@ -156,7 +156,7 @@ function SectionCard({
   return (
     <section className={`rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 ${className}`}>
       <h3 className="font-display text-base font-bold">{title}</h3>
-      {description ? <p className="mt-0.5 text-xs text-[var(--dim)]">{description}</p> : null}
+      {description ? <p className="mt-0.5 text-xs lg:text-sm text-[var(--dim)]">{description}</p> : null}
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -181,7 +181,7 @@ function Pill({ tone, children }: { tone: "danger" | "warning" | "info" | "succe
 function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
   return (
     <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-10 text-center">
-      <p className="text-sm text-[var(--dim)]">{text}</p>
+      <p className="text-sm lg:text-base text-[var(--dim)]">{text}</p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -218,7 +218,7 @@ function IconBtn({
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold">{label}</span>
+      <span className="mb-1.5 block text-sm lg:text-base font-semibold">{label}</span>
       {children}
     </label>
   );
@@ -263,12 +263,12 @@ function ConfirmDelete({
 }) {
   return (
     <Modal title={title} onClose={onCancel}>
-      <p className="text-sm text-[var(--dim)]">{text}</p>
+      <p className="text-sm lg:text-base text-[var(--dim)]">{text}</p>
       <div className="mt-5 flex gap-3">
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold"
+          className="flex-1 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm lg:text-base font-semibold"
         >
           Cancelar
         </button>
@@ -276,7 +276,7 @@ function ConfirmDelete({
           type="button"
           onClick={onConfirm}
           disabled={pending}
-          className="flex-1 rounded-full bg-[#dc2626] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          className="flex-1 rounded-full bg-[#dc2626] px-4 py-2.5 text-sm lg:text-base font-bold text-white disabled:opacity-50"
         >
           {pending ? "Excluindo…" : "Excluir"}
         </button>
@@ -288,7 +288,7 @@ function ConfirmDelete({
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 px-3 py-2 text-sm text-[#fca5a5]">
+    <p role="alert" className="rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 px-3 py-2 text-sm lg:text-base text-[#fca5a5]">
       {message}
     </p>
   );
@@ -299,7 +299,7 @@ function SubmitBtn({ pending, children }: { pending: boolean; children: ReactNod
     <button
       type="submit"
       disabled={pending}
-      className="grad-btn w-full rounded-full px-5 py-3 text-sm font-bold shadow-lg shadow-[#e0218a]/25 disabled:opacity-50"
+      className="grad-btn w-full rounded-full px-5 py-3 text-sm lg:text-base font-bold shadow-lg shadow-[#e0218a]/25 disabled:opacity-50"
     >
       {pending ? "Salvando…" : children}
     </button>
@@ -466,31 +466,31 @@ function Dashboard({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-[#8b5cf6]/50 bg-gradient-to-br from-[#8b5cf6]/30 to-[#e0218a]/20 p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-[#d8c8f5] uppercase">Saldo atual</p>
+            <p className="text-xs lg:text-sm font-semibold tracking-wide text-[#d8c8f5] uppercase">Saldo atual</p>
             <Wallet className="h-5 w-5 text-[#e9d5ff]" />
           </div>
           <p className={`font-display mt-2 text-3xl font-extrabold ${stats.saldo >= 0 ? "text-white" : "text-[#fca5a5]"}`}>
             {brl(stats.saldo)}
           </p>
-          <p className="mt-1 text-xs text-[#d8c8f5]">Recebido − despesas − retiradas</p>
+          <p className="mt-1 text-xs lg:text-sm text-[#d8c8f5]">Recebido − despesas − retiradas</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">Lucro líquido</p>
+            <p className="text-xs lg:text-sm font-semibold tracking-wide text-[var(--dim)] uppercase">Lucro líquido</p>
             <TrendingUp className="h-5 w-5 text-[#34d399]" />
           </div>
           <p className={`font-display mt-2 text-3xl font-extrabold ${stats.lucro >= 0 ? "text-[#34d399]" : "text-[#f87171]"}`}>
             {brl(stats.lucro)}
           </p>
-          <p className="mt-1 text-xs text-[var(--dim)]">Receitas − despesas (tudo)</p>
+          <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">Receitas − despesas (tudo)</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">Previsto em 30 dias</p>
+            <p className="text-xs lg:text-sm font-semibold tracking-wide text-[var(--dim)] uppercase">Previsto em 30 dias</p>
             <Repeat className="h-5 w-5 text-[#c084fc]" />
           </div>
           <p className="font-display mt-2 text-3xl font-extrabold text-[#c084fc]">{brl(stats.previstoProx30)}</p>
-          <p className="mt-1 text-xs text-[var(--dim)]">Assinaturas que vencem nos próximos 30 dias</p>
+          <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">Assinaturas que vencem nos próximos 30 dias</p>
         </div>
       </div>
 
@@ -518,7 +518,7 @@ function Dashboard({
           description="Assinaturas que vencem em até 2 dias — fale com a cliente para ela pagar e não perder o acesso"
         >
           {vencendoEm2Dias.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">Nenhuma assinatura vencendo nos próximos 2 dias.</p>
+            <p className="text-sm lg:text-base text-[var(--dim)]">Nenhuma assinatura vencendo nos próximos 2 dias.</p>
           ) : (
             <ul className="space-y-2">
               {vencendoEm2Dias.map(({ a, dias }) => (
@@ -527,12 +527,12 @@ function Dashboard({
                   className="flex items-center justify-between gap-3 rounded-xl border border-[#fbbf24]/40 bg-[#fbbf24]/10 p-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{a.cliente_nome}</p>
-                    <p className="truncate text-xs text-[var(--dim)]">
+                    <p className="truncate text-sm lg:text-base font-semibold">{a.cliente_nome}</p>
+                    <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                       {a.cliente_email || "Sem e-mail"}
                       {a.cliente_telefone ? ` • WhatsApp ${a.cliente_telefone}` : " • Sem WhatsApp"}
                     </p>
-                    <p className="truncate text-xs text-[var(--dim)]">
+                    <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                       {a.plano || "Mensal"} • {brl(a.valor)} • vence em {fmtDate(a.proximo_vencimento)}
                     </p>
                   </div>
@@ -550,7 +550,7 @@ function Dashboard({
           <button
             type="button"
             onClick={() => go("assinaturas")}
-            className="mt-3 text-sm font-semibold text-[#c084fc] underline-offset-2 hover:underline"
+            className="mt-3 text-sm lg:text-base font-semibold text-[#c084fc] underline-offset-2 hover:underline"
           >
             Ver todas as assinaturas
           </button>
@@ -560,7 +560,7 @@ function Dashboard({
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <SectionCard className="xl:col-span-2" title="Receitas × Despesas (6 meses)" description="Evolução mensal do resultado">
           {pagamentos.length === 0 && despesas.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--dim)]">
+            <p className="py-10 text-center text-sm lg:text-base text-[var(--dim)]">
               Lance pagamentos e despesas para ver a evolução aqui.
             </p>
           ) : (
@@ -592,7 +592,7 @@ function Dashboard({
 
         <SectionCard title="Clientes por plano" description="Distribuição das clientes cadastradas">
           {clientes.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--dim)]">Nenhuma cliente cadastrada ainda.</p>
+            <p className="py-10 text-center text-sm lg:text-base text-[var(--dim)]">Nenhuma cliente cadastrada ainda.</p>
           ) : (
             <div className="h-72 w-full">
               <ResponsiveContainer>
@@ -612,7 +612,7 @@ function Dashboard({
 
         <SectionCard title="Receita por forma de pagamento" className="xl:col-span-2">
           {porFormaData.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--dim)]">Nenhum pagamento lançado ainda.</p>
+            <p className="py-10 text-center text-sm lg:text-base text-[var(--dim)]">Nenhum pagamento lançado ainda.</p>
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer>
@@ -630,7 +630,7 @@ function Dashboard({
 
         <SectionCard title="Alertas de vencimento" description="Próximos 7 dias e atrasadas">
           {alertas.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">Nenhum vencimento próximo.</p>
+            <p className="text-sm lg:text-base text-[var(--dim)]">Nenhum vencimento próximo.</p>
           ) : (
             <ul className="space-y-2">
               {alertas.map(({ a, dias }) => (
@@ -639,8 +639,8 @@ function Dashboard({
                   className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[rgba(21,8,38,0.5)] p-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{a.cliente_nome}</p>
-                    <p className="truncate text-xs text-[var(--dim)]">
+                    <p className="truncate text-sm lg:text-base font-semibold">{a.cliente_nome}</p>
+                    <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                       {a.plano || "Assinatura"} • {fmtDate(a.proximo_vencimento)} • {brl(a.valor)}
                     </p>
                   </div>
@@ -663,7 +663,7 @@ function Dashboard({
           <button
             type="button"
             onClick={() => go("assinaturas")}
-            className="mt-3 text-sm font-semibold text-[#c084fc] underline-offset-2 hover:underline"
+            className="mt-3 text-sm lg:text-base font-semibold text-[#c084fc] underline-offset-2 hover:underline"
           >
             Ver todas as assinaturas
           </button>
@@ -683,8 +683,8 @@ function Dashboard({
                   className="flex items-center justify-between gap-3 rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 p-3"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{p.email}</p>
-                    <p className="truncate text-xs text-[var(--dim)]">
+                    <p className="truncate text-sm lg:text-base font-semibold">{p.email}</p>
+                    <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                       {fmtDate(p.data)} • {p.forma_pagamento} • {p.motivo}
                     </p>
                   </div>
@@ -696,7 +696,7 @@ function Dashboard({
                       type="button"
                       disabled={delPendenciaMut.isPending}
                       onClick={() => delPendenciaMut.mutate(p.id)}
-                      className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                      className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs lg:text-sm font-semibold disabled:opacity-50"
                     >
                       Já resolvi
                     </button>
@@ -704,7 +704,7 @@ function Dashboard({
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-[var(--dim)]">
+            <p className="mt-3 text-xs lg:text-sm text-[var(--dim)]">
               Confira o pagamento no Mercado Pago ou crie a conta com esse e-mail; depois
               toque em “Já resolvi” para tirar daqui.
             </p>
@@ -715,7 +715,7 @@ function Dashboard({
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <SectionCard title="Aniversariantes" description="Próximos 30 dias">
           {aniversariantes.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">Sem aniversários próximos.</p>
+            <p className="text-sm lg:text-base text-[var(--dim)]">Sem aniversários próximos.</p>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
               {aniversariantes.map(({ c, diasAte, idade }) => (
@@ -725,8 +725,8 @@ function Dashboard({
                       <Cake className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{c.nome}</p>
-                      <p className="truncate text-xs text-[var(--dim)]">
+                      <p className="truncate text-sm lg:text-base font-semibold">{c.nome}</p>
+                      <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                         {fmtDate(c.data_nascimento)} • faz {idade + 1} anos
                       </p>
                     </div>
@@ -740,14 +740,14 @@ function Dashboard({
 
         <SectionCard title="Últimos pagamentos" description="Pagamentos mais recentes lançados">
           {ultimosPagamentos.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">Nenhum pagamento lançado ainda.</p>
+            <p className="text-sm lg:text-base text-[var(--dim)]">Nenhum pagamento lançado ainda.</p>
           ) : (
             <ul className="divide-y divide-[var(--border)]">
               {ultimosPagamentos.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{p.cliente_nome}</p>
-                    <p className="truncate text-xs text-[var(--dim)]">
+                    <p className="truncate text-sm lg:text-base font-semibold">{p.cliente_nome}</p>
+                    <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                       {fmtDate(p.data)} • {p.forma_pagamento}
                     </p>
                   </div>
@@ -759,7 +759,7 @@ function Dashboard({
           <button
             type="button"
             onClick={() => go("pagamentos")}
-            className="mt-3 text-sm font-semibold text-[#c084fc] underline-offset-2 hover:underline"
+            className="mt-3 text-sm lg:text-base font-semibold text-[#c084fc] underline-offset-2 hover:underline"
           >
             Ver todos os pagamentos
           </button>
@@ -1249,7 +1249,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="grad-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold whitespace-nowrap shadow-lg shadow-[#e0218a]/25"
+      className="grad-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm lg:text-base font-bold whitespace-nowrap shadow-lg shadow-[#e0218a]/25"
     >
       <Plus className="h-4 w-4" />
       {label}
@@ -1297,16 +1297,16 @@ function ClientesSection({ data, invalidate }: { data: Data; invalidate: () => v
         <ul className="space-y-3">
           {lista.map((c) => (
             <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#e0218a] font-display text-sm font-bold text-white">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#e0218a] font-display text-sm lg:text-base font-bold text-white">
                 {c.nome.trim().slice(0, 2).toUpperCase() || "?"}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{c.nome}</p>
-                <p className="truncate text-xs text-[var(--dim)]">
+                <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                   {[c.plano || "Sem plano", c.telefone, c.email].filter(Boolean).join(" • ") || "Sem contato"}
                 </p>
                 {c.data_nascimento ? (
-                  <p className="truncate text-xs text-[var(--dim)]">Nascimento: {fmtDate(c.data_nascimento)}</p>
+                  <p className="truncate text-xs lg:text-sm text-[var(--dim)]">Nascimento: {fmtDate(c.data_nascimento)}</p>
                 ) : null}
               </div>
               <Pill tone={c.status === "Ativo" ? "success" : "danger"}>{c.status}</Pill>
@@ -1379,7 +1379,7 @@ function AssinaturasSection({ data, invalidate }: { data: Data; invalidate: () =
               <li key={a.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{a.cliente_nome}</p>
-                  <p className="truncate text-xs text-[var(--dim)]">
+                  <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                     {a.plano || "Assinatura"} • {brl(a.valor)} • vence em {fmtDate(a.proximo_vencimento)}
                   </p>
                 </div>
@@ -1449,7 +1449,7 @@ function PagamentosSection({ data, invalidate }: { data: Data; invalidate: () =>
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox value={busca} onChange={setBusca} label="Buscar pagamento por cliente, forma ou descrição" />
-        <span className="text-sm text-[var(--dim)]">
+        <span className="text-sm lg:text-base text-[var(--dim)]">
           Total na lista: <strong className="text-[#34d399]">{brl(total)}</strong>
         </span>
         <div className="ml-auto">
@@ -1469,7 +1469,7 @@ function PagamentosSection({ data, invalidate }: { data: Data; invalidate: () =>
             <li key={p.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{p.cliente_nome}</p>
-                <p className="truncate text-xs text-[var(--dim)]">
+                <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                   {fmtDate(p.data)} • {p.forma_pagamento}
                   {p.descricao ? ` • ${p.descricao}` : ""}
                 </p>
@@ -1525,7 +1525,7 @@ function DespesasSection({ data, invalidate }: { data: Data; invalidate: () => v
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox value={busca} onChange={setBusca} label="Buscar despesa por descrição ou categoria" />
-        <span className="text-sm text-[var(--dim)]">
+        <span className="text-sm lg:text-base text-[var(--dim)]">
           Total na lista: <strong className="text-[#f87171]">{brl(total)}</strong>
         </span>
         <div className="ml-auto">
@@ -1543,7 +1543,7 @@ function DespesasSection({ data, invalidate }: { data: Data; invalidate: () => v
             <li key={d.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{d.descricao}</p>
-                <p className="truncate text-xs text-[var(--dim)]">
+                <p className="truncate text-xs lg:text-sm text-[var(--dim)]">
                   {fmtDate(d.data)}
                   {d.categoria ? ` • ${d.categoria}` : ""}
                 </p>
@@ -1595,7 +1595,7 @@ function RetiradasSection({ data, invalidate }: { data: Data; invalidate: () => 
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox value={busca} onChange={setBusca} label="Buscar retirada por descrição" />
-        <span className="text-sm text-[var(--dim)]">
+        <span className="text-sm lg:text-base text-[var(--dim)]">
           Total na lista: <strong className="text-[#fbbf24]">{brl(total)}</strong>
         </span>
         <div className="ml-auto">
@@ -1613,7 +1613,7 @@ function RetiradasSection({ data, invalidate }: { data: Data; invalidate: () => 
             <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{r.descricao || "Retirada"}</p>
-                <p className="truncate text-xs text-[var(--dim)]">{fmtDate(r.data)}</p>
+                <p className="truncate text-xs lg:text-sm text-[var(--dim)]">{fmtDate(r.data)}</p>
               </div>
               <span className="font-display font-bold whitespace-nowrap text-[#fbbf24]">{brl(r.valor)}</span>
               <IconBtn label={`Editar retirada de ${fmtDate(r.data)}`} onClick={() => setForm({ open: true, item: r })}>
@@ -1684,11 +1684,11 @@ function AppInner() {
   return (
     <div className="min-h-screen">
       <SafeAreaTopScrim backgroundColor="#150826" />
-      <div className="mx-auto flex w-full max-w-7xl flex-col lg:flex-row">
+      <div className="mx-auto flex w-full max-w-7xl flex-col lg:max-w-[1600px] lg:flex-row">
         {/* Menu lateral (desktop) / topo (celular) */}
         <aside className="shrink-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:border-r lg:border-[var(--border)] lg:p-4">
           <div className="px-4 pt-5 pb-3 lg:px-2 lg:pt-2">
-            <p className="text-[11px] font-bold tracking-[0.18em] text-[var(--dim)] uppercase">Admin • Financeiro</p>
+            <p className="text-[11px] lg:text-sm font-bold tracking-[0.18em] text-[var(--dim)] uppercase">Admin • Financeiro</p>
             <h1 className="font-display mt-1 text-2xl font-extrabold">
               WiseMagic <span className="grad-text">Finance</span>
             </h1>
@@ -1736,18 +1736,18 @@ function AppInner() {
           ) : null}
           <header className="mb-5">
             <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{header.title}</h2>
-            <p className="mt-1 text-sm text-[var(--dim)]">{header.sub}</p>
+            <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">{header.sub}</p>
           </header>
 
           {query.isPending ? (
-            <p className="py-16 text-center text-sm text-[var(--dim)]">Carregando o financeiro…</p>
+            <p className="py-16 text-center text-sm lg:text-base text-[var(--dim)]">Carregando o financeiro…</p>
           ) : query.isError || !query.data ? (
             <div className="rounded-2xl border border-[#f87171]/40 bg-[#f87171]/10 px-4 py-8 text-center">
-              <p className="text-sm text-[#fca5a5]">Não foi possível carregar os dados do financeiro.</p>
+              <p className="text-sm lg:text-base text-[#fca5a5]">Não foi possível carregar os dados do financeiro.</p>
               <button
                 type="button"
                 onClick={() => void query.refetch()}
-                className="grad-btn mt-4 rounded-full px-5 py-2.5 text-sm font-bold"
+                className="grad-btn mt-4 rounded-full px-5 py-2.5 text-sm lg:text-base font-bold"
               >
                 Tentar de novo
               </button>
@@ -1783,11 +1783,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white hover:bg-white/10"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs lg:text-sm font-bold uppercase tracking-wider text-white/60">
             WiseMagic
           </span>
         </div>

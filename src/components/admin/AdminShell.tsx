@@ -122,7 +122,7 @@ function LoadingAdmin({ name }: { name: string }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#100420] text-white">
       <div className="size-10 animate-spin rounded-full border-4 border-pink-500 border-t-transparent" />
-      <p className="text-sm font-bold text-purple-300">Carregando {name}...</p>
+      <p className="text-sm lg:text-base font-bold text-purple-300">Carregando {name}...</p>
     </div>
   );
 }
@@ -154,11 +154,11 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
   if (active === "configuracoes" && token) {
     return (
       <div className="min-h-screen bg-[#100420] px-4 py-6 text-white">
-        <div className="mx-auto w-full max-w-3xl md:max-w-4xl lg:max-w-5xl">
+        <div className="mx-auto w-full max-w-3xl md:max-w-4xl lg:max-w-[1600px]">
           <button
             type="button"
             onClick={() => setActive(null)}
-            className="mb-4 rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white/90 hover:bg-white/10"
+            className="mb-4 rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white/90 hover:bg-white/10"
           >
             ← Voltar ao painel do dono
           </button>
@@ -187,7 +187,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="min-h-screen bg-[#100420] px-4 py-6 text-white sm:px-8">
-      <div className="mx-auto w-full max-w-5xl lg:max-w-7xl">
+      <div className="mx-auto w-full max-w-5xl lg:max-w-[1600px]">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-pink-500 bg-[#1b0838] shadow-[0_0_18px_rgba(236,72,153,0.8)]">
@@ -197,7 +197,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
               <h1 className="text-2xl font-black tracking-wide sm:text-3xl">
                 Painel do dono
               </h1>
-              <p className="text-sm text-purple-200/90">
+              <p className="text-sm lg:text-base text-purple-200/90">
                 Olá, {user?.name?.split(" ")[0] ?? "dono"} — só você vê esta
                 área. O cliente nunca entra aqui.
               </p>
@@ -206,7 +206,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white/90 hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white/90 hover:bg-white/10"
           >
             ← Voltar
           </button>
@@ -225,10 +225,10 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/25 pointer-events-none" />
                 <div className="relative z-10">
                   <Icon className="mb-3 h-8 w-8 text-white drop-shadow" />
-                  <div className="text-xl font-black text-white drop-shadow">
+                  <div className="text-xl font-black text-white drop-shadow lg:text-2xl">
                     {admin.title}
                   </div>
-                  <div className="mt-1 text-sm font-medium text-white/90">
+                  <div className="mt-1 text-sm lg:text-base font-medium text-white/90">
                     {admin.subtitle}
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
           })}
         </div>
 
-        <p className="mt-6 flex items-center gap-2 text-sm text-purple-200/80">
+        <p className="mt-6 flex items-center gap-2 text-sm lg:text-base text-purple-200/80">
           <LayoutGrid className="h-4 w-4" />
           Cada admin guarda seus próprios dados. A chave do Gemini fica em
           API WiseMagic; as chaves do Mercado Pago, do Google e do e-mail
