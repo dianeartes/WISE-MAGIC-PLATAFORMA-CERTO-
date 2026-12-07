@@ -8,6 +8,7 @@
 import { defineAction, z, type ActionsModule } from "../../space-compat";
 import { desc, eq } from "../../space-compat";
 import * as schema from "./schema";
+import { getGeminiApiKey, getGeminiKeySource } from "../../gemini";
 
 const CONFIG_ID = 1;
 const GEMINI_MODELS_URL =
@@ -40,6 +41,35 @@ const testResponse = z.object({
 });
 
 const okResponse = z.object({ ok: z.literal(true) });
+
+/**
+ * Testa uma chave contra a lista de modelos do Google (header
+ * x-goog-api-key, do mesmo jeito que a geração envia a chave). Exportada
+ * para poder ser testada sem passar pelo roteador de actions.
+ */
+export async function probeGeminiKey(
+  key: string,
+): Promise<{ ok: boolean; modelsCount: number | null; status: number }> {
+  try {
+    const res = await fetch(GEMINI_MODELS_URL, {
+      headers: { "x-goog-api-key": key },
+    });
+    const body: unknown = await res.json().catch(() => null);
+    if (res.ok) {
+      const models =
+        body != null &&
+        typeof body === "object" &&
+        "models" in body &&
+        Array.isArray((body as { models: unknown }).models)
+          ? (body as { models: unknown[] }).models
+          : [];
+      return { ok: true, modelsCount: models.length, status: res.status };
+    }
+    return { ok: false, modelsCount: null, status: res.status };
+  } catch {
+    return { ok: false, modelsCount: null, status: 0 };
+  }
+}
 
 export const Actions = {
   getStatus: defineAction({
@@ -126,7 +156,7 @@ export const Actions = {
 
   testConnection: defineAction({
     description:
-      "Testa a chave salva chamando a API do Gemini no servidor e registra o resultado no histórico. Nunca expõe a chave.",
+      "Testa a chave salva chamando a API do Gemini no servidor e registra o resultado no histórico. Nunca expõe a chave. Além da chave salva, testa também a chave que a geração de imagem/texto realmente vai usar — se o .env do servidor tiver outra chave, é ela que vale, e o teste avisa.",
     request: z.object({}),
     response: testResponse,
     async handler(ctx): Promise<z.infer<typeof testResponse>> {
@@ -149,34 +179,48 @@ export const Actions = {
       let message: string;
       let modelsCount: number | null = null;
 
-      try {
-        const res = await fetch(GEMINI_MODELS_URL, {
-          headers: { "x-goog-api-key": config.apiKey },
-        });
-        const body: unknown = await res.json().catch(() => null);
-        if (res.ok) {
-          const models =
-            body != null &&
-            typeof body === "object" &&
-            "models" in body &&
-            Array.isArray((body as { models: unknown }).models)
-              ? (body as { models: unknown[] }).models
-              : [];
-          modelsCount = models.length;
-          ok = true;
-          message = `Conexão OK — o Google aceitou a chave e respondeu com ${modelsCount} modelos disponíveis. Todos os aplicativos de IA estão prontos.`;
-        } else if (res.status === 400) {
+      const saved = await probeGeminiKey(config.apiKey);
+      if (!saved.ok) {
+        if (saved.status === 400) {
           message =
             "O Google recusou a chave: ela não é válida. Confira se copiou a chave inteira, sem espaços, e salve de novo.";
-        } else if (res.status === 403) {
+        } else if (saved.status === 403) {
           message =
             "O Google recusou a chave: ela não tem permissão para usar a API do Gemini. Gere uma chave nova no Google AI Studio e salve aqui.";
+        } else if (saved.status === 0) {
+          message =
+            "Não foi possível falar com o Google agora. Tente testar de novo em alguns instantes.";
         } else {
-          message = `O Google respondeu com um erro (HTTP ${res.status}). Tente testar de novo em alguns instantes.`;
+          message = `O Google respondeu com um erro (HTTP ${saved.status}). Tente testar de novo em alguns instantes.`;
         }
-      } catch {
-        message =
-          "Não foi possível falar com o Google agora. Tente testar de novo em alguns instantes.";
+      } else {
+        modelsCount = saved.modelsCount;
+        // A chave salva passou — mas a geração pode estar usando OUTRA
+        // chave: a do .env do servidor tem prioridade sobre a salva aqui.
+        // Se for outra (ou se o .env tiver o valor de exemplo do arquivo
+        // .env.example), o teste da chave salva não vale para a geração.
+        const effectiveKey = getGeminiApiKey();
+        const source = getGeminiKeySource();
+        if (source === "admin" || effectiveKey === config.apiKey) {
+          ok = true;
+          message = `Conexão OK — o Google aceitou a chave e respondeu com ${modelsCount} modelos disponíveis. Todos os aplicativos de IA estão prontos.`;
+        } else if (effectiveKey) {
+          const effective = await probeGeminiKey(effectiveKey);
+          const maskedEffective = mascararChave(effectiveKey);
+          if (effective.ok) {
+            ok = true;
+            message =
+              `Conexão OK — o Google aceitou a chave salva aqui (${modelsCount} modelos). Atenção: a geração de imagem e texto está usando OUTRA chave, a do .env do servidor (${maskedEffective}), que também passou no teste. Para a geração usar a chave salva aqui, apague a linha GEMINI_API_KEY do .env na VPS e reinicie o servidor.`;
+            modelsCount = effective.modelsCount;
+          } else {
+            ok = false;
+            message =
+              `A chave salva aqui passou no teste (${modelsCount} modelos), mas a geração NÃO vai usar ela: está usando outra chave, a do .env do servidor (${maskedEffective}), que o Google recusou (HTTP ${effective.status || "sem resposta"}). Por isso gerar imagem dá "chave inválida" mesmo com a conexão OK. Apague a linha GEMINI_API_KEY do .env na VPS — ou troque pelo valor certo — e reinicie o servidor com pm2 restart wisemagic --update-env.`;
+          }
+        } else {
+          ok = true;
+          message = `Conexão OK — o Google aceitou a chave salva aqui e respondeu com ${modelsCount} modelos disponíveis. Todos os aplicativos de IA estão prontos.`;
+        }
       }
 
       await db.insert(schema.apiTestLog).values({

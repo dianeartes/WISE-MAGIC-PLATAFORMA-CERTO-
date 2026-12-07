@@ -50,14 +50,57 @@ function readSavedApiKey(): string | null {
   }
 }
 
+/** A chave salva no Admin API (sem passar pelo .env). */
+export function getSavedApiKey(): string | null {
+  return readSavedApiKey();
+}
+
+/**
+ * Valores que NÃO são chave de verdade: o .env.example da plataforma traz
+ * GEMINI_API_KEY="MY_GEMINI_API_KEY" como exemplo, e o .env da VPS foi
+ * copiado dele. Se essa linha nunca foi trocada por uma chave real, o
+ * servidor mandava o texto "MY_GEMINI_API_KEY" para o Google em TODA
+ * geração — e o Google devolvia "API key not valid" — enquanto o Testar
+ * conexão (que lê a chave salva no admin) dava OK. Por isso um valor
+ * de exemplo, curto demais ou vazio não vale como chave: ele é ignorado
+ * e a geração usa a chave salva no Admin API.
+ */
+const PLACEHOLDER_KEYS = new Set([
+  'MY_GEMINI_API_KEY',
+  'YOUR_GEMINI_API_KEY',
+  'YOUR_API_KEY',
+  'YOUR_GEMINI_API_KEY_HERE',
+  'REPLACE_ME',
+  'CHAVE_AQUI',
+  'SUA_CHAVE_AQUI',
+]);
+
+function isUsableKey(value: string | undefined | null): value is string {
+  if (!value) return false;
+  const key = value.trim();
+  if (key.length < 20) return false;
+  if (PLACEHOLDER_KEYS.has(key.toUpperCase())) return false;
+  if (/^(YOUR_|MY_|REPLACE|CHAVE|PLACEHOLDER|SUA_CHAVE|<)/i.test(key)) return false;
+  return true;
+}
+
+/** De onde vem a chave que a geração vai usar: .env, Admin API ou nenhuma. */
+export function getGeminiKeySource(): 'env' | 'admin' | 'none' {
+  if (isUsableKey(process.env.GEMINI_API_KEY)) return 'env';
+  if (readSavedApiKey()) return 'admin';
+  return 'none';
+}
+
 /**
  * Chave do Gemini para o servidor, sem lançar erro quando falta.
- * Ordem: 1) GEMINI_API_KEY do .env (manda no servidor); 2) chave salva no
- * Admin API WiseMagic (a dona salva pela tela do admin, sem tocar no .env).
+ * Ordem: 1) GEMINI_API_KEY do .env (manda no servidor), desde que seja
+ * uma chave de verdade (valor de exemplo do .env.example é ignorado);
+ * 2) chave salva no Admin API WiseMagic (a dona salva pela tela do
+ * admin, sem tocar no .env).
  */
 export function getGeminiApiKey(): string | null {
   const envKey = process.env.GEMINI_API_KEY?.trim();
-  if (envKey) return envKey;
+  if (isUsableKey(envKey)) return envKey;
   return readSavedApiKey();
 }
 
@@ -179,17 +222,20 @@ export async function handleGenerateContent(req: Request, res: Response) {
       });
     } catch (sdkErr: any) {
       console.warn('[Gemini API Server] SDK call failed, attempting fallback:', safeMessage(sdkErr));
-      // Fallback: server-side REST with GEMINI_API_KEY, trying primary then backup models
+      // Fallback: server-side REST with GEMINI_API_KEY, trying primary then backup models.
+      // A chave vai no header x-goog-api-key, NUNCA na URL (?key=): as
+      // chaves novas de autorização do AI Studio (AQ. ...) só valem por
+      // header, e a chave na URL ainda vazaria para os logs do servidor.
       const fallbackModels = [model, 'gemini-2.5-flash', 'gemini-2.5-flash-preview-09-2025'];
       let lastResult: any = null;
       let lastStatus = 500;
 
       for (const m of fallbackModels) {
         try {
-          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
+          const restUrl = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
           const restRes = await fetch(restUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
             body: JSON.stringify({ contents, systemInstruction, generationConfig }),
           });
           const restData: any = await restRes.json();
@@ -308,11 +354,14 @@ export async function handleGenerateImage(req: Request, res: Response) {
       console.warn('[Gemini API Server] Image SDK generation fallback:', safeMessage(sdkErr));
     }
 
-    // Direct server-side REST fallback with GEMINI_API_KEY
-    const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${key}`;
+    // Direct server-side REST fallback with GEMINI_API_KEY.
+    // Chave no header x-goog-api-key (nunca na URL) e modelo
+    // gemini-2.5-flash-image: o modelo -preview foi desligado pelo Google
+    // em 25/06/2026, então o fallback antigo nunca funcionava.
+    const fallbackUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent`;
     const restRes = await fetch(fallbackUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ parts }],
         generationConfig: { responseModalities: ['IMAGE'] },
@@ -332,9 +381,13 @@ export async function handleGenerateImage(req: Request, res: Response) {
       });
     }
 
-    return res.status(400).json({
+    // Sem imagem, devolve o erro real do Google (sem a chave) em vez de
+    // uma mensagem genérica: é ele que diz se a chave é inválida, se o
+    // projeto não tem faturamento ou se a API não está habilitada.
+    const googleMessage = sanitizeGeminiError(restData?.error?.message ?? '');
+    return res.status(restRes.ok ? 400 : restRes.status).json({
       ok: false,
-      error: { message: 'A IA não retornou imagem válida.' },
+      error: { message: googleMessage || 'A IA não retornou imagem válida.' },
     });
   } catch (err: any) {
     console.error('[Gemini Image Server Error]:', safeMessage(err));
