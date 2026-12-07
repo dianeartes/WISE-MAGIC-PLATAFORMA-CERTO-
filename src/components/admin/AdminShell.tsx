@@ -154,7 +154,7 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
   if (active === "configuracoes" && token) {
     return (
       <div className="min-h-screen bg-[#100420] px-4 py-6 text-white">
-        <div className="mx-auto w-full max-w-3xl lg:max-w-5xl">
+        <div className="mx-auto w-full max-w-3xl md:max-w-4xl lg:max-w-5xl">
           <button
             type="button"
             onClick={() => setActive(null)}

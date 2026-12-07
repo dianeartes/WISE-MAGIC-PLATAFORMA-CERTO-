@@ -148,7 +148,7 @@ function AppInner() {
     <div className="min-h-screen text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
 
-      <main className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-3xl px-4 pt-6 pb-10 md:max-w-5xl lg:max-w-6xl">
         {/* ---------- Cartão da chave ---------- */}
         <section
           aria-label="Chave da API do Gemini"

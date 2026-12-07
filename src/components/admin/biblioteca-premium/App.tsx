@@ -37,8 +37,8 @@ type Category = ApiResponse<typeof api, "listCategories">["categories"][number];
 type PickedImage = { dataBase64: string; mimeType: string };
 
 const inputCls =
-  "w-full rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-sm text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]";
-const labelCls = "mb-1.5 block text-sm font-semibold text-[var(--text)]";
+  "w-full rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2.5 text-sm lg:text-base text-[var(--text)] placeholder:text-[var(--dim)] outline-none focus:border-[var(--accent-violet)]";
+const labelCls = "mb-1.5 block text-sm lg:text-base font-semibold text-[var(--text)]";
 
 function LinkChip({ href, label }: { href: string; label: string }) {
   if (!href) return null;
@@ -309,7 +309,7 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 md:max-w-5xl lg:max-w-6xl">
         {/* Brand strip from the reference screen */}
         <div className="flex items-center gap-3 border-b border-[var(--border)] pb-4">
           <span className="accent-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
