@@ -189,25 +189,25 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <span className="mb-1 block text-xs lg:text-base font-semibold tracking-wide text-[var(--dim)] uppercase">
         {label}
       </span>
       {children}
       {hint ? (
-        <span className="mt-1 block text-xs text-[var(--dim)]">{hint}</span>
+        <span className="mt-1 block text-xs lg:text-base text-[var(--dim)]">{hint}</span>
       ) : null}
     </label>
   );
 }
 
 const inputCls =
-  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]";
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base lg:text-lg text-[var(--text)] outline-none focus:border-[var(--accent)]";
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--accent-strong)] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm lg:text-lg font-semibold text-white transition hover:bg-[var(--accent-strong)] disabled:opacity-50";
 const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-semibold text-[var(--text)] transition hover:bg-[var(--surface-alt)] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm lg:text-lg font-semibold text-[var(--text)] transition hover:bg-[var(--surface-alt)] disabled:opacity-50";
 const btnDanger =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--red)] transition hover:bg-[var(--red-soft)] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs lg:text-base font-semibold text-[var(--red)] transition hover:bg-[var(--red-soft)] disabled:opacity-50";
 
 function NumInput({
   value,
@@ -254,7 +254,7 @@ function ConfirmDelete({
     <span className="inline-flex items-center gap-1.5">
       <button
         type="button"
-        className="inline-flex items-center gap-1 rounded-xl bg-[var(--red)] px-2.5 py-1.5 text-xs font-bold text-white"
+        className="inline-flex items-center gap-1 rounded-xl bg-[var(--red)] px-2.5 py-1.5 text-xs lg:text-base font-bold text-white"
         onClick={onConfirm}
       >
         Confirmar exclusão
@@ -346,7 +346,7 @@ function PhotoField({
 }) {
   return (
     <div>
-      <span className="mb-1 block text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <span className="mb-1 block text-xs lg:text-base font-semibold tracking-wide text-[var(--dim)] uppercase">
         {label}
       </span>
       <div className="flex flex-wrap items-center gap-3">
@@ -380,7 +380,7 @@ function PhotoField({
           ) : null}
         </div>
       </div>
-      <p className="mt-1 text-xs text-[var(--dim)]">
+      <p className="mt-1 text-xs lg:text-base text-[var(--dim)]">
         JPG, PNG ou WebP, até 8 MB. A foto aparece no cartão do item e nos
         documentos em PDF.
       </p>
@@ -411,11 +411,11 @@ function Kpi({
             : "text-[var(--accent-strong)]";
   return (
     <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-sm">
-      <p className="text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <p className="text-xs lg:text-base font-semibold tracking-wide text-[var(--dim)] uppercase">
         {label}
       </p>
-      <p className={`font-display mt-1 text-xl font-bold ${toneCls}`}>{value}</p>
-      {sub ? <p className="mt-0.5 text-xs text-[var(--dim)]">{sub}</p> : null}
+      <p className={`font-display mt-1 text-xl lg:text-2xl font-bold ${toneCls}`}>{value}</p>
+      {sub ? <p className="mt-0.5 text-xs lg:text-base text-[var(--dim)]">{sub}</p> : null}
     </div>
   );
 }
@@ -423,7 +423,7 @@ function Kpi({
 function EmptyState({ text, action }: { text: string; action?: ReactNode }) {
   return (
     <div className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-      <p className="text-sm text-[var(--dim)]">{text}</p>
+      <p className="text-sm lg:text-lg text-[var(--dim)]">{text}</p>
       {action ? <div className="mt-3 flex justify-center">{action}</div> : null}
     </div>
   );
@@ -492,14 +492,14 @@ function AppInner() {
             <Wand2 size={22} />
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-xl leading-tight font-bold sm:text-2xl">
+            <h1 className="font-display text-xl lg:text-2xl leading-tight font-bold sm:text-2xl lg:text-3xl">
               Magic Grafts
             </h1>
-            <p className="text-sm text-white/85">
+            <p className="text-sm lg:text-lg text-white/85">
               Sua produção no controle, seu preço com inteligência.
             </p>
             {data?.settings.company_name ? (
-              <p className="text-xs text-white/70">{data.settings.company_name}</p>
+              <p className="text-xs lg:text-base text-white/70">{data.settings.company_name}</p>
             ) : null}
           </div>
         </div>
@@ -514,7 +514,7 @@ function AppInner() {
               type="button"
               onClick={() => setTab(t.id)}
               aria-current={tab === t.id ? "page" : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] lg:text-lg font-semibold whitespace-nowrap transition ${
                 tab === t.id
                   ? "bg-white text-[var(--accent-strong)] shadow"
                   : "bg-white/15 text-white hover:bg-white/25"
@@ -523,7 +523,7 @@ function AppInner() {
               {t.icon}
               {t.label}
               {t.id === "compras" && lowStockCount > 0 ? (
-                <span className="rounded-full bg-[var(--pink)] px-1.5 text-xs font-bold text-white">
+                <span className="rounded-full bg-[var(--pink)] px-1.5 text-xs lg:text-base font-bold text-white">
                   {lowStockCount}
                 </span>
               ) : null}
@@ -694,10 +694,10 @@ function Dashboard({
     <div className="space-y-5">
       {nothingYet ? (
         <Card className="card-grad">
-          <h2 className="font-display text-lg font-bold">
+          <h2 className="font-display text-lg lg:text-xl font-bold">
             Bem-vinda ao Magic Grafts!
           </h2>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm lg:text-lg text-[var(--dim)]">
             Comece pelo passo a passo: cadastre seus materiais, monte a ficha
             técnica do primeiro produto e descubra o preço certo — com salário,
             tempo, equipamentos, energia e taxas dentro da conta.
@@ -787,7 +787,7 @@ function Dashboard({
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <h3 className="font-display mb-3 flex items-center gap-2 text-base font-bold">
+          <h3 className="font-display mb-3 flex items-center gap-2 text-base lg:text-lg font-bold">
             <BarChart3 size={18} className="text-[var(--accent)]" />
             Faturamento, lucro e despesas — 6 meses
           </h3>
@@ -806,14 +806,14 @@ function Dashboard({
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Registre vendas e despesas para ver o gráfico do seu negócio.
             </p>
           )}
         </Card>
 
         <Card>
-          <h3 className="font-display mb-3 flex items-center gap-2 text-base font-bold">
+          <h3 className="font-display mb-3 flex items-center gap-2 text-base lg:text-lg font-bold">
             <PiggyBank size={18} className="text-[var(--pink)]" />
             Despesas do mês por tipo
           </h3>
@@ -835,13 +835,13 @@ function Dashboard({
                   <Tooltip formatter={(v) => fmt(Number(v ?? 0))} />
                 </PieChart>
               </ResponsiveContainer>
-              <div className="flex justify-center gap-4 text-xs text-[var(--dim)]">
+              <div className="flex justify-center gap-4 text-xs lg:text-base text-[var(--dim)]">
                 <span>■ Fixas {fmt(fixedTotal)}</span>
                 <span>■ Variáveis {fmt(variableTotal)}</span>
               </div>
             </div>
           ) : (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Nenhuma despesa cadastrada ainda. Cadastre em Despesas para o
               lucro líquido ficar real.
             </p>
@@ -849,7 +849,7 @@ function Dashboard({
         </Card>
 
         <Card>
-          <h3 className="font-display mb-3 text-base font-bold">
+          <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
             Produtos mais vendidos
           </h3>
           {soldByProduct.length ? (
@@ -869,14 +869,14 @@ function Dashboard({
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Sem vendas registradas ainda.
             </p>
           )}
         </Card>
 
         <Card>
-          <h3 className="font-display mb-3 text-base font-bold">
+          <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
             Materiais mais utilizados
           </h3>
           {usedMaterials.length ? (
@@ -896,7 +896,7 @@ function Dashboard({
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               O consumo aparece aqui quando você conclui produções.
             </p>
           )}
@@ -905,11 +905,11 @@ function Dashboard({
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Card>
-          <h3 className="font-display mb-2 text-base font-bold">
+          <h3 className="font-display mb-2 text-base lg:text-lg font-bold">
             Mais lucrativos (margem)
           </h3>
           {mostProfitable.length ? (
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm lg:text-lg">
               {mostProfitable.map(({ product, b }) => (
                 <li key={product.id} className="flex items-center justify-between gap-2">
                   <button
@@ -926,15 +926,15 @@ function Dashboard({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[var(--dim)]">Nenhum produto precificado ainda.</p>
+            <p className="text-sm lg:text-lg text-[var(--dim)]">Nenhum produto precificado ainda.</p>
           )}
         </Card>
         <Card>
-          <h3 className="font-display mb-2 text-base font-bold">
+          <h3 className="font-display mb-2 text-base lg:text-lg font-bold">
             Menor margem — atenção
           </h3>
           {leastMargin.length ? (
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm lg:text-lg">
               {leastMargin.map(({ product, b }) => (
                 <li key={product.id} className="flex items-center justify-between gap-2">
                   <button
@@ -951,17 +951,17 @@ function Dashboard({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-[var(--dim)]">Nenhum produto precificado ainda.</p>
+            <p className="text-sm lg:text-lg text-[var(--dim)]">Nenhum produto precificado ainda.</p>
           )}
         </Card>
         <Card>
-          <h3 className="font-display mb-2 flex items-center gap-2 text-base font-bold">
+          <h3 className="font-display mb-2 flex items-center gap-2 text-base lg:text-lg font-bold">
             <AlertTriangle size={17} className="text-[var(--red)]" />
             Precisa comprar
           </h3>
           {lowStock.length ? (
             <>
-              <ul className="space-y-2 text-sm">
+              <ul className="space-y-2 text-sm lg:text-lg">
                 {lowStock.slice(0, 5).map((m) => (
                   <li key={m.id} className="flex items-center justify-between gap-2">
                     <span className="font-medium">{m.name}</span>
@@ -980,7 +980,7 @@ function Dashboard({
               </button>
             </>
           ) : (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Estoque tranquilo: nada abaixo do mínimo.
             </p>
           )}
@@ -1205,7 +1205,7 @@ function MaterialsTab({ data }: { data: State }) {
           />
         </div>
         <select
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm lg:text-lg"
           aria-label="Filtrar por categoria"
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
@@ -1225,7 +1225,7 @@ function MaterialsTab({ data }: { data: State }) {
       {showForm ? (
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-base font-bold">
+            <h3 className="font-display text-base lg:text-lg font-bold">
               {editing ? `Editar: ${editing.name}` : "Novo material"}
             </h3>
             <button
@@ -1247,7 +1247,7 @@ function MaterialsTab({ data }: { data: State }) {
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               />
               {nameError ? (
-                <span className="mt-1 block text-xs text-[var(--red)]">
+                <span className="mt-1 block text-xs lg:text-base text-[var(--red)]">
                   {nameError}
                 </span>
               ) : null}
@@ -1377,7 +1377,7 @@ function MaterialsTab({ data }: { data: State }) {
                 onChange={(v) => setDraft({ ...draft, convFactor: v })}
               />
               {convMismatch ? (
-                <span className="mt-1 block text-xs text-[var(--amber)]">
+                <span className="mt-1 block text-xs lg:text-base text-[var(--amber)]">
                   Atenção: diferente da conversão padrão ({fmtQty(knownConv ?? 1)}).
                   Confira se é isso mesmo.
                 </span>
@@ -1440,12 +1440,12 @@ function MaterialsTab({ data }: { data: State }) {
               />
             </div>
           ) : (
-            <p className="mt-4 text-xs text-[var(--dim)]">
+            <p className="mt-4 text-xs lg:text-base text-[var(--dim)]">
               Depois de salvar o material, você pode enviar a foto dele pelo
               cartão na lista.
             </p>
           )}
-          <div className="card-grad mt-4 rounded-xl p-3 text-sm">
+          <div className="card-grad mt-4 rounded-xl p-3 text-sm lg:text-lg">
             <strong>Custo unitário real:</strong>{" "}
             {parseNum(draft.packQty) > 0 ? (
               <>
@@ -1504,14 +1504,14 @@ function MaterialsTab({ data }: { data: State }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h4 className="font-display font-bold">{m.name}</h4>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs lg:text-base text-[var(--dim)]">
                       {m.category}
                       {m.specs ? ` · ${m.specs}` : ""}
                       {m.brand ? ` · ${m.brand}` : ""}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs lg:text-base font-bold ${
                       st === "ok"
                         ? "bg-[var(--green-soft)] text-[var(--green)]"
                         : st === "baixo"
@@ -1522,7 +1522,7 @@ function MaterialsTab({ data }: { data: State }) {
                     {st === "ok" ? "Em estoque" : st === "baixo" ? "Estoque baixo" : "Em falta"}
                   </span>
                 </div>
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Custo por {useUnitOf(m)}</dt>
                     <dd className="font-semibold">{fmt(materialCostPerUnit(m))}</dd>
@@ -1793,7 +1793,7 @@ function ProductsTab({
           />
         </div>
         <select
-          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm lg:text-lg"
           aria-label="Filtrar por categoria"
           value={catFilter}
           onChange={(e) => setCatFilter(e.target.value)}
@@ -1848,22 +1848,22 @@ function ProductsTab({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h4 className="font-display font-bold">{p.name}</h4>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs lg:text-base text-[var(--dim)]">
                       {p.category || "Sem categoria"}
                       {p.code ? ` · cód. ${p.code}` : ""}
                       {p.size ? ` · ${p.size}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-bold text-[var(--accent-strong)]">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs lg:text-base font-bold text-[var(--accent-strong)]">
                     margem {p.profit_pct}%
                   </span>
                 </div>
                 {p.description ? (
-                  <p className="mt-1 line-clamp-2 text-sm text-[var(--dim)]">
+                  <p className="mt-1 line-clamp-2 text-sm lg:text-lg text-[var(--dim)]">
                     {p.description}
                   </p>
                 ) : null}
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Custo unitário</dt>
                     <dd className="font-semibold">{fmt(b.unitCost)}</dd>
@@ -1872,7 +1872,7 @@ function ProductsTab({
                     <dt className="text-[var(--dim)]">
                       {p.sale_price > 0 ? "Preço de venda" : "Preço sugerido"}
                     </dt>
-                    <dd className="font-display text-base font-bold text-[var(--accent-strong)]">
+                    <dd className="font-display text-base lg:text-lg font-bold text-[var(--accent-strong)]">
                       {displayPrice ? fmt(displayPrice) : "—"}
                     </dd>
                   </div>
@@ -2090,7 +2090,7 @@ function CalculatorTab({
     <div className="grid items-start gap-5 lg:grid-cols-[1fr_380px]">
       <div className="space-y-5">
         <Card>
-          <h3 className="font-display mb-3 text-base font-bold">
+          <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
             {existing ? `Ficha técnica: ${existing.name}` : "Novo produto — ficha técnica"}
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -2103,7 +2103,7 @@ function CalculatorTab({
                 onChange={(e) => set("name", e.target.value)}
               />
               {nameError ? (
-                <span className="mt-1 block text-xs text-[var(--red)]">{nameError}</span>
+                <span className="mt-1 block text-xs lg:text-base text-[var(--red)]">{nameError}</span>
               ) : null}
             </Field>
             <Field label="Categoria">
@@ -2177,7 +2177,7 @@ function CalculatorTab({
                 onRemove={() => removePhoto.mutate(existing.id)}
               />
             ) : (
-              <p className="text-xs text-[var(--dim)]">
+              <p className="text-xs lg:text-base text-[var(--dim)]">
                 Salve a ficha técnica para enviar a foto do produto — ela
                 aparece no cartão do produto e no catálogo em PDF.
               </p>
@@ -2187,7 +2187,7 @@ function CalculatorTab({
 
         <Card>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold">Materiais da ficha</h3>
+            <h3 className="font-display text-base lg:text-lg font-bold">Materiais da ficha</h3>
             <button
               type="button"
               className={btnGhost}
@@ -2203,7 +2203,7 @@ function CalculatorTab({
             </button>
           </div>
           {data.materials.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Cadastre materiais primeiro para montar a ficha.{" "}
               <button
                 type="button"
@@ -2214,7 +2214,7 @@ function CalculatorTab({
               </button>
             </p>
           ) : draft.items.length === 0 ? (
-            <p className="text-sm text-[var(--dim)]">
+            <p className="text-sm lg:text-lg text-[var(--dim)]">
               Nenhum material na ficha. Adicione tudo que a peça consome: papéis,
               capa, wire-o, elástico, cola (em ml ou g), embalagem, etiqueta…
             </p>
@@ -2257,7 +2257,7 @@ function CalculatorTab({
                         />
                       </Field>
                     </div>
-                    <span className="pb-2 text-sm font-semibold">
+                    <span className="pb-2 text-sm lg:text-lg font-semibold">
                       {m ? fmt(materialCostPerUnit(m) * parseNum(it.qty)) : "—"}
                     </span>
                     <button
@@ -2276,7 +2276,7 @@ function CalculatorTab({
             </ul>
           )}
           {b.missingMaterial ? (
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-[var(--amber)]">
+            <p className="mt-2 flex items-center gap-1.5 text-sm lg:text-lg text-[var(--amber)]">
               <AlertTriangle size={15} /> Um material da ficha foi excluído do
               cadastro — o custo dele não está na conta.
             </p>
@@ -2285,7 +2285,7 @@ function CalculatorTab({
 
         <Card>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display text-base font-bold">
+            <h3 className="font-display text-base lg:text-lg font-bold">
               Etapas de produção (mão de obra)
             </h3>
             <span className="flex flex-wrap gap-1.5">
@@ -2359,7 +2359,7 @@ function CalculatorTab({
                         />
                       </Field>
                     </div>
-                    <span className="pb-2 text-sm font-semibold">
+                    <span className="pb-2 text-sm lg:text-lg font-semibold">
                       {fmt((parseNum(st.minutes) / 60) * effectiveHourlyRate(data.settings))}
                     </span>
                     <button
@@ -2380,7 +2380,7 @@ function CalculatorTab({
                   <option key={s} value={s} />
                 ))}
               </datalist>
-              <p className="mt-2 text-sm text-[var(--dim)]">
+              <p className="mt-2 text-sm lg:text-lg text-[var(--dim)]">
                 Tempo total: <strong>{fmtQty(laborMin)} min</strong> · Custo de
                 mão de obra: <strong>{fmt(b.laborCost)}</strong> (seu salário
                 entra aqui — nada de trabalhar de graça)
@@ -2390,7 +2390,7 @@ function CalculatorTab({
         </Card>
 
         <Card>
-          <h3 className="font-display mb-3 text-base font-bold">
+          <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
             Impressão e equipamentos
           </h3>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -2456,7 +2456,7 @@ function CalculatorTab({
             </Field>
           </div>
           {(data.printers.length === 0 || data.equipment.length === 0) && (
-            <p className="mt-2 text-sm text-[var(--dim)]">
+            <p className="mt-2 text-sm lg:text-lg text-[var(--dim)]">
               Cadastre impressoras e equipamentos na aba Equipamentos para o
               custo de tinta, depreciação e energia entrarem sozinhos.
             </p>
@@ -2464,7 +2464,7 @@ function CalculatorTab({
         </Card>
 
         <Card>
-          <h3 className="font-display mb-3 text-base font-bold">
+          <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
             Taxas e margem de lucro
           </h3>
           <div className="mb-3 flex flex-wrap gap-1.5">
@@ -2517,7 +2517,7 @@ function CalculatorTab({
               />
             </Field>
           </div>
-          <p className="mt-2 text-xs text-[var(--dim)]">
+          <p className="mt-2 text-xs lg:text-base text-[var(--dim)]">
             Margem não é markup: o preço é custo ÷ (1 − taxas − margem), então a
             margem escolhida é o que sobra de verdade sobre o preço de venda.
           </p>
@@ -2527,47 +2527,47 @@ function CalculatorTab({
       {/* Resultado */}
       <div className="space-y-5 lg:sticky lg:top-4">
         <div className="hero-grad rounded-[var(--radius)] p-5 text-white shadow-md">
-          <p className="text-xs font-semibold tracking-wide uppercase opacity-85">
+          <p className="text-xs lg:text-base font-semibold tracking-wide uppercase opacity-85">
             Preço recomendado
           </p>
           {b.price !== null ? (
             <>
-              <p className="font-display mt-1 text-4xl font-bold">
+              <p className="font-display mt-1 text-4xl lg:text-5xl font-bold">
                 {fmt(roundTo90(b.price))}
               </p>
-              <p className="text-sm opacity-85">
+              <p className="text-sm lg:text-lg opacity-85">
                 cálculo exato {fmt(b.price)} · arredondado para ,90
               </p>
             </>
           ) : (
-            <p className="mt-1 text-lg font-bold">
+            <p className="mt-1 text-lg lg:text-xl font-bold">
               Não dá para calcular com essas taxas
             </p>
           )}
-          <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+          <div className="mt-4 grid grid-cols-2 gap-2 text-sm lg:text-lg">
             <div className="rounded-xl bg-white/15 p-2.5">
-              <p className="text-xs uppercase opacity-80">
+              <p className="text-xs lg:text-base uppercase opacity-80">
                 Econômico ({data.settings.eco_margin_pct}%)
               </p>
-              <p className="font-display text-lg font-bold">
+              <p className="font-display text-lg lg:text-xl font-bold">
                 {b.priceEco !== null ? fmt(roundTo90(b.priceEco)) : "—"}
               </p>
             </div>
             <div className="rounded-xl bg-white/15 p-2.5">
-              <p className="text-xs uppercase opacity-80">
+              <p className="text-xs lg:text-base uppercase opacity-80">
                 Premium ({data.settings.premium_margin_pct}%)
               </p>
-              <p className="font-display text-lg font-bold">
+              <p className="font-display text-lg lg:text-xl font-bold">
                 {b.pricePremium !== null ? fmt(roundTo90(b.pricePremium)) : "—"}
               </p>
             </div>
           </div>
-          <p className="mt-2 text-xs opacity-75">
+          <p className="mt-2 text-xs lg:text-base opacity-75">
             Margens econômica e premium são configuráveis em Configurações —
             são escolhas suas, não regras de mercado.
           </p>
           {parseNum(draft.salePrice) > 0 && b.price !== null ? (
-            <p className="mt-3 rounded-xl bg-white/15 p-2.5 text-sm">
+            <p className="mt-3 rounded-xl bg-white/15 p-2.5 text-sm lg:text-lg">
               Você pratica {fmt(parseNum(draft.salePrice))}:{" "}
               {parseNum(draft.salePrice) >= b.price
                 ? "acima do recomendado — margem saudável."
@@ -2577,23 +2577,23 @@ function CalculatorTab({
         </div>
 
         {b.invalidReason ? (
-          <div className="flex gap-2 rounded-[var(--radius)] border border-[var(--amber)] bg-[var(--amber-soft)] p-3 text-sm text-[var(--amber)]">
+          <div className="flex gap-2 rounded-[var(--radius)] border border-[var(--amber)] bg-[var(--amber-soft)] p-3 text-sm lg:text-lg text-[var(--amber)]">
             <AlertTriangle size={18} className="shrink-0" />
             <span>{b.invalidReason}</span>
           </div>
         ) : null}
 
         <Card>
-          <h3 className="font-display mb-2 text-base font-bold">
+          <h3 className="font-display mb-2 text-base lg:text-lg font-bold">
             De onde sai o preço (por leva)
           </h3>
-          <ul className="space-y-1.5 text-sm">
+          <ul className="space-y-1.5 text-sm lg:text-lg">
             {breakdownRows.map((r) => (
               <li key={r.label} className="flex items-baseline justify-between gap-2">
                 <span className="text-[var(--dim)]">
                   {r.label}
                   {r.hint ? (
-                    <span className="block text-xs text-[var(--amber)]">{r.hint}</span>
+                    <span className="block text-xs lg:text-base text-[var(--amber)]">{r.hint}</span>
                   ) : null}
                 </span>
                 <span className="font-semibold whitespace-nowrap">{fmt(r.value)}</span>
@@ -2632,7 +2632,7 @@ function CalculatorTab({
               <NumInput value={discountPct} onChange={setDiscountPct} />
             </Field>
             {disc > 0 && discPrice !== null ? (
-              <p className="mt-2 text-sm">
+              <p className="mt-2 text-sm lg:text-lg">
                 Com {fmtQty(disc)}% off: <strong>{fmt(discPrice)}</strong> · lucro{" "}
                 <strong className={discProfit !== null && discProfit < 0 ? "text-[var(--red)]" : "text-[var(--green)]"}>
                   {discProfit !== null ? fmt(discProfit) : "—"}
@@ -2646,9 +2646,9 @@ function CalculatorTab({
 
           {b.price !== null ? (
             <div className="mt-4 border-t border-[var(--border)] pt-3">
-              <h4 className="mb-2 text-sm font-bold">Preço por quantidade</h4>
+              <h4 className="mb-2 text-sm lg:text-lg font-bold">Preço por quantidade</h4>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="w-full text-sm lg:text-lg">
                   <thead>
                     <tr className="text-left text-[var(--dim)]">
                       <th className="pb-1 font-medium">Qtd</th>
@@ -2684,7 +2684,7 @@ function CalculatorTab({
               {existing ? "Salvar ficha técnica" : "Salvar produto e ficha técnica"}
             </button>
             {saved ? (
-              <p className="flex items-center gap-1.5 text-sm text-[var(--green)]">
+              <p className="flex items-center gap-1.5 text-sm lg:text-lg text-[var(--green)]">
                 <CheckCircle2 size={16} /> Ficha salva! O preço recalcula sozinho
                 quando um material muda de preço.
               </p>
@@ -2715,7 +2715,7 @@ function CalculatorTab({
                 </button>
               </div>
             ) : (
-              <p className="text-xs text-[var(--dim)]">
+              <p className="text-xs lg:text-base text-[var(--dim)]">
                 Salve a ficha para poder planejar a produção e baixar o estoque
                 automaticamente.
               </p>
@@ -2779,7 +2779,7 @@ function StockTab({ data }: { data: State }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-[var(--dim)]">
+        <p className="text-sm lg:text-lg text-[var(--dim)]">
           O estoque só baixa quando uma produção é <strong>concluída</strong> —
           simulações e planejamentos não mexem nele.
         </p>
@@ -2792,7 +2792,7 @@ function StockTab({ data }: { data: State }) {
         <EmptyState text="Nenhum material cadastrado ainda." />
       ) : (
         <Card className="overflow-x-auto p-0">
-          <table className="w-full min-w-[720px] text-sm">
+          <table className="w-full min-w-[720px] text-sm lg:text-lg">
             <thead>
               <tr className="border-b border-[var(--border)] text-left text-[var(--dim)]">
                 <th className="p-3 font-semibold">Material</th>
@@ -2822,7 +2822,7 @@ function StockTab({ data }: { data: State }) {
                     <td className="p-3">{fmtQty(consumedBy.get(m.id) ?? 0)}</td>
                     <td className="p-3">
                       <span
-                        className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                        className={`rounded-full px-2 py-0.5 text-xs lg:text-base font-bold ${
                           st === "ok"
                             ? "bg-[var(--green-soft)] text-[var(--green)]"
                             : st === "baixo"
@@ -2842,16 +2842,16 @@ function StockTab({ data }: { data: State }) {
       )}
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
           Histórico de movimentações
         </h3>
         {data.movements.length === 0 ? (
-          <p className="text-sm text-[var(--dim)]">
+          <p className="text-sm lg:text-lg text-[var(--dim)]">
             Nenhuma movimentação ainda. Compras, produções, estornos e ajustes
             aparecem aqui para auditoria.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--border)] text-sm">
+          <ul className="divide-y divide-[var(--border)] text-sm lg:text-lg">
             {data.movements.slice(0, 40).map((mv) => {
               const m = data.materials.find((x) => x.id === mv.material_id);
               return (
@@ -2867,7 +2867,7 @@ function StockTab({ data }: { data: State }) {
                       {mv.note ? ` · ${mv.note}` : ""}
                     </span>
                   </span>
-                  <span className="text-xs text-[var(--dim)]">
+                  <span className="text-xs lg:text-base text-[var(--dim)]">
                     {new Date(mv.created_at).toLocaleString("pt-BR")}
                   </span>
                 </li>
@@ -2910,7 +2910,7 @@ function ProductionTab({ data }: { data: State }) {
   return (
     <div className="space-y-5">
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
           Planejar nova produção
         </h3>
         <div className="flex flex-wrap items-end gap-2">
@@ -2958,10 +2958,10 @@ function ProductionTab({ data }: { data: State }) {
           </button>
         </div>
         {formError ? (
-          <p className="mt-2 text-sm text-[var(--red)]">{formError}</p>
+          <p className="mt-2 text-sm lg:text-lg text-[var(--red)]">{formError}</p>
         ) : null}
         {data.products.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className="mt-2 text-sm lg:text-lg text-[var(--dim)]">
             Cadastre um produto com ficha técnica para planejar produções.
           </p>
         ) : null}
@@ -2992,7 +2992,7 @@ function ProductionTab({ data }: { data: State }) {
                     <h4 className="font-display font-bold">
                       {prod.product_name} × {fmtQty(prod.qty)}
                     </h4>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs lg:text-base text-[var(--dim)]">
                       Criada em {new Date(prod.created_at).toLocaleString("pt-BR")}
                       {prod.completed_at
                         ? ` · concluída em ${new Date(prod.completed_at).toLocaleString("pt-BR")}`
@@ -3005,14 +3005,14 @@ function ProductionTab({ data }: { data: State }) {
                         : ""}
                     </p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.cls}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-xs lg:text-base font-bold ${statusInfo.cls}`}>
                     {statusInfo.label}
                   </span>
                 </div>
 
                 {p ? (
                   <div className="mt-3 overflow-x-auto">
-                    <table className="w-full min-w-[480px] text-sm">
+                    <table className="w-full min-w-[480px] text-sm lg:text-lg">
                       <thead>
                         <tr className="text-left text-[var(--dim)]">
                           <th className="pb-1 font-medium">Material</th>
@@ -3040,7 +3040,7 @@ function ProductionTab({ data }: { data: State }) {
                     </table>
                   </div>
                 ) : (
-                  <p className="mt-2 text-sm text-[var(--amber)]">
+                  <p className="mt-2 text-sm lg:text-lg text-[var(--amber)]">
                     O produto desta produção foi excluído.
                   </p>
                 )}
@@ -3078,7 +3078,7 @@ function ProductionTab({ data }: { data: State }) {
                       <CheckCircle2 size={15} /> Concluir e baixar estoque
                     </button>
                     {missing.length > 0 ? (
-                      <span className="flex items-center gap-1 text-xs text-[var(--amber)]">
+                      <span className="flex items-center gap-1 text-xs lg:text-base text-[var(--amber)]">
                         <AlertTriangle size={13} /> Faltam {missing.length}{" "}
                         material(is) — concluir mesmo assim deixa o estoque
                         negativo para você ver a falta.
@@ -3192,7 +3192,7 @@ function ShoppingTab({ data }: { data: State }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="max-w-xl text-sm text-[var(--dim)]">
+        <p className="max-w-xl text-sm lg:text-lg text-[var(--dim)]">
           Lista automática: materiais abaixo do estoque mínimo e materiais que
           faltam para as produções planejadas.
         </p>
@@ -3269,8 +3269,8 @@ function ShoppingTab({ data }: { data: State }) {
               return (
                 <Card key={m.id} className="flex flex-col">
                   <h4 className="font-display font-bold">{m.name}</h4>
-                  <p className="text-xs text-[var(--dim)]">{r.origin}</p>
-                  <dl className="mt-3 space-y-1 text-sm">
+                  <p className="text-xs lg:text-base text-[var(--dim)]">{r.origin}</p>
+                  <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                     <div className="flex justify-between">
                       <dt className="text-[var(--dim)]">Necessário</dt>
                       <dd>
@@ -3338,7 +3338,7 @@ function ShoppingTab({ data }: { data: State }) {
               );
             })}
           </div>
-          <p className="text-sm text-[var(--dim)]">
+          <p className="text-sm lg:text-lg text-[var(--dim)]">
             Custo estimado total da lista:{" "}
             <strong className="text-[var(--text)]">{fmt(totalEstimated)}</strong>{" "}
             (pelos preços da última compra cadastrada).
@@ -3539,10 +3539,10 @@ function ClientsTab({ data }: { data: State }) {
 
       {birthdaysThisMonth.length > 0 ? (
         <div className="card-grad rounded-[var(--radius)] p-4">
-          <h3 className="font-display text-sm font-bold">
+          <h3 className="font-display text-sm lg:text-lg font-bold">
             Aniversariantes deste mês
           </h3>
-          <p className="mt-1 text-sm">
+          <p className="mt-1 text-sm lg:text-lg">
             {birthdaysThisMonth
               .map((c) => {
                 const days = daysUntilBirthday(c.birthday);
@@ -3562,7 +3562,7 @@ function ClientsTab({ data }: { data: State }) {
       {showForm ? (
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-base font-bold">
+            <h3 className="font-display text-base lg:text-lg font-bold">
               {editing ? `Editar cliente: ${editing.name}` : "Novo cliente"}
             </h3>
             <button
@@ -3575,7 +3575,7 @@ function ClientsTab({ data }: { data: State }) {
             </button>
           </div>
 
-          <h4 className="font-display mb-2 text-sm font-bold text-[var(--accent-strong)]">
+          <h4 className="font-display mb-2 text-sm lg:text-lg font-bold text-[var(--accent-strong)]">
             Dados do cliente
           </h4>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -3588,7 +3588,7 @@ function ClientsTab({ data }: { data: State }) {
                 onChange={(e) => set("name", e.target.value)}
               />
               {nameError ? (
-                <span className="mt-1 block text-xs text-[var(--red)]">
+                <span className="mt-1 block text-xs lg:text-base text-[var(--red)]">
                   {nameError}
                 </span>
               ) : null}
@@ -3632,7 +3632,7 @@ function ClientsTab({ data }: { data: State }) {
             </div>
           </div>
 
-          <h4 className="font-display mt-5 mb-2 text-sm font-bold text-[var(--accent-strong)]">
+          <h4 className="font-display mt-5 mb-2 text-sm lg:text-lg font-bold text-[var(--accent-strong)]">
             Informações da festa
           </h4>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -3746,7 +3746,7 @@ function ClientsTab({ data }: { data: State }) {
             return (
               <Card key={c.id} className="flex flex-col">
                 <h4 className="font-display font-bold">{c.name}</h4>
-                <dl className="mt-2 space-y-1 text-sm">
+                <dl className="mt-2 space-y-1 text-sm lg:text-lg">
                   {c.phone ? (
                     <div className="flex justify-between gap-2">
                       <dt className="text-[var(--dim)]">Telefone</dt>
@@ -3779,13 +3779,13 @@ function ClientsTab({ data }: { data: State }) {
                   {c.notes ? (
                     <div>
                       <dt className="text-[var(--dim)]">Observações</dt>
-                      <dd className="text-sm">{c.notes}</dd>
+                      <dd className="text-sm lg:text-lg">{c.notes}</dd>
                     </div>
                   ) : null}
                 </dl>
                 {hasParty(c) ? (
-                  <div className="mt-3 rounded-xl bg-[var(--accent-soft)] p-3 text-sm">
-                    <p className="font-display mb-1.5 text-xs font-bold tracking-wide text-[var(--accent-strong)] uppercase">
+                  <div className="mt-3 rounded-xl bg-[var(--accent-soft)] p-3 text-sm lg:text-lg">
+                    <p className="font-display mb-1.5 text-xs lg:text-base font-bold tracking-wide text-[var(--accent-strong)] uppercase">
                       Festa
                       {c.party_theme ? ` — ${c.party_theme}` : ""}
                     </p>
@@ -4107,7 +4107,7 @@ function QuotesTab({ data }: { data: State }) {
       {showForm ? (
         <Card>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-base font-bold">
+            <h3 className="font-display text-base lg:text-lg font-bold">
               {editing ? `Editar orçamento nº ${editing.id}` : "Novo orçamento"}
             </h3>
             <button
@@ -4188,7 +4188,7 @@ function QuotesTab({ data }: { data: State }) {
           (selectedClient.party_theme ||
             selectedClient.party_person_name ||
             selectedClient.party_date) ? (
-            <p className="mt-3 rounded-xl bg-[var(--accent-soft)] p-3 text-sm">
+            <p className="mt-3 rounded-xl bg-[var(--accent-soft)] p-3 text-sm lg:text-lg">
               <strong>Festa deste cliente:</strong>{" "}
               {[
                 selectedClient.party_person_name &&
@@ -4205,7 +4205,7 @@ function QuotesTab({ data }: { data: State }) {
             </p>
           ) : null}
 
-          <h4 className="font-display mt-5 mb-2 text-sm font-bold text-[var(--accent-strong)]">
+          <h4 className="font-display mt-5 mb-2 text-sm lg:text-lg font-bold text-[var(--accent-strong)]">
             Itens do orçamento
           </h4>
           <div className="space-y-2">
@@ -4313,7 +4313,7 @@ function QuotesTab({ data }: { data: State }) {
               />
             </Field>
           </div>
-          <p className="card-grad mt-4 rounded-xl p-3 text-sm">
+          <p className="card-grad mt-4 rounded-xl p-3 text-sm lg:text-lg">
             Subtotal: <strong>{fmt(draftSubtotal)}</strong> · Desconto:{" "}
             <strong>{fmt(parseNum(discount))}</strong> · Total:{" "}
             <strong className="text-[var(--accent-strong)]">
@@ -4321,7 +4321,7 @@ function QuotesTab({ data }: { data: State }) {
             </strong>
           </p>
           {formError ? (
-            <p className="mt-2 text-sm text-[var(--red)]">{formError}</p>
+            <p className="mt-2 text-sm lg:text-lg text-[var(--red)]">{formError}</p>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
             <button
@@ -4367,12 +4367,12 @@ function QuotesTab({ data }: { data: State }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h4 className="font-display font-bold">{q.client_name}</h4>
-                    <p className="text-xs text-[var(--dim)]">
+                    <p className="text-xs lg:text-base text-[var(--dim)]">
                       Orçamento nº {q.id} · {fmtDateBr(q.quote_date)}
                     </p>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs lg:text-base font-bold ${
                       eff === "aprovado"
                         ? "bg-[var(--green-soft)] text-[var(--green)]"
                         : eff === "expirado" || eff === "recusado"
@@ -4385,7 +4385,7 @@ function QuotesTab({ data }: { data: State }) {
                     {QUOTE_STATUS_LABEL[eff]}
                   </span>
                 </div>
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Itens</dt>
                     <dd>
@@ -4414,7 +4414,7 @@ function QuotesTab({ data }: { data: State }) {
                   ) : null}
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Total</dt>
-                    <dd className="font-display text-base font-bold text-[var(--accent-strong)]">
+                    <dd className="font-display text-base lg:text-lg font-bold text-[var(--accent-strong)]">
                       {fmt(quoteTotalOf(q))}
                     </dd>
                   </div>
@@ -4436,7 +4436,7 @@ function QuotesTab({ data }: { data: State }) {
                     <Pencil size={14} /> Editar
                   </button>
                   <select
-                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-xs lg:text-base"
                     aria-label={`Status do orçamento ${q.id}`}
                     value={q.status}
                     onChange={(e) =>
@@ -4759,10 +4759,10 @@ function CatalogTab({ data }: { data: State }) {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-base font-bold">
+            <h3 className="font-display text-base lg:text-lg font-bold">
               Catálogo de produtos
             </h3>
-            <p className="mt-0.5 max-w-xl text-sm text-[var(--dim)]">
+            <p className="mt-0.5 max-w-xl text-sm lg:text-lg text-[var(--dim)]">
               Os produtos aparecem com a foto enviada no cadastro. Envie ou
               troque a foto na aba Produtos ou na ficha técnica — ela sai aqui
               e no catálogo em PDF.
@@ -4802,20 +4802,20 @@ function CatalogTab({ data }: { data: State }) {
               <div className="flex flex-1 flex-col p-4">
                 <h4 className="font-display font-bold">{p.name}</h4>
                 {p.category ? (
-                  <p className="text-xs font-semibold tracking-wide text-[var(--pink)] uppercase">
+                  <p className="text-xs lg:text-base font-semibold tracking-wide text-[var(--pink)] uppercase">
                     {p.category}
                   </p>
                 ) : null}
                 {p.description ? (
-                  <p className="mt-1 line-clamp-2 text-sm text-[var(--dim)]">
+                  <p className="mt-1 line-clamp-2 text-sm lg:text-lg text-[var(--dim)]">
                     {p.description}
                   </p>
                 ) : null}
-                <p className="font-display mt-auto pt-3 text-lg font-bold text-[var(--accent-strong)]">
+                <p className="font-display mt-auto pt-3 text-lg lg:text-xl font-bold text-[var(--accent-strong)]">
                   {price ? fmt(price) : "Sob consulta"}
                 </p>
                 {!p.image_url ? (
-                  <p className="text-xs text-[var(--amber)]">
+                  <p className="text-xs lg:text-base text-[var(--amber)]">
                     Sem foto — envie na aba Produtos para o catálogo ficar
                     completo.
                   </p>
@@ -4827,10 +4827,10 @@ function CatalogTab({ data }: { data: State }) {
       )}
 
       <Card>
-        <h3 className="font-display mb-1 text-base font-bold">
+        <h3 className="font-display mb-1 text-base lg:text-lg font-bold">
           Relatórios em PDF
         </h3>
-        <p className="mb-4 text-sm text-[var(--dim)]">
+        <p className="mb-4 text-sm lg:text-lg text-[var(--dim)]">
           Gerados na hora, com os dados cadastrados no aplicativo. Recibos de
           cada venda ficam na aba Vendas, a ficha técnica de cada produto na
           aba Produtos e a lista de compras na aba Preciso Comprar.
@@ -4847,7 +4847,7 @@ function CatalogTab({ data }: { data: State }) {
               <span className="inline-flex items-center gap-2 font-semibold">
                 <FileText size={15} /> {r.label}
               </span>
-              <span className="text-xs font-normal text-[var(--dim)]">
+              <span className="text-xs lg:text-base font-normal text-[var(--dim)]">
                 {r.hint}
               </span>
             </button>
@@ -4980,7 +4980,7 @@ function SalesTab({ data }: { data: State }) {
       </div>
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">Registrar venda</h3>
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">Registrar venda</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.clients.length > 0 ? (
             <Field label="Cliente cadastrado" hint="Escolha para preencher o nome — ou digite ao lado">
@@ -5083,7 +5083,7 @@ function SalesTab({ data }: { data: State }) {
           </Field>
         </div>
         {formError ? (
-          <p className="mt-2 text-sm text-[var(--red)]">{formError}</p>
+          <p className="mt-2 text-sm lg:text-lg text-[var(--red)]">{formError}</p>
         ) : null}
         <button
           type="button"
@@ -5123,12 +5123,12 @@ function SalesTab({ data }: { data: State }) {
       ) : (
         <Card className="overflow-x-auto p-0">
           <div className="flex items-center justify-between p-3 pb-0">
-            <h3 className="font-display text-base font-bold">Vendas registradas</h3>
+            <h3 className="font-display text-base lg:text-lg font-bold">Vendas registradas</h3>
             <button type="button" className={btnGhost} onClick={exportCsv}>
               <Download size={15} /> CSV
             </button>
           </div>
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[760px] text-sm lg:text-lg">
             <thead>
               <tr className="border-b border-[var(--border)] text-left text-[var(--dim)]">
                 <th className="p-3 font-semibold">Data</th>
@@ -5158,7 +5158,7 @@ function SalesTab({ data }: { data: State }) {
                   </td>
                   <td className="p-3">
                     <select
-                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-xs lg:text-base"
                       aria-label={`Status da venda ${v.id}`}
                       value={v.status}
                       onChange={(e) =>
@@ -5243,7 +5243,7 @@ function EquipmentTab({ data }: { data: State }) {
     <div className="space-y-6">
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display text-lg font-bold">Equipamentos</h3>
+          <h3 className="font-display text-lg lg:text-xl font-bold">Equipamentos</h3>
           <button
             type="button"
             className={btnPrimary}
@@ -5260,7 +5260,7 @@ function EquipmentTab({ data }: { data: State }) {
             <Plus size={16} /> Cadastrar equipamento
           </button>
         </div>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm lg:text-lg text-[var(--dim)]">
           A depreciação (desgaste), a manutenção e a energia de cada equipamento
           viram custo por hora e entram na ficha técnica dos produtos que usam
           a máquina.
@@ -5361,11 +5361,11 @@ function EquipmentTab({ data }: { data: State }) {
             {data.equipment.map((e) => (
               <Card key={e.id} className="flex flex-col">
                 <h4 className="font-display font-bold">{e.name}</h4>
-                <p className="text-xs text-[var(--dim)]">
+                <p className="text-xs lg:text-base text-[var(--dim)]">
                   {e.kind}
                   {e.brand_model ? ` · ${e.brand_model}` : ""}
                 </p>
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Aquisição</dt>
                     <dd>{fmt(e.purchase_price)}</dd>
@@ -5417,7 +5417,7 @@ function EquipmentTab({ data }: { data: State }) {
 
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-display flex items-center gap-2 text-lg font-bold">
+          <h3 className="font-display flex items-center gap-2 text-lg lg:text-xl font-bold">
             <PrinterIcon size={19} className="text-[var(--accent)]" />
             Impressoras e custo de impressão
           </h3>
@@ -5436,7 +5436,7 @@ function EquipmentTab({ data }: { data: State }) {
             <Plus size={16} /> Cadastrar impressora
           </button>
         </div>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm lg:text-lg text-[var(--dim)]">
           Cada impressora tem seu custo real por página (refil ÷ rendimento) —
           nada de valor genérico para todas.
         </p>
@@ -5493,7 +5493,7 @@ function EquipmentTab({ data }: { data: State }) {
               </Field>
             </div>
             {parseNum(pr.yieldPages) > 0 ? (
-              <p className="card-grad mt-3 rounded-xl p-3 text-sm">
+              <p className="card-grad mt-3 rounded-xl p-3 text-sm lg:text-lg">
                 Custo por página:{" "}
                 <strong>
                   {fmt(parseNum(pr.refillCost) / parseNum(pr.yieldPages))}
@@ -5536,11 +5536,11 @@ function EquipmentTab({ data }: { data: State }) {
             {data.printers.map((p) => (
               <Card key={p.id} className="flex flex-col">
                 <h4 className="font-display font-bold">{p.name}</h4>
-                <p className="text-xs text-[var(--dim)]">
+                <p className="text-xs lg:text-base text-[var(--dim)]">
                   {p.brand} {p.type ? `· ${p.type}` : ""}{" "}
                   {p.ink_type ? `· ${p.ink_type}` : ""}
                 </p>
-                <dl className="mt-3 space-y-1 text-sm">
+                <dl className="mt-3 space-y-1 text-sm lg:text-lg">
                   <div className="flex justify-between">
                     <dt className="text-[var(--dim)]">Custo por página</dt>
                     <dd className="font-semibold">{fmt(printerCostPerPage(p))}</dd>
@@ -5621,11 +5621,11 @@ function ExpensesTab({ data }: { data: State }) {
   function list(title: string, items: typeof data.expenses) {
     return (
       <Card>
-        <h4 className="font-display mb-2 text-base font-bold">{title}</h4>
+        <h4 className="font-display mb-2 text-base lg:text-lg font-bold">{title}</h4>
         {items.length === 0 ? (
-          <p className="text-sm text-[var(--dim)]">Nenhuma cadastrada.</p>
+          <p className="text-sm lg:text-lg text-[var(--dim)]">Nenhuma cadastrada.</p>
         ) : (
-          <ul className="divide-y divide-[var(--border)] text-sm">
+          <ul className="divide-y divide-[var(--border)] text-sm lg:text-lg">
             {items.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-2 py-2">
                 <span>
@@ -5668,7 +5668,7 @@ function ExpensesTab({ data }: { data: State }) {
       </div>
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
           {editingId ? "Editar despesa" : "Nova despesa"}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -5705,7 +5705,7 @@ function ExpensesTab({ data }: { data: State }) {
           </Field>
         </div>
         {formError ? (
-          <p className="mt-2 text-sm text-[var(--red)]">{formError}</p>
+          <p className="mt-2 text-sm lg:text-lg text-[var(--red)]">{formError}</p>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
           <button
@@ -5751,10 +5751,10 @@ function ExpensesTab({ data }: { data: State }) {
       </div>
 
       <Card className="card-grad">
-        <h4 className="font-display text-base font-bold">
+        <h4 className="font-display text-base lg:text-lg font-bold">
           Rateio nos produtos — sem contar duas vezes
         </h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <p className="mt-1 text-sm lg:text-lg text-[var(--dim)]">
           O rateio que entra no preço dos produtos é o valor de{" "}
           <strong>“Custos fixos mensais”</strong> em Configurações (hoje{" "}
           {fmt(data.settings.monthly_fixed_costs)}/mês), distribuído{" "}
@@ -5907,28 +5907,28 @@ function AssistantTab({ data }: { data: State }) {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
       <Card>
-        <h3 className="font-display mb-1 flex items-center gap-2 text-base font-bold">
+        <h3 className="font-display mb-1 flex items-center gap-2 text-base lg:text-lg font-bold">
           <Sparkles size={18} className="text-[var(--accent)]" />
           Verificações automáticas dos seus dados
         </h3>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm lg:text-lg text-[var(--dim)]">
           Feitas só com o que você cadastrou — nenhum valor inventado.
         </p>
         <ul className="space-y-2">
           {local.map((i, idx) => (
             <li key={idx} className={`rounded-xl border p-3 ${sevCls[i.severity]}`}>
-              <p className="text-sm font-bold">{i.title}</p>
-              <p className="text-sm text-[var(--dim)]">{i.detail}</p>
+              <p className="text-sm lg:text-lg font-bold">{i.title}</p>
+              <p className="text-sm lg:text-lg text-[var(--dim)]">{i.detail}</p>
             </li>
           ))}
         </ul>
       </Card>
 
       <Card>
-        <h3 className="font-display mb-1 text-base font-bold">
+        <h3 className="font-display mb-1 text-base lg:text-lg font-bold">
           Pergunte ao Assistente Precifica (IA)
         </h3>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm lg:text-lg text-[var(--dim)]">
           Ele analisa seus materiais, fichas, custos e vendas reais e aponta
           custos esquecidos, margens baixas e desperdícios. Se faltar dado, ele
           diz o que falta.
@@ -5954,7 +5954,7 @@ function AssistantTab({ data }: { data: State }) {
           {ask.isPending ? "Analisando seus dados…" : "Analisar meus números com IA"}
         </button>
         {ask.isError ? (
-          <p className="mt-3 text-sm text-[var(--red)]">
+          <p className="mt-3 text-sm lg:text-lg text-[var(--red)]">
             A análise com IA não respondeu agora. Tente de novo em instantes —
             as verificações automáticas ao lado continuam valendo.
           </p>
@@ -5963,8 +5963,8 @@ function AssistantTab({ data }: { data: State }) {
           <ul className="mt-4 space-y-2">
             {ask.data.insights.map((i, idx) => (
               <li key={idx} className={`rounded-xl border p-3 ${sevCls[i.severity]}`}>
-                <p className="text-sm font-bold">{i.title}</p>
-                <p className="text-sm text-[var(--dim)]">{i.detail}</p>
+                <p className="text-sm lg:text-lg font-bold">{i.title}</p>
+                <p className="text-sm lg:text-lg text-[var(--dim)]">{i.detail}</p>
               </li>
             ))}
           </ul>
@@ -6082,7 +6082,7 @@ function SettingsTab({ data }: { data: State }) {
 
   return (
     <div className="space-y-5">
-      <div className="card-grad rounded-[var(--radius)] p-4 text-sm">
+      <div className="card-grad rounded-[var(--radius)] p-4 text-sm lg:text-lg">
         <strong>Cadastre uma vez só.</strong> Salário, horas trabalhadas e
         produtivas, custos fixos, tarifa de energia e os padrões de taxas e
         margens ficam salvos aqui e entram{" "}
@@ -6093,7 +6093,7 @@ function SettingsTab({ data }: { data: State }) {
       </div>
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">Seu negócio</h3>
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">Seu negócio</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Nome da empresa / ateliê">
             <input
@@ -6115,7 +6115,7 @@ function SettingsTab({ data }: { data: State }) {
             onFile={(f) => setLogo.mutate(f)}
             onRemove={() => removeLogo.mutate()}
           />
-          <p className="mt-1 text-xs text-[var(--dim)]">
+          <p className="mt-1 text-xs lg:text-base text-[var(--dim)]">
             A logo aparece no cabeçalho de todos os PDFs: orçamentos, recibos,
             catálogo, fichas técnicas e relatórios.
           </p>
@@ -6123,10 +6123,10 @@ function SettingsTab({ data }: { data: State }) {
       </Card>
 
       <Card>
-        <h3 className="font-display mb-1 text-base font-bold">
+        <h3 className="font-display mb-1 text-base lg:text-lg font-bold">
           Mão de obra — o seu salário entra no preço
         </h3>
-        <p className="mb-3 text-sm text-[var(--dim)]">
+        <p className="mb-3 text-sm lg:text-lg text-[var(--dim)]">
           Valor da hora = (salário + encargos + benefícios) ÷ horas produtivas
           do mês. Trabalhar em casa não significa trabalhar de graça.
         </p>
@@ -6153,7 +6153,7 @@ function SettingsTab({ data }: { data: State }) {
             <NumInput value={form.productiveHoursMonth} onChange={(v) => set("productiveHoursMonth", v)} />
           </Field>
         </div>
-        <p className="card-grad mt-3 rounded-xl p-3 text-sm">
+        <p className="card-grad mt-3 rounded-xl p-3 text-sm lg:text-lg">
           Custo mensal da mão de obra: <strong>{fmt(monthlyLaborCost)}</strong> ÷{" "}
           {fmtQty(prodHours)} h produtivas ={" "}
           <strong className="text-[var(--accent-strong)]">
@@ -6163,7 +6163,7 @@ function SettingsTab({ data }: { data: State }) {
       </Card>
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
           Custos fixos, rateio e energia
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -6211,7 +6211,7 @@ function SettingsTab({ data }: { data: State }) {
             <NumInput value={form.energyPrice} onChange={(v) => set("energyPrice", v)} />
           </Field>
         </div>
-        <p className="card-grad mt-3 rounded-xl p-3 text-sm">
+        <p className="card-grad mt-3 rounded-xl p-3 text-sm lg:text-lg">
           {form.atelierLocation === "casa" ? (
             <>
               Ateliê em casa: entram no rateio{" "}
@@ -6235,14 +6235,14 @@ function SettingsTab({ data }: { data: State }) {
             </>
           )}
         </p>
-        <p className="mt-2 text-xs text-[var(--dim)]">
+        <p className="mt-2 text-xs lg:text-base text-[var(--dim)]">
           Cuidado para não contar duas vezes: se a energia já está nos custos
           fixos rateados, não a lance de novo como custo separado do produto.
         </p>
       </Card>
 
       <Card>
-        <h3 className="font-display mb-3 text-base font-bold">
+        <h3 className="font-display mb-3 text-base lg:text-lg font-bold">
           Padrões de precificação
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -6277,25 +6277,25 @@ function SettingsTab({ data }: { data: State }) {
           Salvar configurações
         </button>
         {save.isPending ? (
-          <span className="text-sm text-[var(--dim)]">Salvando…</span>
+          <span className="text-sm lg:text-lg text-[var(--dim)]">Salvando…</span>
         ) : savedOk ? (
-          <span className="flex items-center gap-1.5 text-sm text-[var(--green)]">
+          <span className="flex items-center gap-1.5 text-sm lg:text-lg text-[var(--green)]">
             <CheckCircle2 size={16} /> Salvo — já vale em todos os cálculos e
             precificações, sem digitar de novo.
           </span>
         ) : (
-          <span className="text-sm text-[var(--dim)]">
+          <span className="text-sm lg:text-lg text-[var(--dim)]">
             Salvamento automático ativo: parou de digitar, salvou.
           </span>
         )}
       </div>
 
       <Card>
-        <h3 className="font-display mb-2 flex items-center gap-2 text-base font-bold">
+        <h3 className="font-display mb-2 flex items-center gap-2 text-base lg:text-lg font-bold">
           <Receipt size={17} className="text-[var(--accent)]" />
           Relatórios e exportação
         </h3>
-        <p className="text-sm text-[var(--dim)]">
+        <p className="text-sm lg:text-lg text-[var(--dim)]">
           Tudo sai em PDF com a sua logo: catálogo com as fotos dos produtos e
           relatórios na aba Catálogo e PDF, orçamentos na aba Orçamentos,
           recibo de cada venda na aba Vendas, ficha técnica de cada produto na
@@ -6319,11 +6319,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-lg font-bold text-white hover:bg-white/10"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs lg:text-base font-bold uppercase tracking-wider text-white/60">
             WiseMagic
           </span>
         </div>
