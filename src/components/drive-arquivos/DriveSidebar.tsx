@@ -15,11 +15,11 @@ export const DriveSidebar: React.FC<DriveSidebarProps> = ({
   return (
     <aside className="w-full md:w-80 lg:w-[320px] shrink-0 flex flex-col rounded-3xl bg-[#140628]/95 border-2 border-purple-500/30 p-4 sm:p-5 shadow-[0_10px_35px_rgba(0,0,0,0.6)]">
       {/* Header matching Attachment 2 */}
-      <div className="flex items-center justify-between pb-4 mb-3 border-b border-purple-500/20">
-        <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
+      <div className="flex items-center justify-between gap-3 pb-4 mb-3 border-b border-purple-500/20">
+        <h2 className="text-xl sm:text-2xl lg:text-2xl font-black text-white tracking-tight">
           Categorias
         </h2>
-        <span className="text-xs lg:text-sm font-semibold text-purple-300/80">
+        <span className="text-xs lg:text-sm font-semibold text-purple-300/80 shrink-0 whitespace-nowrap">
           {categories.length} opcoes
         </span>
       </div>
@@ -58,7 +58,7 @@ export const DriveSidebar: React.FC<DriveSidebarProps> = ({
               {/* Title & File Count */}
               <div className="min-w-0 flex-1">
                 <h3
-                  className={`text-xs sm:text-sm lg:text-base font-black tracking-wide uppercase truncate transition-colors ${
+                  className={`text-xs sm:text-sm lg:text-sm font-black tracking-wide uppercase leading-snug line-clamp-2 transition-colors ${
                     isActive ? 'text-white' : 'text-zinc-200 group-hover:text-white'
                   }`}
                 >
