@@ -593,7 +593,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
     return (
         <div className="fixed inset-0 z-50 bg-black overflow-y-auto text-gray-200 min-h-screen p-4 sm:p-8 font-inter">
             {onClose && (
-                <div className="max-w-4xl mx-auto pt-4 flex justify-start">
+                <div className="max-w-4xl mx-auto pt-4 flex justify-start lg:max-w-6xl">
                     <button
                         onClick={onClose}
                         className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-pink-600 text-white font-bold text-sm transition flex items-center gap-2 cursor-pointer shadow-lg hover:opacity-90"
@@ -661,7 +661,7 @@ export function MagicArtMakerApp({ onClose }: MagicArtMakerAppProps) {
                 </p>
             </header>
 
-            <main className="max-w-4xl mx-auto grid grid-cols-1 gap-8 pb-20">
+            <main className="max-w-4xl mx-auto grid grid-cols-1 gap-8 pb-20 lg:max-w-6xl">
                 {/* --- Passo 1: Foto de Referência --- */}
                 <StepCard number="1" title="Foto de Referência" status={getStatus(1)}>
                     <p className="text-gray-400 text-sm mb-4">Envie ou arraste uma imagem para extrair o estilo fotográfico como um prompt.</p>

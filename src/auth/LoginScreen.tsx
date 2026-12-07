@@ -20,7 +20,7 @@ import { OwnerPanel } from "./OwnerSettings";
 // original do espaço (PNG, ~1 MB) não pode ir pelo push de arquivos do
 // conector GitHub; subir public/images/mascote-wisemagic.png depois e
 // trocar este caminho.
-const mascoteWiseMagic = "/images/mascote-wisemagic.png";
+const mascoteWiseMagic = "/images/banner_1.png";
 
 function AuthScreen({
   onSignedIn,
@@ -37,6 +37,7 @@ function AuthScreen({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [telefone, setTelefone] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [resetCode, setResetCode] = useState<string | null>(null);
@@ -51,7 +52,12 @@ function AuthScreen({
 
   const register = useMutation({
     mutationFn: async () =>
-      await api.register({ name: name.trim(), email: email.trim(), password }),
+      await api.register({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        telefone: telefone.trim(),
+      }),
     onSuccess: (r) => finish(r.token),
     onError: (e) => setError(errMsg(e)),
   });
@@ -163,6 +169,27 @@ function AuthScreen({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                   />
+                </div>
+              )}
+              {tab === "register" && (
+                <div>
+                  <label htmlFor="reg-telefone" className="mb-1 block text-sm font-semibold">
+                    WhatsApp <span className="font-normal text-[var(--dim)]">(opcional)</span>
+                  </label>
+                  <input
+                    id="reg-telefone"
+                    className="field"
+                    placeholder="(00) 00000-0000"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    {...FIELDS.register.telefone}
+                    value={telefone}
+                    onChange={(e) => setTelefone(e.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-[var(--dim)]">
+                    Só para a dona da plataforma falar com você sobre a assinatura. Não é
+                    obrigatório.
+                  </p>
                 </div>
               )}
               <div>
@@ -408,6 +435,10 @@ export function AccountScreen({
   const [acctMsg, setAcctMsg] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [proof, setProof] = useState("");
+  const [telefone, setTelefone] = useState(user.telefone ?? "");
+  useEffect(() => {
+    setTelefone(user.telefone ?? "");
+  }, [user.telefone]);
 
   const startSub = useMutation({
     mutationFn: async () => await api.startSubscription({ token }),
@@ -466,6 +497,16 @@ export function AccountScreen({
       setAcctMsg("E-mail da conta trocado com sucesso.");
       setNewEmail("");
       setProof("");
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+    },
+    onError: (e) => setAcctErr(errMsg(e)),
+  });
+  const updateTelefoneMut = useMutation({
+    mutationFn: async () =>
+      await api.updateTelefone({ token, telefone: telefone.trim() }),
+    onSuccess: () => {
+      setAcctErr("");
+      setAcctMsg("WhatsApp salvo.");
       queryClient.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e) => setAcctErr(errMsg(e)),
@@ -544,6 +585,12 @@ export function AccountScreen({
                   : "Assinar com Mercado Pago"}
             </button>
           )}
+          {!premium && (
+            <p className="mt-2 text-xs text-[var(--dim)]">
+              Pague com o mesmo e-mail desta conta ({user.email}): é ele que liga o
+              pagamento à sua assinatura e libera o Premium sozinho.
+            </p>
+          )}
           {!premium && user.subscription.status !== "none" && (
             <button
               type="button"
@@ -574,6 +621,44 @@ export function AccountScreen({
         )}
 
         <div className="mt-6 space-y-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setAcctErr("");
+              setAcctMsg("");
+              updateTelefoneMut.mutate();
+            }}
+          >
+            <h2 className="font-display font-bold">Meu WhatsApp</h2>
+            <p className="mt-1 text-sm text-[var(--dim)]">
+              Opcional. É por aqui que a dona da plataforma fala com você sobre a
+              assinatura. Quem entrou pelo Google e não informou na hora de criar a
+              conta pode colocar agora.
+            </p>
+            <div className="mt-3">
+              <label htmlFor="meu-telefone" className="mb-1 block text-sm font-semibold">
+                WhatsApp
+              </label>
+              <input
+                id="meu-telefone"
+                className="field"
+                placeholder="(00) 00000-0000"
+                autoComplete="tel"
+                inputMode="tel"
+                {...FIELDS.updateTelefone.telefone}
+                value={telefone}
+                onChange={(e) => setTelefone(e.target.value)}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={updateTelefoneMut.isPending}
+              className="mt-3 w-full rounded-xl border border-[var(--border)] py-3 font-semibold disabled:opacity-60"
+            >
+              {updateTelefoneMut.isPending ? "Salvando…" : "Salvar meu WhatsApp"}
+            </button>
+          </form>
+
           <form
             onSubmit={(e) => {
               e.preventDefault();

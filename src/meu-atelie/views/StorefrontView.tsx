@@ -403,7 +403,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       {/* Top Admin Notice if accessed from admin */}
       {onBackToAdmin && (
         <div className="bg-[#21072F] text-white text-xs sm:text-sm py-2.5 px-4 border-b border-white/20 sticky top-0 z-40">
-          <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="max-w-6xl lg:max-w-7xl mx-auto flex items-center justify-between">
             <span className="flex items-center gap-2 font-semibold">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Modo de Visualização: Vitrine Oficial da Cliente
@@ -426,7 +426,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
           background: `linear-gradient(135deg, ${theme.primaryColor} 0%, ${theme.buttonColor} 100%)`,
         }}
       >
-        <div className="max-w-6xl mx-auto flex items-center justify-center gap-2">
+        <div className="max-w-6xl lg:max-w-7xl mx-auto flex items-center justify-center gap-2">
           <Sparkles className="w-4.5 h-4.5 text-white shrink-0" />
           <span>Vitrine Oficial &bull; Peças 100% Personalizadas Feitas à Mão sob Encomenda</span>
           <Sparkles className="w-4.5 h-4.5 text-white shrink-0" />
@@ -482,7 +482,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         };
 
         return (
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 select-none">
+          <div className="w-full max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 select-none">
             <div
               className="relative w-full overflow-hidden rounded-3xl bg-stone-900 shadow-2xl group border border-[#E8DEC8]"
               onMouseEnter={() => setIsAutoPlayPaused(true)}
@@ -597,7 +597,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       })()}
 
       {/* Atelier Identity Card */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative -mt-8 sm:-mt-12 pb-8 z-10">
+      <div className="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 relative -mt-8 sm:-mt-12 pb-8 z-10">
         <div className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-7 shadow-xl border border-[#E8DEC8]">
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
             {/* Atelier Identity */}
@@ -781,7 +781,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
 
       {/* 2. PRODUTOS EM DESTAQUE (Se houver produtos marcados com estrela) */}
       {featuredProducts.length > 0 && (
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 w-full">
+        <section className="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 pt-8 w-full">
           <div className="flex items-center gap-2 mb-4">
             <div className="p-1.5 rounded-xl bg-amber-500 text-white shadow-xs">
               <Star className="w-5 h-5 fill-white" />
@@ -863,7 +863,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       )}
 
       {/* 3. Categorias da Loja */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full">
+      <div className="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2
@@ -902,7 +902,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
       </div>
 
       {/* 4. Vitrine de Produtos (Grid) */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-20 flex-1 w-full">
+      <main className="max-w-6xl lg:max-w-7xl mx-auto px-4 sm:px-6 pb-20 flex-1 w-full">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredProducts.map((prod) => {
             const photoCount = prod.photos && prod.photos.length > 0 ? prod.photos.length : 1;
@@ -1744,7 +1744,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
         className="text-white py-12 px-4 mt-auto border-t border-black/10"
         style={{ backgroundColor: theme.primaryColor }}
       >
-        <div className="max-w-6xl mx-auto space-y-6">
+        <div className="max-w-6xl lg:max-w-7xl mx-auto space-y-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
             <div className="flex flex-col sm:flex-row items-center gap-4">
               {artisanInfo?.logo && (

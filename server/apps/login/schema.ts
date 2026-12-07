@@ -7,6 +7,10 @@ export const users = sqliteTable("users", {
   passwordHash: text("password_hash"),
   passwordSalt: text("password_salt"),
   googleSub: text("google_sub"),
+  // WhatsApp da cliente (opcional): ela informa no cadastro ou na Minha
+  // Conta. O Financeiro automático usa esse número para a dona falar com
+  // ela; nunca é exigido para criar a conta, entrar ou pagar.
+  telefone: text("telefone").notNull().default(""),
   role: text("role", { enum: ["owner", "member"] })
     .notNull()
     .default("member"),

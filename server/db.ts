@@ -1077,6 +1077,8 @@ export interface AuthUser {
   passwordHash: string | null;
   passwordSalt: string | null;
   googleSub: string | null;
+  /** WhatsApp da cliente (opcional; contas antigas não têm — tratar como ""). */
+  telefone?: string;
   role: "owner" | "member";
   createdAt: number;
 }

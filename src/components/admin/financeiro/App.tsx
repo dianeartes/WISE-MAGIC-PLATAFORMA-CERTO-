@@ -308,8 +308,21 @@ function SubmitBtn({ pending, children }: { pending: boolean; children: ReactNod
 
 /* ---------- Dashboard ---------- */
 
-function Dashboard({ data, go }: { data: Data; go: (s: Section) => void }) {
-  const { clientes, assinaturas, pagamentos, despesas, retiradas } = data;
+function Dashboard({
+  data,
+  go,
+  invalidate,
+}: {
+  data: Data;
+  go: (s: Section) => void;
+  invalidate: () => void;
+}) {
+  const { clientes, assinaturas, pagamentos, despesas, retiradas, pendencias } = data;
+
+  const delPendenciaMut = useMutation({
+    mutationFn: async (id: number) => await api.deletePendencia({ id }),
+    onSuccess: () => invalidate(),
+  });
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -597,6 +610,48 @@ function Dashboard({ data, go }: { data: Data; go: (s: Section) => void }) {
           </button>
         </SectionCard>
       </div>
+
+      {pendencias.length > 0 && (
+        <div className="mt-4">
+          <SectionCard
+            title="Pagamentos sem conta — conferir"
+            description="O dinheiro entrou no Mercado Pago, mas o e-mail do pagador não casa com nenhuma conta"
+          >
+            <ul className="space-y-2">
+              {pendencias.map((p) => (
+                <li
+                  key={p.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#f87171]/40 bg-[#f87171]/10 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{p.email}</p>
+                    <p className="truncate text-xs text-[var(--dim)]">
+                      {fmtDate(p.data)} • {p.forma_pagamento} • {p.motivo}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span className="font-display font-bold whitespace-nowrap text-[#34d399]">
+                      {brl(p.valor)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={delPendenciaMut.isPending}
+                      onClick={() => delPendenciaMut.mutate(p.id)}
+                      className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                    >
+                      Já resolvi
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-[var(--dim)]">
+              Confira o pagamento no Mercado Pago ou crie a conta com esse e-mail; depois
+              toque em “Já resolvi” para tirar daqui.
+            </p>
+          </SectionCard>
+        </div>
+      )}
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <SectionCard title="Aniversariantes" description="Próximos 30 dias">
@@ -1639,7 +1694,7 @@ function AppInner() {
               </button>
             </div>
           ) : section === "dashboard" ? (
-            <Dashboard data={query.data} go={setSection} />
+            <Dashboard data={query.data} go={setSection} invalidate={invalidate} />
           ) : section === "clientes" ? (
             <ClientesSection data={query.data} invalidate={invalidate} />
           ) : section === "assinaturas" ? (
