@@ -24,6 +24,26 @@
   --color-brand-dark: #000000;
 }
 
+/* ==========================================================================
+   CELULAR / TABLET: toque confortável sem mudar o computador.
+   - pointer: coarse só existe em telas de toque: no computador nada muda.
+   - Campos com 16px: o iPhone dá zoom sozinho quando o campo tem menos
+     de 16px; com 16px ele não dá zoom ao tocar.
+   - Botões com 40px de altura mínima no toque (o ideal é ~44px); botões
+     com min-h-0 (alças de redimensionar etc.) ficam como estão.
+   ========================================================================== */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px;
+  }
+  button {
+    min-height: 40px;
+  }
+  button.min-h-0 {
+    min-height: 0;
+  }
+}
+
 @layer base {
   html, body {
     overflow-x: hidden;

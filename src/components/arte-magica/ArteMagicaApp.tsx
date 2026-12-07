@@ -1465,9 +1465,12 @@ NEGATIVE PROMPT: extreme close up, face macro, speech bubbles, text inside image
         });
     };
 
-    const handleAdsMouseDown = (e, index) => {
+    const handleAdsMouseDown = (e: React.PointerEvent<HTMLCanvasElement>, index) => {
         const canvas = adsCanvasRefs.current[index];
         if (!canvas) return;
+        // No celular o dedo precisa "segurar" o canvas: sem captura do
+        // ponteiro, o movimento fora do canvas não chegaria aqui.
+        try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); } catch { /* sem captura */ }
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
@@ -1495,7 +1498,7 @@ NEGATIVE PROMPT: extreme close up, face macro, speech bubbles, text inside image
         }
     };
 
-    const handleAdsMouseMove = (e, index) => {
+    const handleAdsMouseMove = (e: React.PointerEvent<HTMLCanvasElement>, index) => {
         if (adsDraggingIndex !== index || !adsDragStart.target) return;
         
         const canvas = adsCanvasRefs.current[index];
@@ -2313,10 +2316,11 @@ NEGATIVE PROMPT: extreme close up, face macro, speech bubbles, text inside image
                                                                 <canvas 
                                                                     ref={el => adsCanvasRefs.current[index] = el} 
                                                                     className="w-full h-auto object-cover cursor-move touch-none"
-                                                                    onMouseDown={(e) => handleAdsMouseDown(e, index)}
-                                                                    onMouseMove={(e) => handleAdsMouseMove(e, index)}
-                                                                    onMouseUp={handleAdsMouseUp}
-                                                                    onMouseLeave={handleAdsMouseUp}
+                                                                    onPointerDown={(e) => handleAdsMouseDown(e, index)}
+                                                                    onPointerMove={(e) => handleAdsMouseMove(e, index)}
+                                                                    onPointerUp={handleAdsMouseUp}
+                                                                    onPointerCancel={handleAdsMouseUp}
+                                                                    onPointerLeave={handleAdsMouseUp}
                                                                 />
                                                                 <div className="absolute top-4 bg-black/70 backdrop-blur text-white px-4 py-2 rounded-full text-xs font-bold pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-2">
                                                                     <MoveIcon /> Arraste qualquer frase

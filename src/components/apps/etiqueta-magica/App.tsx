@@ -875,7 +875,7 @@ function SelectionHandles({
           type="button"
           aria-label={c.label}
           title="Arraste para aumentar ou diminuir"
-          className={`absolute z-40 block h-4 w-4 min-h-0 rounded-[3px] border-2 border-fuchsia-600 bg-white shadow-md ${c.pos}`}
+          className={`absolute z-40 block h-6 w-6 min-h-0 rounded-[3px] border-2 border-fuchsia-600 bg-white shadow-md ${c.pos}`}
           style={{ touchAction: "none", cursor: c.cursor }}
           onPointerDown={(e) => {
             e.stopPropagation();

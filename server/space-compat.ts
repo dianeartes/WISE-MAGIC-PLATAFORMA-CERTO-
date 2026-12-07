@@ -930,7 +930,12 @@ export interface BlobStore {
 }
 
 function safeKey(key: string): string {
-  return key.replace(/[^A-Za-z0-9._/-]/g, '_').replace(/^\//, '');
+  const cleaned = key.replace(/[^A-Za-z0-9._/-]/g, '_').replace(/^\//, '');
+  // A chave nunca pode sair da pasta do módulo: antes, ".." passava
+  // direto e path.join(dir, "../../auth.json") resolvia para fora de
+  // data/uploads (ex.: data/auth.json). Remove "." e ".." e barras vazias.
+  const parts = cleaned.split('/').filter((p) => p && p !== '.' && p !== '..');
+  return parts.join('/');
 }
 
 export function createBlobStore(moduleName: string): BlobStore {

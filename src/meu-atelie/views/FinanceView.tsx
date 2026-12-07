@@ -552,8 +552,9 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
           </div>
         </div>
 
-        {/* Financial Summary */}
-        <div className="grid grid-cols-4 gap-3">
+        {/* Financial Summary — 2 colunas no celular (4 ficava com ~85px
+            por cartão e quebrava os valores); 4 só no computador. */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="border border-stone-300 p-3 rounded-xl bg-stone-50">
             <span className="text-[10px] uppercase font-bold text-stone-500">Vendas do Mês:</span>
             <div className="font-serif font-bold text-sm text-[#310B48] mt-0.5">

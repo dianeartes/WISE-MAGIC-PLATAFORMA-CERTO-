@@ -1086,8 +1086,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
                 </div>
               </div>
 
-              {/* Financeiro */}
-              <div className="grid grid-cols-3 gap-3">
+              {/* Financeiro — empilha no celular; 3 colunas só no computador. */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-semibold text-stone-700 block mb-1">
                     Desconto (R$)
