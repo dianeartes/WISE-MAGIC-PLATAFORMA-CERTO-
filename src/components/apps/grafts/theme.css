@@ -102,3 +102,23 @@ body {
 .nav-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* Só no computador: letra maior dentro do Magic Grafts (celular igual). */
+@media (min-width: 1024px) {
+  .magic-grafts-app { font-size: 1.2rem; }
+  .magic-grafts-app .text-xs { font-size: 1.05rem !important; }
+  .magic-grafts-app .text-sm { font-size: 1.2rem !important; }
+  .magic-grafts-app .text-base { font-size: 1.35rem !important; }
+  .magic-grafts-app .text-lg { font-size: 1.5rem !important; }
+  .magic-grafts-app .text-xl { font-size: 1.75rem !important; }
+  .magic-grafts-app .text-2xl { font-size: 2.2rem !important; }
+  .magic-grafts-app .text-3xl { font-size: 2.7rem !important; }
+  .magic-grafts-app .text-4xl { font-size: 2.9rem !important; }
+  .magic-grafts-app button { font-size: 1.2rem !important; min-height: 3.25rem; }
+  .magic-grafts-app input,
+  .magic-grafts-app select,
+  .magic-grafts-app textarea { font-size: 1.2rem !important; min-height: 3.25rem; }
+  .magic-grafts-app label { font-size: 1.2rem !important; }
+  .magic-grafts-app td,
+  .magic-grafts-app th { font-size: 1.2rem !important; }
+}

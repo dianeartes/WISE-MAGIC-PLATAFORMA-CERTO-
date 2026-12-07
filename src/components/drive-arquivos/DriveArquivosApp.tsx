@@ -74,7 +74,7 @@ export function DriveArquivosApp({
               {onBack && (
                 <button
                   onClick={onBack}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs uppercase tracking-wider border border-white/15 transition-all cursor-pointer mr-1"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs lg:text-sm uppercase tracking-wider border border-white/15 transition-all cursor-pointer mr-1"
                 >
                   <ArrowLeft className="size-4" />
                   <span className="hidden sm:inline">Voltar</span>
@@ -84,10 +84,10 @@ export function DriveArquivosApp({
                 <FolderArchive className="size-5 text-white" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-black tracking-tight leading-tight">
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-black tracking-tight leading-tight">
                   Drive de <span className="bg-gradient-to-r from-[#818cf8] via-[#c084fc] to-[#ec4899] bg-clip-text text-transparent">Arquivos</span>
                 </h1>
-                <p className="text-[11px] text-zinc-400 font-medium">
+                <p className="text-[11px] lg:text-sm text-zinc-400 font-medium">
                   Fundos, Elementos, Corujinhas e Ilustrações Integradas
                 </p>
               </div>
@@ -105,7 +105,7 @@ export function DriveArquivosApp({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar arquivos, corujinhas, fundos, papéis..."
-                  className="h-11 w-full rounded-full bg-transparent pl-11 pr-5 text-xs sm:text-sm text-white placeholder:text-zinc-500 outline-none"
+                  className="h-11 w-full rounded-full bg-transparent pl-11 pr-5 text-xs sm:text-sm lg:text-base text-white placeholder:text-zinc-500 outline-none"
                 />
               </div>
             </div>
@@ -128,15 +128,15 @@ export function DriveArquivosApp({
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#140628]/80 border border-purple-500/20">
             <div className="flex items-center gap-2.5">
               <span className="size-2 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.8)]" />
-              <h2 className="text-base sm:text-lg font-black text-white uppercase tracking-wide">
+              <h2 className="text-base sm:text-lg lg:text-xl font-black text-white uppercase tracking-wide">
                 {activeCategory}
               </h2>
-              <span className="text-xs text-purple-300 font-semibold bg-purple-950/80 px-2.5 py-0.5 rounded-full border border-purple-500/30">
+              <span className="text-xs lg:text-sm text-purple-300 font-semibold bg-purple-950/80 px-2.5 py-0.5 rounded-full border border-purple-500/30">
                 {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'itens'}
               </span>
             </div>
 
-            <p className="text-xs text-zinc-400 hidden sm:block">
+            <p className="text-xs lg:text-sm text-zinc-400 hidden sm:block">
               Disponível para uso imediato no Studio de Moldes e no Rapport Magic Pro.
             </p>
           </div>
@@ -146,7 +146,7 @@ export function DriveArquivosApp({
             <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl bg-[#160a2c]/60 border border-purple-500/20 w-full">
               <FolderArchive className="size-14 text-purple-400 mb-3 opacity-60" />
               <h3 className="text-lg font-bold text-white mb-1">Nenhum arquivo nesta categoria</h3>
-              <p className="text-xs text-zinc-400 max-w-sm">
+              <p className="text-xs lg:text-sm text-zinc-400 max-w-sm">
                 Novos arquivos estarão disponíveis em breve.
               </p>
             </div>

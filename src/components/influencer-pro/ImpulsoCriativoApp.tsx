@@ -195,7 +195,7 @@ export const ImpulsoCriativoApp: React.FC<ImpulsoCriativoAppProps> = ({ onClose 
       </div>
 
       {/* Main Studio Body - Spreader across screen */}
-      <div className="flex-1 max-w-4xl w-full mx-auto p-6 sm:p-10 space-y-8 pb-24 relative z-10 lg:max-w-6xl">
+      <div className="flex-1 max-w-4xl w-full mx-auto p-6 sm:p-10 space-y-8 pb-24 relative z-10 md:max-w-5xl lg:max-w-6xl">
         
         {/* Title Banner Header */}
         <div className="text-center space-y-2.5 py-4">

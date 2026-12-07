@@ -484,7 +484,7 @@ function AppInner() {
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
+    <div className="magic-grafts-app min-h-dvh bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim />
       <header className="hero-grad text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-4 pb-3 sm:pt-6 sm:pb-5">

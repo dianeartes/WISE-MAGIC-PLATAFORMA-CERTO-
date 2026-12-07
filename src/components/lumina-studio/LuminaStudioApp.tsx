@@ -765,20 +765,20 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
 
     return (
         <div className="min-h-screen bg-black text-white font-sans selection:bg-emerald-500/30 relative">
-            <div className="max-w-6xl mx-auto px-4 py-8 sm:py-12">
+            <div className="max-w-6xl lg:max-w-7xl mx-auto px-4 py-8 sm:py-12">
                 {/* Header com botão Voltar integrado */}
                 <div className="flex items-center justify-between mb-8">
                     {onClose ? (
                         <button
                             onClick={onClose}
-                            className="px-4 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-emerald-500/50 hover:bg-neutral-800 transition-all text-xs font-bold uppercase tracking-widest flex items-center gap-2 cursor-pointer shadow-md"
+                            className="px-4 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 hover:text-white hover:border-emerald-500/50 hover:bg-neutral-800 transition-all text-xs lg:text-sm font-bold uppercase tracking-widest flex items-center gap-2 cursor-pointer shadow-md"
                         >
                             <span>←</span>
                             <span>Voltar à WiseMagic</span>
                         </button>
                     ) : <div />}
                     <div className="text-right">
-                        <span className="text-[11px] text-neutral-500 uppercase tracking-widest font-mono">Status: Pronto</span>
+                        <span className="text-[11px] lg:text-xs text-neutral-500 uppercase tracking-widest font-mono">Status: Pronto</span>
                     </div>
                 </div>
 
@@ -796,17 +796,17 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12">
                         {/* Coluna 1: Modo de Criação */}
                         <div className="flex flex-col">
-                            <h2 className="text-base sm:text-lg font-semibold mb-4 sm:mb-6 text-neutral-200 tracking-wider uppercase font-cinzel">1. Modo de Criação</h2>
+                            <h2 className="text-base sm:text-lg lg:text-xl font-semibold mb-4 sm:mb-6 text-neutral-200 tracking-wider uppercase font-cinzel">1. Modo de Criação</h2>
                             <div className="flex bg-neutral-950 p-1.5 rounded-xl mb-6 border border-neutral-800">
-                                <button onClick={() => setInputMode('text')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm font-semibold cursor-pointer ${inputMode === 'text' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconText /> <span>Texto</span></button>
-                                <button onClick={() => setInputMode('image')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm font-semibold cursor-pointer ${inputMode === 'image' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconImage /> <span>Imagem</span></button>
-                                <button onClick={() => setInputMode('product')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm font-semibold cursor-pointer ${inputMode === 'product' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconShoppingBag /> <span>Produto</span></button>
+                                <button onClick={() => setInputMode('text')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm lg:text-base font-semibold cursor-pointer ${inputMode === 'text' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconText /> <span>Texto</span></button>
+                                <button onClick={() => setInputMode('image')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm lg:text-base font-semibold cursor-pointer ${inputMode === 'image' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconImage /> <span>Imagem</span></button>
+                                <button onClick={() => setInputMode('product')} className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-lg transition-all text-xs sm:text-sm lg:text-base font-semibold cursor-pointer ${inputMode === 'product' ? 'bg-gradient-to-r from-emerald-600 via-orange-500 to-pink-600 text-white shadow-lg' : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700'}`}><IconShoppingBag /> <span>Produto</span></button>
                             </div>
 
                             <div className="relative w-full h-full min-h-[300px] sm:min-h-[350px] flex-grow">
                                 {inputMode === 'text' && (
                                     <div className="h-full relative group">
-                                        <textarea value={engineeredPrompt} onChange={(e) => setEngineeredPrompt(e.target.value)} className="w-full h-full bg-neutral-950 p-4 rounded-xl border border-neutral-700 focus:border-emerald-500 outline-none text-sm min-h-[160px] placeholder-neutral-600 transition-colors text-white" placeholder="Descreva sua ideia (ex: Ensaio fotográfico luxuoso em estúdio minimalista com tons suaves)..." />
+                                        <textarea value={engineeredPrompt} onChange={(e) => setEngineeredPrompt(e.target.value)} className="w-full h-full bg-neutral-950 p-4 rounded-xl border border-neutral-700 focus:border-emerald-500 outline-none text-sm lg:text-base min-h-[160px] placeholder-neutral-600 transition-colors text-white" placeholder="Descreva sua ideia (ex: Ensaio fotográfico luxuoso em estúdio minimalista com tons suaves)..." />
                                     </div>
                                 )}
                                 {inputMode === 'image' && (
@@ -815,8 +815,8 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                                 {inputMode === 'product' && (
                                     <div className="flex flex-col h-full">
                                         <div className="flex gap-2 mb-4">
-                                            <button onClick={() => setProductType('model')} className={`flex-1 py-2 text-[10px] sm:text-xs font-bold uppercase rounded-lg border cursor-pointer ${productType === 'model' ? 'border-emerald-500 text-emerald-500 bg-emerald-500/10' : 'border-neutral-700 text-neutral-500'}`}>Com Modelo</button>
-                                            <button onClick={() => setProductType('still')} className={`flex-1 py-2 text-[10px] sm:text-xs font-bold uppercase rounded-lg border cursor-pointer ${productType === 'still' ? 'border-emerald-500 text-emerald-500 bg-emerald-500/10' : 'border-neutral-700 text-neutral-500'}`}>Só Produto</button>
+                                            <button onClick={() => setProductType('model')} className={`flex-1 py-2 text-[10px] sm:text-xs lg:text-sm font-bold uppercase rounded-lg border cursor-pointer ${productType === 'model' ? 'border-emerald-500 text-emerald-500 bg-emerald-500/10' : 'border-neutral-700 text-neutral-500'}`}>Com Modelo</button>
+                                            <button onClick={() => setProductType('still')} className={`flex-1 py-2 text-[10px] sm:text-xs lg:text-sm font-bold uppercase rounded-lg border cursor-pointer ${productType === 'still' ? 'border-emerald-500 text-emerald-500 bg-emerald-500/10' : 'border-neutral-700 text-neutral-500'}`}>Só Produto</button>
                                         </div>
                                         <ImageUploader image={productImage} onImageUpload={(f: File) => handleImageUpload(f, 'product')} title="Foto do Produto" isUploading={isUploading.product} icon={<IconShoppingBag />} />
                                     </div>
@@ -826,17 +826,17 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
 
                         {/* Coluna 2: Modelo ou Estilo */}
                         <div className="flex flex-col">
-                             <h2 className="text-base sm:text-lg font-semibold mb-4 sm:mb-6 text-neutral-200 tracking-wider uppercase font-cinzel">{inputMode === 'product' && productType === 'still' ? '2. Estilo (Opcional)' : '2. Modelo'}</h2>
+                             <h2 className="text-base sm:text-lg lg:text-xl font-semibold mb-4 sm:mb-6 text-neutral-200 tracking-wider uppercase font-cinzel">{inputMode === 'product' && productType === 'still' ? '2. Estilo (Opcional)' : '2. Modelo'}</h2>
                              <div className="flex-grow h-full min-h-[300px] sm:min-h-[350px]">
                                 {inputMode === 'product' && productType === 'still' ? (
                                      <div className="h-full relative group">
-                                         <textarea value={variationPrompt} onChange={(e) => setVariationPrompt(e.target.value)} className="w-full h-full bg-neutral-950 p-4 rounded-xl border border-neutral-700 focus:border-emerald-500 outline-none text-sm min-h-[160px] placeholder-neutral-600 transition-colors text-white" placeholder="Descreva o fundo (ex: mármore carrara, iluminação suave, flores secas)..." />
+                                         <textarea value={variationPrompt} onChange={(e) => setVariationPrompt(e.target.value)} className="w-full h-full bg-neutral-950 p-4 rounded-xl border border-neutral-700 focus:border-emerald-500 outline-none text-sm lg:text-base min-h-[160px] placeholder-neutral-600 transition-colors text-white" placeholder="Descreva o fundo (ex: mármore carrara, iluminação suave, flores secas)..." />
                                      </div>
                                 ) : (
                                     <div className="flex flex-col h-full">
                                         <div className="flex bg-neutral-950 p-1.5 rounded-xl mb-4 border border-neutral-800">
-                                            <button onClick={() => setModelSource('upload')} className={`flex-1 py-2 text-xs font-bold uppercase rounded-lg cursor-pointer ${modelSource === 'upload' ? 'bg-neutral-800 text-white border border-neutral-600' : 'text-neutral-600 border border-transparent'}`}>Minha Foto</button>
-                                            <button onClick={() => setModelSource('ai')} className={`flex-1 py-2 text-xs font-bold uppercase rounded-lg cursor-pointer ${modelSource === 'ai' ? 'bg-neutral-800 text-white border border-neutral-600' : 'text-neutral-600 border border-transparent'}`}>Modelo IA</button>
+                                            <button onClick={() => setModelSource('upload')} className={`flex-1 py-2 text-xs lg:text-sm font-bold uppercase rounded-lg cursor-pointer ${modelSource === 'upload' ? 'bg-neutral-800 text-white border border-neutral-600' : 'text-neutral-600 border border-transparent'}`}>Minha Foto</button>
+                                            <button onClick={() => setModelSource('ai')} className={`flex-1 py-2 text-xs lg:text-sm font-bold uppercase rounded-lg cursor-pointer ${modelSource === 'ai' ? 'bg-neutral-800 text-white border border-neutral-600' : 'text-neutral-600 border border-transparent'}`}>Modelo IA</button>
                                         </div>
                                         {modelSource === 'upload' ? (
                                             <ImageUploader image={personImage} onImageUpload={(f: File) => handleImageUpload(f, 'person')} title="Foto da Pessoa" isUploading={isUploading.person} icon={<IconUpload />} />
@@ -845,7 +845,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                                                 {['woman', 'man', 'girl', 'boy'].map((model) => (
                                                     <button key={model} onClick={() => setSelectedModel(model)} className={`aspect-square rounded-xl border-2 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer ${selectedModel === model ? 'border-emerald-500 bg-emerald-900/20 text-white' : 'border-neutral-800 bg-neutral-900 text-neutral-500 hover:border-neutral-600'}`}>
                                                         <IconUserGroup />
-                                                        <span className="uppercase text-xs font-bold">{model}</span>
+                                                        <span className="uppercase text-xs lg:text-sm font-bold">{model}</span>
                                                     </button>
                                                 ))}
                                             </div>
@@ -860,12 +860,12 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                     <div className="mt-10 sm:mt-12 border-t border-neutral-800 pt-8 sm:pt-10">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-8">
                             <div>
-                                <label className="block text-xs font-bold text-neutral-500 mb-2 uppercase tracking-widest">Detalhes Extras</label>
-                                <input type="text" placeholder="Ex: Sorrindo, luz do sol, estética elegante..." value={variationPrompt} onChange={(e) => setVariationPrompt(e.target.value)} className="w-full bg-neutral-950 border border-neutral-700 rounded-lg py-3 px-4 focus:outline-none focus:border-emerald-500 text-white placeholder-neutral-600 transition-colors text-sm" disabled={inputMode === 'product' && productType === 'still'} />
+                                <label className="block text-xs lg:text-sm font-bold text-neutral-500 mb-2 uppercase tracking-widest">Detalhes Extras</label>
+                                <input type="text" placeholder="Ex: Sorrindo, luz do sol, estética elegante..." value={variationPrompt} onChange={(e) => setVariationPrompt(e.target.value)} className="w-full bg-neutral-950 border border-neutral-700 rounded-lg py-3 px-4 focus:outline-none focus:border-emerald-500 text-white placeholder-neutral-600 transition-colors text-sm lg:text-base" disabled={inputMode === 'product' && productType === 'still'} />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-neutral-500 mb-2 uppercase tracking-widest">Quantidade</label>
-                                <select value={numberOfImages} onChange={(e) => setNumberOfImages(Number(e.target.value))} className="w-full bg-neutral-950 border border-neutral-700 rounded-lg py-3 px-4 focus:outline-none focus:border-emerald-500 text-white transition-colors cursor-pointer text-sm">
+                                <label className="block text-xs lg:text-sm font-bold text-neutral-500 mb-2 uppercase tracking-widest">Quantidade</label>
+                                <select value={numberOfImages} onChange={(e) => setNumberOfImages(Number(e.target.value))} className="w-full bg-neutral-950 border border-neutral-700 rounded-lg py-3 px-4 focus:outline-none focus:border-emerald-500 text-white transition-colors cursor-pointer text-sm lg:text-base">
                                     <option value={2}>2 Fotos</option>
                                     <option value={4}>4 Fotos</option>
                                     <option value={8}>8 Fotos</option>
@@ -873,7 +873,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                             </div>
                         </div>
                         <div className="text-center">
-                             <Button onClick={handleGenerateClick} disabled={isLoading} primary className="text-base sm:text-lg px-10 sm:px-16 py-3.5 sm:py-4 shadow-xl hover:shadow-2xl transition-all duration-500 font-cinzel font-bold">
+                             <Button onClick={handleGenerateClick} disabled={isLoading} primary className="text-base sm:text-lg lg:text-xl px-10 sm:px-16 py-3.5 sm:py-4 shadow-xl hover:shadow-2xl transition-all duration-500 font-cinzel font-bold">
                                  <div className="flex items-center gap-3">
                                      {isLoading ? (
                                          <>
@@ -888,7 +888,7 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                                      )}
                                  </div>
                              </Button>
-                             {error && <p className="text-red-400 text-center text-xs mt-4 bg-red-500/10 py-2.5 px-4 rounded-lg border border-red-500/20 max-w-md mx-auto">{error}</p>}
+                             {error && <p className="text-red-400 text-center text-xs lg:text-sm mt-4 bg-red-500/10 py-2.5 px-4 rounded-lg border border-red-500/20 max-w-md mx-auto">{error}</p>}
                         </div>
                     </div>
                 </div>
@@ -898,8 +898,8 @@ export const LuminaStudioApp: React.FC<LuminaStudioAppProps> = ({ onClose }) => 
                     {generatedImages.length > 0 ? (
                         <div className="mt-16 sm:mt-24 space-y-8 sm:space-y-10">
                              <div className="flex items-center justify-between border-b border-neutral-800 pb-6">
-                                 <h2 className="text-2xl sm:text-3xl font-light text-white tracking-tight font-cinzel">Galeria Gerada</h2>
-                                 <button onClick={handleStartOver} className="text-xs sm:text-sm text-emerald-500 hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold cursor-pointer">Nova Sessão</button>
+                                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light text-white tracking-tight font-cinzel">Galeria Gerada</h2>
+                                 <button onClick={handleStartOver} className="text-xs sm:text-sm lg:text-base text-emerald-500 hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold cursor-pointer">Nova Sessão</button>
                              </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6 sm:gap-8">
                                 {generatedImages.map((img, i) => (

@@ -2686,7 +2686,7 @@ function AppInner() {
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {/* No computador o app usa a tela toda (até 6xl); no celular continua
           igual, ocupando a largura cheia e empilhado. */}
-      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 md:max-w-5xl lg:max-w-6xl">
         <header className="mb-4 flex items-center gap-2.5">
           <span className="grad-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-white">
             <Scissors size={20} />
@@ -2745,7 +2745,7 @@ function AppInner() {
       </main>
 
       <nav className="fixed right-0 bottom-0 left-0 z-20 border-t border-[var(--border)] bg-[#171423f2] pb-safe backdrop-blur">
-        <div className="mx-auto flex max-w-3xl lg:max-w-6xl">
+        <div className="mx-auto flex max-w-3xl md:max-w-5xl lg:max-w-6xl">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.key;

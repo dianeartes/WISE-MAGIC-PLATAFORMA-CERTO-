@@ -101,12 +101,12 @@ export function InvitationPanel({
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-3 pb-10 sm:px-4 lg:max-w-6xl">
+    <div className="mx-auto w-full max-w-4xl px-3 pb-10 sm:px-4 md:max-w-5xl lg:max-w-6xl">
       <div className="flex flex-wrap items-center gap-2 pt-4">
         <button type="button" className={btnGhost} onClick={onBack} aria-label="Voltar ao painel principal">
           ← Painel
         </button>
-        <h1 className="flex-1 font-[family-name:var(--font-display)] text-xl font-bold">{data.name}</h1>
+        <h1 className="flex-1 font-[family-name:var(--font-display)] text-xl lg:text-2xl font-bold">{data.name}</h1>
         <button type="button" className={btnGhost} onClick={() => onEdit(invitationId)}>
           ✏ Editar convite
         </button>
@@ -118,21 +118,21 @@ export function InvitationPanel({
       </div>
 
       {notice ? (
-        <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm" role="status">
+        <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm lg:text-base" role="status">
           {notice}
         </p>
       ) : null}
 
       {route ? (
         <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <p className="text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+          <p className="text-xs lg:text-sm font-semibold tracking-wide text-[var(--dim)] uppercase">
             Página online do convite
           </p>
-          <p className="mt-1 text-sm text-[var(--dim)]">
+          <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
             A página online deste convite mora dentro do Magic Convite, neste final de endereço, que nunca
             muda:
           </p>
-          <p className="mt-1 font-mono text-sm break-all">{route}</p>
+          <p className="mt-1 font-mono text-sm lg:text-base break-all">{route}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className={btnGhost} onClick={() => void copyRoute()}>
               🔗 Copiar final do endereço
@@ -144,19 +144,19 @@ export function InvitationPanel({
               💬 Enviar PDF no WhatsApp
             </button>
           </div>
-          <p className="mt-2 text-xs text-[var(--dim)]">
+          <p className="mt-2 text-xs lg:text-sm lg:text-base text-[var(--dim)]">
             Para um convidado abrir a página online: compartilhe o Magic Convite pelo botão Compartilhar do
             próprio Muse e junte esse final ao endereço compartilhado — a página deste convite abre direto.
             Para mandar ao convidado sem aplicativo, envie o PDF clicável: baixe o arquivo e anexe na
             conversa (clipe 📎 &gt; Documento). Dentro dele, os botões de localização, confirmar presença e
             a chave Pix funcionam de verdade.
           </p>
-          <p className="mt-2 text-xs text-[var(--dim)]">
+          <p className="mt-2 text-xs lg:text-sm lg:text-base text-[var(--dim)]">
             Publicado em {formatDateTime(data.published_at)} · Última atualização {formatDateTime(data.updated_at)}
           </p>
         </div>
       ) : (
-        <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--dim)]">
+        <p className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-sm lg:text-base text-[var(--dim)]">
           Este convite ainda não foi publicado. Abra o editor e toque em Publicar para gerar a página online
           dele.
         </p>
@@ -170,11 +170,11 @@ export function InvitationPanel({
       </div>
 
       <section className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">
+        <h2 className="font-[family-name:var(--font-display)] text-lg lg:text-xl font-bold">
           Confirmações de presença ({data.rsvps.length})
         </h2>
         {data.rsvps.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">
             Nenhuma confirmação ainda. Elas aparecem aqui assim que os convidados responderem pelo link do
             convite.
           </p>
@@ -183,7 +183,7 @@ export function InvitationPanel({
             {data.rsvps.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--bg-soft)] px-3 py-2">
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-xs lg:text-sm font-bold ${
                     r.attending === "sim" ? "bg-emerald-950 text-emerald-300" : "bg-red-950 text-red-300"
                   }`}
                 >
@@ -191,10 +191,10 @@ export function InvitationPanel({
                 </span>
                 <span className="font-semibold">{r.guest_name}</span>
                 {r.attending === "sim" && r.companions > 0 ? (
-                  <span className="text-sm text-[var(--dim)]">+ {r.companions} acompanhante(s)</span>
+                  <span className="text-sm lg:text-base text-[var(--dim)]">+ {r.companions} acompanhante(s)</span>
                 ) : null}
-                {r.note ? <span className="w-full text-sm text-[var(--dim)]">“{r.note}”</span> : null}
-                <span className="ml-auto text-xs text-[var(--dim)]">{formatDateTime(r.created_at)}</span>
+                {r.note ? <span className="w-full text-sm lg:text-base text-[var(--dim)]">“{r.note}”</span> : null}
+                <span className="ml-auto text-xs lg:text-sm lg:text-base text-[var(--dim)]">{formatDateTime(r.created_at)}</span>
                 <button
                   type="button"
                   className={btnDanger}
@@ -210,7 +210,7 @@ export function InvitationPanel({
       </section>
 
       <section className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="font-[family-name:var(--font-display)] text-lg font-bold">
+        <h2 className="font-[family-name:var(--font-display)] text-lg lg:text-xl font-bold">
           Livro de mensagens ({data.messages.length})
         </h2>
         <p className="mt-1 text-xs text-[var(--dim)]">
@@ -218,7 +218,7 @@ export function InvitationPanel({
           aprovar.
         </p>
         {data.messages.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--dim)]">Nenhuma mensagem recebida ainda.</p>
+          <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">Nenhuma mensagem recebida ainda.</p>
         ) : (
           <ul className="mt-3 space-y-2">
             {data.messages.map((m) => (
@@ -226,7 +226,7 @@ export function InvitationPanel({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{m.guest_name}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    className={`rounded-full px-2 py-0.5 text-xs lg:text-sm font-bold ${
                       m.status === "aprovada"
                         ? "bg-emerald-950 text-emerald-300"
                         : m.status === "oculta"
@@ -236,9 +236,9 @@ export function InvitationPanel({
                   >
                     {m.status === "aprovada" ? "Aprovada" : m.status === "oculta" ? "Oculta" : "Pendente"}
                   </span>
-                  <span className="ml-auto text-xs text-[var(--dim)]">{formatDateTime(m.created_at)}</span>
+                  <span className="ml-auto text-xs lg:text-sm lg:text-base text-[var(--dim)]">{formatDateTime(m.created_at)}</span>
                 </div>
-                <p className="mt-1 text-sm">“{m.message}”</p>
+                <p className="mt-1 text-sm lg:text-base">“{m.message}”</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {m.status !== "aprovada" ? (
                     <button

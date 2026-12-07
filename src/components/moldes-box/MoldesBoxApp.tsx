@@ -3685,7 +3685,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                   initial={{ opacity: 0, scale: 0.98 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.98 }}
-                  className="max-w-5xl mx-auto py-4 sm:py-8 px-2 sm:px-4 text-center relative"
+                  className="max-w-5xl lg:max-w-6xl mx-auto py-4 sm:py-8 px-2 sm:px-4 text-center relative"
                 >
 
 
@@ -3706,7 +3706,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                       BEM-VINDA, ARTESÃ!
                     </h1>
                   </div>
-                  <p className="text-xs sm:text-sm font-black text-[#8D6E63] uppercase tracking-[0.25em] mb-4">
+                  <p className="text-xs sm:text-sm lg:text-base font-black text-[#8D6E63] uppercase tracking-[0.25em] mb-4">
                     ACESSE SUA FERRAMENTA DE TRABALHO
                   </p>
 
@@ -3724,7 +3724,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                   </div>
 
                   {/* OS DOIS CARDS LADO A LADO COM FOTOS E BOTÕES DESTACADOS */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl lg:max-w-5xl mx-auto">
                     {/* CARD 1: NECESSAIRE BOX 1 (VERDE) */}
                     <div className="bg-[#DDF2E4] border-2 border-[#A8D8B9] rounded-[2.5rem] p-4 sm:p-6 flex flex-col justify-between shadow-sm hover:shadow-xl transition-all duration-300">
                       <div className="rounded-2xl overflow-hidden shadow-sm border border-white/90 bg-white mb-5 aspect-[4/5] relative group">
@@ -3786,13 +3786,13 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className={`text-[10px] sm:text-xs font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                          <span className={`text-[10px] sm:text-xs lg:text-sm font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                             tipoModelo === "box1" ? "bg-[#2E7D32]/10 text-[#2E7D32]" : "bg-laranja/10 text-laranja"
                           }`}>
                             {tipoModelo === "box1" ? "Modelo 1 Ativo" : "Modelo 2 Ativo"}
                           </span>
                         </div>
-                        <h2 className="text-base sm:text-xl font-heading font-black text-marrom leading-tight mt-0.5">
+                        <h2 className="text-base sm:text-xl lg:text-2xl font-heading font-black text-marrom leading-tight mt-0.5">
                           {tipoModelo === "box1" ? "Necessaire Box Clássica" : "Necessaire Box 2 (Caixinha Dupla)"}
                         </h2>
                       </div>

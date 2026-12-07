@@ -119,12 +119,12 @@ export default function Dashboard({ onBack }: DashboardProps) {
             <Button
               onClick={onBack}
               variant="outline"
-              className="border-brand-sand text-brand-olive hover:bg-brand-sand/30 font-bold uppercase text-xs rounded-xl gap-2 h-10 px-4 cursor-pointer"
+              className="border-brand-sand text-brand-olive hover:bg-brand-sand/30 font-bold uppercase text-xs lg:text-sm rounded-xl gap-2 h-10 px-4 cursor-pointer"
             >
               <Scissors className="w-4 h-4 rotate-180" />
               Voltar ao WiseMagic
             </Button>
-            <span className="text-xs font-semibold text-brand-muted">Precifique Bordado Pro</span>
+            <span className="text-xs lg:text-sm font-semibold text-brand-muted">Precifique Bordado Pro</span>
           </div>
         )}
 
@@ -146,15 +146,15 @@ export default function Dashboard({ onBack }: DashboardProps) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase font-black tracking-widest text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] lg:text-xs uppercase font-black tracking-widest text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
                   Guia Oficial
                 </span>
-                <span className="text-[10px] uppercase font-black tracking-widest text-brand-caramel">
+                <span className="text-[10px] lg:text-xs uppercase font-black tracking-widest text-brand-caramel">
                   Diane Arts 2026
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-bold font-serif text-brand-olive mt-1">Manual Passo a Passo da Calculadora</h3>
-              <p className="text-xs sm:text-sm text-stone-700 font-medium mt-1 leading-relaxed max-w-2xl">
+              <p className="text-xs sm:text-sm lg:text-base text-stone-700 font-medium mt-1 leading-relaxed max-w-2xl">
                 Aprenda a calcular lote de peças, caixinha de conserto da máquina, depreciação, cortes de entretela, tecidos e sua margem de lucro real sem duplicar custos.
               </p>
             </div>
@@ -163,7 +163,7 @@ export default function Dashboard({ onBack }: DashboardProps) {
             <Button
               onClick={() => setShowManualModal(true)}
               variant="outline"
-              className="flex-1 md:flex-none border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-black uppercase tracking-wider text-xs gap-2 rounded-xl h-12 px-5 cursor-pointer shadow-xs"
+              className="flex-1 md:flex-none border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-black uppercase tracking-wider text-xs lg:text-sm gap-2 rounded-xl h-12 px-5 cursor-pointer shadow-xs"
             >
               <BookOpen size={16} /> Ler na Tela
             </Button>
@@ -172,7 +172,7 @@ export default function Dashboard({ onBack }: DashboardProps) {
                 generateTutorialPDF();
                 toast.success('Baixando Manual Passo a Passo em PDF!');
               }}
-              className="flex-1 md:flex-none bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-black uppercase tracking-wider text-xs gap-2 rounded-xl h-12 px-6 shadow-md cursor-pointer"
+              className="flex-1 md:flex-none bg-[#2E7D32] hover:bg-[#1B5E20] text-white font-black uppercase tracking-wider text-xs lg:text-sm gap-2 rounded-xl h-12 px-6 shadow-md cursor-pointer"
             >
               <Download size={18} /> Baixar PDF
             </Button>
@@ -199,7 +199,7 @@ export default function Dashboard({ onBack }: DashboardProps) {
                 toast.success('Baixando Manual Passo a Passo (PDF)!');
               }} 
               variant="outline" 
-              className="border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-bold uppercase tracking-wider text-xs gap-2 rounded-xl h-11 cursor-pointer"
+              className="border-2 border-brand-olive text-brand-olive hover:bg-brand-olive/10 font-bold uppercase tracking-wider text-xs lg:text-sm gap-2 rounded-xl h-11 cursor-pointer"
             >
               <BookOpen size={18} /> Manual Passo a Passo (PDF)
             </Button>

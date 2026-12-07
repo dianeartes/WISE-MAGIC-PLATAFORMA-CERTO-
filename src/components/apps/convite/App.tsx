@@ -224,7 +224,7 @@ function Dashboard({
         <h1 className="magic-gradient-text mt-1 font-[family-name:var(--font-display)] text-4xl font-bold tracking-wide">
           MAGIC CONVITE
         </h1>
-        <p className="mt-1 text-sm text-[var(--dim)]">Seu convite, sua história, sua magia.</p>
+        <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">Seu convite, sua história, sua magia.</p>
       </header>
 
       {/* Actions */}
@@ -260,7 +260,7 @@ function Dashboard({
       ) : null}
 
       {notice ? (
-        <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm" role="status">
+        <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm lg:text-base" role="status">
           {notice}
         </p>
       ) : null}
@@ -305,7 +305,7 @@ function Dashboard({
           <p className="mt-3 font-[family-name:var(--font-display)] text-xl font-bold">
             {invitations.length === 0 ? "Nenhum convite ainda" : "Nada por aqui neste filtro"}
           </p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--dim)]">
+          <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--dim)] lg:text-base">
             {invitations.length === 0
               ? "Crie seu primeiro convite a partir de um modelo pronto ou do zero, com suas fotos e personagens."
               : "Troque o filtro ou crie um novo convite."}
@@ -328,7 +328,7 @@ function Dashboard({
                   <CanvasArt design={parseDesign(inv.design)} urls={urls} />
                 )}
                 <span
-                  className={`absolute top-2 left-2 rounded-full px-2.5 py-1 text-xs font-bold ${
+                  className={`absolute top-2 left-2 rounded-full px-2.5 py-1 text-xs lg:text-sm font-bold ${
                     inv.status === "publicado"
                       ? "bg-emerald-600/90 text-white"
                       : inv.status === "arquivado"
@@ -348,8 +348,8 @@ function Dashboard({
                 </button>
               </div>
               <div className="p-4">
-                <h2 className="truncate font-[family-name:var(--font-display)] text-lg font-bold">{inv.name}</h2>
-                <p className="text-xs text-[var(--dim)]">
+                <h2 className="truncate font-[family-name:var(--font-display)] text-lg lg:text-xl font-bold">{inv.name}</h2>
+                <p className="text-xs lg:text-sm text-[var(--dim)]">
                   {inv.category}
                   {inv.event_date ? ` · ${formatDateBR(inv.event_date)}` : ""} · editado em{" "}
                   {formatDateShort(inv.updated_at)}
@@ -711,7 +711,7 @@ function TemplatesPage({
             <CanvasArt design={tpl.design} urls={{}} />
             <div className="p-3">
               <h2 className="font-[family-name:var(--font-display)] font-bold">{tpl.name}</h2>
-              <p className="text-xs text-[var(--dim)]">{tpl.category}</p>
+              <p className="text-xs lg:text-sm text-[var(--dim)]">{tpl.category}</p>
               <button
                 type="button"
                 className={`${btnPrimary} mt-3 w-full`}

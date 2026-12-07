@@ -27,22 +27,22 @@ export function ProjectCard({
             <ImageIcon className="size-10 opacity-40" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full px-3.5 py-1 text-xs font-bold text-white bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] shadow-md">
+        <span className="absolute left-3 top-3 rounded-full px-3.5 py-1 text-xs lg:text-sm font-bold text-white bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] shadow-md">
           {projeto.categoria}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col justify-between p-5 gap-3">
         <div>
-          <h3 className="text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-pink-300 transition-colors">
+          <h3 className="text-base sm:text-lg lg:text-xl font-bold tracking-tight text-white group-hover:text-pink-300 transition-colors">
             {projeto.nome}
           </h3>
-          <p className="line-clamp-2 text-xs sm:text-sm leading-relaxed text-zinc-400 mt-1.5 font-medium">
+          <p className="line-clamp-2 text-xs sm:text-sm lg:text-base leading-relaxed text-zinc-400 mt-1.5 font-medium">
             {projeto.descricao || "Sem descrição disponível."}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-purple-500/15 flex items-center justify-between text-xs font-bold text-pink-400 group-hover:text-pink-300">
+        <div className="pt-2 border-t border-purple-500/15 flex items-center justify-between text-xs lg:text-sm font-bold text-pink-400 group-hover:text-pink-300">
           <span className="flex items-center gap-1.5">
             <Sparkles className="size-3.5" />
             Ver detalhes e materiais

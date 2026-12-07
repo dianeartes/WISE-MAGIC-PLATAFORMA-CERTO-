@@ -290,3 +290,99 @@
   background-color: #c65d1d !important;
 }
 
+
+/* ==========================================================================
+   Só no computador (a partir de 1024px): textos e botões ainda maiores.
+   O celular não muda nada — estas regras só valem em tela grande.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .precifique-artes-app,
+  .precifique-artes-dialog {
+    font-size: 1.25rem; /* ~20px base no computador */
+  }
+
+  .precifique-artes-app label,
+  .precifique-artes-dialog label {
+    font-size: 1.2rem !important;
+    line-height: 1.7rem !important;
+  }
+
+  .precifique-artes-app input,
+  .precifique-artes-app select,
+  .precifique-artes-app textarea,
+  .precifique-artes-dialog input,
+  .precifique-artes-dialog select,
+  .precifique-artes-dialog textarea {
+    font-size: 1.2rem !important;
+    min-height: 3.25rem;
+  }
+
+  .precifique-artes-app button,
+  .precifique-artes-dialog button {
+    font-size: 1.2rem !important;
+    min-height: 3.25rem;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  .precifique-artes-app .text-xs,
+  .precifique-artes-dialog .text-xs {
+    font-size: 1.05rem !important;
+    line-height: 1.5rem !important;
+  }
+
+  .precifique-artes-app .text-sm,
+  .precifique-artes-dialog .text-sm {
+    font-size: 1.2rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .precifique-artes-app .text-base,
+  .precifique-artes-dialog .text-base {
+    font-size: 1.35rem !important;
+    line-height: 1.9rem !important;
+  }
+
+  .precifique-artes-app .text-lg,
+  .precifique-artes-dialog .text-lg {
+    font-size: 1.5rem !important;
+    line-height: 2.05rem !important;
+  }
+
+  .precifique-artes-app .text-xl,
+  .precifique-artes-dialog .text-xl {
+    font-size: 1.75rem !important;
+    line-height: 2.25rem !important;
+  }
+
+  .precifique-artes-app .text-2xl,
+  .precifique-artes-dialog .text-2xl {
+    font-size: 2.2rem !important;
+    line-height: 2.65rem !important;
+  }
+
+  .precifique-artes-app .text-3xl,
+  .precifique-artes-dialog .text-3xl {
+    font-size: 2.7rem !important;
+    line-height: 3.15rem !important;
+  }
+
+  .precifique-artes-app .text-4xl,
+  .precifique-artes-dialog .text-4xl {
+    font-size: 2.9rem !important;
+    line-height: 3.3rem !important;
+  }
+
+  .precifique-artes-app .text-5xl,
+  .precifique-artes-dialog .text-5xl {
+    font-size: 3.4rem !important;
+    line-height: 3.8rem !important;
+  }
+
+  .precifique-artes-app table th,
+  .precifique-artes-app table td {
+    font-size: 1.2rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+}

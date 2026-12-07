@@ -790,7 +790,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 lg:max-w-6xl">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8 md:max-w-6xl">
       {/* Top Breadcrumb */}
       <div className="mb-6 flex items-center justify-between">
         <button

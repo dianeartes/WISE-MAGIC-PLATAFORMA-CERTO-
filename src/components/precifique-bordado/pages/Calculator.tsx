@@ -1097,7 +1097,7 @@ export default function Calculator() {
 
   return (
     <div className="min-h-screen bg-brand-beige py-8 pb-32">
-      <div className="max-w-4xl mx-auto px-4 lg:max-w-6xl">
+      <div className="max-w-4xl mx-auto px-4 md:max-w-5xl lg:max-w-6xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <img 
@@ -2566,7 +2566,7 @@ export default function Calculator() {
         )}
       </AnimatePresence>
 
-      <footer className="max-w-4xl mx-auto px-4 py-12 border-t-2 border-brand-sand/50 text-center lg:max-w-6xl">
+      <footer className="max-w-4xl mx-auto px-4 py-12 border-t-2 border-brand-sand/50 text-center md:max-w-5xl lg:max-w-6xl">
         <p className="text-brand-olive font-cursive text-2xl">
           Feito por Diane Artes &copy; 2026
         </p>

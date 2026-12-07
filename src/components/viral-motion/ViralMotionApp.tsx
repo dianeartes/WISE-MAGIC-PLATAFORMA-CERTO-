@@ -224,7 +224,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
   return (
     <div className="min-h-screen bg-[#000000] text-white font-sans p-4 md:p-8 relative">
       {onClose && (
-        <div className="max-w-5xl mx-auto mb-4 flex items-center justify-between lg:max-w-6xl">
+        <div className="max-w-5xl mx-auto mb-4 flex items-center justify-between md:max-w-6xl">
           <button
             onClick={onClose}
             className="flex items-center gap-2 px-4 py-2 text-sm bg-[#1a1a1a] border border-[#333] hover:border-[#D4AF37] rounded-xl text-gray-300 hover:text-white transition-all cursor-pointer"
@@ -234,7 +234,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
         </div>
       )}
 
-      <header className="max-w-5xl mx-auto mb-12 text-center">
+      <header className="max-w-5xl mx-auto mb-12 text-center md:max-w-6xl">
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="w-16 h-16 bg-gradient-to-br from-[#8b3df5] to-[#a855f7] rounded-2xl flex items-center justify-center text-white font-black text-4xl shadow-[0_0_25px_rgba(168,85,247,0.5)]">
             ⚡
@@ -253,7 +253,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
         </p>
       </header>
 
-      <main className="max-w-5xl mx-auto bg-[#111111] p-10 rounded-2xl border border-[#222] shadow-xl space-y-6">
+      <main className="max-w-5xl mx-auto bg-[#111111] p-10 rounded-2xl border border-[#222] shadow-xl space-y-6 md:max-w-6xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
             <label className="block text-sm font-medium text-gray-400 mb-2">
@@ -469,7 +469,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
       </main>
 
       {results.length > 0 && (
-        <section className="max-w-5xl mx-auto mt-16 space-y-10">
+        <section className="max-w-5xl mx-auto mt-16 space-y-10 md:max-w-6xl">
           {results.map((v) => (
             <div
               key={v.numero}

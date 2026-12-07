@@ -69,19 +69,19 @@ export const DriveCard: React.FC<DriveCardProps> = ({
             <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-purple-200 bg-[#35154d] border border-purple-400/30">
               {item.category}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-black uppercase text-zinc-300 bg-[#120820] border border-white/10">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] lg:text-xs font-black uppercase text-zinc-300 bg-[#120820] border border-white/10">
               {item.format}
             </span>
           </div>
 
           {/* Title */}
-          <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-snug group-hover:text-pink-300 transition-colors line-clamp-1">
+          <h3 className="text-base sm:text-lg lg:text-xl font-black text-white tracking-tight leading-snug group-hover:text-pink-300 transition-colors line-clamp-1">
             {item.title}
           </h3>
 
           {/* Subtitle / Description - Only shows genuine descriptions, removing boilerplate repeated texts */}
           {item.description && item.description !== 'Arquivo disponivel no Drive do cliente.' && (
-            <p className="text-xs sm:text-[13px] text-zinc-400 mt-1 font-medium leading-relaxed line-clamp-2">
+            <p className="text-xs sm:text-[13px] lg:text-sm text-zinc-400 mt-1 font-medium leading-relaxed line-clamp-2">
               {item.description}
             </p>
           )}
@@ -92,7 +92,7 @@ export const DriveCard: React.FC<DriveCardProps> = ({
           {/* Orange Download Button */}
           <button
             onClick={handleDownload}
-            className="flex-1 h-10 px-3 rounded-xl bg-[#f26522] hover:bg-[#d95314] active:scale-95 text-white font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(242,101,34,0.4)] transition-all cursor-pointer"
+            className="flex-1 h-10 px-3 rounded-xl bg-[#f26522] hover:bg-[#d95314] active:scale-95 text-white font-bold text-xs lg:text-sm uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-[0_4px_14px_rgba(242,101,34,0.4)] transition-all cursor-pointer"
           >
             <Download className="size-4 shrink-0" />
             <span className="truncate">Baixar</span>
@@ -104,7 +104,7 @@ export const DriveCard: React.FC<DriveCardProps> = ({
               e.stopPropagation();
               onPreview(item);
             }}
-            className="h-10 px-4 rounded-xl bg-[#2b1646] hover:bg-[#381c5c] text-white font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 border border-purple-500/30 transition-all cursor-pointer"
+            className="h-10 px-4 rounded-xl bg-[#2b1646] hover:bg-[#381c5c] text-white font-bold text-xs lg:text-sm uppercase tracking-wide flex items-center justify-center gap-1.5 border border-purple-500/30 transition-all cursor-pointer"
           >
             <Eye className="size-4 shrink-0" />
             <span>Ver</span>

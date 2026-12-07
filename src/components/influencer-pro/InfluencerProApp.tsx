@@ -808,7 +808,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                         <h1 className="text-4xl md:text-6xl font-light tracking-tighter text-white font-serif-elegant">
                             Influencer <span className="text-[#D4AF37] italic">Elite</span>
                         </h1>
-                        <p className="mt-3 text-xs md:text-sm text-zinc-500 font-sans tracking-[0.3em] uppercase font-bold">
+                        <p className="mt-3 text-xs md:text-sm lg:text-base text-zinc-500 font-sans tracking-[0.3em] uppercase font-bold">
                             Produção Executiva de Conteúdo Digital
                         </p>
                     </header>
@@ -826,7 +826,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                             <section className="relative group">
                                 <div className="flex items-baseline gap-4 mb-6">
                                     <span className="text-6xl font-serif-elegant italic text-zinc-800 group-focus-within:text-[#D4AF37] group-focus-within:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] transition-all duration-500">01.</span>
-                                    <h2 className="text-2xl font-light text-zinc-200 tracking-wide">O Cenário</h2>
+                                    <h2 className="text-2xl lg:text-3xl font-light text-zinc-200 tracking-wide">O Cenário</h2>
                                 </div>
                                 <div className="relative">
                                     <textarea
@@ -845,7 +845,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                             <section className="relative group">
                                 <div className="flex items-baseline gap-4 mb-6">
                                     <span className="text-6xl font-serif-elegant italic text-zinc-800 group-focus-within:text-[#D4AF37] group-focus-within:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] transition-all duration-500">02.</span>
-                                    <h2 className="text-2xl font-light text-zinc-200 tracking-wide">Detalhes & Estilo</h2>
+                                    <h2 className="text-2xl lg:text-3xl font-light text-zinc-200 tracking-wide">Detalhes & Estilo</h2>
                                 </div>
                                 <input 
                                     type="text" 
@@ -862,7 +862,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                             {/* Glassmorphism Card */}
                             <div className="sticky top-24 bg-zinc-950/40 backdrop-blur-2xl border border-zinc-800/50 rounded-[2rem] p-8 md:p-10 shadow-[0_0_50px_rgba(0,0,0,0.5)] transition-all duration-500 hover:border-zinc-700/50 hover:shadow-[0_0_40px_rgba(212,175,55,0.1)]">
                                 
-                                <h3 className="text-xl font-serif-elegant italic text-white mb-8 border-b border-zinc-900 pb-4">
+                                <h3 className="text-xl lg:text-2xl font-serif-elegant italic text-white mb-8 border-b border-zinc-900 pb-4">
                                     03. Modelo & Produto
                                 </h3>
 
@@ -891,7 +891,7 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                                     <button 
                                         onClick={() => handleGenerateClick(true)} 
                                         disabled={!engineeredPrompt.trim() || isLoading}
-                                        className="w-full py-3.5 bg-transparent border border-zinc-700 rounded-full hover:bg-zinc-800 text-zinc-300 hover:text-white hover:border-[#D4AF37]/50 hover:shadow-[0_0_15px_rgba(212,175,55,0.2)] uppercase tracking-widest text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                        className="w-full py-3.5 bg-transparent border border-zinc-700 rounded-full hover:bg-zinc-800 text-zinc-300 hover:text-white hover:border-[#D4AF37]/50 hover:shadow-[0_0_15px_rgba(212,175,55,0.2)] uppercase tracking-widest text-xs lg:text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                                     >
                                         {isLoading ? "Aguarde..." : "Gerar Apenas com Texto (Sem Rosto)"}
                                     </button>
@@ -903,14 +903,14 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                                         {/* SELETOR DE FORMATO */}
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
-                                                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Formato da Foto</label>
+                                                <label className="text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Formato da Foto</label>
                                             </div>
                                             <div className="flex gap-3 bg-zinc-900/50 p-1.5 rounded-full border border-zinc-800">
                                                 {[{id: '4:5', label: 'Feed (4:5)'}, {id: '9:16', label: 'Story (9:16)'}].map(ratio => (
                                                     <button 
                                                         key={ratio.id} 
                                                         onClick={() => setSelectedRatio(ratio.id)}
-                                                        className={`relative flex-1 py-3 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${selectedRatio === ratio.id ? 'bg-gradient-to-r from-[#FFDF00] to-[#D4AF37] text-black shadow-[0_0_20px_rgba(255,223,0,0.6)] scale-[1.02]' : 'text-zinc-500 hover:text-white hover:bg-zinc-800'}`}
+                                                        className={`relative flex-1 py-3 rounded-full text-xs lg:text-sm font-bold transition-all duration-300 cursor-pointer ${selectedRatio === ratio.id ? 'bg-gradient-to-r from-[#FFDF00] to-[#D4AF37] text-black shadow-[0_0_20px_rgba(255,223,0,0.6)] scale-[1.02]' : 'text-zinc-500 hover:text-white hover:bg-zinc-800'}`}
                                                     >
                                                         {ratio.label}
                                                     </button>
@@ -921,14 +921,14 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                                         {/* SELETOR DE QUANTIDADE */}
                                         <div>
                                             <div className="flex items-center justify-between mb-3">
-                                                <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Quantidade</label>
+                                                <label className="text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">Quantidade</label>
                                             </div>
                                             <div className="flex gap-3 bg-zinc-900/50 p-1.5 rounded-full border border-zinc-800">
                                                 {[2, 4, 6].map(n => (
                                                     <button 
                                                         key={n} 
                                                         onClick={() => setNumberOfImages(n)}
-                                                        className={`relative flex-1 py-3 rounded-full text-xs font-bold transition-all duration-300 cursor-pointer ${numberOfImages === n ? 'bg-zinc-700 text-white shadow-md scale-[1.02]' : 'text-zinc-500 hover:text-white hover:bg-zinc-800'}`}
+                                                        className={`relative flex-1 py-3 rounded-full text-xs lg:text-sm font-bold transition-all duration-300 cursor-pointer ${numberOfImages === n ? 'bg-zinc-700 text-white shadow-md scale-[1.02]' : 'text-zinc-500 hover:text-white hover:bg-zinc-800'}`}
                                                     >
                                                         {n} Fotos
                                                     </button>
@@ -953,10 +953,10 @@ export const InfluencerProApp = ({ onClose }: { onClose?: () => void }) => {
                         {generatedImages.length > 0 && (
                             <div className="mt-40 space-y-12 animate-fade-in border-t border-zinc-900 pt-20">
                                 <div className="flex flex-col md:flex-row items-baseline justify-between mb-8 gap-4">
-                                    <h2 className="text-4xl md:text-5xl font-serif-elegant italic text-white font-light tracking-wide">
+                                    <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif-elegant italic text-white font-light tracking-wide">
                                         Fotos Geradas
                                     </h2>
-                                    <button onClick={() => { setGeneratedImages([]); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs uppercase tracking-widest font-bold text-zinc-500 hover:text-[#D4AF37] hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] transition-all flex items-center gap-2 cursor-pointer">
+                                    <button onClick={() => { setGeneratedImages([]); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs lg:text-sm uppercase tracking-widest font-bold text-zinc-500 hover:text-[#D4AF37] hover:drop-shadow-[0_0_10px_rgba(212,175,55,0.5)] transition-all flex items-center gap-2 cursor-pointer">
                                         <IconHistory className="w-4 h-4" /> Criar Novo Ensaio
                                     </button>
                                 </div>

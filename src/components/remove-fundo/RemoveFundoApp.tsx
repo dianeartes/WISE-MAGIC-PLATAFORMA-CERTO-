@@ -314,7 +314,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
       {/* ======================================================== */}
       {/* 2. ÁREA PRINCIPAL CENTRALIZADA (CONFORME A IMAGEM)       */}
       {/* ======================================================== */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col items-center lg:max-w-6xl">
+      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col items-center md:max-w-6xl">
         {/* CONTAINER COM BORDA SUAVE ROXA (ESTILO DA FOTO) */}
         <div className="w-full rounded-2xl sm:rounded-3xl border border-purple-500/25 bg-[#0f0422]/90 backdrop-blur-xl p-5 sm:p-7 shadow-[0_0_50px_rgba(88,28,135,0.25)] flex flex-col items-center">
           

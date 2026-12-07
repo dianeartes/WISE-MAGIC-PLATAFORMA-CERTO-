@@ -82,7 +82,7 @@ export const CalcularPrecoScreen: React.FC<CalcularPrecoScreenProps> = ({ onClos
           </div>
 
           {/* 2 Enlarged Buttons Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7 max-w-2xl mx-auto py-2 lg:max-w-4xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7 max-w-2xl mx-auto py-2 md:max-w-4xl">
             {precoTools.map((tool) => {
               const fav = isFavorite(tool.id);
               return (
