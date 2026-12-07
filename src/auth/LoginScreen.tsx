@@ -7,6 +7,7 @@ import {
   FIELDS,
   GoogleButton,
   PasswordField,
+  daysUntil,
   errMsg,
   fmtDate,
   statusLabel,
@@ -430,6 +431,8 @@ export function AccountScreen({
 }) {
   const queryClient = useQueryClient();
   const premium = user.subscription.status === "active";
+  // Dias até o fim do período pago (só vale quando há Premium ativo).
+  const diasParaVencer = premium ? daysUntil(user.subscription.currentPeriodEnd) : null;
   const [subMsg, setSubMsg] = useState("");
   const [acctErr, setAcctErr] = useState("");
   const [acctMsg, setAcctMsg] = useState("");
@@ -556,6 +559,24 @@ export function AccountScreen({
               Premium liberado até {fmtDate(user.subscription.currentPeriodEnd)}.
             </p>
           )}
+          {premium && diasParaVencer !== null && diasParaVencer >= 0 && diasParaVencer <= 2 && (
+            <div className="mt-3 rounded-xl border border-[#fbbf24]/50 bg-[#fbbf24]/10 p-3">
+              <p className="text-sm font-bold">
+                Sua assinatura vence {diasParaVencer === 0 ? "hoje" : diasParaVencer === 1 ? "em 1 dia" : `em ${diasParaVencer} dias`} — pague para não perder o acesso.
+              </p>
+              <button
+                type="button"
+                disabled={startSub.isPending}
+                className="magic-gradient mt-3 w-full rounded-xl py-3 font-bold text-white disabled:opacity-60"
+                onClick={() => {
+                  setSubMsg("");
+                  startSub.mutate();
+                }}
+              >
+                {startSub.isPending ? "Um momento…" : "Renovar agora no Mercado Pago"}
+              </button>
+            </div>
+          )}
           {user.subscription.status === "pending" && (
             <p className="mt-1 text-sm text-[var(--dim)]">
               Conferimos seu pagamento no Mercado Pago sozinhos: assim que ele
@@ -564,8 +585,7 @@ export function AccountScreen({
           )}
           {user.subscription.status === "expired" && (
             <p className="mt-1 text-sm text-[var(--dim)]">
-              Sua mensalidade venceu. Assine de novo para voltar a abrir as
-              telas Premium.
+              Sua assinatura venceu — renove para voltar a usar.
             </p>
           )}
           {!premium && (
