@@ -371,11 +371,31 @@
   .wm2-page-head p { font-size: 16px; }
   .wm2-card-title h2 { font-size: 20px; }
   .wm2-card-title p { font-size: 14px; }
-  .wm2-editor-tools button { font-size: 14px; }
-  .wm2-art-footer, .wm2-selection-bar label, .wm2-export-buttons>button:not(.wm2-primary) { font-size: 14px; }
+  .wm2-editor-tools button { font-size: 16px; }
+  .wm2-editor-color { font-size: 14px; }
+  .wm2-art-footer { font-size: 16px; }
+  .wm2-expanded .wm2-art-footer { font-size: 16px; }
+  .wm2-selection-bar>span { font-size: 14px; }
+  .wm2-selection-bar label { font-size: 14px; }
+  .wm2-selection-bar .wm2-edit-text, .wm2-selection-bar input[type=number], .wm2-selection-bar select { font-size: 14px; }
+  .wm2-export-buttons>button:not(.wm2-primary) { font-size: 16px; }
   .wm2-settings-bar label>span { font-size: 14px; }
   .wm2-settings-bar select, .wm2-dimension input { font-size: 16px; }
+  .wm2-dimension, .wm2-quality, .wm2-measure-note, .wm2-spec-warning { font-size: 14px; }
   .wm2-preview-download b { font-size: 16px; }
   .wm2-preview-download p { font-size: 14px; }
   .wm2-hint, .wm2-empty, .wm2-mirror { font-size: 14px; }
+  .wm2-header-title span, .wm2-logo small, .wm2-sidebar-heading small, .wm2-kicker, .wm2-page-steps { font-size: 14px; }
+  .wm2-header-title strong { font-size: 16px; }
+  .wm2-autosave { font-size: 14px; }
+  .wm2-a4-heading h3 { font-size: 20px; }
+  .wm2-a4-heading p, .wm2-sheet-footer p { font-size: 14px; }
+  .wm2-a4-heading label { font-size: 14px; }
+  .wm2-sheet-item b { font-size: 14px; }
+  .wm2-sheet-item small, .wm2-sheet-item button { font-size: 14px; }
+  .wm2-text-panel label, .wm2-uploaded-elements summary { font-size: 14px; }
+  .wm2-toggle-row button, .wm2-color-fields label, .wm2-check { font-size: 14px; }
+  .wm2-audio-result b { font-size: 14px; }
+  .wm2-scene-remove, .wm2-scene-ai summary, .wm2-scene-ai-fields label, .wm2-scene-ai-fields select, .wm2-scene-ai-fields textarea { font-size: 14px; }
+  .wm2-toast, .wm2-footer, .wm2-drag-label, .wm2-live, .wm2-spin, .wm2-field>small { font-size: 14px; }
 }
