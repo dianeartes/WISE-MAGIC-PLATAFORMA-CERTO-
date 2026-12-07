@@ -7,5 +7,8 @@ export const grafts_router = createModuleRouter(
   Actions,
   schema as unknown as Record<string, unknown>,
   // Só entra quem pagou (ou a dona): sem sessão/assinatura a ação é recusada.
-  { guard: "premium" },
+  // Dados por cliente: cada conta usa seu próprio arquivo — materiais,
+  // produtos, fichas, cálculos, vendas e despesas de uma cliente não
+  // aparecem na conta de outra. A dona continua no arquivo de antes.
+  { guard: "premium", perUser: true },
 );

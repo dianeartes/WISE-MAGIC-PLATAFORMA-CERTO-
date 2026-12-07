@@ -10,6 +10,53 @@ export interface UserSession {
 const DEFAULT_USER_ID = "diane-artes-user";
 const DEFAULT_USER_EMAIL = "dianearts58@gmail.com";
 
+// ---------------------------------------------------------------------------
+// Dados por cliente: o Precifiq Artes guarda tudo no navegador (localStorage),
+// então cada conta logada na WiseMagic usa seu próprio espaço — a chave de
+// cada tabela leva a conta. A dona (dianearts58@gmail.com) continua usando
+// as chaves de antes, então os dados atuais dela não mudam de lugar. Outra
+// cliente começa com as tabelas vazias: os materiais, produtos, clientes,
+// vendas e orçamentos de exemplo da dona NÃO são copiados para ela.
+// O e-mail vem do App.tsx (conta logada na WiseMagic).
+// ---------------------------------------------------------------------------
+let activeUserId = DEFAULT_USER_ID;
+let activeUserEmail = DEFAULT_USER_EMAIL;
+
+function slugifyEmail(email: string): string {
+  return (
+    email
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "usuario"
+  );
+}
+
+/** Define de quem são os dados deste navegador (chamado pelo App.tsx ao abrir o aplicativo). */
+export function setPrecifiqUser(email?: string | null): void {
+  if (email && email.trim()) {
+    activeUserEmail = email.trim();
+    activeUserId =
+      activeUserEmail.toLowerCase() === DEFAULT_USER_EMAIL
+        ? DEFAULT_USER_ID
+        : slugifyEmail(activeUserEmail);
+  } else {
+    activeUserId = DEFAULT_USER_ID;
+    activeUserEmail = DEFAULT_USER_EMAIL;
+  }
+}
+
+function tableKey(table: string): string {
+  return activeUserId === DEFAULT_USER_ID
+    ? `precifiq_${table}`
+    : `precifiq_${activeUserId}_${table}`;
+}
+
+function fileKey(bucket: string, path: string): string {
+  return activeUserId === DEFAULT_USER_ID
+    ? `precifiq_file_${bucket}_${path}`
+    : `precifiq_file_${activeUserId}_${bucket}_${path}`;
+}
+
 const INITIAL_CONFIG = {
   id: "cfg-diane",
   user_id: DEFAULT_USER_ID,
@@ -246,7 +293,7 @@ const INITIAL_ORCAMENTOS = [
 
 function getStoredTable(table: string): any[] {
   if (typeof window === "undefined") return [];
-  const key = `precifiq_${table}`;
+  const key = tableKey(table);
   const data = localStorage.getItem(key);
   if (data) {
     try {
@@ -277,6 +324,10 @@ function getStoredTable(table: string): any[] {
     }
   }
 
+  // Dados de exemplo só para a dona. Outra cliente começa vazia: os
+  // materiais, produtos, clientes, vendas e orçamentos da dona não
+  // aparecem na conta dela.
+  if (activeUserId !== DEFAULT_USER_ID) return [];
   // Seed default data if empty
   let seed: any[] = [];
   if (table === "materiais") seed = INITIAL_MATERIAIS;
@@ -299,7 +350,7 @@ function getStoredTable(table: string): any[] {
 
 function setStoredTable(table: string, data: any[]) {
   if (typeof window === "undefined") return;
-  const key = `precifiq_${table}`;
+  const key = tableKey(table);
   localStorage.setItem(key, JSON.stringify(data));
 }
 
@@ -415,7 +466,7 @@ class QueryBuilder {
       const inserted = toInsert.map((item) => ({
         ...item,
         id: item.id || generateId(),
-        user_id: item.user_id || DEFAULT_USER_ID,
+        user_id: item.user_id || activeUserId,
         created_at: item.created_at || new Date().toISOString(),
         updated_at: new Date().toISOString(),
       }));
@@ -428,7 +479,7 @@ class QueryBuilder {
       const toUpsert = Array.isArray(this.payload) ? this.payload : [this.payload];
       for (const item of toUpsert) {
         const id = item.id;
-        const userId = item.user_id || DEFAULT_USER_ID;
+        const userId = item.user_id || activeUserId;
         let index = -1;
         if (id) {
           index = items.findIndex((x) => x.id === id);
@@ -546,9 +597,14 @@ export const supabase = {
       return {
         data: {
           user: {
-            id: DEFAULT_USER_ID,
-            email: DEFAULT_USER_EMAIL,
-            user_metadata: { name: "Diane Artes" },
+            id: activeUserId,
+            email: activeUserEmail,
+            user_metadata: {
+              name:
+                activeUserEmail === DEFAULT_USER_EMAIL
+                  ? "Diane Artes"
+                  : activeUserEmail.split("@")[0],
+            },
           },
         },
         error: null,
@@ -560,8 +616,8 @@ export const supabase = {
         data: {
           session: {
             user: {
-              id: DEFAULT_USER_ID,
-              email: DEFAULT_USER_EMAIL,
+              id: activeUserId,
+              email: activeUserEmail,
             },
           },
         },
@@ -587,7 +643,7 @@ export const supabase = {
       return {
         data: {
           session: {
-            user: { id: DEFAULT_USER_ID, email: DEFAULT_USER_EMAIL },
+            user: { id: activeUserId, email: activeUserEmail },
           },
         },
         error: null,
@@ -597,7 +653,7 @@ export const supabase = {
     async signUp(_credentials: any) {
       return {
         data: {
-          user: { id: DEFAULT_USER_ID, email: DEFAULT_USER_EMAIL },
+          user: { id: activeUserId, email: activeUserEmail },
         },
         error: null,
       };
@@ -610,7 +666,7 @@ export const supabase = {
     async updateUser(_attributes: any) {
       return {
         data: {
-          user: { id: DEFAULT_USER_ID, email: DEFAULT_USER_EMAIL },
+          user: { id: activeUserId, email: activeUserEmail },
         },
         error: null,
       };
@@ -642,7 +698,7 @@ export const supabase = {
               reader.onerror = reject;
               reader.readAsDataURL(file);
             });
-            localStorage.setItem(`precifiq_file_${bucket}_${path}`, dataUrl);
+            localStorage.setItem(fileKey(bucket, path), dataUrl);
             return { data: { path }, error: null };
           } catch (err: any) {
             return { data: null, error: err };
@@ -650,7 +706,7 @@ export const supabase = {
         },
 
         async createSignedUrl(path: string, _expiresIn?: number) {
-          const stored = localStorage.getItem(`precifiq_file_${bucket}_${path}`);
+          const stored = localStorage.getItem(fileKey(bucket, path));
           return {
             data: {
               signedUrl: stored || path,
@@ -660,7 +716,7 @@ export const supabase = {
         },
 
         getPublicUrl(path: string) {
-          const stored = localStorage.getItem(`precifiq_file_${bucket}_${path}`);
+          const stored = localStorage.getItem(fileKey(bucket, path));
           return {
             data: {
               publicUrl: stored || path,
@@ -670,7 +726,7 @@ export const supabase = {
 
         async remove(paths: string[]) {
           for (const p of paths) {
-            localStorage.removeItem(`precifiq_file_${bucket}_${p}`);
+            localStorage.removeItem(fileKey(bucket, p));
           }
           return { data: null, error: null };
         },

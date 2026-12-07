@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from 'firebase/firestore';
-import { db, auth } from '@/components/precifique-bordado/lib/firebase';
+import { db, auth, localQuotesKey } from '@/components/precifique-bordado/lib/firebase';
 import { useAuth, handleFirestoreError } from '@/components/precifique-bordado/components/FirebaseProvider';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/precifique-bordado/components/ui/button';
@@ -30,7 +30,7 @@ export default function Dashboard({ onBack }: DashboardProps) {
   useEffect(() => {
     const fetchQuotes = async () => {
       try {
-        const localRaw = localStorage.getItem('precifique_bordado_quotes');
+        const localRaw = localStorage.getItem(localQuotesKey(user?.uid));
         const localQuotes: Quote[] = localRaw ? JSON.parse(localRaw) : [];
         let fetchedQuotes: Quote[] = [];
 
@@ -87,7 +87,7 @@ export default function Dashboard({ onBack }: DashboardProps) {
     const updated = quotes.filter(q => q.id !== deleteId);
     setQuotes(updated);
     try {
-      localStorage.setItem('precifique_bordado_quotes', JSON.stringify(updated));
+      localStorage.setItem(localQuotesKey(user?.uid), JSON.stringify(updated));
     } catch {}
     toast.success('Orçamento excluído com sucesso!');
     setQuoteToDelete(null);

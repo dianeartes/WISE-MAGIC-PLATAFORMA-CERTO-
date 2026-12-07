@@ -16,15 +16,22 @@ import Calculadora from "./pages/Calculadora";
 import CalculadoraMaterial from "./pages/CalculadoraMaterial";
 import Ajuda from "./pages/Ajuda";
 
+import { setPrecifiqUser } from "./integrations/supabase/client";
 import "./index.css";
 
 const queryClient = new QueryClient();
 
 export interface PrecifiqueArtesAppProps {
   onClose?: () => void;
+  /** E-mail da conta logada na WiseMagic: os cálculos, materiais e gastos
+   * ficam separados por conta. Sem ele, usa os dados da dona (como antes). */
+  userEmail?: string;
 }
 
-export function PrecifiqueArtesApp({ onClose }: PrecifiqueArtesAppProps) {
+export function PrecifiqueArtesApp({ onClose, userEmail }: PrecifiqueArtesAppProps) {
+  // Define de quem são os dados antes das telas carregarem (o cliente
+  // local lê as tabelas do navegador por conta).
+  setPrecifiqUser(userEmail);
   return (
     <div className="precifique-artes-app min-h-screen bg-[#f5f7f5] text-[#1e3836] antialiased selection:bg-[#d96b27]/20">
       <QueryClientProvider client={queryClient}>
