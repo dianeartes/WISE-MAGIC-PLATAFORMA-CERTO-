@@ -104,6 +104,19 @@ export function fmtDate(iso: string | null): string {
   });
 }
 
+// Dias inteiros até a data (0 = hoje, negativo = já passou). A data é lida
+// como dia corrido, para o alerta de vencimento não depender da hora em que
+// a cliente abre o aplicativo. Retorna null quando não há data válida.
+export function daysUntil(iso: string | null): number | null {
+  if (!iso) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.slice(0, 10));
+  if (!m) return null;
+  const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}
+
 export function statusLabel(status: string): string {
   switch (status) {
     case "active":

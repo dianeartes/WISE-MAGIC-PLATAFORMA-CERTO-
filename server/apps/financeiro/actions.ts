@@ -18,6 +18,8 @@ const assinaturaOut = z.object({
   id: z.number(),
   cliente_id: z.number(),
   cliente_nome: z.string(),
+  cliente_email: z.string(),
+  cliente_telefone: z.string(),
   plano: z.string(),
   valor: z.number(),
   status: z.string(),
@@ -79,6 +81,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const clientes = await db.select().from(schema.clientes).orderBy(asc(schema.clientes.nome));
       const nomePorId = new Map(clientes.map((c) => [c.id, c.nome]));
+      const clientePorId = new Map(clientes.map((c) => [c.id, c]));
       const assinaturas = await db
         .select()
         .from(schema.assinaturas)
@@ -117,6 +120,8 @@ export const Actions = {
           id: a.id,
           cliente_id: a.clienteId,
           cliente_nome: nomePorId.get(a.clienteId) ?? "Cliente removido",
+          cliente_email: clientePorId.get(a.clienteId)?.email ?? "",
+          cliente_telefone: clientePorId.get(a.clienteId)?.telefone ?? "",
           plano: a.plano,
           valor: a.valor,
           status:

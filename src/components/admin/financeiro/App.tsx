@@ -416,6 +416,20 @@ function Dashboard({
     [assinaturas],
   );
 
+  // Alerta de vencimento em 2 dias: assinaturas ativas que vencem hoje,
+  // amanhã ou depois de amanhã, para a dona falar com a cliente antes de
+  // o acesso cair. Vencidas não entram aqui (já aparecem como vencidas
+  // na lista de assinaturas e no alerta de 7 dias).
+  const vencendoEm2Dias = useMemo(
+    () =>
+      assinaturas
+        .filter((a) => a.status !== "Cancelada")
+        .map((a) => ({ a, dias: diffDays(a.proximo_vencimento) }))
+        .filter((x) => x.dias >= 0 && x.dias <= 2)
+        .sort((x, y) => x.dias - y.dias),
+    [assinaturas],
+  );
+
   const mesAtual = new Date().getMonth();
   const aniversariantesMes = clientes.filter((c) => {
     const d = parseDate(c.data_nascimento);
@@ -496,6 +510,51 @@ function Dashboard({
         <StatCard label="Total retiradas" value={brl(stats.totalRet)} icon={<ArrowDownToLine className="h-5 w-5" />} tone="warning" />
         <StatCard label="Recebido em PIX" value={brl(stats.pix)} icon={<Banknote className="h-5 w-5" />} tone="magenta" />
         <StatCard label="Recebido em cartão" value={brl(stats.cartao)} icon={<CreditCard className="h-5 w-5" />} tone="magenta" />
+      </div>
+
+      <div className="mt-4">
+        <SectionCard
+          title={`Vencendo em 2 dias (${vencendoEm2Dias.length})`}
+          description="Assinaturas que vencem em até 2 dias — fale com a cliente para ela pagar e não perder o acesso"
+        >
+          {vencendoEm2Dias.length === 0 ? (
+            <p className="text-sm text-[var(--dim)]">Nenhuma assinatura vencendo nos próximos 2 dias.</p>
+          ) : (
+            <ul className="space-y-2">
+              {vencendoEm2Dias.map(({ a, dias }) => (
+                <li
+                  key={a.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#fbbf24]/40 bg-[#fbbf24]/10 p-3"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{a.cliente_nome}</p>
+                    <p className="truncate text-xs text-[var(--dim)]">
+                      {a.cliente_email || "Sem e-mail"}
+                      {a.cliente_telefone ? ` • WhatsApp ${a.cliente_telefone}` : " • Sem WhatsApp"}
+                    </p>
+                    <p className="truncate text-xs text-[var(--dim)]">
+                      {a.plano || "Mensal"} • {brl(a.valor)} • vence em {fmtDate(a.proximo_vencimento)}
+                    </p>
+                  </div>
+                  {dias === 0 ? (
+                    <Pill tone="warning">Vence hoje</Pill>
+                  ) : dias === 1 ? (
+                    <Pill tone="warning">Amanhã</Pill>
+                  ) : (
+                    <Pill tone="info">Em 2 dias</Pill>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            type="button"
+            onClick={() => go("assinaturas")}
+            className="mt-3 text-sm font-semibold text-[#c084fc] underline-offset-2 hover:underline"
+          >
+            Ver todas as assinaturas
+          </button>
+        </SectionCard>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-3">
