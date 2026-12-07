@@ -1425,7 +1425,10 @@ apiRouter.post('/ai/scene', geminiPayloadLimit('image'), geminiRateLimit('image'
         input: [{ type: 'text', text: prompt }],
         response_format: {
           type: 'image',
-          mime_type: 'image/png',
+          // A Interactions API só aceita image/jpeg aqui: image/png dá
+          // o erro "The value 'image/png' is not supported for
+          // 'response_format.mime_type'".
+          mime_type: 'image/jpeg',
           aspect_ratio: format === 'story' ? '9:16' : '1:1',
           image_size: '2K',
         },
@@ -1440,7 +1443,7 @@ apiRouter.post('/ai/scene', geminiPayloadLimit('image'), geminiRateLimit('image'
     if (!image?.data) {
       return res.status(400).json({ ok: false, message: 'A IA não retornou uma imagem.' });
     }
-    return res.json({ ok: true, dataUrl: `data:${image.mime_type ?? 'image/png'};base64,${image.data}` });
+    return res.json({ ok: true, dataUrl: `data:${image.mime_type ?? 'image/jpeg'};base64,${image.data}` });
   } catch {
     return res.status(500).json({ ok: false, message: 'Não foi possível conectar à IA agora.' });
   }

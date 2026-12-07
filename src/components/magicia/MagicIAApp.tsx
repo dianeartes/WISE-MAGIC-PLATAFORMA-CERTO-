@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { jsPDF } from 'jspdf';
+import { sessionTokenHeaders } from '../../lib/space-client';
 
 interface MagicIAAppProps {
   onClose?: () => void;
@@ -407,7 +408,8 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
     showToast('Texto copiado com sucesso!');
   };
 
-  // Analisar Produto action
+  // Analisar Produto action: a descrição do cenário vem da IA do servidor,
+  // olhando a foto da peça. Se a IA não responder, mantém a sugestão pronta.
   const handleAnalisar = async () => {
     const validImages = productImages.filter(Boolean);
     if (validImages.length === 0) {
@@ -415,10 +417,20 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
       return;
     }
     setIsAnalyzing(true);
-    await new Promise((r) => setTimeout(r, 600));
     const pType = productType.trim() || 'peça artesanal de luxo';
     const suggested = `Fotografia publicitária de alto padrão de ${pType}, repousando elegantemente sobre uma mesa de carvalho claro natural, iluminação difusa lateral, respiro visual aconchegante, cores suaves e atmosfera acolhedora sem pedras ou concreto frio.`;
-    setSceneDescription(suggested);
+    try {
+      const res = await fetch('/api/gemini/generate-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+        body: JSON.stringify({ contents: [{ parts: [{ text: `Descreva em português, em uma frase, um cenário fotográfico publicitário perfeito para vender ${pType} (foto enviada). Só o cenário, sem inventar características do produto.` }, { inlineData: { mimeType: 'image/jpeg', data: validImages[0].analysisBase64 } }] }] }),
+      });
+      const data: any = await res.json().catch(() => ({}));
+      const text = res.ok ? (data.text || data.candidates?.[0]?.content?.parts?.[0]?.text) : '';
+      setSceneDescription(text && text.trim() ? text.trim() : suggested);
+    } catch {
+      setSceneDescription(suggested);
+    }
     setIsAnalyzing(false);
     showToast('Cenário sugerido com base na sua peça!');
   };
@@ -533,6 +545,33 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
     });
   };
 
+  // Geração de verdade pelo servidor (chave salva no Admin API): a foto do
+  // produto vai junto com a descrição do cenário e a ordem de manter o
+  // produto EXATAMENTE igual, mudando só o cenário em volta. Se o servidor
+  // recusar, o erro real volta em português — nada de foto repetida fingindo
+  // que gerou.
+  const callServerImage = async (productBase64: string, sceneText: string, aspectRatio: '1:1' | '9:16') => {
+    const prompt = `Fotografia publicitária profissional do produto da foto enviada. REGRA MÁXIMA: o produto tem que ficar EXATAMENTE igual ao da foto — mesma estampa, mesmas cores, mesmo formato, mesmos detalhes. NÃO redesenhe, NÃO mude a cor, NÃO mude o formato do produto. Mude SÓ o cenário em volta. Cenário: ${sceneText || 'estúdio clean com luz suave'}.`;
+    const res = await fetch('/api/gemini/generate-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+      body: JSON.stringify({
+        prompt,
+        imageParts: [{ inlineData: { mimeType: 'image/jpeg', data: productBase64 } }],
+        aspectRatio,
+      }),
+    });
+    const data: any = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data?.error?.message || data?.error || data?.message;
+      throw new Error(typeof msg === 'string' && msg ? msg : `A IA recusou a geração (${res.status}).`);
+    }
+    if (data.imageUrl) return data.imageUrl as string;
+    const b64 = data?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData)?.inlineData?.data;
+    if (b64) return `data:image/png;base64,${b64}`;
+    throw new Error('A IA não retornou dados de imagem.');
+  };
+
   // Run Generation Process
   const handleGenerate = async () => {
     const validImages = productImages.filter(Boolean);
@@ -579,37 +618,40 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
 
     try {
       const generated: any[] = [];
-      const primaryImg = validImages[0]?.originalSrc || '';
+      const productBase64 = validImages[0]?.analysisBase64 || '';
+      let firstError = '';
+      let failedCount = 0;
 
       for (let i = 0; i < quantity; i++) {
-        setGenerationInfo(`Renderizando foto mágica ${i + 1} de ${quantity}...`);
-        await new Promise((r) => setTimeout(r, 650));
-        const syntheticImgUrl = await generateSyntheticPhoto(
-          primaryImg,
-          targetW,
-          targetH,
-          i,
-          sceneBase64,
-          paletteColors
-        );
-
+        setGenerationInfo(`Gerando foto mágica ${i + 1} de ${quantity} com IA...`);
         const currentAngle = copyAngles[i % copyAngles.length];
         const formattedCopy = `STORIES:\n${currentAngle.stories}\n\nFEED / REELS:\n${currentAngle.feed}\n\nWHATSAPP:\n${currentAngle.wapp}`;
-
-        generated.push({
-          id: 'img_' + Date.now() + '_' + i,
-          imageUrl: syntheticImgUrl,
-          status: 'success',
-          logoConfig: logoState.src ? JSON.parse(JSON.stringify(logoState)) : null,
-          socialCopy: formattedCopy,
-          timestamp: new Date().toISOString(),
-        });
+        try {
+          const imageUrl = await callServerImage(productBase64, sceneDescription, isStories ? '9:16' : '1:1');
+          generated.push({
+            id: 'img_' + Date.now() + '_' + i,
+            imageUrl,
+            status: 'success',
+            logoConfig: logoState.src ? JSON.parse(JSON.stringify(logoState)) : null,
+            socialCopy: formattedCopy,
+            timestamp: new Date().toISOString(),
+          });
+        } catch (err) {
+          failedCount += 1;
+          if (!firstError) firstError = err instanceof Error ? err.message : 'A IA não retornou a imagem.';
+        }
       }
 
+      if (generated.length === 0) {
+        setStatus('error');
+        setGenerationInfo('');
+        showToast(firstError || 'A IA não conseguiu gerar as fotos. Tente de novo.');
+        return;
+      }
       setGeneratedImages(generated);
       setStatus('done');
       setGenerationInfo('');
-      showToast('Fotos mágicas e legendas geradas com sucesso!');
+      showToast(failedCount > 0 ? `Fotos geradas com IA! (${failedCount} de ${quantity} falharam: ${firstError})` : 'Fotos mágicas e legendas geradas com sucesso!');
     } catch (e) {
       setStatus('error');
       showToast('Erro ao processar as fotos.');

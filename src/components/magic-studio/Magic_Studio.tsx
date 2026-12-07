@@ -82,6 +82,20 @@ const toBase64 = file => new Promise((resolve, reject) => {
 
 
 
+// Separa o data URL no tipo real (a foto do celular é JPEG) e no base64:
+// mandar JPEG rotulado como image/png faz o Google recusar a imagem.
+const splitDataUrl = (dataUrl) => {
+
+    const m = /^data:([^;]+);base64,(.*)$/s.exec(dataUrl || '');
+
+    if (m) return { mimeType: m[1], data: m[2] };
+
+    return { mimeType: 'image/png', data: (dataUrl || '').split(',')[1] || '' };
+
+};
+
+
+
 // Função para carregar scripts externos dinamicamente (Fix para erro de importação)
 
 const loadExternalScript = (src) => {
@@ -479,36 +493,39 @@ const fetchWithRetry = (url, options, retries = 5, backoff = 1000) => {
 // fallback direto para o Google foi removido — ele exigia a chave no
 // navegador (VITE_GEMINI_API_KEY), e chave no JS do navegador vaza.
 const generateImageWithRetry = async (payload, totalAttempts = 3) => {
-    let lastError;
+    let lastError = new Error('A geração falhou. Verifique sua conexão e tente novamente.');
 
     for (let attempt = 1; attempt <= totalAttempts; attempt++) {
         try {
-            // Tentativa 1: Via backend do servidor AI Studio (proxy seguro sem expor chave)
-            try {
-                const textPart = payload?.contents?.[0]?.parts?.find(p => p.text)?.text || '';
-                const imageParts = payload?.contents?.[0]?.parts?.filter(p => p.inlineData) || [];
-                const srvRes = await fetch('/api/gemini/generate-image', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
-                    body: JSON.stringify({
-                        prompt: textPart,
-                        imageParts: imageParts,
-                        aspectRatio: '1:1',
-                    })
-                });
-                if (srvRes.ok) {
-                    const srvData = await srvRes.json();
-                    if (srvData.imageUrl) return srvData.imageUrl;
-                    const base64Data = srvData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
-                    if (base64Data) return `data:image/png;base64,${base64Data}`;
-                }
-            } catch (srvErr) {
-                console.warn('[Magic Studio] Proxy servidor indisponível, tentando fallback:', srvErr);
+            const textPart = payload?.contents?.[0]?.parts?.find(p => p.text)?.text || '';
+            const imageParts = payload?.contents?.[0]?.parts?.filter(p => p.inlineData) || [];
+            const srvRes = await fetch('/api/gemini/generate-image', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+                body: JSON.stringify({
+                    prompt: textPart,
+                    imageParts: imageParts,
+                    aspectRatio: '1:1',
+                })
+            });
+            if (srvRes.ok) {
+                const srvData = await srvRes.json();
+                if (srvData.imageUrl) return srvData.imageUrl;
+                const base64Data = srvData?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+                if (base64Data) return `data:image/png;base64,${base64Data}`;
+                lastError = new Error('A IA não retornou dados de imagem.');
+            } else {
+                // Mostra o motivo real do servidor (limite do dia, chave, foto
+                // grande) em vez de engolir o erro e tentar de novo no escuro.
+                const errData = await srvRes.json().catch(() => ({}));
+                const msg = errData?.error?.message || errData?.error || errData?.message;
+                lastError = new Error(typeof msg === 'string' && msg ? msg : `A IA recusou a geração (${srvRes.status}).`);
+                // Erro definitivo (sem login, sem assinatura, limite do dia,
+                // foto grande): tentar de novo só gastaria o limite do dia.
+                if ([400, 401, 403, 429].includes(srvRes.status)) break;
             }
-
-            lastError = new Error("A API não retornou dados de imagem.");
         } catch (error) {
-            lastError = error;
+            lastError = error instanceof Error ? error : new Error('Falha ao falar com o servidor.');
         }
 
         if (attempt < totalAttempts) {
@@ -517,7 +534,7 @@ const generateImageWithRetry = async (payload, totalAttempts = 3) => {
         }
     }
 
-    throw new Error(`A geração falhou. Verifique sua conexão e tente novamente.`);
+    throw lastError;
 };
 
 // --- NOVA LÓGICA DE PROMPT (Baseada no código de Fidelidade) ---
@@ -538,13 +555,13 @@ const generatePromptFromImage = async (base64Image) => {
 
     Sintetize TODA essa análise detalhada em um único prompt, em uma única linha, terminando com tags de qualidade máxima (ex: 8k resolution, ultra-detailed, ultra-realistic, Nano Banana 2 engine style).`;
 
-    const imageWithoutPrefix = base64Image.split(',')[1];
+    const { mimeType, data: imageWithoutPrefix } = splitDataUrl(base64Image);
     const payload = {
         contents: [{
             role: "user",
             parts: [
                 { text: "Analise esta imagem ignorando a pessoa e focando no estilo/cenário:" },
-                { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }
+                { inlineData: { mimeType, data: imageWithoutPrefix } }
             ]
         }],
         systemInstruction: { parts: [{ text: systemPrompt }] },
@@ -570,13 +587,13 @@ const generatePromptFromImage = async (base64Image) => {
 };
 
 const generateCaptionFromImage = async (base64Image) => {
-    const imageWithoutPrefix = base64Image.split(',')[1];
+    const { mimeType, data: imageWithoutPrefix } = splitDataUrl(base64Image);
     const payload = {
         contents: [{
             role: "user",
             parts: [
                 { text: "Crie uma legenda curta, envolvente e moderna (estilo Instagram). Inclua 3 hashtags. Apenas a legenda." },
-                { inlineData: { mimeType: "image/png", data: imageWithoutPrefix } }
+                { inlineData: { mimeType, data: imageWithoutPrefix } }
             ]
         }]
     };
@@ -1519,6 +1536,8 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
     const [isGenerating, setIsGenerating] = useState(false);
 
+    const [generateError, setGenerateError] = useState('');
+
     const [results, setResults] = useState([]);
 
     const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -1621,7 +1640,10 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
     useEffect(() => {
 
-        if (!auth) return;
+        // Sem Firebase no site (não existe __firebase_config fora do AI
+        // Studio): define o usuário local aqui. A geração é liberada pelo
+        // token da sessão no servidor, não pelo Firebase.
+        if (!auth) { setUser({ uid: 'artisan_local_user', isAnonymous: true }); return; }
 
 
 
@@ -1806,15 +1828,20 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
         const b64 = await toBase64(file);
 
+        // Foto do celular vem gigante: reduz para no máximo 1024 px antes de
+        // enviar para a IA (evita o teto de tamanho e o envio lento).
+        const small = await createThumbnail(b64, 1024);
+        const photo = typeof small === 'string' && small ? small : b64;
+
         if (type === 'scene') {
 
-            setSceneImage(b64);
+            setSceneImage(photo);
 
             setPrompt("");
 
         }
 
-        else setPersonImage(b64);
+        else setPersonImage(photo);
 
     };
 
@@ -2052,7 +2079,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                     { text: instruction },
 
-                    { inlineData: { mimeType: "image/png", data: personImage.split(',')[1] } }
+                    { inlineData: { mimeType: splitDataUrl(personImage).mimeType, data: splitDataUrl(personImage).data } }
 
                 ]
 
@@ -2068,9 +2095,12 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
     const handleGenerate = async () => {
 
-        if (!user || !personImage) return;
+        // A liberação é o token da sessão no servidor (login + Premium);
+        // o usuário do Firebase não pode travar o botão.
+        if (!personImage) return;
 
         setIsGenerating(true);
+        setGenerateError('');
 
         const newResults = Array(quantity).fill(null);
 
@@ -2106,7 +2136,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
             await Promise.all(promises);
 
-        } catch (e) { console.error(e); }
+        } catch (e) { console.error(e); setGenerateError(e instanceof Error ? e.message : 'A geração falhou. Tente de novo.'); }
 
         finally { setIsGenerating(false); }
 
@@ -2483,6 +2513,10 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
                                 )}
 
                             </div>
+
+                            {generateError ? (
+                                <p className="mt-4 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3">{generateError}</p>
+                            ) : null}
 
                         </GlassCard>
 
