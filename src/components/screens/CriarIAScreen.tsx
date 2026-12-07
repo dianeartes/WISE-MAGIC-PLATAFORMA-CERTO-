@@ -34,7 +34,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
       titlePrefix: 'Ensaios com ',
       highlight: 'Pessoas',
       titleSuffix: '',
-      gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4',
+      gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'magic-studio',
@@ -67,7 +67,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
       titlePrefix: 'Imagens com ',
       highlight: 'Pessoas',
       titleSuffix: ' e Produtos',
-      gridClass: 'grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4',
+      gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'arte-magica',
@@ -101,7 +101,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
       titlePrefix: 'Gere ',
       highlight: 'Mockups',
       titleSuffix: ' com suas estampas',
-      gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4',
+      gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'mockupai-studio',
@@ -122,7 +122,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
       titlePrefix: 'Utilitários',
       highlight: '',
       titleSuffix: '',
-      gridClass: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4',
+      gridClass: 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4',
       tools: [
         {
           id: 'magic-prompts',
@@ -208,7 +208,7 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
                         triggerMagicSparkles(e);
                         onOpenTool(tool.title);
                       }}
-                      className={`relative w-full min-h-[75px] sm:min-h-[90px] md:min-h-[100px] ${tool.gradient} ${tool.shadow} rounded-2xl p-3 sm:p-4 cursor-pointer select-none overflow-hidden transition-all duration-200 border border-white/30 flex items-center justify-center text-center group`}
+                      className={`relative w-full min-h-[105px] sm:min-h-[120px] ${tool.gradient} ${tool.shadow} rounded-xl sm:rounded-2xl p-3 sm:p-4 cursor-pointer select-none overflow-hidden transition-all duration-200 border border-white/30 flex items-center justify-center text-center group`}
                     >
                       {/* Glossy top-highlight sheen */}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/25 pointer-events-none" />
@@ -234,13 +234,13 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
                           tool.lines.map((line, idx) => (
                             <span
                               key={idx}
-                              className="text-white font-black text-base sm:text-lg md:text-xl drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] tracking-wide"
+                              className="text-white font-extrabold text-sm sm:text-base md:text-lg drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] tracking-wide"
                             >
                               {line}
                             </span>
                           ))
                         ) : (
-                          <span className="text-white font-black text-base sm:text-lg md:text-xl drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] tracking-wide">
+                          <span className="text-white font-extrabold text-sm sm:text-base md:text-lg drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] tracking-wide">
                             {tool.title}
                           </span>
                         )}
