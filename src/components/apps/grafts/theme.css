@@ -104,22 +104,24 @@ body {
 }
 
 @media (min-width: 1024px) {
-  /* Escala unica de fonte no computador (igual a todos os apps):
-     corpo 16px, pequeno 14px, titulos 20/24px. O celular nao muda. */
-  .magic-grafts-app { font-size: 1rem; }
-  .magic-grafts-app .text-xs { font-size: 0.875rem !important; }
-  .magic-grafts-app .text-sm { font-size: 1rem !important; }
-  .magic-grafts-app .text-base { font-size: 1rem !important; }
-  .magic-grafts-app .text-lg { font-size: 1.125rem !important; }
-  .magic-grafts-app .text-xl { font-size: 1.25rem !important; }
-  .magic-grafts-app .text-2xl { font-size: 1.5rem !important; }
-  .magic-grafts-app .text-3xl { font-size: 1.875rem !important; }
-  .magic-grafts-app .text-4xl { font-size: 2.25rem !important; }
-  .magic-grafts-app button { font-size: 1rem !important; min-height: 3.25rem; }
+  /* Fonte maior no computador (um degrau acima da escala unica):
+     corpo 18px, pequeno 16px, titulos 24/30px. O celular nao muda.
+     As classes lg: no App.tsx fazem o mesmo; este bloco cobre o que
+     nao tem classe de tamanho. */
+  .magic-grafts-app { font-size: 1.125rem; }
+  .magic-grafts-app .text-xs { font-size: 1rem !important; }
+  .magic-grafts-app .text-sm { font-size: 1.125rem !important; }
+  .magic-grafts-app .text-base { font-size: 1.125rem !important; }
+  .magic-grafts-app .text-lg { font-size: 1.25rem !important; }
+  .magic-grafts-app .text-xl { font-size: 1.5rem !important; }
+  .magic-grafts-app .text-2xl { font-size: 1.875rem !important; }
+  .magic-grafts-app .text-3xl { font-size: 2.25rem !important; }
+  .magic-grafts-app .text-4xl { font-size: 2.5rem !important; }
+  .magic-grafts-app button { font-size: 1.125rem !important; min-height: 3.25rem; }
   .magic-grafts-app input,
   .magic-grafts-app select,
-  .magic-grafts-app textarea { font-size: 1rem !important; min-height: 3.25rem; }
-  .magic-grafts-app label { font-size: 1rem !important; }
+  .magic-grafts-app textarea { font-size: 1.125rem !important; min-height: 3.25rem; }
+  .magic-grafts-app label { font-size: 1.125rem !important; }
   .magic-grafts-app td,
-  .magic-grafts-app th { font-size: 1rem !important; }
+  .magic-grafts-app th { font-size: 1.125rem !important; }
 }
