@@ -60,14 +60,14 @@ export function OwnerPanel({ token }: { token: string }) {
   return (
     <section aria-label="Área do dono" className="mt-8 space-y-6">
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
-        <h2 className="font-display text-lg font-bold">Contas e assinaturas</h2>
-        <p className="mt-1 text-sm text-[var(--dim)]">
+        <h2 className="font-display text-lg font-bold lg:text-xl">Contas e assinaturas</h2>
+        <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
           A liberação do Premium é automática: quando o pagamento da assinante
           cai no Mercado Pago, a conta dela confere sozinha e ativa — você não
           precisa confirmar nada aqui.
         </p>
         <div className="mt-4 space-y-3">
-          {accounts.isPending && <p className="text-sm text-[var(--dim)]">Carregando contas…</p>}
+          {accounts.isPending && <p className="text-sm lg:text-base text-[var(--dim)]">Carregando contas…</p>}
           {accounts.data?.accounts.map((a: Account) => (
             <div
               key={a.id}
@@ -76,16 +76,16 @@ export function OwnerPanel({ token }: { token: string }) {
               <p className="font-semibold">
                 {a.name}
                 {a.role === "owner" && (
-                  <span className="ml-2 rounded-full bg-[var(--accent)]/20 px-2 py-0.5 text-xs font-bold text-[var(--accent)]">
+                  <span className="ml-2 rounded-full bg-[var(--accent)]/20 px-2 py-0.5 text-xs lg:text-sm font-bold text-[var(--accent)]">
                     DONO
                   </span>
                 )}
               </p>
-              <p className="text-sm text-[var(--dim)]">
+              <p className="text-sm lg:text-base text-[var(--dim)]">
                 {a.email}
                 {a.hasGoogle ? " · Google ligado" : ""}
               </p>
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-sm lg:text-base">
                 Assinatura: <strong>{statusLabel(a.subscriptionStatus)}</strong>
                 {a.subscriptionStatus === "active" && a.currentPeriodEnd
                   ? ` até ${fmtDate(a.currentPeriodEnd)}`
@@ -94,13 +94,13 @@ export function OwnerPanel({ token }: { token: string }) {
             </div>
           ))}
           {accounts.data && accounts.data.accounts.length === 0 && (
-            <p className="text-sm text-[var(--dim)]">Nenhuma conta ainda.</p>
+            <p className="text-sm lg:text-base text-[var(--dim)]">Nenhuma conta ainda.</p>
           )}
         </div>
       </div>
 
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
-        <h2 className="font-display text-lg font-bold">Configurações de entrada</h2>
+        <h2 className="font-display text-lg font-bold lg:text-xl">Configurações de entrada</h2>
         <form
           className="mt-4 space-y-4"
           onSubmit={(e) => {
@@ -111,7 +111,7 @@ export function OwnerPanel({ token }: { token: string }) {
           }}
         >
           <div>
-            <label htmlFor="cfg-google" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="cfg-google" className="mb-1 block text-sm lg:text-base font-semibold">
               Google — Client ID
             </label>
             <input
@@ -123,14 +123,14 @@ export function OwnerPanel({ token }: { token: string }) {
               value={googleClientId}
               onChange={(e) => setGoogleClientId(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">
               Criado no Google Cloud para o domínio www.wisemagic.com.br. Com
               ele salvo, o botão “Continuar com Google” passa a entrar e
               cadastrar de verdade.
             </p>
           </div>
           <div>
-            <label htmlFor="cfg-mp" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="cfg-mp" className="mb-1 block text-sm lg:text-base font-semibold">
               Mercado Pago — link da assinatura mensal
             </label>
             <input
@@ -143,13 +143,13 @@ export function OwnerPanel({ token }: { token: string }) {
               value={mpLink}
               onChange={(e) => setMpLink(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">
               O link da assinatura mensal que você já registrou no Mercado
               Pago. O botão Assinar da assinante abre esse link.
             </p>
           </div>
           <div>
-            <label htmlFor="cfg-mp-token" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="cfg-mp-token" className="mb-1 block text-sm lg:text-base font-semibold">
               Mercado Pago — Access Token (liberação automática do Premium)
             </label>
             <PasswordField
@@ -164,7 +164,7 @@ export function OwnerPanel({ token }: { token: string }) {
               value={mpToken}
               onChange={(e) => setMpToken(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">
               Fica guardado só no servidor, nunca aparece na tela. Com ele, a
               plataforma confere o pagamento direto no Mercado Pago e libera o
               Premium da assinante sozinha, sem confirmação manual. Você pega
@@ -173,7 +173,7 @@ export function OwnerPanel({ token }: { token: string }) {
             </p>
           </div>
           <div>
-            <label htmlFor="cfg-email-key" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="cfg-email-key" className="mb-1 block text-sm lg:text-base font-semibold">
               E-mail automático — chave do Resend (recuperação de senha)
             </label>
             <PasswordField
@@ -188,14 +188,14 @@ export function OwnerPanel({ token }: { token: string }) {
               value={emailApiKey}
               onChange={(e) => setEmailApiKey(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">
               Com a chave salva, o código de recuperação de senha vai
               automaticamente para o e-mail da assinante quando ela pede. A
               chave fica só no servidor. Crie em resend.com, em API Keys.
             </p>
           </div>
           <div>
-            <label htmlFor="cfg-email-from" className="mb-1 block text-sm font-semibold">
+            <label htmlFor="cfg-email-from" className="mb-1 block text-sm lg:text-base font-semibold">
               E-mail automático — remetente
             </label>
             <input
@@ -208,18 +208,18 @@ export function OwnerPanel({ token }: { token: string }) {
               value={emailFrom}
               onChange={(e) => setEmailFrom(e.target.value)}
             />
-            <p className="mt-1 text-xs text-[var(--dim)]">
+            <p className="mt-1 text-xs lg:text-sm text-[var(--dim)]">
               O e-mail que assina o envio do código. Precisa ser de um domínio
               verificado na sua conta do Resend.
             </p>
           </div>
           {settingsErr && (
-            <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm text-[var(--bad)]">
+            <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm lg:text-base text-[var(--bad)]">
               {settingsErr}
             </p>
           )}
           {settingsMsg && (
-            <p className="rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm text-[var(--good)]">
+            <p className="rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm lg:text-base text-[var(--good)]">
               {settingsMsg}
             </p>
           )}
