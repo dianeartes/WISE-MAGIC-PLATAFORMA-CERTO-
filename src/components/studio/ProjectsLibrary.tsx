@@ -105,12 +105,12 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
     <div className="min-h-dvh bg-[#090314] text-white">
       <header className="sticky top-0 z-40 border-b border-purple-900/40 bg-[#090314]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[96%] xl:max-w-[1720px] items-center gap-3 px-4 sm:px-6">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-display text-sm font-black text-white shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-display text-sm font-black text-white shadow-[0_0_15px_rgba(236,72,153,0.5)] lg:text-base">
             SM
           </span>
           <div>
             <div className="font-display text-base lg:text-lg font-extrabold tracking-wide text-white">STUDIO DE MOLDES</div>
-            <div className="text-[11px] lg:text-xs text-zinc-400">Sublimação e costura criativa</div>
+            <div className="text-[11px] lg:text-sm text-zinc-400">Sublimação e costura criativa</div>
           </div>
           <div className="ml-auto flex items-center gap-2.5">
             {onBackToWiseMagic && (
@@ -175,7 +175,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
 
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <div className="text-[11px] lg:text-xs font-extrabold tracking-wider text-pink-500 uppercase">Meus projetos</div>
+            <div className="text-[11px] lg:text-sm font-extrabold tracking-wider text-pink-500 uppercase">Meus projetos</div>
             <h2 className="mt-0.5 text-xl md:text-2xl lg:text-3xl font-extrabold text-white">Continue de onde parou</h2>
           </div>
           {projects && (
@@ -232,7 +232,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
                 <div className="flex items-start gap-1 p-3">
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm lg:text-base font-semibold">{p.name}</h3>
-                    <p className="text-[11px] lg:text-xs text-muted-foreground">
+                    <p className="text-[11px] lg:text-sm text-muted-foreground">
                       Editado em {new Date(p.updatedAt).toLocaleDateString("pt-BR")} às{" "}
                       {new Date(p.updatedAt).toLocaleTimeString("pt-BR", {
                         hour: "2-digit",
@@ -305,7 +305,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
         <DialogContent className="max-h-[92vh] overflow-y-auto border border-pink-500/30 bg-[#10081d] text-white sm:max-w-4xl shadow-2xl rounded-3xl p-6 sm:p-8">
           <DialogHeader className="mb-4 text-left">
             <DialogTitle className="text-2xl font-bold text-white tracking-tight">Escolha um gabarito</DialogTitle>
-            <DialogDescription className="text-sm text-zinc-400 mt-1">
+            <DialogDescription className="text-sm text-zinc-400 mt-1 lg:text-base">
               Cada molde já vem com a medida real. Você pode trocar depois sem perder a arte.
             </DialogDescription>
           </DialogHeader>

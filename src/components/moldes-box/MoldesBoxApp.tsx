@@ -3583,7 +3583,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
               <h1 className="notranslate text-lg sm:text-2xl font-heading font-black text-marrom leading-none tracking-tight">
                 Necessaire Box
               </h1>
-              <p className="notranslate text-[10px] sm:text-xs font-sans font-bold text-marrom/80 uppercase tracking-[0.2em] mt-1">
+              <p className="notranslate text-[10px] sm:text-xs font-sans font-bold text-marrom/80 uppercase tracking-[0.2em] mt-1 lg:text-sm">
                 Calculadora de Moldes Pro
               </p>
             </div>
@@ -3595,12 +3595,12 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
               onClick={() => setShowHowToUse(true)}
               className="flex items-center gap-2 hover:opacity-80 transition-all cursor-pointer"
             >
-              <div className="w-9 h-9 rounded-full border border-laranja/30 flex items-center justify-center text-laranja font-black text-sm bg-white">
+              <div className="w-9 h-9 rounded-full border border-laranja/30 flex items-center justify-center text-laranja font-black text-sm bg-white lg:text-base">
                 ?
               </div>
               <div className="flex flex-col leading-tight text-left">
                 <span className="text-[10px] font-bold text-marrom/75 uppercase">Como</span>
-                <span className="text-xs font-black text-marrom uppercase">Usar</span>
+                <span className="text-xs font-black text-marrom uppercase lg:text-sm">Usar</span>
               </div>
             </button>
 
@@ -3656,7 +3656,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                     setShowHowToUse(true);
                     setShowMobileMenu(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl border border-laranja/20 bg-laranja/5 text-laranja font-black text-xs uppercase tracking-wider cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 p-3.5 rounded-xl border border-laranja/20 bg-laranja/5 text-laranja font-black text-xs uppercase tracking-wider cursor-pointer lg:text-sm"
                 >
                   <HelpCircle className="w-5 h-5" />
                   <span>COMO USAR</span>
@@ -3712,7 +3712,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
 
                   <div className="flex items-center justify-center gap-2 mb-5">
                     <div className="w-10 h-[1.5px] bg-pink-300/80" />
-                    <span className="text-pink-500 text-xs">♥</span>
+                    <span className="text-pink-500 text-xs lg:text-sm">♥</span>
                     <div className="w-10 h-[1.5px] bg-pink-300/80" />
                   </div>
 
@@ -4043,7 +4043,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                         </CardHeader>
                         <CardContent className="p-0">
                           <table className="w-full text-left">
-                            <thead className="bg-creme/40 border-y border-marrom/10 text-marrom/85 font-black uppercase text-xs tracking-wider">
+                            <thead className="bg-creme/40 border-y border-marrom/10 text-marrom/85 font-black uppercase text-xs tracking-wider lg:text-sm">
                               <tr>
                                 <th className="p-3 pl-4">MODELO</th>
                                 <th className="p-3">GABARITO</th>
@@ -4221,7 +4221,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                         </CardHeader>
                         <CardContent className="p-0">
                           <table className="w-full text-left">
-                            <thead className="bg-creme/40 border-y border-marrom/10 text-marrom/85 font-black uppercase text-xs tracking-wider">
+                            <thead className="bg-creme/40 border-y border-marrom/10 text-marrom/85 font-black uppercase text-xs tracking-wider lg:text-sm">
                               <tr>
                                 <th className="p-3 pl-4">TAMANHO</th>
                                 <th className="p-3">L / A / P</th>
@@ -4296,7 +4296,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             onChange={(e) =>
                               setLarguraTecido(Number(e.target.value))
                             }
-                            className="h-10 rounded-lg border border-marrom/20 bg-[#FAF8F5] text-marrom font-bold text-sm px-3"
+                            className="h-10 rounded-lg border border-marrom/20 bg-[#FAF8F5] text-marrom font-bold text-sm px-3 lg:text-base"
                           />
                         </div>
                         <div className="space-y-1.5">
@@ -4309,7 +4309,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             onChange={(e) =>
                               setComprimentoTecido(Number(e.target.value))
                             }
-                            className="h-10 rounded-lg border border-marrom/20 bg-[#FAF8F5] text-marrom font-bold text-sm px-3"
+                            className="h-10 rounded-lg border border-marrom/20 bg-[#FAF8F5] text-marrom font-bold text-sm px-3 lg:text-base"
                           />
                         </div>
                       </div>
@@ -4318,7 +4318,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                           Preço do Metro (R$)
                         </Label>
                         <div className="flex items-center h-10 rounded-lg border border-marrom/20 bg-[#FAF8F5] px-3">
-                          <span className="text-marrom/70 font-black text-sm mr-2">
+                          <span className="text-marrom/70 font-black text-sm mr-2 lg:text-base">
                             R$
                           </span>
                           <input
@@ -4327,31 +4327,31 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             onChange={(e) =>
                               setPrecoMetro(Number(e.target.value))
                             }
-                            className="w-full bg-transparent border-0 focus:outline-none text-marrom font-bold text-sm"
+                            className="w-full bg-transparent border-0 focus:outline-none text-marrom font-bold text-sm lg:text-base"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 pt-1">
                         <div className="bg-[#FEF6F3] p-3.5 rounded-xl border border-[#FFE0D1] flex flex-col justify-center">
-                          <p className="text-xs font-black uppercase text-laranja tracking-wide">
+                          <p className="text-xs font-black uppercase text-laranja tracking-wide lg:text-sm">
                             TOTAL DE PEÇAS
                           </p>
                           <p className="text-2xl sm:text-3xl font-heading font-black text-marrom leading-none my-1.5">
                             {producao.totalUnidades}
                           </p>
-                          <p className="text-xs text-marrom/80 font-bold">
+                          <p className="text-xs text-marrom/80 font-bold lg:text-sm">
                             {producao.unidadesLargura}L × {producao.unidadesComprimento}C
                           </p>
                         </div>
                         <div className="bg-[#F2FAF3] p-3.5 rounded-xl border border-[#D5EED8] flex flex-col justify-center">
-                          <p className="text-xs font-black uppercase text-[#2E7D32] tracking-wide">
+                          <p className="text-xs font-black uppercase text-[#2E7D32] tracking-wide lg:text-sm">
                             CUSTO POR PEÇA
                           </p>
                           <p className="text-2xl sm:text-3xl font-heading font-black text-marrom leading-none my-1.5">
                             R$ {producao.custoUnitario.toFixed(2).replace(".", ",")}
                           </p>
-                          <p className="text-xs text-marrom/80 font-bold">
+                          <p className="text-xs text-marrom/80 font-bold lg:text-sm">
                             Tot: R$ {producao.custoTotal.toFixed(2).replace(".", ",")}
                           </p>
                         </div>
@@ -4383,7 +4383,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                               cm
                             </span>
                           </div>
-                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap">
+                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap lg:text-sm">
                             Medida do papel
                           </p>
                         </div>
@@ -4414,7 +4414,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                               cm
                             </span>
                           </div>
-                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap">
+                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap lg:text-sm">
                             Medida do papel
                           </p>
                         </div>
@@ -4440,7 +4440,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                               cm
                             </span>
                           </div>
-                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap">
+                          <p className="text-xs text-marrom/70 font-semibold whitespace-nowrap lg:text-sm">
                             Corte / Fundo
                           </p>
                         </div>
@@ -4470,7 +4470,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                         <button
                           type="button"
                           onClick={mirrorFrontToBack}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-laranja to-[#E65100] hover:from-[#E65100] hover:to-[#BF360C] text-white font-black text-xs uppercase rounded-xl shadow-xs hover:shadow transition-all shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-laranja to-[#E65100] hover:from-[#E65100] hover:to-[#BF360C] text-white font-black text-xs uppercase rounded-xl shadow-xs hover:shadow transition-all shrink-0 cursor-pointer lg:text-sm"
                           title="Espelhar e copiar tudo da Frente (Painel Cima, Faixa Meio e Elementos) para o lado de Baixo (Costas 180°)"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
@@ -4486,7 +4486,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                 setSelectedLayerId(null);
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs uppercase rounded-xl border border-red-200 transition-all shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 font-black text-xs uppercase rounded-xl border border-red-200 transition-all shrink-0 cursor-pointer lg:text-sm"
                             title="Remover todas as estampas do Kit Digital"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -4494,7 +4494,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                           </button>
                         )}
 
-                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/5 text-marrom font-black text-xs uppercase rounded-xl border border-marrom/20 shadow-xs transition-all shrink-0">
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/5 text-marrom font-black text-xs uppercase rounded-xl border border-marrom/20 shadow-xs transition-all shrink-0 lg:text-sm">
                           <PlusCircle className="w-3.5 h-3.5 text-laranja" />
                           <span>Preencher Todo</span>
                           <input
@@ -4529,7 +4529,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                 <span className="text-xs sm:text-sm font-black text-marrom uppercase tracking-tight">
                                   Painel Cima
                                 </span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded bg-laranja/10 text-laranja uppercase">
+                                <span className="text-xs font-bold px-2 py-0.5 rounded bg-laranja/10 text-laranja uppercase lg:text-sm">
                                   0° Frente
                                 </span>
                               </div>
@@ -4549,14 +4549,14 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                       <p className="text-xs sm:text-sm font-bold text-marrom truncate">
                                         Papel Frente
                                       </p>
-                                      <p className="text-xs text-marrom/70 font-semibold">
+                                      <p className="text-xs text-marrom/70 font-semibold lg:text-sm">
                                         {paper.w.toFixed(1)} × {paper.h.toFixed(1)} cm
                                       </p>
                                     </div>
                                   </div>
                                   <div className="flex flex-col gap-1.5">
                                     <div className="grid grid-cols-2 gap-1.5">
-                                      <label className="w-full text-center text-xs font-black py-1.5 bg-marrom/5 hover:bg-marrom/10 rounded-md cursor-pointer text-marrom">
+                                      <label className="w-full text-center text-xs font-black py-1.5 bg-marrom/5 hover:bg-marrom/10 rounded-md cursor-pointer text-marrom lg:text-sm">
                                         Trocar
                                         <input
                                           type="file"
@@ -4570,7 +4570,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                       <button
                                         type="button"
                                         onClick={() => setDrivePickerPreset("top")}
-                                        className="w-full text-center text-xs font-black py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-md cursor-pointer flex items-center justify-center gap-1"
+                                        className="w-full text-center text-xs font-black py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-md cursor-pointer flex items-center justify-center gap-1 lg:text-sm"
                                       >
                                         <FolderArchive className="size-3" /> Drive
                                       </button>
@@ -4579,7 +4579,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                       <button
                                         type="button"
                                         onClick={() => duplicateLayerSmart(paper)}
-                                        className="flex-1 py-1.5 px-2 text-xs font-black text-laranja bg-laranja/10 hover:bg-laranja/20 rounded-md cursor-pointer text-center"
+                                        className="flex-1 py-1.5 px-2 text-xs font-black text-laranja bg-laranja/10 hover:bg-laranja/20 rounded-md cursor-pointer text-center lg:text-sm"
                                         title="Copiar para o Painel Baixo (180°)"
                                       >
                                         Copiar Baixo
@@ -4614,7 +4614,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                   <button
                                     type="button"
                                     onClick={() => setDrivePickerPreset("top")}
-                                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer hover:opacity-90 transition-all"
+                                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer hover:opacity-90 transition-all lg:text-sm"
                                   >
                                     <FolderArchive className="w-3.5 h-3.5" />
                                     <span>Pegar do Drive</span>
@@ -4644,7 +4644,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                 <span className="text-xs sm:text-sm font-black text-marrom uppercase tracking-tight">
                                   Meio Frente
                                 </span>
-                                <span className="text-xs font-bold px-2 py-0.5 rounded bg-laranja/10 text-laranja uppercase">
+                                <span className="text-xs font-bold px-2 py-0.5 rounded bg-laranja/10 text-laranja uppercase lg:text-sm">
                                   0° Meio
                                 </span>
                               </div>
@@ -4664,13 +4664,13 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                       <p className="text-xs sm:text-sm font-bold text-marrom truncate">
                                         Meio Frente
                                       </p>
-                                      <p className="text-xs text-marrom/70 font-semibold">
+                                      <p className="text-xs text-marrom/70 font-semibold lg:text-sm">
                                         {paper.w.toFixed(1)} × {paper.h.toFixed(1)} cm
                                       </p>
                                     </div>
                                   </div>
                                   <div className="flex flex-col gap-1.5">
-                                    <label className="w-full text-center text-xs font-black py-1.5 bg-marrom/5 hover:bg-marrom/10 rounded-md cursor-pointer text-marrom">
+                                    <label className="w-full text-center text-xs font-black py-1.5 bg-marrom/5 hover:bg-marrom/10 rounded-md cursor-pointer text-marrom lg:text-sm">
                                       Trocar
                                       <input
                                         type="file"
@@ -4685,7 +4685,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                       <button
                                         type="button"
                                         onClick={() => duplicateLayerSmart(paper)}
-                                        className="flex-1 py-1.5 px-2 text-xs font-black text-laranja bg-laranja/10 hover:bg-laranja/20 rounded-md cursor-pointer text-center"
+                                        className="flex-1 py-1.5 px-2 text-xs font-black text-laranja bg-laranja/10 hover:bg-laranja/20 rounded-md cursor-pointer text-center lg:text-sm"
                                         title="Copiar para o Meio Costas (180°)"
                                       >
                                         Copiar Meio
@@ -4720,7 +4720,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                   <button
                                     type="button"
                                     onClick={() => setDrivePickerPreset("fundo_top")}
-                                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer hover:opacity-90 transition-all"
+                                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer hover:opacity-90 transition-all lg:text-sm"
                                   >
                                     <FolderArchive className="w-3.5 h-3.5" />
                                     <span>Pegar do Drive</span>
@@ -4770,14 +4770,14 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                         <button
                           type="button"
                           onClick={mirrorFrontToBack}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/10 text-marrom font-black text-xs uppercase rounded-xl border border-laranja/40 shadow-xs transition-all shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/10 text-marrom font-black text-xs uppercase rounded-xl border border-laranja/40 shadow-xs transition-all shrink-0 cursor-pointer lg:text-sm"
                           title="Espelha todas as bonecas, frases e tags da frente para as costas (180°)"
                         >
                           <Copy className="w-3.5 h-3.5 text-laranja" />
                           <span>Espelhar p/ Costas</span>
                         </button>
 
-                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/10 text-marrom border border-marrom/20 font-black text-xs uppercase rounded-xl shadow-xs transition-all shrink-0">
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-laranja/10 text-marrom border border-marrom/20 font-black text-xs uppercase rounded-xl shadow-xs transition-all shrink-0 lg:text-sm">
                           <PlusCircle className="w-3.5 h-3.5 text-laranja" />
                           <span>Computador</span>
                           <input
@@ -4791,7 +4791,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                         <button
                           type="button"
                           onClick={() => setDrivePickerPreset("element")}
-                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-black text-xs uppercase rounded-xl shadow-xs transition-all shrink-0"
+                          className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-black text-xs uppercase rounded-xl shadow-xs transition-all shrink-0 lg:text-sm"
                           title="Pegar elemento PNG do Drive de Arquivos"
                         >
                           <FolderArchive className="w-3.5 h-3.5" />
@@ -4858,7 +4858,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                     <p className="text-xs sm:text-sm font-bold text-marrom truncate">
                                       {elem.name || `Elemento #${idx + 1}`}
                                     </p>
-                                    <p className="text-xs text-marrom/70 font-semibold">
+                                    <p className="text-xs text-marrom/70 font-semibold lg:text-sm">
                                       {elem.w.toFixed(1)} × {elem.h.toFixed(1)} cm • {elem.r}°
                                     </p>
                                   </div>
@@ -5042,7 +5042,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                                     <p className="text-xs sm:text-sm font-black uppercase text-amber-950 tracking-tight leading-tight">
                                       Atenção: O Molde Não Cabe na Folha {formatoPapel.toUpperCase()}!
                                     </p>
-                                    <p className="text-[11px] sm:text-xs font-semibold text-amber-900/90 mt-0.5 leading-snug">
+                                    <p className="text-[11px] sm:text-xs font-semibold text-amber-900/90 mt-0.5 leading-snug lg:text-sm">
                                       O molde mede <b>{moldW.toFixed(1)} x {moldH.toFixed(1)} cm</b> e ultrapassa a folha {formatoPapel.toUpperCase()}. Para imprimir corretamente, escolha <b>Folha A3</b> ou <b>Personalizado</b>{moldeMetade ? "" : " (ou ative Molde: Metade)"}.
                                     </p>
                                   </div>
@@ -6016,7 +6016,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             <h3 className="text-xs sm:text-sm font-black text-marrom uppercase tracking-wider mb-1.5">
                               Molde Aguardando Medidas
                             </h3>
-                            <p className="text-xs text-marrom/70 leading-relaxed font-medium">
+                            <p className="text-xs text-marrom/70 leading-relaxed font-medium lg:text-sm">
                               Preencha a Largura, Altura e Profundidade no menu ao lado (ou escolha uma das Sugestões de Medidas) para começar a visualizar o molde.
                             </p>
                           </div>
@@ -6028,7 +6028,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                     <CardFooter className="p-4 sm:p-5 border-t border-marrom/5 bg-white flex flex-col gap-2.5">
                       {/* Alerta de carregamento imediato para o usuário saber que o PDF está sendo preparado */}
                       {isGeneratingPdf && (
-                        <div className="w-full bg-laranja/10 border border-laranja/30 text-marrom text-xs font-black py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 animate-pulse shadow-sm">
+                        <div className="w-full bg-laranja/10 border border-laranja/30 text-marrom text-xs font-black py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-2 animate-pulse shadow-sm lg:text-sm">
                           <Loader2 className="w-4 h-4 animate-spin text-laranja shrink-0" />
                           <span>{pdfLoadingMsg || "Preparando arquivo PDF..."}</span>
                         </div>
@@ -6042,7 +6042,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                           onClick={() =>
                             gerarPDF(formatoPapel, orientacaoPapel, "baixar")
                           }
-                          className="w-full min-h-[3.5rem] h-auto py-2 px-3 bg-[#A5D6A7] hover:bg-[#81C784] text-marrom font-heading font-black rounded-2xl text-xs shadow border border-marrom/10 flex items-center justify-start gap-2.5 transition-all cursor-pointer disabled:opacity-60 whitespace-normal overflow-hidden"
+                          className="w-full min-h-[3.5rem] h-auto py-2 px-3 bg-[#A5D6A7] hover:bg-[#81C784] text-marrom font-heading font-black rounded-2xl text-xs shadow border border-marrom/10 flex items-center justify-start gap-2.5 transition-all cursor-pointer disabled:opacity-60 whitespace-normal overflow-hidden lg:text-sm"
                           title="Baixa o molde com arte no formato de folha selecionado (A4 ou A3)"
                         >
                           {isGeneratingPdf ? (
@@ -6051,7 +6051,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             <FileDown className="w-4 h-4 shrink-0 text-marrom" />
                           )}
                           <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                            <span className="font-heading font-black text-xs text-marrom truncate w-full">
+                            <span className="font-heading font-black text-xs text-marrom truncate w-full lg:text-sm">
                               {isGeneratingPdf ? "Gerando PDF..." : "Baixar com Arte"}
                             </span>
                             <span className="text-[10px] text-marrom/80 font-sans font-bold truncate w-full">
@@ -6066,7 +6066,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                           onClick={() =>
                             gerarPDF(formatoPapel, orientacaoPapel, "imprimir")
                           }
-                          className="w-full min-h-[3.5rem] h-auto py-2 px-3 bg-[#81C784] hover:bg-[#66BB6A] text-marrom font-heading font-black rounded-2xl text-xs shadow border border-marrom/10 flex items-center justify-start gap-2.5 transition-all cursor-pointer disabled:opacity-60 whitespace-normal overflow-hidden"
+                          className="w-full min-h-[3.5rem] h-auto py-2 px-3 bg-[#81C784] hover:bg-[#66BB6A] text-marrom font-heading font-black rounded-2xl text-xs shadow border border-marrom/10 flex items-center justify-start gap-2.5 transition-all cursor-pointer disabled:opacity-60 whitespace-normal overflow-hidden lg:text-sm"
                           title="Abre a impressão direta do celular ou computador com a arte pronta"
                         >
                           {isGeneratingPdf ? (
@@ -6075,7 +6075,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             <Printer className="w-4 h-4 shrink-0 text-marrom" />
                           )}
                           <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                            <span className="font-heading font-black text-xs text-marrom truncate w-full">
+                            <span className="font-heading font-black text-xs text-marrom truncate w-full lg:text-sm">
                               {isGeneratingPdf ? "Abrindo..." : "Imprimir com Arte"}
                             </span>
                             <span className="text-[10px] text-marrom/80 font-sans font-bold truncate w-full">
@@ -6088,7 +6088,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                           type="button"
                           disabled={isGeneratingPdf}
                           onClick={() => gerarArtePlotterPDF("baixar")}
-                          className="w-full sm:col-span-2 lg:col-span-1 min-h-[3.5rem] h-auto py-2 px-3 bg-gradient-to-r from-[#2E7D32] to-[#1B5E20] hover:from-[#1B5E20] hover:to-[#0D3810] text-white font-heading font-black rounded-2xl text-xs shadow-md border border-white/20 flex items-center justify-start gap-2.5 transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 whitespace-normal overflow-hidden"
+                          className="w-full sm:col-span-2 lg:col-span-1 min-h-[3.5rem] h-auto py-2 px-3 bg-gradient-to-r from-[#2E7D32] to-[#1B5E20] hover:from-[#1B5E20] hover:to-[#0D3810] text-white font-heading font-black rounded-2xl text-xs shadow-md border border-white/20 flex items-center justify-start gap-2.5 transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 whitespace-normal overflow-hidden lg:text-sm"
                           title="Gera o molde inteiro com a arte em folha contínua única em escala real 100% sem nenhuma emenda, pronto para gráfica rápida, estamparia ou plotter de sublimação"
                         >
                           {isGeneratingPdf ? (
@@ -6097,7 +6097,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             <Sparkles className="w-4 h-4 shrink-0 text-amber-300" />
                           )}
                           <div className="flex flex-col items-start leading-tight text-left min-w-0">
-                            <span className="font-heading font-black text-xs text-white truncate w-full">
+                            <span className="font-heading font-black text-xs text-white truncate w-full lg:text-sm">
                               {isGeneratingPdf ? "Gerando Plotter..." : "Arte na Plotter (100%)"}
                             </span>
                             <span className="text-[10px] text-white/90 font-sans font-bold truncate w-full">
@@ -6185,7 +6185,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             {/* Aviso amigável quando a peça for de grande porte */}
                             {totalFolhasMetade > 2 && (
                               <div className="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 flex items-center gap-2 text-amber-900 text-[11px] font-medium leading-snug">
-                                <span className="text-sm shrink-0">💡</span>
+                                <span className="text-sm shrink-0 lg:text-base">💡</span>
                                 <span>
                                   <strong>Dica de Montagem:</strong> Pelo tamanho da sua peça ({resultados.larguraTotal.toFixed(0)} x {resultados.alturaTotal.toFixed(0)} cm), a metade do molde é impressa em <strong>{totalFolhasMetade} folhas A4</strong> ou o molde inteiro em <strong>{totalFolhasFull} folhas A4</strong>, garantindo 100% de precisão real sem cortar nenhuma parte!
                                 </span>
@@ -6203,7 +6203,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             gerarMoldeLimpoPDF("custom", orientacaoPapel, "baixar")
                           }
                           variant="outline"
-                          className="border-marrom/20 text-marrom/80 hover:bg-laranja/5 font-black h-10 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="border-marrom/20 text-marrom/80 hover:bg-laranja/5 font-black h-10 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer lg:text-sm"
                           title="Gera o molde limpo (sem estampas) em folha única contínua sem emendas em escala real 1:1, ideal para Plotter ou Gráfica Rápida"
                         >
                           <Scissors className="w-3.5 h-3.5 text-laranja" />
@@ -6216,7 +6216,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                             gerarMoldeDivididoA4PDF("imprimir")
                           }
                           variant="ghost"
-                          className="w-full text-marrom/80 hover:bg-marrom/5 font-black h-10 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                          className="w-full text-marrom/80 hover:bg-marrom/5 font-black h-10 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer lg:text-sm"
                           title="Abre a caixa de impressão para imprimir diretamente as folhas A4 em escala 100%"
                         >
                           <Printer className="w-3.5 h-3.5 text-verde" />
@@ -6264,7 +6264,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                     Como Usar a Calculadora
                   </h2>
                 </div>
-                <p className="text-marrom/60 text-xs font-medium mb-6">
+                <p className="text-marrom/60 text-xs font-medium mb-6 lg:text-sm">
                   Passo a passo para criar seus moldes perfeitos.
                 </p>
 
@@ -6292,14 +6292,14 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
                     },
                   ].map((step) => (
                     <div key={step.n} className="flex gap-4">
-                      <div className="w-8 h-8 rounded-full bg-[#C8E6C9] text-[#2E7D32] flex items-center justify-center font-black text-sm shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-[#C8E6C9] text-[#2E7D32] flex items-center justify-center font-black text-sm shrink-0 lg:text-base">
                         {step.n}
                       </div>
                       <div>
-                        <h3 className="font-black text-[#5D4037] text-sm mb-1">
+                        <h3 className="font-black text-[#5D4037] text-sm mb-1 lg:text-base">
                           {step.t}
                         </h3>
-                        <p className="text-xs text-marrom/70 leading-relaxed">
+                        <p className="text-xs text-marrom/70 leading-relaxed lg:text-sm">
                           {step.d}
                         </p>
                       </div>
@@ -6325,7 +6325,7 @@ function MoldesBoxAppContent({ onClose }: { onClose?: () => void }) {
 
       <footer className="max-w-[1720px] mx-auto px-6 py-12 border-t border-marrom/10 mt-12">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-6">
-          <p className="notranslate text-marrom/60 font-bold uppercase text-xs" translate="no">
+          <p className="notranslate text-marrom/60 font-bold uppercase text-xs lg:text-sm" translate="no">
             © 2026 Necessaire Box Pro
           </p>
           <div className="text-center sm:text-right">

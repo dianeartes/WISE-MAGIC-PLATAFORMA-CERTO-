@@ -206,7 +206,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
               <button
                 type="button"
                 onClick={handleBack}
-                className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#190a30] px-3 py-2 text-xs font-bold uppercase text-white transition-all hover:border-pink-500/60 hover:bg-[#280e4a] cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#190a30] px-3 py-2 text-xs font-bold uppercase text-white transition-all hover:border-pink-500/60 hover:bg-[#280e4a] cursor-pointer lg:text-sm"
                 title="Voltar ao WiseMagic"
               >
                 <ArrowLeft className="size-4 text-pink-400" />
@@ -216,14 +216,14 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             )}
 
             <div className="flex items-center gap-2.5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-black text-sm text-white shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-tr from-purple-600 via-pink-600 to-pink-500 font-black text-sm text-white shadow-[0_0_15px_rgba(236,72,153,0.5)] lg:text-base">
                 WM
               </span>
               <div>
                 <div className="font-extrabold text-sm sm:text-base lg:text-lg tracking-wide text-white leading-tight">
                   WISE MAGIC
                 </div>
-                <div className="text-[10px] lg:text-xs text-pink-400 font-bold uppercase tracking-wider">
+                <div className="text-[10px] lg:text-sm text-pink-400 font-bold uppercase tracking-wider">
                   MOCKUP COM SUAS ESTAMPAS
                 </div>
               </div>
@@ -263,7 +263,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       setProductPhotoUrl(null);
                       setProductPhotoName('');
                     }}
-                    className="text-[11px] lg:text-xs text-zinc-400 hover:text-pink-400 flex items-center gap-1 font-semibold cursor-pointer"
+                    className="text-[11px] lg:text-sm text-zinc-400 hover:text-pink-400 flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     <Trash2 className="size-3.5" />
                     <span>Remover foto</span>
@@ -284,11 +284,11 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       className="size-24 rounded-lg object-contain bg-black/40 border border-purple-500/40 shadow-md p-1"
                     />
                     <div className="text-left flex-1 min-w-0">
-                      <div className="inline-flex items-center gap-1 text-[10px] lg:text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full mb-1 border border-emerald-500/30">
+                      <div className="inline-flex items-center gap-1 text-[10px] lg:text-sm font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-full mb-1 border border-emerald-500/30">
                         <Check className="size-3" /> Foto do produto pronta
                       </div>
                       <div className="text-xs lg:text-sm font-bold text-white truncate">{productPhotoName || 'Foto da sua peça'}</div>
-                      <div className="text-[11px] lg:text-xs text-pink-400 font-semibold mt-1 group-hover:underline">
+                      <div className="text-[11px] lg:text-sm text-pink-400 font-semibold mt-1 group-hover:underline">
                         Clique para trocar por outra foto
                       </div>
                     </div>
@@ -299,7 +299,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     <span className="text-xs sm:text-sm lg:text-base font-bold text-zinc-300 group-hover:text-white transition-colors">
                       Enviar foto da bolsa/necessaire
                     </span>
-                    <span className="text-[11px] lg:text-xs text-zinc-500 mt-1">
+                    <span className="text-[11px] lg:text-sm text-zinc-500 mt-1">
                       Envie a foto real do seu produto para manter o mesmo formato
                     </span>
                   </>
@@ -341,7 +341,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                       </>
                     )}
                   </div>
-                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 truncate max-w-full text-center">
+                  <span className="text-[10px] lg:text-sm text-zinc-400 mt-2 truncate max-w-full text-center">
                     {patternName || 'Enviar estampa'}
                   </span>
                 </div>
@@ -353,18 +353,18 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     className="relative size-24 sm:size-28 rounded-xl border border-purple-500/30 bg-[#160a2c]/80 flex flex-col items-center justify-center p-2 text-center cursor-pointer transition-all hover:border-pink-500/80 hover:bg-[#230f40] shadow-md group"
                     title="Clique para escolher a cor do zíper"
                   >
-                    <div className="text-[10px] lg:text-xs font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
+                    <div className="text-[10px] lg:text-sm font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
                       ZÍPER
                     </div>
                     <div
                       className="size-10 sm:size-11 rounded-lg border border-white/20 shadow-inner transition-transform group-hover:scale-105"
                       style={{ backgroundColor: zipperColor }}
                     />
-                    <div className="text-[10px] lg:text-xs font-mono font-bold text-zinc-400 mt-1.5 uppercase">
+                    <div className="text-[10px] lg:text-sm font-mono font-bold text-zinc-400 mt-1.5 uppercase">
                       {zipperColor}
                     </div>
                   </div>
-                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 font-medium">{zipperName}</span>
+                  <span className="text-[10px] lg:text-sm text-zinc-400 mt-2 font-medium">{zipperName}</span>
                 </div>
 
                 {/* 3. QUADRADO: ALÇA COM QUADRADO PRETO E CÓDIGO HEX (CONFORME A FOTO) */}
@@ -374,18 +374,18 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                     className="relative size-24 sm:size-28 rounded-xl border border-purple-500/30 bg-[#160a2c]/80 flex flex-col items-center justify-center p-2 text-center cursor-pointer transition-all hover:border-pink-500/80 hover:bg-[#230f40] shadow-md group"
                     title="Clique para escolher a cor da alça"
                   >
-                    <div className="text-[10px] lg:text-xs font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
+                    <div className="text-[10px] lg:text-sm font-extrabold text-purple-300 uppercase tracking-wider mb-1.5">
                       ALÇA
                     </div>
                     <div
                       className="size-10 sm:size-11 rounded-lg border border-white/20 shadow-inner transition-transform group-hover:scale-105"
                       style={{ backgroundColor: strapColor }}
                     />
-                    <div className="text-[10px] lg:text-xs font-mono font-bold text-zinc-400 mt-1.5 uppercase">
+                    <div className="text-[10px] lg:text-sm font-mono font-bold text-zinc-400 mt-1.5 uppercase">
                       {strapColor}
                     </div>
                   </div>
-                  <span className="text-[10px] lg:text-xs text-zinc-400 mt-2 font-medium">{strapName}</span>
+                  <span className="text-[10px] lg:text-sm text-zinc-400 mt-2 font-medium">{strapName}</span>
                 </div>
 
               </div>
@@ -589,7 +589,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 className="size-10 rounded-lg cursor-pointer bg-transparent border-0"
               />
               <div className="flex-1">
-                <div className="text-[11px] lg:text-xs text-zinc-400">Código Hexadecimal:</div>
+                <div className="text-[11px] lg:text-sm text-zinc-400">Código Hexadecimal:</div>
                 <input
                   type="text"
                   value={zipperColor}
@@ -603,7 +603,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             </div>
 
             {/* Paleta rápida de cores de zíper */}
-            <div className="text-[11px] lg:text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">
+            <div className="text-[11px] lg:text-sm font-bold text-purple-300 uppercase tracking-wider mb-2">
               Cores populares de zíperes:
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -674,7 +674,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
                 className="size-10 rounded-lg cursor-pointer bg-transparent border-0"
               />
               <div className="flex-1">
-                <div className="text-[11px] lg:text-xs text-zinc-400">Código Hexadecimal:</div>
+                <div className="text-[11px] lg:text-sm text-zinc-400">Código Hexadecimal:</div>
                 <input
                   type="text"
                   value={strapColor}
@@ -688,7 +688,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
             </div>
 
             {/* Paleta rápida de cores de alça */}
-            <div className="text-[11px] lg:text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">
+            <div className="text-[11px] lg:text-sm font-bold text-purple-300 uppercase tracking-wider mb-2">
               Cores populares de alças:
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -737,7 +737,7 @@ export function MockupNecessaireApp({ onClose, onBackToWiseMagic }: MockupNecess
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2 text-xs font-bold text-white shadow-lg cursor-pointer hover:brightness-110"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2 text-xs font-bold text-white shadow-lg cursor-pointer hover:brightness-110 lg:text-sm"
               >
                 <Download className="size-4" />
                 <span>Baixar Foto HD</span>

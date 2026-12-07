@@ -146,10 +146,10 @@ export default function Dashboard({ onBack }: DashboardProps) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] lg:text-xs uppercase font-black tracking-widest text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] lg:text-sm uppercase font-black tracking-widest text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">
                   Guia Oficial
                 </span>
-                <span className="text-[10px] lg:text-xs uppercase font-black tracking-widest text-brand-caramel">
+                <span className="text-[10px] lg:text-sm uppercase font-black tracking-widest text-brand-caramel">
                   Diane Arts 2026
                 </span>
               </div>

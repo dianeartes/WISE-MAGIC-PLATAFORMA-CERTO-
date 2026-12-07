@@ -354,7 +354,7 @@ function Dashboard({
                   {inv.event_date ? ` · ${formatDateBR(inv.event_date)}` : ""} · editado em{" "}
                   {formatDateShort(inv.updated_at)}
                 </p>
-                <p className="mt-1 text-xs text-[var(--dim)]">
+                <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
                   👁 {inv.views} · ✅ {inv.rsvp_yes} confirmados · ❌ {inv.rsvp_no}
                   {inv.pending_messages > 0 ? ` · 💌 ${inv.pending_messages} mensagem(ns) nova(s)` : ""}
                 </p>
@@ -457,7 +457,7 @@ function Dashboard({
 
       {deleteTarget ? (
         <Modal title="Excluir convite" onClose={() => setDeleteTarget(null)}>
-          <p className="text-sm text-[var(--dim)]">
+          <p className="text-sm text-[var(--dim)] lg:text-base">
             Excluir <strong className="text-[var(--text)]">{deleteTarget.name}</strong> para sempre? As
             confirmações e mensagens dele também serão apagadas.
           </p>
@@ -508,7 +508,7 @@ function CreateModal({
       <button type="button" className={`${btnPrimary} w-full`} onClick={onTemplates}>
         🎨 Começar de um modelo pronto
       </button>
-      <p className="my-4 text-center text-xs font-bold tracking-widest text-[var(--dim)]">OU DO ZERO</p>
+      <p className="my-4 text-center text-xs font-bold tracking-widest text-[var(--dim)] lg:text-sm">OU DO ZERO</p>
       <div className="space-y-3">
         <Field label="Nome do evento">
           <input
@@ -528,7 +528,7 @@ function CreateModal({
             ))}
           </select>
         </Field>
-        {error ? <p className="text-sm text-red-300">{error}</p> : null}
+        {error ? <p className="text-sm text-red-300 lg:text-base">{error}</p> : null}
         <button
           type="button"
           className={`${btnGhost} w-full`}
@@ -602,13 +602,13 @@ function ShareModal({
 
   return (
     <Modal title={`Compartilhar — ${invitation.name}`} onClose={onClose}>
-      <p className="text-sm text-[var(--dim)]">
+      <p className="text-sm text-[var(--dim)] lg:text-base">
         Para mandar ao convidado, envie o <strong className="text-[var(--text)]">PDF clicável</strong> ou a
         imagem do convite: eles abrem em qualquer celular, sem precisar de aplicativo. Dentro do PDF, os
         botões de localização, confirmar presença no WhatsApp e a chave Pix funcionam de verdade.
       </p>
       {notice ? (
-        <p className="mt-2 text-sm text-emerald-300" role="status">
+        <p className="mt-2 text-sm text-emerald-300 lg:text-base" role="status">
           {notice}
         </p>
       ) : null}
@@ -634,17 +634,17 @@ function ShareModal({
           👁 Abrir convite
         </button>
       </div>
-      <p className="mt-4 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase">
+      <p className="mt-4 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
         Página online do convite
       </p>
-      <p className="mt-1 text-sm text-[var(--dim)]">
+      <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
         A página online deste convite mora dentro do Magic Convite, neste final de endereço, que nunca muda:
       </p>
-      <p className="mt-1 rounded-xl bg-[var(--bg-soft)] px-3 py-2 font-mono text-sm break-all">{route}</p>
+      <p className="mt-1 rounded-xl bg-[var(--bg-soft)] px-3 py-2 font-mono text-sm break-all lg:text-base">{route}</p>
       <button type="button" className={`${btnGhost} mt-2`} onClick={() => void copyRoute()}>
         🔗 Copiar final do endereço
       </button>
-      <p className="mt-2 text-xs text-[var(--dim)]">
+      <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
         Para um convidado abrir a página online: compartilhe o Magic Convite pelo botão Compartilhar do
         próprio Muse e junte esse final ao endereço compartilhado — a página deste convite abre direto.
         Endereço de aplicativo quem fornece é o Muse; o endereço interno que o aplicativo mostrava antes
@@ -738,11 +738,11 @@ function TemplatesPage({
               onChange={(e) => setEventName(e.target.value)}
             />
           </Field>
-          <p className="mt-2 text-sm text-[var(--dim)]">
+          <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">
             O convite nasce com os textos do modelo — você troca nomes, datas e fotos no editor, do seu
             jeito.
           </p>
-          {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
+          {error ? <p className="mt-2 text-sm text-red-300 lg:text-base">{error}</p> : null}
           <button
             type="button"
             className={`${btnPrimary} mt-4 w-full`}
@@ -805,7 +805,7 @@ function LibraryPage({ onBack }: { onBack: () => void }) {
           ← Painel
         </button>
         <h1 className="font-[family-name:var(--font-display)] text-xl font-bold">Galeria de imagens</h1>
-        <span className="text-sm text-[var(--dim)]">
+        <span className="text-sm text-[var(--dim)] lg:text-base">
           {library.data ? `${library.data.images.length} arquivo(s) · ${characters.length} personagem(ns)` : ""}
         </span>
       </div>
@@ -841,8 +841,8 @@ function LibraryPage({ onBack }: { onBack: () => void }) {
           />
         </label>
       </div>
-      {error ? <p className="mt-2 text-sm text-red-300">{error}</p> : null}
-      <p className="mt-2 text-xs text-[var(--dim)]">
+      {error ? <p className="mt-2 text-sm text-red-300 lg:text-base">{error}</p> : null}
+      <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
         Os arquivos ficam guardados com a qualidade original e podem ser reutilizados em qualquer convite.
         Personagens e fotos nunca são alterados automaticamente.
       </p>
@@ -872,7 +872,7 @@ function LibraryPage({ onBack }: { onBack: () => void }) {
         <div className="mt-6 rounded-3xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center">
           <p className="text-4xl">🖼</p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-lg font-bold">Galeria vazia</p>
-          <p className="text-sm text-[var(--dim)]">
+          <p className="text-sm text-[var(--dim)] lg:text-base">
             Envie fundos, personagens, fotos e elementos para usar nos seus convites.
           </p>
         </div>
@@ -883,8 +883,8 @@ function LibraryPage({ onBack }: { onBack: () => void }) {
               <img src={image.url} alt={image.name} className="aspect-square w-full object-cover" />
               <figcaption className="flex items-center gap-2 p-2">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold">{image.name}</span>
-                  <span className="block text-xs text-[var(--dim)]">
+                  <span className="block truncate text-sm font-semibold lg:text-base">{image.name}</span>
+                  <span className="block text-xs text-[var(--dim)] lg:text-sm">
                     {IMAGE_KINDS.find((k) => k.id === image.kind)?.label ?? image.kind} ·{" "}
                     {(image.size / 1024).toFixed(0)} KB
                   </span>
@@ -919,11 +919,11 @@ export function App({ onClose }: { onClose?: () => void }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10"
+            className="rounded-xl border border-white/20 px-4 py-2 text-sm font-bold text-white hover:bg-white/10 lg:text-base"
           >
             ← Voltar
           </button>
-          <span className="text-xs font-bold uppercase tracking-wider text-white/60">
+          <span className="text-xs font-bold uppercase tracking-wider text-white/60 lg:text-sm">
             WiseMagic
           </span>
         </div>
