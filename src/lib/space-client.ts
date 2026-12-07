@@ -39,6 +39,30 @@ type FailureHandler = (error: Error) => void;
 let failureHandler: FailureHandler | null = null;
 
 /**
+ * Chave do token da sessão no localStorage (a mesma que AuthContext lê e
+ * escreve). O servidor confere o token em toda ação (server/session.ts).
+ */
+export const SESSION_TOKEN_KEY = "wisemesk_session";
+
+/** E-mail da conta logada, guardado para o Meu Ateliê saber de quem são os
+ * dados sem depender de um id fixo (veja src/meu-atelie/api.ts). */
+export const ACCOUNT_EMAIL_KEY = "wisemagic_account_email";
+
+export function readSessionToken(): string | null {
+  try {
+    return localStorage.getItem(SESSION_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Cabeçalho de sessão para os fetch diretos (fora das actions). */
+export function sessionTokenHeaders(): Record<string, string> {
+  const token = readSessionToken();
+  return token ? { "x-session-token": token } : {};
+}
+
+/**
  * No espaço, registr ava um aviso global para falhas de ações (ex.: um
  * toast "não foi possível salvar"). Aqui o proxy chama o handler registrado
  * antes de rejeitar a promise, com o mesmo efeito.
@@ -72,9 +96,15 @@ export function createActionClient<TActions extends Record<string, unknown>>(
         let body: unknown;
         let res: Response;
         try {
+          // A sessão vai em toda chamada: o servidor confere o token e a
+          // assinatura antes de rodar a ação (server/session.ts). Sem ele,
+          // as ferramentas recusam com 401/403.
           res = await fetch(`${basePath}/${action}`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...sessionTokenHeaders(),
+            },
             body: JSON.stringify(input ?? {}),
           });
           body = await res.json().catch(() => null);

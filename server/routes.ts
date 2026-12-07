@@ -1,8 +1,10 @@
 import { Router, Request, Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { handleGenerateContent, handleGenerateImage, handleStreamContent } from './gemini';
+import { handleGenerateContent, handleGenerateImage, handleStreamContent, getGeminiApiKey } from './gemini';
+import { getSessionUser, requirePremium } from './session';
 import {
   readArtisanData,
+  findArtisanData,
   saveArtisanData,
   ArtisanProfile,
   Product,
@@ -17,17 +19,51 @@ import {
 
 export const apiRouter = Router();
 
-// Middleware to extract authenticated artisan from header or fallback
+// Portão de acesso do apiRouter: tudo aqui é ferramenta da plataforma e
+// exige dona ou assinatura ativa. Só a vitrine pública da loja (/store/*)
+// fica aberta, porque o comprador não tem conta na plataforma.
+// (O webhook do Mercado Pago e o login vivem em roteadores separados.)
+//
+// Atenção à ordem de montagem em server.ts: este roteador fica em /api,
+// ANTES de /api/auth e dos módulos (/api/grafts, /api/costura...). Por isso
+// o guarda só age nas rotas que são DESTE roteador; qualquer outro caminho
+// passa adiante (next()) para o roteador certo atender.
+const API_PROTECTED_PREFIXES = [
+  '/artisan',
+  '/products',
+  '/tech-sheets',
+  '/clients',
+  '/orders',
+  '/agenda',
+  '/quotes',
+  '/finance',
+  '/notifications',
+  '/ai',
+  '/mockup-necessaire',
+  '/proxy-image',
+  '/remove-bg',
+  '/gemini',
+  '/shorten-url',
+];
+apiRouter.use((req: Request, res: Response, next) => {
+  if (req.path.startsWith('/store/')) return next();
+  const mine = API_PROTECTED_PREFIXES.some(
+    (pre) => req.path === pre || req.path.startsWith(`${pre}/`),
+  );
+  if (!mine) return next();
+  return requirePremium(req, res, next);
+});
+
+// Identificação da artesã DONA dos dados: é o e-mail da sessão logada.
+// Não há mais fallback para a conta da Diane e nem cabeçalho/query que
+// deixe um cliente ler ou escrever no arquivo de outra artesã. Sem sessão
+// (o guarda acima já barrou), lança erro em vez de inventar uma dona.
 function getArtisanId(req: Request): string {
-  const header = req.headers['x-artisan-id'];
-  if (typeof header === 'string' && header.trim()) {
-    return header.trim();
+  const user = getSessionUser(req);
+  if (!user) {
+    throw new Error('Sessão inválida. Entre na sua conta de novo.');
   }
-  const query = req.query.artisanId;
-  if (typeof query === 'string' && query.trim()) {
-    return query.trim();
-  }
-  return 'dianearts58@gmail.com';
+  return user.email;
 }
 
 // -------------------------------------------------------------
@@ -974,7 +1010,12 @@ apiRouter.delete('/finance/entry/:id', (req: Request, res: Response) => {
 // -------------------------------------------------------------
 apiRouter.get('/store/:artisanId/public', (req: Request, res: Response) => {
   const rawId = req.params.artisanId;
-  const data = readArtisanData(rawId);
+  // Vitrine pública: mostra SÓ a artesã do endereço. Sem arquivo dela,
+  // 404 — nunca cai no arquivo da dona nem inventa uma loja.
+  const data = findArtisanData(rawId);
+  if (!data) {
+    return res.status(404).json({ error: 'Loja não encontrada.' });
+  }
 
   const hideUnavailable = data.profile.storeSettings?.hideUnavailable ?? false;
   let publicProducts = data.products.filter((p) => (hideUnavailable ? p.available : true));
@@ -1031,7 +1072,12 @@ apiRouter.get('/store/:artisanId/public', (req: Request, res: Response) => {
 // no sistema da artesã ANTES de abrir o WhatsApp, evitando perda de pedidos caso a cliente não envie a mensagem."
 apiRouter.post('/store/:artisanId/order', (req: Request, res: Response) => {
   const artisanId = req.params.artisanId;
-  const data = readArtisanData(artisanId);
+  // O pedido cai no arquivo da artesã da vitrine — nunca no da dona.
+  // Sem arquivo dela, não há loja para receber o pedido.
+  const data = findArtisanData(artisanId);
+  if (!data) {
+    return res.status(404).json({ error: 'Loja não encontrada.' });
+  }
 
   const { customer, items, shippingMethod, notes } = req.body;
 
@@ -1299,11 +1345,11 @@ apiRouter.get('/notifications', (req: Request, res: Response) => {
 // MOCKUPAI STUDIO / CANECAS - AI PROXY ROUTES
 // -------------------------------------------------------------
 apiRouter.post('/ai/narration', async (req: Request, res: Response) => {
-  const key = process.env.GEMINI_API_KEY;
+  const key = getGeminiApiKey();
   if (!key) {
     return res.status(400).json({
       ok: false,
-      message: 'Configure a chave GEMINI_API_KEY nos segredos do projeto para baixar narrações com IA.',
+      message: 'Configure a chave do Gemini no Admin API da WiseMagic ou no .env do servidor para baixar narrações com IA.',
     });
   }
   const { text, voice, tone } = req.body || {};
@@ -1344,17 +1390,13 @@ apiRouter.post('/ai/narration', async (req: Request, res: Response) => {
 });
 
 apiRouter.post('/ai/scene', async (req: Request, res: Response) => {
-  if (process.env.WISEMAGIC_IMAGE_AI_ENABLED !== 'true') {
-    return res.status(400).json({
-      ok: false,
-      message: 'A IA de cenários ainda não foi ativada. Você pode escolher um fundo pronto ou enviar uma foto do seu computador.',
-    });
-  }
-  const key = process.env.GEMINI_API_KEY;
+  // A IA de cenários liga sozinha quando há chave válida (no .env ou salva
+  // no Admin API); não precisa mais de variável de ativação.
+  const key = getGeminiApiKey();
   if (!key) {
     return res.status(400).json({
       ok: false,
-      message: 'Configure GEMINI_API_KEY nos segredos do projeto para gerar cenários com IA.',
+      message: 'Configure a chave do Gemini no Admin API da WiseMagic ou no .env do servidor para gerar cenários com IA.',
     });
   }
   const { style, format, detail } = req.body || {};
@@ -1420,12 +1462,12 @@ apiRouter.post('/mockup-necessaire/generate', async (req: Request, res: Response
     return res.status(400).json({ ok: false, message: 'Envie a foto da estampa que será aplicada na peça.' });
   }
 
-  const key = process.env.GEMINI_API_KEY;
+  const key = getGeminiApiKey();
   if (!key) {
     return res.status(400).json({
       ok: false,
       requiresApiKey: true,
-      message: 'Configure a chave GEMINI_API_KEY nos segredos do projeto para gerar via IA.',
+      message: 'Configure a chave do Gemini no Admin API da WiseMagic ou no .env do servidor para gerar via IA.',
     });
   }
 
@@ -1618,12 +1660,12 @@ apiRouter.post('/remove-bg', async (req: Request, res: Response) => {
     return res.status(400).json({ ok: false, message: 'Nenhuma imagem enviada para recorte.' });
   }
 
-  const key = process.env.GEMINI_API_KEY;
+  const key = getGeminiApiKey();
   if (!key) {
     return res.status(400).json({
       ok: false,
       requiresApiKey: true,
-      message: 'Chave GEMINI_API_KEY não configurada. O processador nativo de alta precisão no navegador cuidará do recorte.',
+      message: 'Chave do Gemini não configurada. O processador nativo de alta precisão no navegador cuidará do recorte.',
     });
   }
 

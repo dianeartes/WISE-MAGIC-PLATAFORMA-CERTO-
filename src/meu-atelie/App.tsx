@@ -34,9 +34,15 @@ import { StorefrontView } from './views/StorefrontView';
 
 export interface MeuAtelieAppProps {
   onBackToWiseMagic?: () => void;
+  /**
+   * Vitrine pública sem login/assinatura: mostra SÓ a loja, sem botão nem
+   * caminho para o painel do ateliê. O App da plataforma liga isso quando
+   * abre ?loja sem sessão ou sem assinatura ativa.
+   */
+  storefrontOnly?: boolean;
 }
 
-export default function App({ onBackToWiseMagic }: MeuAtelieAppProps = {}) {
+export default function App({ onBackToWiseMagic, storefrontOnly = false }: MeuAtelieAppProps = {}) {
   // Check if initial URL is customer storefront (supports ?loja=slug, ?atelie=slug, or /loja/slug)
   const urlParams = new URLSearchParams(window.location.search);
   const pathParts = window.location.pathname.split('/').filter(Boolean);
@@ -47,8 +53,8 @@ export default function App({ onBackToWiseMagic }: MeuAtelieAppProps = {}) {
       ? pathParts[0]
       : null;
   const lojaSlugParam = urlParams.get('loja') || urlParams.get('atelie') || pathSlug;
-  const initialMode = urlParams.get('mode') === 'loja' || Boolean(lojaSlugParam);
-  const urlArtisanParam = lojaSlugParam || urlParams.get('artisan') || undefined;
+  const initialMode = storefrontOnly || urlParams.get('mode') === 'loja' || Boolean(lojaSlugParam);
+  const urlArtisanParam = lojaSlugParam || urlParams.get('artisan') || urlParams.get('artisanId') || undefined;
 
   const [isStorefrontMode, setIsStorefrontMode] = useState(initialMode);
   const [currentTab, setCurrentTab] = useState<string>('dashboard');
@@ -320,7 +326,8 @@ export default function App({ onBackToWiseMagic }: MeuAtelieAppProps = {}) {
   if (isStorefrontMode) {
     return (
       <StorefrontView
-        onBackToAdmin={() => setIsStorefrontMode(false)}
+        // Sem acesso ao painel, não há botão "Voltar ao Painel".
+        onBackToAdmin={storefrontOnly ? undefined : () => setIsStorefrontMode(false)}
         artisanIdOverride={urlArtisanParam}
         initialProfile={profile}
       />

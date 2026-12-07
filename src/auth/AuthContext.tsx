@@ -13,6 +13,10 @@ import { Eye, EyeOff } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type ApiResponse } from "./api";
 import { actionFields } from "../lib/space-fields";
+import {
+  ACCOUNT_EMAIL_KEY,
+  SESSION_TOKEN_KEY,
+} from "../lib/space-client";
 import type { Actions } from "../../server/apps/login/actions";
 
 // ---------------------------------------------------------------------------
@@ -23,7 +27,7 @@ import type { Actions } from "../../server/apps/login/actions";
 // ---------------------------------------------------------------------------
 
 export const FIELDS = actionFields<typeof Actions>();
-const TOKEN_KEY = "wisemesk_session";
+const TOKEN_KEY = SESSION_TOKEN_KEY;
 
 // localStorage can throw or be unavailable inside some webviews; a storage
 // failure must never take the whole login screen down with it.
@@ -32,6 +36,17 @@ function readStoredToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
+  }
+}
+
+function storeAccountEmail(email: string | null | undefined) {
+  // O Meu Ateliê usa este e-mail para saber de quem são os dados (nunca um
+  // id fixo). Só o e-mail — nunca senha ou token — fica guardado aqui.
+  try {
+    if (email) localStorage.setItem(ACCOUNT_EMAIL_KEY, email);
+    else localStorage.removeItem(ACCOUNT_EMAIL_KEY);
+  } catch {
+    // sem localStorage, o servidor continua sabendo quem é pelo token
   }
 }
 
@@ -229,6 +244,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTokenState(null);
     }
   }, [token, me.isError]);
+
+  // Guarda o e-mail da conta logada para o Meu Ateliê (e limpa ao sair).
+  useEffect(() => {
+    storeAccountEmail(me.data?.user?.email ?? null);
+  }, [me.data?.user?.email]);
 
   const signIn = useCallback((t: string) => {
     storeToken(t);

@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { sessionTokenHeaders } from "../../lib/space-client";
 /* Magic Prompts — Biblioteca Criativa & Criar com Imagem */
 import React, { useState, useMemo, useRef } from 'react';
 import {
@@ -739,7 +740,7 @@ Responda SOMENTE com o texto do prompt completo em português, pronto para copia
 
       const res = await fetch('/api/gemini/generate-content', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
         body: JSON.stringify({
           contents: [
             {

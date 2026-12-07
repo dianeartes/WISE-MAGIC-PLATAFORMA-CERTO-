@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { sessionTokenHeaders } from "../../lib/space-client";
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 
 // --- Constantes de Estilo (GRADIENTE NEUTRO: Laranja -> Rosa -> Cinzento) ---
@@ -150,7 +151,7 @@ const generateImageWithRetry = async (payload: any, totalAttempts = 3) => {
             try {
                 const srvRes = await fetch('/api/gemini/generate-image', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
                     body: JSON.stringify({
                         prompt: textPart,
                         imageParts: imageParts,

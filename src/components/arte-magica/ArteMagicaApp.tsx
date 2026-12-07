@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { sessionTokenHeaders } from "../../lib/space-client";
 import React, { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import html2canvas from 'html2canvas';
 
@@ -1320,7 +1321,7 @@ NEGATIVE PROMPT: extreme close up, face macro, speech bubbles, text inside image
         try {
             const textResponse = await fetch('/api/gemini/generate-content', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
                 body: JSON.stringify({
                     contents: [{ parts: [{ text: promptText }, { inlineData: { mimeType: primaryImage.type, data: primaryImage.data } }] }],
                     generationConfig: { responseMimeType: "application/json" }

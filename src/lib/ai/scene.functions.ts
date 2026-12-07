@@ -1,3 +1,4 @@
+import { sessionTokenHeaders } from "../space-client";
 export type GenerateSceneInput = {
   data: {
     style: "cozinha" | "madeira" | "natal" | "atelie" | "luxo";
@@ -14,7 +15,7 @@ export async function generateSceneBackground({ data }: GenerateSceneInput): Pro
   try {
     const res = await fetch("/api/ai/scene", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...sessionTokenHeaders() },
       body: JSON.stringify(data),
     });
     if (!res.ok) {

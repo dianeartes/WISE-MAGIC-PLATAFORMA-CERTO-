@@ -1,3 +1,4 @@
+import { sessionTokenHeaders } from "../../lib/space-client";
 export interface EncodedImage {
   dataUrl: string;
   mimeType: string;
@@ -66,7 +67,7 @@ export async function fetchYoutubeThumbnail(videoId: string): Promise<EncodedIma
 
   for (const targetUrl of candidates) {
     try {
-      const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(targetUrl)}`);
+      const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(targetUrl)}`, { headers: sessionTokenHeaders() });
       if (!res.ok) continue;
       const payload = (await res.json()) as { ok?: boolean; dataUrl?: string; contentType?: string };
       if (payload.ok && payload.dataUrl) {

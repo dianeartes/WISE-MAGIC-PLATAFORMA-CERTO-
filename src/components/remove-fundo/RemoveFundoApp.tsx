@@ -1,4 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { sessionTokenHeaders } from "../../lib/space-client";
 import {
   ArrowLeft,
   Upload,
@@ -124,7 +125,7 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
 
     setIsLoadingUrl(true);
     try {
-      const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(trimmed)}`);
+      const res = await fetch(`/api/proxy-image?url=${encodeURIComponent(trimmed)}`, { headers: sessionTokenHeaders() });
       const data = await res.json();
 
       if (!res.ok || !data.ok || !data.dataUrl) {

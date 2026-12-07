@@ -10,26 +10,41 @@ import {
   DeliveryAlert,
   TechSheetItem,
 } from './types';
+import { ACCOUNT_EMAIL_KEY, readSessionToken } from '../lib/space-client';
 
 const STORAGE_KEY_ARTISAN = 'meu_atelie_current_artisan';
 
+/**
+ * De quem são os dados do ateliê: o e-mail da conta logada (guardado pelo
+ * AuthContext ao entrar). Sem login, vazio — o servidor é quem decide, pelo
+ * token da sessão, e nunca cai no arquivo de outra artesã. O valor antigo
+ * guardado em 'meu_atelie_current_artisan' não é mais usado como identidade.
+ */
 export function getActiveArtisanId(): string {
-  const stored = localStorage.getItem(STORAGE_KEY_ARTISAN);
-  if (!stored || stored.includes('mariana') || stored === 'default') {
-    localStorage.setItem(STORAGE_KEY_ARTISAN, 'dianearts58@gmail.com');
-    return 'dianearts58@gmail.com';
+  try {
+    const email = localStorage.getItem(ACCOUNT_EMAIL_KEY);
+    if (email && email.includes('@')) return email.trim().toLowerCase();
+  } catch {
+    // sem localStorage, o servidor resolve pelo token
   }
-  return stored;
+  return '';
 }
 
-export function setActiveArtisanId(artisanId: string): void {
-  localStorage.setItem(STORAGE_KEY_ARTISAN, artisanId || 'dianearts58@gmail.com');
+/** Compatibilidade: o seletor de artesã de teste foi removido; não troca
+ * mais a identidade de ninguém. Mantida só para não quebrar importações. */
+export function setActiveArtisanId(_artisanId: string): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY_ARTISAN);
+  } catch {
+    // ignora
+  }
 }
 
 function getHeaders(): HeadersInit {
+  const token = readSessionToken();
   return {
     'Content-Type': 'application/json',
-    'x-artisan-id': getActiveArtisanId(),
+    ...(token ? { 'x-session-token': token } : {}),
   };
 }
 
@@ -278,9 +293,13 @@ export const api = {
   },
   async shortenUrl(url: string): Promise<string> {
     try {
+      const token = readSessionToken();
       const res = await fetch('/api/shorten-url', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'x-session-token': token } : {}),
+        },
         body: JSON.stringify({ url }),
       });
       const data = await res.json();
