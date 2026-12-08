@@ -890,13 +890,13 @@ export function FabricaDeCriativosApp({ onClose }: FabricaDeCriativosAppProps) {
                  )}
               </div>
 
-              <div className="bg-[#0d0d0d] p-6 rounded-[2rem] border border-slate-800 shadow-xl space-y-5 text-center">
-                 <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
+              <div className="bg-[#0d0d0d] p-6 rounded-[2rem] border border-slate-800 shadow-xl space-y-5 text-center overflow-hidden">
+                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2 min-w-0">
                       <SlidersHorizontal className="w-4 h-4 text-purple-400" />
                       <span className="text-xs font-black text-slate-300 uppercase tracking-widest text-center">Ajustar</span>
                     </div>
-                    <div className="flex gap-2.5">
+                    <div className="flex flex-wrap gap-2">
                       <div className="flex items-center gap-2 bg-black border border-slate-800 rounded-xl px-2.5 py-1">
                          <span className="text-[10px] font-black text-slate-400 uppercase">BASE</span>
                          <input type="color" value={v.baseColor || '#ffffff'} onChange={(e) => updateIndividualControl(i, 'baseColor', e.target.value)} className="w-6 h-6 rounded-full overflow-hidden border-none p-0 cursor-pointer bg-transparent" />
@@ -905,7 +905,7 @@ export function FabricaDeCriativosApp({ onClose }: FabricaDeCriativosAppProps) {
                          <span className="text-[10px] font-black text-slate-400 uppercase">DESTAQUE</span>
                          <input type="color" value={v.highlightColor || stylesConfig[currentStyle].titleColor} onChange={(e) => updateIndividualControl(i, 'highlightColor', e.target.value)} className="w-6 h-6 rounded-full overflow-hidden border-none p-0 cursor-pointer bg-transparent" />
                       </div>
-                      <select value={v.font} onChange={(e) => updateIndividualControl(i, 'font', e.target.value)} className="bg-black border border-slate-800 rounded-xl text-xs px-3 py-1.5 text-slate-200 outline-none focus:border-pink-500 cursor-pointer">{fontOptions.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}</select>
+                      <select value={v.font} onChange={(e) => updateIndividualControl(i, 'font', e.target.value)} className="bg-black border border-slate-800 rounded-xl text-xs px-3 py-1.5 text-slate-200 outline-none focus:border-pink-500 cursor-pointer max-w-full">{fontOptions.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}</select>
                     </div>
                  </div>
                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
