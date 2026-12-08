@@ -10,15 +10,27 @@ import {
   type Account,
 } from "./AuthContext";
 
-export function OwnerPanel({ token }: { token: string }) {
+export function OwnerPanel({
+  token,
+  adminToken,
+  onAdminPasswordChanged,
+}: {
+  token: string;
+  adminToken?: string;
+  onAdminPasswordChanged?: () => void;
+}) {
   const queryClient = useQueryClient();
   const settings = useQuery({
     queryKey: ["settings", token],
-    queryFn: () => api.getSettings({ token }),
+    queryFn: () => api.getSettings({ token, adminToken }),
   });
   const accounts = useQuery({
     queryKey: ["accounts", token],
-    queryFn: () => api.listAccounts({ token }),
+    queryFn: () => api.listAccounts({ token, adminToken }),
+  });
+  const adminPasswordStatus = useQuery({
+    queryKey: ["admin-password-status", token],
+    queryFn: () => api.getAdminPasswordStatus({ token }),
   });
   const [googleClientId, setGoogleClientId] = useState("");
   const [mpLink, setMpLink] = useState("");
@@ -40,6 +52,7 @@ export function OwnerPanel({ token }: { token: string }) {
     mutationFn: async () =>
       await api.updateSettings({
         token,
+        adminToken,
         googleClientId: googleClientId.trim(),
         mercadoPagoLink: mpLink.trim(),
         mercadoPagoAccessToken: mpToken.trim(),
@@ -57,8 +70,124 @@ export function OwnerPanel({ token }: { token: string }) {
     onError: (e) => setSettingsErr(errMsg(e)),
   });
 
+  // Troca da senha do admin (diferente da senha de entrar na plataforma).
+  // Trocar a senha tranca o admin em todo lugar: depois da troca, é
+  // preciso digitar a senha nova para entrar no painel do dono de novo.
+  const [adminCurrentPassword, setAdminCurrentPassword] = useState("");
+  const [adminNewPassword, setAdminNewPassword] = useState("");
+  const [adminNewPasswordConfirm, setAdminNewPasswordConfirm] = useState("");
+  const [adminPasswordMsg, setAdminPasswordMsg] = useState("");
+  const [adminPasswordErr, setAdminPasswordErr] = useState("");
+
+  const changeAdminPassword = useMutation({
+    mutationFn: async () =>
+      await api.changeAdminPassword({
+        token,
+        currentPassword: adminCurrentPassword,
+        newPassword: adminNewPassword,
+      }),
+    onSuccess: () => {
+      setAdminPasswordErr("");
+      setAdminPasswordMsg("Senha do admin trocada. Digite a senha nova para entrar no admin de novo.");
+      setAdminCurrentPassword("");
+      setAdminNewPassword("");
+      setAdminNewPasswordConfirm("");
+      queryClient.invalidateQueries({ queryKey: ["admin-password-status"] });
+      onAdminPasswordChanged?.();
+    },
+    onError: (e) => setAdminPasswordErr(errMsg(e)),
+  });
+
   return (
     <section aria-label="Área do dono" className="mt-8 space-y-6">
+      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
+        <h2 className="font-display text-lg font-bold lg:text-xl">Senha do admin</h2>
+        <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
+          A senha do admin é diferente da senha com que você entra na
+          plataforma: ela só abre o painel do dono. Ela fica guardada só no
+          servidor, com hash, e nunca aparece aqui.
+        </p>
+        {adminPasswordStatus.data?.configured === false && (
+          <p className="mt-3 rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm lg:text-base text-[var(--good)]">
+            A senha do admin ainda não foi definida. Ela é criada na primeira
+            vez que você abre o painel do dono.
+          </p>
+        )}
+        {adminPasswordStatus.data?.configured && (
+          <form
+            className="mt-4 space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setAdminPasswordMsg("");
+              setAdminPasswordErr("");
+              if (adminNewPassword.trim().length < 6) {
+                setAdminPasswordErr("A senha nova do admin precisa de pelo menos 6 caracteres.");
+                return;
+              }
+              if (adminNewPassword !== adminNewPasswordConfirm) {
+                setAdminPasswordErr("As duas senhas novas não são iguais. Digite a mesma senha nos dois campos.");
+                return;
+              }
+              changeAdminPassword.mutate();
+            }}
+          >
+            <div>
+              <label htmlFor="cfg-admin-current" className="mb-1 block text-sm lg:text-base font-semibold">
+                Senha atual do admin
+              </label>
+              <PasswordField
+                id="cfg-admin-current"
+                placeholder="Digite a senha atual do admin"
+                autoComplete="current-password"
+                value={adminCurrentPassword}
+                onChange={(e) => setAdminCurrentPassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="cfg-admin-new" className="mb-1 block text-sm lg:text-base font-semibold">
+                Senha nova do admin
+              </label>
+              <PasswordField
+                id="cfg-admin-new"
+                placeholder="Pelo menos 6 caracteres"
+                autoComplete="new-password"
+                value={adminNewPassword}
+                onChange={(e) => setAdminNewPassword(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="cfg-admin-new-confirm" className="mb-1 block text-sm lg:text-base font-semibold">
+                Repita a senha nova do admin
+              </label>
+              <PasswordField
+                id="cfg-admin-new-confirm"
+                placeholder="Digite a mesma senha nova de novo"
+                autoComplete="new-password"
+                value={adminNewPasswordConfirm}
+                onChange={(e) => setAdminNewPasswordConfirm(e.target.value)}
+              />
+            </div>
+            {adminPasswordErr && (
+              <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm lg:text-base text-[var(--bad)]">
+                {adminPasswordErr}
+              </p>
+            )}
+            {adminPasswordMsg && (
+              <p className="rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm lg:text-base text-[var(--good)]">
+                {adminPasswordMsg}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={changeAdminPassword.isPending}
+              className="magic-gradient w-full rounded-xl py-3 font-bold text-white disabled:opacity-60"
+            >
+              {changeAdminPassword.isPending ? "Trocando…" : "Trocar senha do admin"}
+            </button>
+          </form>
+        )}
+      </div>
+
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
         <h2 className="font-display text-lg font-bold lg:text-xl">Contas e assinaturas</h2>
         <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">

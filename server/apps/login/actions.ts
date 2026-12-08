@@ -219,6 +219,85 @@ async function userFromToken(db: Db, token: string) {
   return user;
 }
 
+// --- Senha separada do admin (só a dona) ---------------------------------
+// A senha com que a dona entra na plataforma continua a mesma; a senha do
+// admin é outra, só para abrir o painel do dono. Guardada com hash scrypt
+// + salt, como a senha de login. O desbloqueio dura 8 horas e vale só
+// para a sessão do navegador (fechar a aba tranca o admin de novo).
+const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
+const ADMIN_UNLOCK_MAX_FAILS = 5;
+const ADMIN_UNLOCK_WINDOW_MS = 10 * 60 * 1000;
+// Tentativas erradas da senha do admin, por conta, só em memória —
+// reiniciar o servidor zera a contagem. O limite geral de /api/auth (30
+// tentativas por IP a cada 10 minutos) continua valendo por cima.
+const adminUnlockFails = new Map<number, { count: number; resetAt: number }>();
+
+async function getAdminPasswordRow(db: Db) {
+  const rows = await db.select().from(schema.adminPassword);
+  return rows[0] ?? null;
+}
+
+async function isAdminPasswordConfigured(db: Db): Promise<boolean> {
+  const row = await getAdminPasswordRow(db);
+  return row != null && row.passwordHash != null && row.passwordSalt != null;
+}
+
+async function createAdminSession(ctx: Ctx, db: Db, userId: number): Promise<string> {
+  const token = await randomHex(ctx, 32);
+  await db.insert(schema.adminSessions).values({
+    tokenHash: sha256Hex(token),
+    userId,
+    expiresAt: Date.now() + ADMIN_SESSION_MS,
+  });
+  return token;
+}
+
+async function isAdminUnlocked(
+  db: Db,
+  userId: number,
+  adminToken: string | undefined,
+): Promise<boolean> {
+  if (!adminToken) return false;
+  const rows = await db
+    .select()
+    .from(schema.adminSessions)
+    .where(eq(schema.adminSessions.tokenHash, sha256Hex(adminToken)));
+  const session = rows[0];
+  if (!session || session.userId !== userId || session.expiresAt < Date.now()) return false;
+  return true;
+}
+
+// Exige o desbloqueio do admin quando a senha do admin já foi definida.
+// As ações do dono que guardam segredos (Configurações e Contas) chamam
+// isso; sem desbloqueio, recusam mesmo com a sessão da plataforma.
+async function requireAdminUnlock(
+  db: Db,
+  userId: number,
+  adminToken: string | undefined,
+): Promise<void> {
+  if (!(await isAdminPasswordConfigured(db))) return;
+  if (!(await isAdminUnlocked(db, userId, adminToken))) {
+    throw new Error("Digite a senha do admin para continuar.");
+  }
+}
+
+function checkAdminUnlockAttempts(userId: number): void {
+  const rec = adminUnlockFails.get(userId);
+  if (rec && Date.now() < rec.resetAt && rec.count >= ADMIN_UNLOCK_MAX_FAILS) {
+    throw new Error("Muitas tentativas erradas. Aguarde 10 minutos e tente de novo.");
+  }
+}
+
+function registerAdminUnlockFail(userId: number): void {
+  const now = Date.now();
+  const rec = adminUnlockFails.get(userId);
+  if (!rec || now > rec.resetAt) {
+    adminUnlockFails.set(userId, { count: 1, resetAt: now + ADMIN_UNLOCK_WINDOW_MS });
+  } else {
+    rec.count += 1;
+  }
+}
+
 async function effectiveSubscription(db: Db, userId: number) {
   const rows = await db
     .select()
@@ -643,6 +722,161 @@ export const Actions = {
     },
   }),
 
+  // --- Senha separada do admin (só a dona) -------------------------------
+  getAdminPasswordStatus: defineAction({
+    description: "Owner-only: tells whether a separate admin password is already set.",
+    request: z.object({ token: z.string().min(10).max(200) }),
+    response: z.object({ configured: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner") throw new Error("Só o dono da plataforma vê isso.");
+      return { configured: await isAdminPasswordConfigured(db) };
+    },
+  }),
+
+  setAdminPassword: defineAction({
+    description:
+      "Owner-only: defines the separate admin password for the first time and returns an admin unlock token.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      newPassword: passwordSchema,
+    }),
+    response: z.object({ ok: z.literal(true), adminToken: z.string() }),
+    privileged: ALL_PRIVILEGED,
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner")
+        throw new Error("Só o dono da plataforma define a senha do admin.");
+      if (await isAdminPasswordConfigured(db)) {
+        throw new Error("A senha do admin já existe. Use a troca de senha em Configurações.");
+      }
+      const salt = await randomHex(ctx, 16);
+      const { hash } = await ctx.executePrivileged(privileged.hashPassword, {
+        password: args.newPassword,
+        salt,
+      });
+      await db.insert(schema.adminPassword).values({
+        id: 1,
+        passwordHash: hash,
+        passwordSalt: salt,
+        updatedAt: new Date(),
+      });
+      const adminToken = await createAdminSession(ctx, db, owner.id);
+      ctx.invalidateQueries();
+      return { ok: true as const, adminToken };
+    },
+  }),
+
+  changeAdminPassword: defineAction({
+    description:
+      "Owner-only: changes the separate admin password after proving the current one. Changing it locks the admin everywhere until the new password is typed.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      currentPassword: z.string().min(1).max(72),
+      newPassword: passwordSchema,
+    }),
+    response: okResponse,
+    privileged: ALL_PRIVILEGED,
+    handler: async (ctx, args): Promise<z.infer<typeof okResponse>> => {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner")
+        throw new Error("Só o dono da plataforma troca a senha do admin.");
+      const row = await getAdminPasswordRow(db);
+      if (!row || !row.passwordHash || !row.passwordSalt) {
+        throw new Error("A senha do admin ainda não foi definida. Defina uma primeiro.");
+      }
+      const { ok } = await ctx.executePrivileged(privileged.verifyPassword, {
+        password: args.currentPassword,
+        salt: row.passwordSalt,
+        expected: row.passwordHash,
+      });
+      if (!ok) throw new Error("Senha atual do admin incorreta.");
+      const salt = await randomHex(ctx, 16);
+      const { hash } = await ctx.executePrivileged(privileged.hashPassword, {
+        password: args.newPassword,
+        salt,
+      });
+      await db
+        .update(schema.adminPassword)
+        .set({ passwordHash: hash, passwordSalt: salt, updatedAt: new Date() })
+        .where(eq(schema.adminPassword.id, 1));
+      // Trocar a senha tranca o admin em todo lugar: é preciso digitar a
+      // senha nova para entrar de novo.
+      await db.delete(schema.adminSessions).where(eq(schema.adminSessions.userId, owner.id));
+      ctx.invalidateQueries();
+      return { ok: true };
+    },
+  }),
+
+  unlockAdmin: defineAction({
+    description:
+      "Owner-only: checks the separate admin password and returns an 8-hour admin unlock token.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      password: z.string().min(1).max(72),
+    }),
+    response: z.object({ adminToken: z.string() }),
+    privileged: ALL_PRIVILEGED,
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner") throw new Error("Só o dono da plataforma entra no admin.");
+      const row = await getAdminPasswordRow(db);
+      if (!row || !row.passwordHash || !row.passwordSalt) {
+        throw new Error("A senha do admin ainda não foi definida. Defina uma primeiro.");
+      }
+      checkAdminUnlockAttempts(owner.id);
+      const { ok } = await ctx.executePrivileged(privileged.verifyPassword, {
+        password: args.password,
+        salt: row.passwordSalt,
+        expected: row.passwordHash,
+      });
+      if (!ok) {
+        registerAdminUnlockFail(owner.id);
+        throw new Error("Senha do admin incorreta.");
+      }
+      adminUnlockFails.delete(owner.id);
+      const adminToken = await createAdminSession(ctx, db, owner.id);
+      return { adminToken };
+    },
+  }),
+
+  checkAdminUnlock: defineAction({
+    description: "Owner-only: tells whether an admin unlock token is still valid.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200),
+    }),
+    response: z.object({ unlocked: z.boolean() }),
+    async handler(ctx, args) {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner") return { unlocked: false };
+      return { unlocked: await isAdminUnlocked(db, owner.id, args.adminToken) };
+    },
+  }),
+
+  lockAdmin: defineAction({
+    description: "Owner-only: ends an admin unlock (locks the admin again).",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200),
+    }),
+    response: okResponse,
+    handler: async (ctx, args): Promise<z.infer<typeof okResponse>> => {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner") throw new Error("Só o dono da plataforma tranca o admin.");
+      await db
+        .delete(schema.adminSessions)
+        .where(eq(schema.adminSessions.tokenHash, sha256Hex(args.adminToken)));
+      return { ok: true };
+    },
+  }),
+
   startSubscription: defineAction({
     description: "Marks the signed-in account's Mensal subscription as awaiting payment and returns the Mercado Pago link.",
     request: z.object({ token: z.string().min(10).max(200) }),
@@ -741,7 +975,10 @@ export const Actions = {
 
   listAccounts: defineAction({
     description: "Owner-only: lists all accounts with their subscription status.",
-    request: z.object({ token: z.string().min(10).max(200) }),
+    request: z.object({
+      token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200).optional(),
+    }),
     response: z.object({
       accounts: z.array(
         z.object({
@@ -760,6 +997,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const owner = await userFromToken(db, args.token);
       if (owner.role !== "owner") throw new Error("Só o dono da plataforma vê as contas.");
+      await requireAdminUnlock(db, owner.id, args.adminToken);
       const rows = await db
         .select()
         .from(schema.users)
@@ -784,7 +1022,10 @@ export const Actions = {
 
   getSettings: defineAction({
     description: "Owner-only: returns the integration settings state (secrets are reported only as connected or not, never shown).",
-    request: z.object({ token: z.string().min(10).max(200) }),
+    request: z.object({
+      token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200).optional(),
+    }),
     response: z.object({
       googleClientId: z.string(),
       mercadoPagoLink: z.string(),
@@ -796,6 +1037,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const owner = await userFromToken(db, args.token);
       if (owner.role !== "owner") throw new Error("Só o dono da plataforma vê as configurações.");
+      await requireAdminUnlock(db, owner.id, args.adminToken);
       const cfg = await ensureSettings(db);
       return {
         googleClientId: cfg.googleClientId,
@@ -811,6 +1053,7 @@ export const Actions = {
     description: "Owner-only: saves the Google client id, the Mercado Pago subscription link and access token, and the e-mail sending key used by the login. An empty secret field keeps the saved secret.",
     request: z.object({
       token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200).optional(),
       googleClientId: z.string().trim().max(200),
       mercadoPagoLink: z
         .string()
@@ -833,6 +1076,7 @@ export const Actions = {
       const db = ctx.db<typeof schema>();
       const owner = await userFromToken(db, args.token);
       if (owner.role !== "owner") throw new Error("Só o dono da plataforma altera as configurações.");
+      await requireAdminUnlock(db, owner.id, args.adminToken);
       const current = await ensureSettings(db);
       await db
         .update(schema.settings)

@@ -5,7 +5,7 @@
 // portado do Muse; "Configurações" abre o painel do dono do login (contas,
 // Mercado Pago, Resend e Google). Nada aqui é visível para o cliente.
 // ---------------------------------------------------------------------------
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   BookOpen,
   Clapperboard,
@@ -14,12 +14,19 @@ import {
   Images,
   KeyRound,
   LayoutGrid,
+  Lock,
   Settings,
   Sparkles,
   Wallet,
 } from "lucide-react";
 import { useAuth } from "../../auth/AuthContext";
+import { api } from "../../auth/api";
 import { OwnerPanel } from "../../auth/OwnerSettings";
+import {
+  clearAdminToken,
+  readAdminToken,
+  setAdminToken,
+} from "../../lib/space-client";
 
 const GaleriaStoryAdmin = React.lazy(() =>
   import("./galeria-story/App.tsx").then((m) => ({ default: m.App })),
@@ -130,6 +137,106 @@ function LoadingAdmin({ name }: { name: string }) {
 export default function AdminShell({ onClose }: { onClose: () => void }) {
   const { user, token } = useAuth();
   const [active, setActive] = useState<AdminId | null>(null);
+  // Segunda tranca do admin: a senha com que a dona entra na plataforma
+  // não abre o admin sozinha. Aqui ela digita a senha do admin (outra
+  // senha, só dela); o desbloqueio dura 8 horas e fechar a aba tranca
+  // de novo. Na primeira vez, ela cria a senha aqui mesmo.
+  const [gate, setGate] = useState<"loading" | "setup" | "locked" | "unlocked">("loading");
+  const [adminToken, setAdminTokenState] = useState<string | null>(null);
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminPasswordConfirm, setAdminPasswordConfirm] = useState("");
+  const [gateErr, setGateErr] = useState("");
+  const [gateBusy, setGateBusy] = useState(false);
+
+  useEffect(() => {
+    if (user?.role !== "owner" || !token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const status = await api.getAdminPasswordStatus({ token });
+        if (cancelled) return;
+        if (!status.configured) {
+          setGate("setup");
+          return;
+        }
+        const saved = readAdminToken();
+        if (saved) {
+          const check = await api.checkAdminUnlock({ token, adminToken: saved });
+          if (cancelled) return;
+          if (check.unlocked) {
+            setAdminTokenState(saved);
+            setGate("unlocked");
+            return;
+          }
+          clearAdminToken();
+        }
+        setGate("locked");
+      } catch {
+        if (!cancelled) setGate("locked");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.role, token]);
+
+  async function handleGateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!token || gateBusy) return;
+    setGateErr("");
+    if (adminPassword.trim().length < 6) {
+      setGateErr("A senha do admin precisa de pelo menos 6 caracteres.");
+      return;
+    }
+    if (gate === "setup" && adminPassword !== adminPasswordConfirm) {
+      setGateErr("As duas senhas não são iguais. Digite a mesma senha nos dois campos.");
+      return;
+    }
+    setGateBusy(true);
+    try {
+      const res =
+        gate === "setup"
+          ? await api.setAdminPassword({ token, newPassword: adminPassword })
+          : await api.unlockAdmin({ token, password: adminPassword });
+      setAdminToken(res.adminToken);
+      setAdminTokenState(res.adminToken);
+      setAdminPassword("");
+      setAdminPasswordConfirm("");
+      setGate("unlocked");
+    } catch (err) {
+      setGateErr(err instanceof Error ? err.message : "Não foi possível entrar no admin.");
+    } finally {
+      setGateBusy(false);
+    }
+  }
+
+  async function handleLockAdmin() {
+    if (token && adminToken) {
+      try {
+        await api.lockAdmin({ token, adminToken });
+      } catch {
+        // Mesmo sem avisar o servidor, o token some daqui e o admin tranca.
+      }
+    }
+    clearAdminToken();
+    setAdminTokenState(null);
+    setAdminPassword("");
+    setAdminPasswordConfirm("");
+    setGate("locked");
+    setActive(null);
+    onClose();
+  }
+
+  // Quando a dona troca a senha do admin em Configurações, o desbloqueio
+  // atual morre no servidor: volta para a tela da senha do admin.
+  function handleAdminPasswordChanged() {
+    clearAdminToken();
+    setAdminTokenState(null);
+    setAdminPassword("");
+    setAdminPasswordConfirm("");
+    setActive(null);
+    setGate("locked");
+  }
 
   if (user?.role !== "owner") {
     return (
@@ -140,6 +247,86 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
           Só o dono da plataforma vê o admin. Entre com a conta do dono para
           continuar.
         </p>
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-xl border border-white/20 px-5 py-3 font-bold hover:bg-white/10"
+        >
+          ← Voltar para a WiseMagic
+        </button>
+      </div>
+    );
+  }
+
+  if (gate === "loading") {
+    return <LoadingAdmin name="Painel do dono" />;
+  }
+
+  if (gate === "setup" || gate === "locked") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#100420] px-4 text-center text-white">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-pink-500 bg-[#1b0838] shadow-[0_0_18px_rgba(236,72,153,0.8)]">
+          <Lock className="h-6 w-6 text-amber-300" />
+        </div>
+        <h1 className="text-2xl font-black">
+          {gate === "setup" ? "Crie a senha do admin" : "Senha do admin"}
+        </h1>
+        <p className="max-w-sm text-sm lg:text-base text-purple-200/90">
+          {gate === "setup"
+            ? "A senha do admin é diferente da senha com que você entra na plataforma. Crie uma senha só para o admin — só você vai saber."
+            : "Digite a senha do admin para entrar no painel do dono. Ela é diferente da senha com que você entra na plataforma."}
+        </p>
+        <form
+          onSubmit={handleGateSubmit}
+          className="w-full max-w-sm space-y-3 text-left"
+        >
+          <div>
+            <label htmlFor="admin-password" className="mb-1 block text-sm lg:text-base font-semibold">
+              Senha do admin
+            </label>
+            <input
+              id="admin-password"
+              type="password"
+              autoComplete="new-password"
+              className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:border-pink-400 focus:outline-none"
+              placeholder="Pelo menos 6 caracteres"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+            />
+          </div>
+          {gate === "setup" && (
+            <div>
+              <label htmlFor="admin-password-confirm" className="mb-1 block text-sm lg:text-base font-semibold">
+                Repita a senha do admin
+              </label>
+              <input
+                id="admin-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:border-pink-400 focus:outline-none"
+                placeholder="Digite a mesma senha de novo"
+                value={adminPasswordConfirm}
+                onChange={(e) => setAdminPasswordConfirm(e.target.value)}
+              />
+            </div>
+          )}
+          {gateErr && (
+            <p role="alert" className="rounded-xl bg-red-500/15 px-3 py-2 text-sm lg:text-base text-red-300">
+              {gateErr}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={gateBusy}
+            className="w-full rounded-xl bg-gradient-to-r from-pink-500 to-purple-500 py-3 font-bold text-white disabled:opacity-60"
+          >
+            {gateBusy
+              ? "Conferindo…"
+              : gate === "setup"
+                ? "Criar senha do admin e entrar"
+                : "Entrar no admin"}
+          </button>
+        </form>
         <button
           type="button"
           onClick={onClose}
@@ -162,7 +349,11 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
           >
             ← Voltar ao painel do dono
           </button>
-          <OwnerPanel token={token} />
+          <OwnerPanel
+            token={token}
+            adminToken={adminToken ?? undefined}
+            onAdminPasswordChanged={handleAdminPasswordChanged}
+          />
         </div>
       </div>
     );
@@ -203,13 +394,23 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white/90 hover:bg-white/10"
-          >
-            ← Voltar
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleLockAdmin}
+              className="flex items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white/90 hover:bg-white/10"
+            >
+              <Lock className="h-4 w-4" />
+              Sair do admin
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-white/20 px-4 py-2 text-sm lg:text-base font-bold text-white/90 hover:bg-white/10"
+            >
+              ← Voltar
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

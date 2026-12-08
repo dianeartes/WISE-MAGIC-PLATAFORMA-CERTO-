@@ -27,6 +27,35 @@ export type { Request, Response };
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 
+// Senha separada do admin (server/apps/login/schema.ts): quando a dona já
+// definiu a senha, os módulos do admin só respondem com um desbloqueio
+// válido (cabeçalho x-admin-token). Lê data/auth.json direto para não
+// criar dependência circular com o esquema do login. Sem senha definida,
+// o guarda de dono de antes continua valendo sozinho.
+function isAdminUnlockedForRequest(req: Request, userId: number): boolean {
+  try {
+    const raw = fs.readFileSync(path.join(DATA_DIR, 'auth.json'), 'utf-8');
+    const data = JSON.parse(raw) as Record<string, Array<Record<string, unknown>>>;
+    const rows = data['admin_password'] ?? [];
+    const configured = rows.some((r) => r['passwordHash'] && r['passwordSalt']);
+    if (!configured) return true;
+    const token = req.header('x-admin-token');
+    if (!token || !token.trim()) return false;
+    const hash = crypto.createHash('sha256').update(token.trim(), 'utf-8').digest('hex');
+    const sessions = data['admin_sessions'] ?? [];
+    return sessions.some(
+      (s) =>
+        s['tokenHash'] === hash &&
+        s['userId'] === userId &&
+        typeof s['expiresAt'] === 'number' &&
+        (s['expiresAt'] as number) > Date.now(),
+    );
+  } catch {
+    // Sem arquivo de auth ainda, não há senha do admin definida.
+    return true;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // zod (re-exportado para as ações)
 // ---------------------------------------------------------------------------
@@ -1242,6 +1271,16 @@ export function createModuleRouter(
     if (guard) {
       if (!authorize(req, res, guard)) return;
       user = (req as AuthedRequest).user;
+      // Segunda tranca do admin: com a senha do admin já definida, só a
+      // dona com o desbloqueio válido entra nos módulos do admin — mesmo
+      // com a sessão da plataforma, sem a senha do admin não entra.
+      if (guard === "owner" && user && !isAdminUnlockedForRequest(req, user.id)) {
+        res.status(403).json({
+          success: false,
+          error: "Digite a senha do admin para entrar no painel do dono.",
+        });
+        return;
+      }
     }
     const args = (req.body ?? {}) as Record<string, unknown>;
     const parsed = def.request.safeParse(args);
