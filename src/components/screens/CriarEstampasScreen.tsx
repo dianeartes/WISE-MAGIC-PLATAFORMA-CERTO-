@@ -38,12 +38,15 @@ export const CriarEstampasScreen: React.FC<CriarEstampasScreenProps> = ({ onClos
   };
 
   return (
-    <div className="w-full flex-1 flex flex-col justify-between select-none py-1 min-h-[calc(100vh-110px)]">
-      {/* 
+    <div className="w-full flex-1 flex flex-col justify-between select-none py-1 min-h-[calc(100dvh-110px)]">
+      {/*
         HERO CONTAINER - FULL WIDTH & EXPANDED DOWNWARDS
-        Matches Criar Moldes layout and user reference image
+        Matches Criar Moldes layout and user reference image.
+        No celular o hero não estica (flex-none): ele fica do tamanho do
+        cartão, para o banner não aparecer cortado em volta da janela.
+        No computador (lg:) continua esticado como antes.
       */}
-      <div className="relative w-full flex-1 min-h-[460px] sm:min-h-[560px] lg:min-h-[620px] xl:min-h-[660px] rounded-[22px] sm:rounded-[32px] overflow-hidden border-2 border-purple-500/40 shadow-[0_12px_50px_rgba(168,85,247,0.35)] bg-[#0d021a] flex items-center justify-center p-3 sm:p-7 lg:p-10">
+      <div className="relative w-full flex-none lg:flex-1 min-h-[340px] sm:min-h-[560px] lg:min-h-[620px] xl:min-h-[660px] rounded-[22px] sm:rounded-[32px] overflow-hidden border-2 border-purple-500/40 shadow-[0_12px_50px_rgba(168,85,247,0.35)] bg-[#0d021a] flex items-center justify-center p-3 sm:p-7 lg:p-10">
         {/* Background Banner with Magician Hat, WiseMagic Logo, and Mascot */}
         <img
           src="/images/banner_1.png"
@@ -52,9 +55,12 @@ export const CriarEstampasScreen: React.FC<CriarEstampasScreenProps> = ({ onClos
           referrerPolicy="no-referrer"
         />
 
-        {/* Ambient Dark Gradient Overlays for contrast */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#100322]/85 via-transparent to-[#100322]/60 pointer-events-none" />
-        <div className="absolute inset-0 bg-purple-950/20 backdrop-blur-[1px] pointer-events-none" />
+        {/* Ambient Dark Gradient Overlays for contrast.
+            No celular o fundo fica bem mais escuro, para as letras grandes
+            do banner não aparecerem cortadas atrás da janela. No computador
+            (lg:) continua como antes. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#100322]/95 via-[#100322]/45 to-[#100322]/90 lg:from-[#100322]/85 lg:via-transparent lg:to-[#100322]/60 pointer-events-none" />
+        <div className="absolute inset-0 bg-[#100322]/50 lg:bg-purple-950/20 backdrop-blur-[1px] pointer-events-none" />
 
         {/* Interactive 'Criar Estampas' Card Overlay */}
         <motion.div
@@ -87,7 +93,7 @@ export const CriarEstampasScreen: React.FC<CriarEstampasScreenProps> = ({ onClos
                   triggerMagicSparkles(e);
                   onClose();
                 }}
-                className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
+                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center border border-white/20 transition-colors cursor-pointer"
                 title="Fechar"
               >
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
