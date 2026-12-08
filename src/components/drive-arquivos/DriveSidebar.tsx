@@ -7,6 +7,17 @@ interface DriveSidebarProps {
   onSelectCategory: (name: string) => void;
 }
 
+// Nome da categoria em formato de título ("Papéis Florais") em vez de
+// CAIXA ALTA: os nomes vêm salvos em maiúsculas e, com fonte preta em caixa
+// alta, ficavam apertados e cortados. Só muda o que aparece na tela.
+export function toTitleCase(value: string): string {
+  return value
+    .toLowerCase()
+    .split(' ')
+    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
+    .join(' ');
+}
+
 export const DriveSidebar: React.FC<DriveSidebarProps> = ({
   categories,
   activeCategory,
@@ -58,11 +69,11 @@ export const DriveSidebar: React.FC<DriveSidebarProps> = ({
               {/* Title & File Count */}
               <div className="min-w-0 flex-1">
                 <h3
-                  className={`text-xs sm:text-sm lg:text-sm font-black tracking-wide uppercase leading-snug line-clamp-2 transition-colors ${
+                  className={`text-xs sm:text-sm lg:text-base font-black lg:font-bold tracking-wide lg:tracking-normal uppercase lg:normal-case leading-snug line-clamp-2 lg:line-clamp-none break-words transition-colors ${
                     isActive ? 'text-white' : 'text-zinc-200 group-hover:text-white'
                   }`}
                 >
-                  {cat.name}
+                  {toTitleCase(cat.name)}
                 </h3>
                 <p className="text-[11px] lg:text-sm font-medium text-purple-300/70 mt-0.5">
                   {cat.count} {cat.count === 1 ? 'arquivo' : 'arquivos'}

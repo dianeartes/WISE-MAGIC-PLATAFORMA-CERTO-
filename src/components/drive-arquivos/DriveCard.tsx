@@ -66,7 +66,7 @@ export const DriveCard: React.FC<DriveCardProps> = ({
         <div>
           {/* Pills row: Category & Format (Matching screenshot) */}
           <div className="flex flex-wrap items-center gap-2 mb-2.5">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider text-purple-200 bg-[#35154d] border border-purple-400/30">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] lg:text-sm font-bold uppercase tracking-wider text-purple-200 bg-[#35154d] border border-purple-400/30">
               {item.category}
             </span>
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] lg:text-sm font-black uppercase text-zinc-300 bg-[#120820] border border-white/10">

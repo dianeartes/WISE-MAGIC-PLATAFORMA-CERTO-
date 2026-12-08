@@ -7,7 +7,7 @@ import {
   DriveItem,
 } from '@/lib/drive/driveStorage';
 import { DriveCard } from './DriveCard';
-import { DriveSidebar } from './DriveSidebar';
+import { DriveSidebar, toTitleCase } from './DriveSidebar';
 import { DriveUploadModal } from './DriveUploadModal';
 import { DrivePreviewModal } from './DrivePreviewModal';
 
@@ -128,8 +128,8 @@ export function DriveArquivosApp({
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-[#140628]/80 border border-purple-500/20">
             <div className="flex items-center gap-2.5">
               <span className="size-2 rounded-full bg-pink-500 shadow-[0_0_8px_rgba(236,72,153,0.8)]" />
-              <h2 className="text-base sm:text-lg lg:text-xl font-black text-white uppercase tracking-wide">
-                {activeCategory}
+              <h2 className="text-base sm:text-lg lg:text-xl font-black lg:font-bold text-white uppercase lg:normal-case tracking-wide lg:tracking-normal">
+                {toTitleCase(activeCategory)}
               </h2>
               <span className="text-xs lg:text-sm text-purple-300 font-semibold bg-purple-950/80 px-2.5 py-0.5 rounded-full border border-purple-500/30">
                 {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'itens'}
@@ -145,7 +145,7 @@ export function DriveArquivosApp({
           {filteredItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 px-4 text-center rounded-3xl bg-[#160a2c]/60 border border-purple-500/20 w-full">
               <FolderArchive className="size-14 text-purple-400 mb-3 opacity-60" />
-              <h3 className="text-lg font-bold text-white mb-1">Nenhum arquivo nesta categoria</h3>
+              <h3 className="text-lg lg:text-xl font-bold text-white mb-1">Nenhum arquivo nesta categoria</h3>
               <p className="text-xs lg:text-sm text-zinc-400 max-w-sm">
                 Novos arquivos estarão disponíveis em breve.
               </p>
