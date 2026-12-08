@@ -1717,7 +1717,7 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      <main className="mx-auto w-full max-w-6xl px-4 pb-16 lg:max-w-7xl">
+      <main className="mx-auto w-full max-w-6xl px-4 pb-16 lg:max-w-[2200px] lg:px-8">
         <header className="pb-2 pt-6">
           <h1 className="font-display text-3xl font-extrabold leading-tight">
             Etiqueta <span className="grad-text">Mágica</span>
@@ -1738,9 +1738,9 @@ function AppInner() {
         </header>
 
         {/* ---------------- Editor ---------------- */}
-        <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
           <div className="label-checker overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4">
-            <div className="mx-auto w-full max-w-xl shadow-2xl">
+            <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[860px]">
               <LabelView
                 design={design}
                 resolveSrc={resolveSrc}
@@ -2441,7 +2441,7 @@ function AppInner() {
             <div className="label-checker overflow-hidden rounded-xl p-3 sm:p-5">
               <div
                 className="relative mx-auto w-full bg-white shadow-2xl"
-                style={{ aspectRatio: `${layout.paper.w} / ${layout.paper.h}`, maxWidth: sheet.landscape ? 720 : 480 }}
+                style={{ aspectRatio: `${layout.paper.w} / ${layout.paper.h}`, maxWidth: sheet.landscape ? 1100 : 760 }}
                 role="img"
                 aria-label={`Prévia da folha com ${layout.perSheet} etiquetas`}
               >
@@ -2542,7 +2542,7 @@ function AppInner() {
           >
             Mais modelos
           </button>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {TEMPLATES.map((t) => (
               <article key={t.name} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
                 <div className="label-checker p-3">
@@ -2582,7 +2582,7 @@ function AppInner() {
               Nenhuma etiqueta salva ainda. Monte a sua no editor acima ou comece de um modelo pronto e toque em “Salvar etiqueta”.
             </p>
           ) : (
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {projectsQuery.data.projects.map((p) => (
                 <li key={p.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
                   <div className="label-checker p-3">
