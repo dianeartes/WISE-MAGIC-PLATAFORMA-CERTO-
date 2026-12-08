@@ -1757,7 +1757,7 @@ function AppInner() {
             </p>
           </div>
 
-          <div className="mt-4 grid gap-4 lg:mt-0">
+          <div className="mt-4 grid gap-4 lg:mt-0 xl:grid-cols-2">
             <div>
               <label htmlFor="nome-projeto" className="text-sm font-semibold lg:text-base">
                 Nome do projeto
@@ -1828,7 +1828,7 @@ function AppInner() {
                     key={p.label}
                     type="button"
                     onClick={() => touch({ ...design, widthCm: p.w, heightCm: p.h })}
-                    className={`rounded-full px-3 py-1.5 text-sm font-semibold ${
+                    className={`rounded-full px-3 py-1.5 text-sm font-semibold lg:text-base ${
                       design.widthCm === p.w && design.heightCm === p.h
                         ? "grad-bg text-white"
                         : "border border-[var(--border)] bg-[var(--surface-alt)]"
@@ -2011,7 +2011,7 @@ function AppInner() {
                         type="button"
                         onClick={() => setSelectedId(l.id)}
                         aria-pressed={selectedId === l.id}
-                        className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold ${
+                        className={`w-full rounded-lg px-3 py-2 text-left text-sm font-semibold lg:text-base ${
                           selectedId === l.id ? "grad-bg text-white" : "bg-[var(--surface-alt)]"
                         }`}
                       >
@@ -2317,7 +2317,7 @@ function AppInner() {
             )}
 
             {/* Salvar */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 xl:col-span-2">
               <button
                 type="button"
                 onClick={() => saveMutation.mutate()}
@@ -2337,7 +2337,7 @@ function AppInner() {
         </section>
 
         {/* ---------------- Folha de impressão ---------------- */}
-        <section aria-label="Folha de impressão" className="mt-10">
+        <section aria-label="Folha de impressão" className="mt-6">
           <h2 className="font-display text-xl font-bold">
             Folha de <span className="grad-text">impressão</span>
           </h2>
@@ -2527,49 +2527,10 @@ function AppInner() {
           </div>
         </section>
 
-        {/* ---------------- Modelos prontos ---------------- */}
-        <section aria-label="Modelos prontos" className="mt-10">
-          <h2 className="font-display text-xl font-bold">
-            Modelos <span className="grad-text">prontos</span>
-          </h2>
-          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
-            Estilo convite, para clicar, escolher e editar: florzinha no canto, flores em aquarela, moldura floral, crochê com novelos de lã, linhas e botões de artesanato, as máquinas de costura coloridas — rosa, lilás floral, turquesa retrô, vermelha vintage e amarela — e os fundos prontos bem suaves: floralzinho, listradinho, poá e tecidinhos um em cima do outro. Todos já no tamanho certo e todos editáveis — troque a logo, o nome, o telefone, os ícones, a fonte (inclusive uma fonte sua, enviada do computador), a cor, o tamanho, a rotação e o contorno.
-          </p>
-          <button
-            type="button"
-            onClick={() => setModelsOpen(true)}
-            className="grad-bg mt-3 rounded-xl px-5 py-2.5 text-base font-bold text-white"
-          >
-            Mais modelos
-          </button>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {TEMPLATES.map((t) => (
-              <article key={t.name} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                <div className="label-checker p-3">
-                  <div className="mx-auto w-full max-w-64 shadow-lg">
-                    <LabelView design={t.design} resolveSrc={resolveSrc} mini />
-                  </div>
-                </div>
-                <div className="flex items-center justify-between gap-2 p-3">
-                  <div>
-                    <h3 className="text-sm font-bold lg:text-base">{t.name}</h3>
-                    <p className="text-xs text-[var(--dim)] lg:text-sm">{t.detail}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => useTemplate(t)}
-                    className="grad-bg shrink-0 rounded-lg px-3 py-2 text-sm font-bold text-white lg:text-base"
-                  >
-                    Usar este modelo
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+        
 
         {/* ---------------- Minhas etiquetas ---------------- */}
-        <section aria-label="Minhas etiquetas salvas" className="mt-10">
+        <section aria-label="Minhas etiquetas salvas" className="mt-6">
           <h2 className="font-display text-xl font-bold">
             Minhas <span className="grad-text">etiquetas</span>
           </h2>
