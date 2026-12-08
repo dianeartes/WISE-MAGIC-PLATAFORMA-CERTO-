@@ -115,6 +115,12 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
           gradient: 'bg-gradient-to-r from-[#7b2cbf] via-[#9d4edd] to-[#b5179e]',
           shadow: 'shadow-[0_6px_20px_rgba(123,44,191,0.45)] hover:shadow-[0_10px_28px_rgba(123,44,191,0.7)]',
         },
+        {
+          id: 'mockup-pro',
+          title: 'Mockup Pro',
+          gradient: 'bg-gradient-to-r from-[#ff8500] via-[#ff5d8f] to-[#d81159]',
+          shadow: 'shadow-[0_6px_20px_rgba(255,133,0,0.45)] hover:shadow-[0_10px_28px_rgba(255,133,0,0.7)]',
+        },
       ],
     },
     {
