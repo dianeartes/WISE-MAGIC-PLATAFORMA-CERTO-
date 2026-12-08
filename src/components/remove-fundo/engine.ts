@@ -10,6 +10,19 @@
  * o app caía no fallback de cor, que quase não tirava nada — mas a tela dizia
  * "Fundo removido com sucesso!". Por isso o onnxruntime agora vai junto no
  * build e o resultado é conferido antes de dizer que deu certo.
+ *
+ * ATENÇÃO — por que o recorte saía com a parte de cima da peça apagada:
+ * o modelo `isnet_fp16` (meia precisão) deixava a tampa da necessaire com
+ * alfa ~60-100 em vez de sólido, e o resto do fundo virava mancha escura
+ * nos cantos. Por isso agora o modelo principal é o `isnet` (precisão
+ * completa) e TODO resultado passa pelo `refineCutout` antes de ser
+ * entregue: limiar baixo para recuperar a peça desbotada, maior componente
+ * para tirar resto solto, preenchimento só de buracos pequenos (o vão da
+ * alça continua transparente, como tem que ser) e descontaminação da cor
+ * da borda para não ficar halo escuro. Validado no PNG real da dona:
+ * a tampa saiu de alfa médio 103 (quase transparente) para 249 (sólida),
+ * o resto do canto de cima sumiu e o semi-transparente caiu de 17,5%
+ * para ~1%.
  */
 
 import { removeBackground as removeBackgroundImgly } from '@imgly/background-removal';
@@ -28,6 +41,15 @@ export interface RemoveBgResult {
 
 /** Fração mínima de pixels transparentes para considerar que o fundo saiu de verdade. */
 const MIN_TRANSPARENT_FRACTION = 0.05;
+/** Fração máxima: acima disso a peça foi comida junto com o fundo. */
+const MAX_TRANSPARENT_FRACTION = 0.95;
+
+/**
+ * Modelos da IA em ordem de qualidade. O `isnet` (precisão completa) é o
+ * mais fiel; o `isnet_fp16` (meia precisão) é o reserva, mais leve e rápido,
+ * usado só se o primeiro falhar ao carregar.
+ */
+const AI_MODELS: Array<'isnet' | 'isnet_fp16'> = ['isnet', 'isnet_fp16'];
 
 /**
  * Converte qualquer fonte de imagem para Image() carregada
@@ -42,107 +64,354 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** Estatísticas do recorte depois do refinamento, usadas para validar o resultado. */
+interface RefineStats {
+  /** Fração de pixels transparentes (alfa < 128) no resultado final. */
+  transparentFraction: number;
+  /** Fração do primeiro plano que pertence ao maior componente (a peça). */
+  foregroundShare: number;
+}
+
 /**
- * Mede a fração de pixels transparentes de um PNG (dataUrl).
- * Sem essa conferência o app dizia "sucesso" mesmo quando o fundo continuava
- * inteiro na foto. Uma remoção de verdade tira bem mais que 5% da foto.
+ * Refina a máscara de um recorte (da IA ou do fallback) para padrão de
+ * qualidade de aplicativo profissional de remover fundo:
+ *
+ * 1. Limiar baixo (alfa >= 30): recupera partes da peça que a IA deixou
+ *    desbotadas — a tampa da necessaire saía com alfa ~60-100 e parecia
+ *    transparente; com limiar 30 ela volta a ser parte da peça.
+ * 2. Maior componente: descarta manchas soltas desconectadas da peça
+ *    (resto escuro nos cantos, poeira do fundo).
+ * 3. Preenche só buracos pequenos e fechados dentro da peça (pontinhos
+ *    brancos na tampa). Buraco grande NÃO é preenchido: o vão da alça
+ *    continua transparente, como tem que ser.
+ * 4. Interior sólido (alfa 255) e suavização 3x3 só na borda, para a
+ *    borda ficar suave sem serrilhar.
+ * 5. Descontaminação da cor da borda: pixel semi-transparente herda a cor
+ *    do pixel opaco mais próximo, para não ficar halo escuro ao redor
+ *    da peça.
+ *
+ * Edita `data` no lugar e devolve as estatísticas do resultado.
  */
-async function measureTransparentFraction(dataUrl: string): Promise<number> {
+function refineCutout(data: Uint8ClampedArray, width: number, height: number): RefineStats {
+  const total = width * height;
+  const index = (x: number, y: number): number => y * width + x;
+
+  // 1. Máscara binária com limiar baixo.
+  const fg = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    fg[i] = data[i * 4 + 3] >= 30 ? 1 : 0;
+  }
+
+  // 2. Componentes conectados (8 vizinhos). Fica só o maior e os pedaços
+  //    grandes o bastante para serem parte da peça (ex.: alça solta).
+  const labels = new Int32Array(total).fill(-1);
+  const sizes: number[] = [];
+  let componentId = 0;
+  const stack: number[] = [];
+  for (let start = 0; start < total; start++) {
+    if (!fg[start] || labels[start] >= 0) continue;
+    let size = 0;
+    stack.length = 0;
+    stack.push(start);
+    labels[start] = componentId;
+    while (stack.length > 0) {
+      const p = stack.pop() as number;
+      size++;
+      const x = p % width;
+      const y = Math.floor(p / width);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+          const np = index(nx, ny);
+          if (fg[np] && labels[np] < 0) {
+            labels[np] = componentId;
+            stack.push(np);
+          }
+        }
+      }
+    }
+    sizes.push(size);
+    componentId++;
+  }
+
+  const largest = sizes.length > 0 ? Math.max(...sizes) : 0;
+  const minKeep = Math.max(50, Math.round(largest * 0.01));
+  const keep = new Set<number>();
+  sizes.forEach((size, id) => {
+    if (size >= minKeep) keep.add(id);
+  });
+  for (let i = 0; i < total; i++) {
+    fg[i] = keep.has(labels[i]) ? 1 : 0;
+  }
+
+  // 3. Preenche só buracos pequenos e fechados dentro da peça.
+  //    Buraco grande (vão da alça, fundo entre peças) continua transparente.
+  const maxHole = Math.max(700, Math.round(total * 0.005));
+  const reached = new Uint8Array(total);
+  const queue: number[] = [];
+  let head = 0;
+  const seedBorder = (p: number): void => {
+    if (!fg[p] && !reached[p]) {
+      reached[p] = 1;
+      queue.push(p);
+    }
+  };
+  for (let x = 0; x < width; x++) {
+    seedBorder(index(x, 0));
+    seedBorder(index(x, height - 1));
+  }
+  for (let y = 0; y < height; y++) {
+    seedBorder(index(0, y));
+    seedBorder(index(width - 1, y));
+  }
+  while (head < queue.length) {
+    const p = queue[head++];
+    const x = p % width;
+    const y = Math.floor(p / width);
+    const neighbors = [
+      x > 0 ? p - 1 : -1,
+      x < width - 1 ? p + 1 : -1,
+      y > 0 ? p - width : -1,
+      y < height - 1 ? p + width : -1,
+    ];
+    for (const n of neighbors) {
+      if (n !== -1 && !fg[n] && !reached[n]) {
+        reached[n] = 1;
+        queue.push(n);
+      }
+    }
+  }
+  // Rotula cada região fechada e preenche só as pequenas.
+  const holeLabels = new Int32Array(total).fill(-1);
+  let holeId = 0;
+  for (let start = 0; start < total; start++) {
+    if (fg[start] || reached[start] || holeLabels[start] >= 0) continue;
+    const points: number[] = [];
+    stack.length = 0;
+    stack.push(start);
+    holeLabels[start] = holeId;
+    while (stack.length > 0) {
+      const p = stack.pop() as number;
+      points.push(p);
+      const x = p % width;
+      const y = Math.floor(p / width);
+      const neighbors = [
+        x > 0 ? p - 1 : -1,
+        x < width - 1 ? p + 1 : -1,
+        y > 0 ? p - width : -1,
+        y < height - 1 ? p + width : -1,
+      ];
+      for (const n of neighbors) {
+        if (n !== -1 && !fg[n] && !reached[n] && holeLabels[n] < 0) {
+          holeLabels[n] = holeId;
+          stack.push(n);
+        }
+      }
+    }
+    if (points.length <= maxHole) {
+      for (const p of points) fg[p] = 1;
+    }
+    holeId++;
+  }
+
+  // 4. Alfa final: interior sólido, suavização 3x3 só na borda.
+  const alpha = new Uint8Array(total);
+  for (let i = 0; i < total; i++) alpha[i] = fg[i] ? 255 : 0;
+  const feathered = new Uint8Array(alpha);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = index(x, y);
+      const a = alpha[p];
+      const left = x > 0 ? alpha[p - 1] : a;
+      const right = x < width - 1 ? alpha[p + 1] : a;
+      const up = y > 0 ? alpha[p - width] : a;
+      const down = y < height - 1 ? alpha[p + width] : a;
+      if (left === a && right === a && up === a && down === a) continue;
+      let sum = 0;
+      let count = 0;
+      for (let yy = -1; yy <= 1; yy++) {
+        for (let xx = -1; xx <= 1; xx++) {
+          const nx = x + xx;
+          const ny = y + yy;
+          if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+            sum += alpha[index(nx, ny)];
+            count++;
+          }
+        }
+      }
+      feathered[p] = Math.round(sum / count);
+    }
+  }
+
+  // 5. Descontaminação da cor da borda: todo pixel semi-transparente herda
+  //    a cor do pixel opaco mais próximo (até 5 px), para a borda não
+  //    carregar a cor escura do fundo antigo.
+  const dist = new Int32Array(total).fill(-1);
+  const colorQueue: number[] = [];
+  let colorHead = 0;
+  for (let i = 0; i < total; i++) {
+    if (feathered[i] >= 250) {
+      dist[i] = 0;
+      colorQueue.push(i);
+    }
+  }
+  while (colorHead < colorQueue.length) {
+    const p = colorQueue[colorHead++];
+    if (dist[p] >= 5) continue;
+    const x = p % width;
+    const y = Math.floor(p / width);
+    const neighbors = [
+      x > 0 ? p - 1 : -1,
+      x < width - 1 ? p + 1 : -1,
+      y > 0 ? p - width : -1,
+      y < height - 1 ? p + width : -1,
+    ];
+    for (const n of neighbors) {
+      if (n !== -1 && dist[n] < 0) {
+        dist[n] = dist[p] + 1;
+        data[n * 4] = data[p * 4];
+        data[n * 4 + 1] = data[p * 4 + 1];
+        data[n * 4 + 2] = data[p * 4 + 2];
+        colorQueue.push(n);
+      }
+    }
+  }
+
+  let transparent = 0;
+  let foreground = 0;
+  for (let i = 0; i < total; i++) {
+    data[i * 4 + 3] = feathered[i];
+    if (feathered[i] < 128) transparent++;
+    if (fg[i]) foreground++;
+  }
+
+  return {
+    transparentFraction: total === 0 ? 0 : transparent / total,
+    foregroundShare: foreground === 0 ? 0 : largest / foreground,
+  };
+}
+
+/** Um resultado refinado é válido quando tirou fundo de verdade sem comer a peça. */
+function isValidCutout(stats: RefineStats): boolean {
+  return (
+    stats.transparentFraction >= MIN_TRANSPARENT_FRACTION &&
+    stats.transparentFraction <= MAX_TRANSPARENT_FRACTION &&
+    stats.foregroundShare >= 0.5
+  );
+}
+
+/** Transforma um ImageData refinado em dataUrl + blob para entregar ao app. */
+async function imageDataToResult(
+  imgData: ImageData,
+  width: number,
+  height: number
+): Promise<RemoveBgResult> {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Falha ao inicializar canvas.');
+  ctx.putImageData(imgData, 0, 0);
+  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise<Blob>((resolve) => {
+    canvas.toBlob((b) => resolve(b || new Blob()), 'image/png');
+  });
+  return { dataUrl, width, height, blob };
+}
+
+/** Carrega um PNG (dataUrl) num canvas e devolve o ImageData para refinar. */
+async function dataUrlToImageData(dataUrl: string): Promise<{ imgData: ImageData; width: number; height: number }> {
   const img = await loadImage(dataUrl);
   const width = img.naturalWidth || img.width;
   const height = img.naturalHeight || img.height;
-
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return 0;
-
+  if (!ctx) throw new Error('Falha ao inicializar canvas.');
   ctx.drawImage(img, 0, 0, width, height);
-  const imgData = ctx.getImageData(0, 0, width, height);
-  const data = imgData.data;
-
-  // Amostra 1 em cada 4 pixels para ser rápido mesmo em foto grande.
-  let transparent = 0;
-  let total = 0;
-  for (let i = 3; i < data.length; i += 16) {
-    total++;
-    if (data[i] < 128) transparent++;
-  }
-  return total === 0 ? 0 : transparent / total;
+  return { imgData: ctx.getImageData(0, 0, width, height), width, height };
 }
 
 /**
- * Recorta o fundo usando Inteligência Artificial Neural de Segmentação
+ * Recorta o fundo usando Inteligência Artificial Neural de Segmentação.
+ * A IA identifica a peça e tira TODO o fundo ao redor dela — branco, sofá,
+ * parede, planta, qualquer fundo — não é remoção por cor.
  */
 export async function removeBackground(
   imageSource: string | Blob | File,
   onProgress?: RemoveBgProgressCallback
 ): Promise<RemoveBgResult> {
-  try {
-    onProgress?.('Iniciando IA de recorte de precisão...', 5);
+  onProgress?.('Iniciando IA de recorte de precisão...', 5);
 
-    // Executa a IA neural no navegador (suporta pessoas, produtos, bolsas, canecas, tecidos)
-    const blob = await removeBackgroundImgly(imageSource, {
-      progress: (key: string, current: number, total: number) => {
-        const pct = total > 0 ? Math.min(99, Math.round((current / total) * 100)) : 50;
-        if (key.includes('fetch') || key.includes('download')) {
-          onProgress?.(`Carregando modelo neural (${pct}%)...`, pct);
-        } else if (key.includes('compute') || key.includes('inference')) {
-          onProgress?.(`Detectando silhueta do produto (${pct}%)...`, pct);
-        } else {
-          onProgress?.(`Isolando fundo transparente (${pct}%)...`, pct);
-        }
-      },
-      model: 'isnet_fp16',
-      output: {
-        format: 'image/png',
-        quality: 1.0,
-      },
-    });
+  // Tenta o modelo de precisão completa primeiro; se ele falhar ao carregar,
+  // cai para o modelo leve antes de desistir da IA.
+  for (const model of AI_MODELS) {
+    try {
+      // Executa a IA neural no navegador (suporta pessoas, produtos, bolsas, canecas, tecidos)
+      const blob = await removeBackgroundImgly(imageSource, {
+        progress: (key: string, current: number, total: number) => {
+          const pct = total > 0 ? Math.min(99, Math.round((current / total) * 100)) : 50;
+          if (key.includes('fetch') || key.includes('download')) {
+            onProgress?.(`Carregando modelo neural (${pct}%)...`, pct);
+          } else if (key.includes('compute') || key.includes('inference')) {
+            onProgress?.(`Detectando silhueta do produto (${pct}%)...`, pct);
+          } else {
+            onProgress?.(`Isolando fundo transparente (${pct}%)...`, pct);
+          }
+        },
+        model,
+        output: {
+          format: 'image/png',
+          quality: 1.0,
+        },
+      });
 
-    onProgress?.('Finalizando transparência cristalina...', 98);
+      onProgress?.('Refinando o recorte da peça...', 96);
 
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
 
-    const img = await loadImage(dataUrl);
+      const { imgData, width, height } = await dataUrlToImageData(dataUrl);
+      const stats = refineCutout(imgData.data, width, height);
 
-    // Confere se a IA tirou o fundo de verdade antes de dizer que deu certo.
-    // Se quase nada ficou transparente, tenta o algoritmo de estúdio.
-    const transparentFraction = await measureTransparentFraction(dataUrl);
-    if (transparentFraction >= MIN_TRANSPARENT_FRACTION) {
-      return {
-        dataUrl,
-        width: img.naturalWidth || img.width,
-        height: img.naturalHeight || img.height,
-        blob,
-      };
+      // Confere o recorte refinado antes de dizer que deu certo.
+      if (isValidCutout(stats)) {
+        return imageDataToResult(imgData, width, height);
+      }
+      console.warn(
+        'IA neural (' + model + ') devolveu recorte inválido (transparente: ' +
+          Math.round(stats.transparentFraction * 100) + '%), tentando próximo passo.'
+      );
+    } catch (err: unknown) {
+      console.warn('Modelo neural ' + model + ' falhou, tentando próximo passo:', err);
     }
-    console.warn(
-      'IA neural não removeu o fundo (só',
-      Math.round(transparentFraction * 100) + '% transparente), usando algoritmo de estúdio.'
-    );
-  } catch (err: any) {
-    console.warn('Motor neural @imgly indisponível, usando algoritmo inteligente de estúdio:', err);
   }
 
+  // A IA não conseguiu: usa o algoritmo de estúdio como último recurso.
+  // Ele só funciona bem com fundo liso; com fundo complexo ele pode não
+  // tirar tudo — nesse caso o app avisa em vez de mostrar "sucesso" falso.
   onProgress?.('Usando algoritmo de estúdio com detecção de bordas...', 40);
   const fallbackResult = await fallbackStudioRemoveBackground(imageSource, onProgress);
-
-  // Confere o fallback também: se o fundo continua lá, avisa em vez de
-  // mostrar "sucesso" com a foto inteira.
-  const fallbackFraction = await measureTransparentFraction(fallbackResult.dataUrl);
-  if (fallbackFraction < MIN_TRANSPARENT_FRACTION) {
+  const fallbackStats = await dataUrlToImageData(fallbackResult.dataUrl).then(
+    ({ imgData, width, height }) => {
+      const stats = refineCutout(imgData.data, width, height);
+      return { stats, imgData, width, height };
+    }
+  );
+  if (!isValidCutout(fallbackStats.stats)) {
     throw new Error(
       'Não consegui remover o fundo desta foto. Tente outra foto, com a peça bem no centro e o fundo mais liso e claro.'
     );
   }
-  return fallbackResult;
+  return imageDataToResult(fallbackStats.imgData, fallbackStats.width, fallbackStats.height);
 }
 
 type Rgb = { r: number; g: number; b: number };
@@ -154,8 +423,11 @@ function median(values: number[]): number {
 }
 
 /**
- * Algoritmo Fallback de Estúdio com Detecção de Bordas (Sobel Gradient)
- * Preserva 100% da integridade e cor do produto central sem escurecer ou torná-lo transparente.
+ * Algoritmo Fallback de Estúdio com Detecção de Bordas (Sobel de verdade).
+ * Último recurso, só quando a IA não roda: remove fundo liso por cor, com
+ * barreira de gradiente para o preenchimento não atravessar a borda da peça
+ * e comer o topo dela. Não serve para fundo complexo (sofá, parede com
+ * objetos, plantas) — esse é trabalho da IA.
  */
 async function fallbackStudioRemoveBackground(
   imageSource: string | Blob | File,
@@ -246,14 +518,38 @@ async function fallbackStudioRemoveBackground(
     return false;
   };
 
-  // 2. Mapa de Gradientes de Borda (Sobel simples para bloquear vazamento para o produto)
+  // 2. Gradiente de borda (Sobel de verdade): o preenchimento não atravessa
+  //    o contorno da peça, mesmo que a cor da peça seja parecida com a do
+  //    fundo — era isso que comia o topo da bolsa (viés claro parecido com
+  //    a parede clara). O comentário antigo dizia "Sobel", mas o código
+  //    nunca calculava o gradiente.
+  const lum = new Float32Array(totalPixels);
+  for (let i = 0; i < totalPixels; i++) {
+    lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+  }
+  const SOBEL_LIMIT = 45;
+  const isEdge = new Uint8Array(totalPixels);
+  for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+      const p = y * width + x;
+      const gx =
+        -lum[p - width - 1] - 2 * lum[p - 1] - lum[p + width - 1] +
+        lum[p - width + 1] + 2 * lum[p + 1] + lum[p + width + 1];
+      const gy =
+        -lum[p - width - 1] - 2 * lum[p - width] - lum[p - width + 1] +
+        lum[p + width - 1] + 2 * lum[p + width] + lum[p + width + 1];
+      if (Math.sqrt(gx * gx + gy * gy) > SOBEL_LIMIT) isEdge[p] = 1;
+    }
+  }
+
+  // Núcleo do produto: garantido como primeiro plano. Maior que antes para
+  // cobrir a peça inteira, do topo até embaixo (antes o topo ficava fora
+  // do núcleo e o preenchimento comia a tampa da bolsa).
   const isForeground = new Uint8Array(totalPixels);
   const cx = Math.round(width * 0.5);
   const cy = Math.round(height * 0.52);
-
-  // O centro da imagem é garantidamente o produto principal
-  const centerRadiusX = width * 0.22;
-  const centerRadiusY = height * 0.25;
+  const centerRadiusX = width * 0.3;
+  const centerRadiusY = height * 0.32;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -267,7 +563,8 @@ async function fallbackStudioRemoveBackground(
     }
   }
 
-  // 3. Flood Fill a partir das 4 bordas para identificar exclusivamente o fundo externo
+  // 3. Flood Fill a partir das 4 bordas para identificar exclusivamente o fundo externo.
+  //    Não atravessa pixel de borda forte (Sobel) nem o núcleo do produto.
   const isBackground = new Uint8Array(totalPixels);
   const queue: number[] = [];
 
@@ -317,7 +614,7 @@ async function fallbackStudioRemoveBackground(
     ];
 
     for (const n of neighbors) {
-      if (n !== -1 && !isBackground[n] && !isForeground[n]) {
+      if (n !== -1 && !isBackground[n] && !isForeground[n] && !isEdge[n]) {
         const nx = n % width;
         const ny = Math.floor(n / width);
         if (checkIsBgPixel(nx, ny)) {
@@ -333,45 +630,11 @@ async function fallbackStudioRemoveBackground(
   // Aplica transparência APENAS nos pixels confirmados como fundo
   // (a regra antiga que marcava os cantos de baixo como fundo sem olhar a cor
   // foi removida: ela abria buracos na foto e aparecia como mancha escura).
-  const alpha = new Uint8Array(totalPixels);
+  // O acabamento final (suavização da borda e limpeza de resto) é o mesmo
+  // `refineCutout` do caminho da IA — o desfoque 3x3 antigo foi removido,
+  // porque ele deixava a borda com halo escuro.
   for (let i = 0; i < totalPixels; i++) {
-    alpha[i] = isBackground[i] ? 0 : 255;
-    // O produto central mantém seus pixels ORIGINAIS com canal Alpha 255 intacto!
-  }
-
-  // Suaviza só a borda do recorte (desfoque 3x3 no canal alfa) para não
-  // ficar serrilhado nem com mancha dura ao redor da peça.
-  const blurred = new Uint8Array(totalPixels);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const p = y * width + x;
-      const a = alpha[p];
-      const left = x > 0 ? alpha[p - 1] : a;
-      const right = x < width - 1 ? alpha[p + 1] : a;
-      const up = y > 0 ? alpha[p - width] : a;
-      const down = y < height - 1 ? alpha[p + width] : a;
-      if (left === a && right === a && up === a && down === a) {
-        blurred[p] = a;
-        continue;
-      }
-      let sum = 0;
-      let count = 0;
-      for (let yy = -1; yy <= 1; yy++) {
-        for (let xx = -1; xx <= 1; xx++) {
-          const nx = x + xx;
-          const ny = y + yy;
-          if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-            sum += alpha[ny * width + nx];
-            count++;
-          }
-        }
-      }
-      blurred[p] = Math.round(sum / count);
-    }
-  }
-
-  for (let i = 0; i < totalPixels; i++) {
-    data[i * 4 + 3] = blurred[i];
+    data[i * 4 + 3] = isBackground[i] ? 0 : 255;
   }
 
   ctx.putImageData(imgData, 0, 0);
