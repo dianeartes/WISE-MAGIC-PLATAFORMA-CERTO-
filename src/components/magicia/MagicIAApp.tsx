@@ -747,7 +747,8 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
     showToast('Imagem removida.');
   };
 
-  // Dragging logo in preview
+  // Arrastar a logo (mouse no computador e dedo no celular) — funciona na
+  // prévia e em cima de cada foto gerada, na frente da imagem
   const [isDraggingLogo, setIsDraggingLogo] = useState(false);
   const dragStartRef = useRef<{ x: number; y: number; initialX: number; initialY: number }>({
     x: 0,
@@ -755,9 +756,11 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
     initialX: 50,
     initialY: 50,
   });
+  const dragAreaRef = useRef<HTMLElement | null>(null);
 
-  const handleLogoMouseDown = (e: React.MouseEvent) => {
+  const handleLogoPointerDown = (e: React.PointerEvent, area: HTMLElement | null) => {
     e.preventDefault();
+    dragAreaRef.current = area;
     setIsDraggingLogo(true);
     dragStartRef.current = {
       x: e.clientX,
@@ -768,9 +771,9 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
   };
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!isDraggingLogo || !logoPreviewAreaRef.current) return;
-      const rect = logoPreviewAreaRef.current.getBoundingClientRect();
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isDraggingLogo || !dragAreaRef.current) return;
+      const rect = dragAreaRef.current.getBoundingClientRect();
       const dx = ((e.clientX - dragStartRef.current.x) / rect.width) * 100;
       const dy = ((e.clientY - dragStartRef.current.y) / rect.height) * 100;
 
@@ -788,15 +791,17 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
       });
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       if (isDraggingLogo) setIsDraggingLogo(false);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [isDraggingLogo, generatedImages.length]);
 
@@ -1448,21 +1453,6 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent pb-1">
                 MagicIA
               </h1>
-              <button
-                onClick={() => setIsAdminOpen(true)}
-                title="Abrir Painel Admin"
-                className="p-2 bg-purple-900/30 hover:bg-purple-900/50 border border-purple-500/30 text-purple-300 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                  />
-                </svg>
-                ADM
-              </button>
             </div>
             <p className="text-gray-400 mt-2 max-w-xl mx-auto md:mx-0">
               Cenários mágicos de alto padrão para seus produtos artesanais em segundos.{' '}
@@ -1824,13 +1814,14 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
                     className="relative mt-3 h-28 bg-black rounded-lg overflow-hidden border border-gray-700 flex items-center justify-center select-none"
                   >
                     <div
-                      onMouseDown={handleLogoMouseDown}
+                      onPointerDown={(e) => handleLogoPointerDown(e, logoPreviewAreaRef.current)}
                       className="absolute cursor-move select-none"
                       style={{
                         left: `${logoState.x}%`,
                         top: `${logoState.y}%`,
                         transform: 'translate(-50%, -50%)',
                         width: `${logoState.width}%`,
+                        touchAction: 'none',
                       }}
                     >
                       <img
@@ -1985,12 +1976,16 @@ export const MagicIAApp: React.FC<MagicIAAppProps> = ({ onClose }) => {
                         />
                         {hasLogo && (
                           <div
+                            onPointerDown={(e) =>
+                              handleLogoPointerDown(e, e.currentTarget.parentElement as HTMLElement)
+                            }
                             className="absolute cursor-move select-none"
                             style={{
                               left: `${imgData.logoConfig.x}%`,
                               top: `${imgData.logoConfig.y}%`,
                               width: `${imgData.logoConfig.width}%`,
                               transform: 'translate(-50%, -50%)',
+                              touchAction: 'none',
                             }}
                           >
                             <img
