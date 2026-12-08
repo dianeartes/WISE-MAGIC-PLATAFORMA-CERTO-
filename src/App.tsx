@@ -388,6 +388,16 @@ function AppShell() {
     };
   }, []);
 
+  // No celular, ao trocar de tela, voltar para o topo da página: sem isso
+  // a tela nova abre na posição de rolagem da tela anterior, com a parte
+  // de cima cortada e os botões de cima fora de alcance. Só no celular
+  // (menos de 1024 px); no computador nada muda.
+  React.useEffect(() => {
+    if (window.innerWidth < 1024) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [activeScreen]);
+
   // Portão de login: sem sessão, só a tela de entrar/criar conta (ou a
   // vitrine pública da loja, que continua aberta sem login).
   if (!isDirectStore && !token) {
