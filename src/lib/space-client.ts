@@ -56,10 +56,45 @@ export function readSessionToken(): string | null {
   }
 }
 
+/** Token de desbloqueio do admin no sessionStorage: fechar a aba tranca o
+ * admin de novo. O servidor confere o token em toda ação dos módulos do
+ * admin (server/space-compat.ts). */
+export const ADMIN_TOKEN_KEY = "wisemagic_admin_token";
+
+export function readAdminToken(): string | null {
+  try {
+    return sessionStorage.getItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAdminToken(token: string): void {
+  try {
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+  } catch {
+    // Sem armazenamento, o admin pede a senha de novo a cada abertura.
+  }
+}
+
+export function clearAdminToken(): void {
+  try {
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // Nada a limpar.
+  }
+}
+
 /** Cabeçalho de sessão para os fetch diretos (fora das actions). */
 export function sessionTokenHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {};
   const token = readSessionToken();
-  return token ? { "x-session-token": token } : {};
+  if (token) headers["x-session-token"] = token;
+  // O desbloqueio do admin vai junto em toda chamada, então os módulos
+  // do admin recebem o token sem que cada tela precise mandar à mão.
+  const adminToken = readAdminToken();
+  if (adminToken) headers["x-admin-token"] = adminToken;
+  return headers;
 }
 
 /**

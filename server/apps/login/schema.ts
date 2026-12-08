@@ -75,3 +75,34 @@ export const settings = sqliteTable("settings", {
   emailApiKey: text("email_api_key").notNull().default(""),
   emailFrom: text("email_from").notNull().default(""),
 });
+
+// Senha separada do admin (só a dona): é diferente da senha com que ela
+// entra na plataforma. Guardada só com hash scrypt + salt, como a senha
+// de login — nunca em texto claro, nunca no navegador, nunca no GitHub.
+// Uma única linha (id 1); sem linha, a senha do admin ainda não foi
+// definida e o painel do dono pede para criar uma.
+export const adminPassword = sqliteTable("admin_password", {
+  id: integer("id").primaryKey(),
+  passwordHash: text("password_hash"),
+  passwordSalt: text("password_salt"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+// Desbloqueios do admin: cada vez que a dona digita a senha do admin e
+// acerta, nasce uma sessão de admin (8 horas). O token vai só no
+// cabeçalho x-admin-token e no sessionStorage do navegador; fechar a aba
+// tranca o admin de novo. Sem sessão de admin válida, os módulos do admin
+// recusam mesmo com a sessão da plataforma.
+export const adminSessions = sqliteTable("admin_sessions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tokenHash: text("token_hash").notNull().unique(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id),
+  expiresAt: integer("expires_at").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
