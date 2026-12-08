@@ -1240,7 +1240,7 @@ const EditorModal = ({ image, onClose, onSave }) => {
 
 
 
-const ResultCard = ({ img, index, onRegenerate, onZoom, onEdit, onSetScene, onSetPerson }) => {
+const ResultCard = ({ img, index, onRegenerate, onZoom, onEdit, onSetScene, onSetPerson, onDelete }) => {
 
     const [caption, setCaption] = useState("");
 
@@ -1322,6 +1322,10 @@ const ResultCard = ({ img, index, onRegenerate, onZoom, onEdit, onSetScene, onSe
 
                                  <button onClick={(e) => {e.stopPropagation(); onEdit(img, index);}} className="p-2 bg-purple-600/20 hover:bg-purple-600 backdrop-blur-md rounded-full text-white shadow-lg border border-purple-500/30"><IconMagic /></button>
 
+                                <div className="flex items-start gap-2">
+
+                                    <button onClick={(e) => {e.stopPropagation(); if (onDelete) onDelete(index);}} className="p-2 bg-black/60 hover:bg-red-500/80 backdrop-blur-md rounded-full text-white shadow-lg border border-white/10" title="Excluir resultado"><IconTrash /></button>
+
                                 <div className="relative">
 
                                     <button onClick={(e) => {e.stopPropagation(); setShowDownloads(!showDownloads);}} className={`p-2 backdrop-blur-md rounded-full transition-colors text-white shadow-lg ${showDownloads ? 'bg-white/30' : 'bg-white/10 hover:bg-white/20'}`}><IconDownload /></button>
@@ -1345,6 +1349,8 @@ const ResultCard = ({ img, index, onRegenerate, onZoom, onEdit, onSetScene, onSe
                                         ) : null}
 
                                     </AnimatePresence>
+
+                                </div>
 
                                 </div>
 
@@ -1538,6 +1544,8 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
     const [generateError, setGenerateError] = useState('');
 
+    const [storageWarning, setStorageWarning] = useState('');
+
     const [results, setResults] = useState([]);
 
     const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -1622,17 +1630,21 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
 
 
+    // Salvar no navegador pode falhar (ex.: quota do localStorage com base64):
+    // em vez de falhar em silêncio, devolve false e mostra um aviso visível.
     const safeSetItem = (key, value) => {
 
-        try { localStorage.setItem(key, value); } catch (e) { /* Silencioso */ }
+        try { localStorage.setItem(key, value); return true; } catch (e) { setStorageWarning('O armazenamento do navegador está cheio: esta foto pode não ser lembrada depois de fechar a página. Apague fotos antigas da Galeria e tente de novo.'); return false; }
 
     };
 
 
 
-    useEffect(() => { if (sceneImage) safeSetItem('magicStudio_sceneImage', sceneImage); }, [sceneImage]);
+    // Quando a foto é apagada (vira null), remove a chave salva: sem isso o
+    // F5 sempre restaurava a foto antiga e não havia como trocar.
+    useEffect(() => { if (sceneImage) safeSetItem('magicStudio_sceneImage', sceneImage); else { try { localStorage.removeItem('magicStudio_sceneImage'); } catch (e) {} } }, [sceneImage]);
 
-    useEffect(() => { if (personImage) safeSetItem('magicStudio_personImage', personImage); }, [personImage]);
+    useEffect(() => { if (personImage) safeSetItem('magicStudio_personImage', personImage); else { try { localStorage.removeItem('magicStudio_personImage'); } catch (e) {} } }, [personImage]);
 
     useEffect(() => { if (prompt) safeSetItem('magicStudio_prompt', prompt); }, [prompt]);
 
@@ -1738,7 +1750,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
         if (!user || !imageUrl) return;
 
-        const tempId = Date.now().toString();
+        const tempId = Date.now().toString() + Math.random().toString(36).slice(2, 7);
 
 
 
@@ -1770,6 +1782,40 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                 }
 
+            } else {
+
+                // Sem Firebase no site, a Galeria lê o histórico local
+                // ('magicStudio_local_history'), mas nada nunca escrevia
+                // nessa chave — por isso ela ficava vazia mesmo com
+                // resultados na tela. Salva aqui, na mesma chave que ela lê.
+                const thumbnail = await createThumbnail(imageUrl);
+
+                const item = { id: tempId, prompt: promptText, variation: variation || null, thumbnail: thumbnail || null, createdAt: Date.now(), tempId };
+
+                let storedLocal = [];
+
+                try { storedLocal = JSON.parse(localStorage.getItem('magicStudio_local_history') || '[]'); } catch (e) { storedLocal = []; }
+
+                if (!Array.isArray(storedLocal)) storedLocal = [];
+
+                const nextLocal = [item, ...storedLocal].slice(0, 30);
+
+                const dropped = storedLocal.slice(29);
+
+                if (!safeSetItem('magicStudio_local_history', JSON.stringify(nextLocal))) {
+
+                    // Sem espaço: guarda só na memória da sessão, para a
+                    // Galeria funcionar agora, e o aviso já está na tela.
+                    setHistory(prev => [item, ...prev].slice(0, 30));
+
+                    return;
+
+                }
+
+                dropped.forEach((old) => { try { localStorage.removeItem(`magicStudio_img_${old.id}`); } catch (e) {} });
+
+                setHistory(prev => [item, ...prev].slice(0, 30));
+
             }
 
         } catch (e) {
@@ -1784,7 +1830,27 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
     const deleteHistoryItem = async (docId) => {
 
-        if (!user || !db) return;
+        if (!user) return;
+
+        // Sem Firebase no site, a lixeira da Galeria não fazia nada (o
+        // retorno era antes de apagar): apaga do histórico local.
+        if (!db) {
+
+            try {
+
+                const storedLocal = JSON.parse(localStorage.getItem('magicStudio_local_history') || '[]');
+
+                if (Array.isArray(storedLocal)) safeSetItem('magicStudio_local_history', JSON.stringify(storedLocal.filter((i) => i.id !== docId)));
+
+            } catch (e) {}
+
+            try { localStorage.removeItem(`magicStudio_img_${docId}`); } catch (e) {}
+
+            setHistory(prev => prev.filter((i) => i.id !== docId));
+
+            return;
+
+        }
 
         try {
 
@@ -1852,6 +1918,30 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
         if (type === 'scene') { setSceneImage(imgBase64); setPrompt(""); } 
 
         else { setPersonImage(imgBase64); }
+
+    };
+
+
+
+    // Lixeira da Foto 1 / Foto 2: limpa a tela e o localStorage (o efeito
+    // acima remove a chave salva quando a foto vira null). Sem isso o F5
+    // sempre trazia a foto de volta.
+    const handleClearPhoto = (type) => {
+
+        if (!window.confirm('Excluir esta foto? Você vai precisar enviar outra para gerar de novo.')) return;
+
+        if (type === 'scene') setSceneImage(null);
+
+        else setPersonImage(null);
+
+    };
+
+
+
+    // Lixeira de cada resultado gerado: tira só da lista de resultados.
+    const handleDeleteResult = (index) => {
+
+        setResults(prev => prev.filter((_, i) => i !== index));
 
     };
 
@@ -2450,9 +2540,9 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
 
-                                <Uploader label="Foto 1 - Imagem de Referência (Copiar Cena / Pose / Roupa)" image={sceneImage} onUpload={(f) => handleUpload('scene', f)} text="Enviar foto da cena que deseja copiar" />
+                                <Uploader label="Foto 1 - Imagem de Referência (Copiar Cena / Pose / Roupa)" image={sceneImage} onUpload={(f) => handleUpload('scene', f)} onClear={() => handleClearPhoto('scene')} text="Enviar foto da cena que deseja copiar" />
 
-                                <Uploader label="Foto 2 - Minha Foto (Seu Rosto / Identidade)" image={personImage} onUpload={(f) => handleUpload('person', f)} text="Enviar minha foto" />
+                                <Uploader label="Foto 2 - Minha Foto (Seu Rosto / Identidade)" image={personImage} onUpload={(f) => handleUpload('person', f)} onClear={() => handleClearPhoto('person')} text="Enviar minha foto" />
 
                             </div>
 
@@ -2518,6 +2608,10 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
                                 <p className="mt-4 text-sm text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3 lg:text-base">{generateError}</p>
                             ) : null}
 
+                            {storageWarning ? (
+                                <p className="mt-4 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 lg:text-base">{storageWarning}</p>
+                            ) : null}
+
                         </GlassCard>
 
 
@@ -2528,7 +2622,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
                             {results.map((img, i) => (
 
-                                <ResultCard key={i} img={img} index={i} onRegenerate={handleRegenerateOne} onZoom={(src) => setZoomedImage(src)} onEdit={(src, idx) => setEditingImage({ src, index: idx })} onSetScene={(src) => handleSetReference('scene', src)} onSetPerson={(src) => handleSetReference('person', src)} />
+                                <ResultCard key={i} img={img} index={i} onRegenerate={handleRegenerateOne} onZoom={(src) => setZoomedImage(src)} onEdit={(src, idx) => setEditingImage({ src, index: idx })} onSetScene={(src) => handleSetReference('scene', src)} onSetPerson={(src) => handleSetReference('person', src)} onDelete={handleDeleteResult} />
 
                             ))}
 
@@ -2618,7 +2712,7 @@ const App: React.FC<MagicStudioProps> = ({ onClose }) => {
 
 
 
-const Uploader = ({ label, image, onUpload, text }) => {
+const Uploader = ({ label, image, onUpload, onClear, text }) => {
 
     const [isDragging, setIsDragging] = useState(false);
 
@@ -2638,7 +2732,7 @@ const Uploader = ({ label, image, onUpload, text }) => {
 
             <div onClick={() => inputRef.current.click()} onDragEnter={handleDrag} onDragOver={handleDrag} onDragLeave={handleDrag} onDrop={handleDrop} className={`relative h-64 rounded-2xl border border-dashed transition-all duration-300 cursor-pointer overflow-hidden group ${image ? 'border-purple-500/40 bg-purple-500/5' : 'border-[#3f404d] bg-transparent'} ${isDragging ? 'border-[#4b3589] scale-[1.02] bg-[#4b3589]/5' : 'hover:border-[#4b3589]/50'}`}>
 
-                {image ? <img src={image} className="w-full h-full object-cover" alt="Upload" /> : (
+                {image ? (<><img src={image} className="w-full h-full object-cover" alt="Upload" /><button type="button" onClick={(e) => { e.stopPropagation(); if (inputRef.current) inputRef.current.value = ''; if (onClear) onClear(); }} className="absolute top-2 right-2 p-2 bg-black/60 backdrop-blur-md rounded-full text-white/70 hover:text-red-400 hover:bg-black/80 border border-white/10" title="Excluir foto"><IconTrash /></button></>) : (
 
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-[#808080] group-hover:text-white/60 transition-colors">
 
