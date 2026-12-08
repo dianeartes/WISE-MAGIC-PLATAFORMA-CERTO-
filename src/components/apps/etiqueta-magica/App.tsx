@@ -1718,21 +1718,23 @@ function AppInner() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 lg:max-w-[2200px] lg:px-8">
-        <header className="pb-2 pt-6">
-          <h1 className="font-display text-3xl font-extrabold leading-tight">
-            Etiqueta <span className="grad-text">Mágica</span>
-          </h1>
-          <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
-            Crie etiquetas para sublimação no tamanho que você quiser, com a sua logo, seus elementos e o seu fundo — e monte a folha cheia para imprimir.
-          </p>
+        <header className="pb-2 pt-6 lg:flex lg:flex-wrap lg:items-start lg:justify-between lg:gap-x-6">
+          <div>
+            <h1 className="font-display text-3xl font-extrabold leading-tight">
+              Etiqueta <span className="grad-text">Mágica</span>
+            </h1>
+            <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
+              Crie etiquetas para sublimação no tamanho que você quiser, com a sua logo, seus elementos e o seu fundo — e monte a folha cheia para imprimir.
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => setModelsOpen(true)}
-            className="grad-bg mt-4 w-full rounded-2xl px-5 py-3.5 text-lg font-extrabold text-white shadow-lg sm:w-auto sm:px-8"
+            className="grad-bg mt-4 w-full shrink-0 rounded-2xl px-5 py-3.5 text-lg font-extrabold text-white shadow-lg sm:w-auto sm:px-8 lg:mt-1"
           >
             Mais modelos — ver os {TEMPLATES.length} modelos prontos
           </button>
-          <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
+          <p className="mt-2 w-full text-xs text-[var(--dim)] lg:text-sm">
             Toque para abrir todos os modelos prontos: florzinha, aquarela, crochê, moldura floral, as máquinas de costura coloridas — rosa, lilás, turquesa, vermelha vintage e amarela — e os fundos prontos bem suaves que as artesãs adoram: floralzinho, listradinho, poá e tecidinhos um em cima do outro. É só escolher um e editar — e você ainda pode enviar o seu próprio elemento e a sua própria fonte, aquela que você já tem costume de usar.
           </p>
         </header>
@@ -1755,23 +1757,6 @@ function AppInner() {
               {design.widthCm} × {design.heightCm} cm · toque em um item: aparece o contorno ao redor dele todo, com os quatro quadradinhos nos cantos — arraste um quadradinho para aumentar ou diminuir, arraste a bolinha de cima para girar e arraste o meio para mover. Vale também para as imagens de fundo
               {design.seamCm > 0 ? " · as faixas clarinhas das pontas são a margem de costura, sempre da mesma cor — só o centro muda de cor e de fundo" : ""}
             </p>
-            {/* Salvar — junto da prévia, para a barra de ações não ficar isolada no fim da coluna */}
-            <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-              <button
-                type="button"
-                onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending}
-                className="grad-bg w-full rounded-xl px-5 py-2.5 text-base font-bold text-white disabled:opacity-60 sm:w-auto"
-              >
-                {saveMutation.isPending ? "Salvando…" : projectId ? "Salvar alterações" : "Salvar etiqueta"}
-              </button>
-              <button type="button" onClick={newBlank} className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold sm:w-auto lg:text-base">
-                Nova etiqueta em branco
-              </button>
-              {!dirty && projectId && <span className="text-sm text-emerald-300 lg:text-base">Salvo ✓</span>}
-              {dirty && <span className="text-sm text-[var(--dim)] lg:text-base">Alterações não salvas</span>}
-            </div>
-            {saveError && <p className="mt-2 text-sm text-rose-300 lg:text-base">{saveError}</p>}
           </div>
 
           <div className="mt-4 grid gap-4 lg:mt-0 xl:grid-cols-2">
@@ -2344,7 +2329,9 @@ function AppInner() {
             A folha vai na horizontal: uma etiqueta do ladinho da outra, com espaçamento, e o app copia as fileiras para baixo até preencher a folha toda.
           </p>
 
-          <div className="mt-3 grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+              <div className="grid content-start gap-4">
             <div className="flex flex-wrap items-end gap-3">
               <div>
                 <label htmlFor="papel" className="text-xs text-[var(--dim)] lg:text-sm">
@@ -2435,6 +2422,7 @@ function AppInner() {
                 <span className="text-rose-300">A etiqueta não cabe neste papel com essa margem. Diminua a margem ou escolha um papel maior.</span>
               )}
             </p>
+              </div>
 
             {/* Prévia da folha */}
             <div className="label-checker overflow-hidden rounded-xl p-3 sm:p-5">
@@ -2465,8 +2453,9 @@ function AppInner() {
                 </p>
               )}
             </div>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="text-sm font-bold lg:text-base">Baixar no tamanho:</span>
               <div role="group" aria-label="Tamanho da folha para baixar" className="flex overflow-hidden rounded-lg border border-[var(--border)]">
                 {PAPERS.slice(0, 2).map((p) => (
@@ -2485,7 +2474,7 @@ function AppInner() {
                 A prévia acima já mostra a folha cheia nesse tamanho: {layout.perSheet} etiquetas por folha {sheet.landscape ? "na horizontal" : "na vertical"}. Quem trabalha com sublimação em A3 é só escolher A3 aqui e baixar.
               </span>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={exportSheetPng}
@@ -2519,14 +2508,30 @@ function AppInner() {
                 Baixar só a etiqueta em PDF
               </button>
             </div>
-            <p className="text-xs text-[var(--dim)] lg:text-sm">
+            <p className="mt-3 text-xs text-[var(--dim)] lg:text-sm">
               PNG e PDF saem em alta qualidade, prontos para imprimir: o PDF já vai com a página no tamanho real da folha ({layout.paper.w} × {layout.paper.h} cm) e o da etiqueta no tamanho dela ({design.widthCm} × {design.heightCm} cm) — é só imprimir em 100%, sem ajustar a escala. Para mais folhas, imprima a mesma folha {sheet.sheets > 1 ? `${sheet.sheets} vezes` : "quantas vezes precisar"}.
             </p>
-            {exportError && <p className="text-sm text-rose-300 lg:text-base">{exportError}</p>}
+            {exportError && <p className="mt-3 text-sm text-rose-300 lg:text-base">{exportError}</p>}
           </div>
         </section>
 
-        
+        {/* ---------------- Ações: salvar e nova etiqueta, em largura total ---------------- */}
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => saveMutation.mutate()}
+            disabled={saveMutation.isPending}
+            className="grad-bg flex-1 rounded-xl px-5 py-3 text-base font-bold text-white disabled:opacity-60"
+          >
+            {saveMutation.isPending ? "Salvando…" : projectId ? "Salvar alterações" : "Salvar etiqueta"}
+          </button>
+          <button type="button" onClick={newBlank} className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold lg:text-base">
+            Nova etiqueta em branco
+          </button>
+          {!dirty && projectId && <span className="self-center text-sm text-emerald-300 lg:text-base">Salvo ✓</span>}
+          {dirty && <span className="self-center text-sm text-[var(--dim)] lg:text-base">Alterações não salvas</span>}
+        </div>
+        {saveError && <p className="mt-2 text-sm text-rose-300 lg:text-base">{saveError}</p>}
 
         {/* ---------------- Minhas etiquetas ---------------- */}
         <section aria-label="Minhas etiquetas salvas" className="mt-6">
