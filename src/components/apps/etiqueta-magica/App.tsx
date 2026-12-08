@@ -1741,7 +1741,7 @@ function AppInner() {
 
         {/* ---------------- Editor ---------------- */}
         <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <div className="label-checker flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4 lg:min-h-[calc(100dvh-2rem)] lg:justify-center">
+          <div className="label-checker flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4">
             <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[1020px]">
               <LabelView
                 design={design}
@@ -2028,7 +2028,7 @@ function AppInner() {
 
             {/* Camada selecionada */}
             {selected && (
-              <fieldset className="rounded-2xl border border-fuchsia-400/40 bg-[var(--surface)] p-4">
+              <fieldset className="rounded-2xl border border-fuchsia-400/40 bg-[var(--surface)] p-4 xl:col-span-2">
                 <legend className="px-1 text-sm font-bold lg:text-base">
                   Editando: {selected.kind === "texto" ? "texto" : selected.kind === "logo" ? "logo" : selected.kind === "fundo" ? "imagem de fundo" : "elemento / ícone"}
                 </legend>
