@@ -34,6 +34,7 @@ const BibliotecaPremiumApp = React.lazy(() => import('./components/biblioteca-pr
 const DriveArquivosApp = React.lazy(() => import('./components/drive-arquivos/DriveArquivosApp.tsx'));
 const MockupAiStudioApp = React.lazy(() => import('./components/mockupai-studio/MockupAiStudioApp.tsx'));
 const MockupNecessaireApp = React.lazy(() => import('./components/mockup-necessaire/MockupNecessaireApp.tsx'));
+const MockupProApp = React.lazy(() => import('./components/mockup-pro/MockupProApp.tsx'));
 const RemoveFundoApp = React.lazy(() => import('./components/remove-fundo/RemoveFundoApp.tsx').then((m) => ({ default: m.RemoveFundoApp })));
 const ArteMagicaApp = React.lazy(() => import('./components/arte-magica/ArteMagicaApp.tsx'));
 const InfluencerProApp = React.lazy(() => import('./components/influencer-pro/InfluencerProApp.tsx'));
@@ -85,6 +86,7 @@ function AppShell() {
   const [isPrecifiqueBordadoOpen, setIsPrecifiqueBordadoOpen] = useState(false);
   const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(false);
   const [isMockupNecessaireOpen, setIsMockupNecessaireOpen] = useState(false);
+  const [isMockupProOpen, setIsMockupProOpen] = useState(false);
   const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(false);
   const [isArteMagicaOpen, setIsArteMagicaOpen] = useState(false);
   const [isInfluencerProOpen, setIsInfluencerProOpen] = useState(false);
@@ -273,6 +275,12 @@ function AppShell() {
       tool.toLowerCase().includes('necessaire')
     ) {
       setIsMockupNecessaireOpen(true);
+    } else if (
+      tool === 'Mockup Pro' ||
+      tool === 'mockup-pro' ||
+      tool.toLowerCase().includes('mockup pro')
+    ) {
+      setIsMockupProOpen(true);
     } else if (
       tool === 'MockupAI Studio' ||
       tool === 'mockupai-studio' ||
@@ -723,6 +731,24 @@ function AppShell() {
           }
         >
           <MockupNecessaireApp onClose={() => setIsMockupNecessaireOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Mockup Pro is open, render the full application
+  if (isMockupProOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-pink-300">Carregando Mockup Pro...</p>
+            </div>
+          }
+        >
+          <MockupProApp onClose={() => setIsMockupProOpen(false)} />
         </React.Suspense>
       </FavoritesProvider>
     );
