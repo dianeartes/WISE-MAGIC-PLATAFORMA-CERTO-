@@ -173,6 +173,9 @@ export const RemoveFundoApp: React.FC<RemoveFundoAppProps> = ({ onClose }) => {
       toast.success('Fundo removido com sucesso!');
     } catch (err: any) {
       console.error('Erro no processamento do recorte:', err);
+      // Se falhar, não deixa o resultado antigo na tela como se fosse o novo.
+      setResultImageUrl(null);
+      setResultBlob(null);
       toast.error(err.message || 'Não foi possível processar o recorte.');
     } finally {
       setIsProcessing(false);
