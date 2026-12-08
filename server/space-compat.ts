@@ -17,7 +17,8 @@ import path from 'node:path';
 import express, { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { authorize } from "./session";
+import { authorize, type AuthedRequest } from "./session";
+import type { AuthUser } from "./db";
 import { getGeminiApiKey } from "./gemini";
 
 export { z };
@@ -1190,6 +1191,17 @@ export interface Ctx {
   blobs: BlobStore;
   inference: { complete: typeof inferenceComplete };
   invalidateQueries: () => void;
+  /** Usuário da sessão que chamou a ação (só existe quando o módulo tem
+   * guarda — sem sessão a ação nem chega a rodar). */
+  user?: AuthUser;
+}
+
+/** Chave segura para usar o e-mail da conta no nome de um arquivo ou
+ * pasta (mesma regra do server/db.ts): só letras, números, _ e -. */
+function sanitizeUserKey(email: string): string {
+  return (email || "sem-email")
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "_");
 }
 
 export function createModuleRouter(
@@ -1201,11 +1213,19 @@ export function createModuleRouter(
     /** Guarda aplicado a TODAS as ações do módulo: "premium" (dona ou
      * assinatura ativa) ou "owner" (só a dona). Sem guarda, público. */
     guard?: "premium" | "owner";
+    /** Quando true, cada conta logada usa seu próprio arquivo de dados
+     * (data/apps/<modulo>_<email>.json) e sua própria pasta de uploads
+     * (data/uploads/<modulo>_<email>/), então uma cliente só vê, edita e
+     * apaga os próprios cálculos, materiais e gastos. A dona continua
+     * usando o arquivo compartilhado de antes (data/apps/<modulo>.json),
+     * então os dados atuais dela não mudam de lugar nem se perdem.
+     * Exige sessão: sem guarda informado, o guarda vira "premium". */
+    perUser?: boolean;
   },
 ): Router {
   const router = Router();
-  const db = new JsonDb(moduleName, schemaModule, opts?.storeFile);
-  const blobs = createBlobStore(moduleName);
+  const sharedDb = new JsonDb(moduleName, schemaModule, opts?.storeFile);
+  const sharedBlobs = createBlobStore(moduleName);
 
   router.post('/:action', async (req: Request, res: Response) => {
     const def = Actions[req.params.action];
@@ -1216,8 +1236,12 @@ export function createModuleRouter(
     // Portão de acesso: sem sessão (ou sem assinatura / sem ser dono), a
     // ação nem chega a rodar. O token vem no cabeçalho x-session-token ou
     // Authorization (veja src/lib/space-client.ts) ou no corpo { token }.
-    if (opts?.guard) {
-      if (!authorize(req, res, opts.guard)) return;
+    // Módulo por usuário exige sessão mesmo sem guarda informado.
+    const guard = opts?.guard ?? (opts?.perUser ? "premium" : undefined);
+    let user: AuthUser | undefined;
+    if (guard) {
+      if (!authorize(req, res, guard)) return;
+      user = (req as AuthedRequest).user;
     }
     const args = (req.body ?? {}) as Record<string, unknown>;
     const parsed = def.request.safeParse(args);
@@ -1231,6 +1255,17 @@ export function createModuleRouter(
       });
       return;
     }
+    // Banco e arquivos do usuário da sessão (ou os compartilhados, como
+    // antes, nos módulos que não são por usuário). A dona usa o arquivo
+    // compartilhado de antes; cada cliente usa o seu próprio arquivo, que
+    // começa vazio — nada de uma conta aparece na outra.
+    let db = sharedDb;
+    let blobs = sharedBlobs;
+    if (opts?.perUser && user && user.role !== "owner") {
+      const key = sanitizeUserKey(user.email);
+      db = new JsonDb(moduleName, schemaModule, `apps/${moduleName}_${key}.json`);
+      blobs = createBlobStore(`${moduleName}_${key}`);
+    }
     let invalidated = false;
     const ctx: Ctx = {
       db: () => db,
@@ -1243,6 +1278,7 @@ export function createModuleRouter(
       invalidateQueries: () => {
         invalidated = true;
       },
+      user,
     };
     try {
       const result = await def.handler(ctx, parsed.data as never);

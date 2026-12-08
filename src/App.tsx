@@ -640,7 +640,10 @@ function AppShell() {
   if (isPrecifiqueArtesOpen) {
     return (
       <FavoritesProvider>
-        <PrecifiqueArtesApp onClose={() => setIsPrecifiqueArtesOpen(false)} />
+        <PrecifiqueArtesApp
+          onClose={() => setIsPrecifiqueArtesOpen(false)}
+          userEmail={user?.email ?? undefined}
+        />
       </FavoritesProvider>
     );
   }

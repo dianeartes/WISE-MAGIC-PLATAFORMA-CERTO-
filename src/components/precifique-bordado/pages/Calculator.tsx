@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth, handleFirestoreError } from '@/components/precifique-bordado/components/FirebaseProvider';
-import { db } from '@/components/precifique-bordado/lib/firebase';
+import { db, localQuotesKey } from '@/components/precifique-bordado/lib/firebase';
 import { collection, addDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
 import { Button } from '@/components/precifique-bordado/components/ui/button';
 import { Input } from '@/components/precifique-bordado/components/ui/input';
@@ -581,7 +581,7 @@ export default function Calculator() {
 
       // Always save locally so the user never loses their calculation
       try {
-        const localRaw = localStorage.getItem('precifique_bordado_quotes');
+        const localRaw = localStorage.getItem(localQuotesKey(user?.uid));
         const localQuotes: Quote[] = localRaw ? JSON.parse(localRaw) : [];
         const existingIdx = localQuotes.findIndex(q => q.id === quoteId);
         if (existingIdx >= 0) {
@@ -589,7 +589,7 @@ export default function Calculator() {
         } else {
           localQuotes.unshift(fullQuoteObj);
         }
-        localStorage.setItem('precifique_bordado_quotes', JSON.stringify(localQuotes));
+        localStorage.setItem(localQuotesKey(user?.uid), JSON.stringify(localQuotes));
       } catch (lErr) {
         console.warn("Local storage save error:", lErr);
       }
