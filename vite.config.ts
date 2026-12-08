@@ -23,10 +23,5 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ["pdfjs-dist"],
     },
-    build: {
-      rolldownOptions: {
-        external: ["onnxruntime-web", "onnxruntime-web/webgpu"],
-      },
-    },
   };
 });
