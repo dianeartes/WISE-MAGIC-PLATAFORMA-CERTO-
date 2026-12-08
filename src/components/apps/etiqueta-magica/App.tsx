@@ -1739,8 +1739,8 @@ function AppInner() {
 
         {/* ---------------- Editor ---------------- */}
         <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <div className="label-checker overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4">
-            <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[860px]">
+          <div className="label-checker flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4 lg:min-h-[calc(100dvh-2rem)] lg:justify-center">
+            <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[1020px]">
               <LabelView
                 design={design}
                 resolveSrc={resolveSrc}
@@ -1755,6 +1755,23 @@ function AppInner() {
               {design.widthCm} × {design.heightCm} cm · toque em um item: aparece o contorno ao redor dele todo, com os quatro quadradinhos nos cantos — arraste um quadradinho para aumentar ou diminuir, arraste a bolinha de cima para girar e arraste o meio para mover. Vale também para as imagens de fundo
               {design.seamCm > 0 ? " · as faixas clarinhas das pontas são a margem de costura, sempre da mesma cor — só o centro muda de cor e de fundo" : ""}
             </p>
+            {/* Salvar — junto da prévia, para a barra de ações não ficar isolada no fim da coluna */}
+            <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+              <button
+                type="button"
+                onClick={() => saveMutation.mutate()}
+                disabled={saveMutation.isPending}
+                className="grad-bg w-full rounded-xl px-5 py-2.5 text-base font-bold text-white disabled:opacity-60 sm:w-auto"
+              >
+                {saveMutation.isPending ? "Salvando…" : projectId ? "Salvar alterações" : "Salvar etiqueta"}
+              </button>
+              <button type="button" onClick={newBlank} className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold sm:w-auto lg:text-base">
+                Nova etiqueta em branco
+              </button>
+              {!dirty && projectId && <span className="text-sm text-emerald-300 lg:text-base">Salvo ✓</span>}
+              {dirty && <span className="text-sm text-[var(--dim)] lg:text-base">Alterações não salvas</span>}
+            </div>
+            {saveError && <p className="mt-2 text-sm text-rose-300 lg:text-base">{saveError}</p>}
           </div>
 
           <div className="mt-4 grid gap-4 lg:mt-0 xl:grid-cols-2">
@@ -2315,24 +2332,6 @@ function AppInner() {
                 <input ref={replaceInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Trocar imagem da camada" onChange={onReplaceFile} />
               </fieldset>
             )}
-
-            {/* Salvar */}
-            <div className="flex flex-wrap items-center gap-3 xl:col-span-2">
-              <button
-                type="button"
-                onClick={() => saveMutation.mutate()}
-                disabled={saveMutation.isPending}
-                className="grad-bg rounded-xl px-5 py-2.5 text-base font-bold text-white disabled:opacity-60"
-              >
-                {saveMutation.isPending ? "Salvando…" : projectId ? "Salvar alterações" : "Salvar etiqueta"}
-              </button>
-              <button type="button" onClick={newBlank} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold lg:text-base">
-                Nova etiqueta em branco
-              </button>
-              {!dirty && projectId && <span className="text-sm text-emerald-300 lg:text-base">Salvo ✓</span>}
-              {dirty && <span className="text-sm text-[var(--dim)] lg:text-base">Alterações não salvas</span>}
-            </div>
-            {saveError && <p className="text-sm text-rose-300 lg:text-base">{saveError}</p>}
           </div>
         </section>
 
@@ -2441,7 +2440,7 @@ function AppInner() {
             <div className="label-checker overflow-hidden rounded-xl p-3 sm:p-5">
               <div
                 className="relative mx-auto w-full bg-white shadow-2xl"
-                style={{ aspectRatio: `${layout.paper.w} / ${layout.paper.h}`, maxWidth: sheet.landscape ? 1100 : 760 }}
+                style={{ aspectRatio: `${layout.paper.w} / ${layout.paper.h}`, maxWidth: sheet.landscape ? 1400 : 900 }}
                 role="img"
                 aria-label={`Prévia da folha com ${layout.perSheet} etiquetas`}
               >
