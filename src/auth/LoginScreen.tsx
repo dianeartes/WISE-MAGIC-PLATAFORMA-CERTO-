@@ -539,10 +539,6 @@ export function AccountScreen({
   const [acctMsg, setAcctMsg] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [proof, setProof] = useState("");
-  const [telefone, setTelefone] = useState(user.telefone ?? "");
-  useEffect(() => {
-    setTelefone(user.telefone ?? "");
-  }, [user.telefone]);
 
   const startSub = useMutation({
     mutationFn: async () => await api.startSubscription({ token }),
@@ -601,16 +597,6 @@ export function AccountScreen({
       setAcctMsg("E-mail da conta trocado com sucesso.");
       setNewEmail("");
       setProof("");
-      queryClient.invalidateQueries({ queryKey: ["me"] });
-    },
-    onError: (e) => setAcctErr(errMsg(e)),
-  });
-  const updateTelefoneMut = useMutation({
-    mutationFn: async () =>
-      await api.updateTelefone({ token, telefone: telefone.trim() }),
-    onSuccess: () => {
-      setAcctErr("");
-      setAcctMsg("WhatsApp salvo.");
       queryClient.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e) => setAcctErr(errMsg(e)),
@@ -742,44 +728,6 @@ export function AccountScreen({
         )}
 
         <div className="mt-6 space-y-6">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setAcctErr("");
-              setAcctMsg("");
-              updateTelefoneMut.mutate();
-            }}
-          >
-            <h2 className="font-display font-bold">Meu WhatsApp</h2>
-            <p className="mt-1 text-sm text-[var(--dim)]">
-              Cadastrado na sua conta. É por aqui que a dona da plataforma
-              fala com você sobre a assinatura. Precisa trocar o número?
-              Coloque o novo aqui e salve.
-            </p>
-            <div className="mt-3">
-              <label htmlFor="meu-telefone" className="mb-1 block text-sm font-semibold">
-                WhatsApp
-              </label>
-              <input
-                id="meu-telefone"
-                className="field"
-                placeholder="(00) 00000-0000"
-                autoComplete="tel"
-                inputMode="tel"
-                {...FIELDS.updateTelefone.telefone}
-                value={telefone}
-                onChange={(e) => setTelefone(e.target.value)}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={updateTelefoneMut.isPending}
-              className="mt-3 w-full rounded-xl border border-[var(--border)] py-3 font-semibold disabled:opacity-60"
-            >
-              {updateTelefoneMut.isPending ? "Salvando…" : "Salvar meu WhatsApp"}
-            </button>
-          </form>
-
           <form
             onSubmit={(e) => {
               e.preventDefault();
