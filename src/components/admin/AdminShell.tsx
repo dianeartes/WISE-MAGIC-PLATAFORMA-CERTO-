@@ -19,7 +19,7 @@ import {
   Sparkles,
   Wallet,
 } from "lucide-react";
-import { useAuth } from "../../auth/AuthContext";
+import { PasswordField, useAuth } from "../../auth/AuthContext";
 import { api } from "../../auth/api";
 import { OwnerPanel } from "../../auth/OwnerSettings";
 import {
@@ -284,11 +284,9 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
             <label htmlFor="admin-password" className="mb-1 block text-sm lg:text-base font-semibold">
               Senha do admin
             </label>
-            <input
+            <PasswordField
               id="admin-password"
-              type="password"
               autoComplete="new-password"
-              className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:border-pink-400 focus:outline-none"
               placeholder="Pelo menos 6 caracteres"
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
@@ -299,11 +297,9 @@ export default function AdminShell({ onClose }: { onClose: () => void }) {
               <label htmlFor="admin-password-confirm" className="mb-1 block text-sm lg:text-base font-semibold">
                 Repita a senha do admin
               </label>
-              <input
+              <PasswordField
                 id="admin-password-confirm"
-                type="password"
                 autoComplete="new-password"
-                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:border-pink-400 focus:outline-none"
                 placeholder="Digite a mesma senha de novo"
                 value={adminPasswordConfirm}
                 onChange={(e) => setAdminPasswordConfirm(e.target.value)}
