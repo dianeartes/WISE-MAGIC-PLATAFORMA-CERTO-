@@ -38,7 +38,7 @@ export function ProductCard({
             title="Clique para adicionar foto"
           >
             <span>Sem foto</span>
-            <span className="text-[10px] text-primary mt-1">+ foto</span>
+            <span className="text-[10px] lg:text-sm text-primary mt-1">+ foto</span>
           </div>
         )}
         <div className="space-y-1 flex-1">

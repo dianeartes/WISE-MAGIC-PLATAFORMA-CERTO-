@@ -30,7 +30,7 @@ export function Header({ onClose }: HeaderProps) {
 
   return (
     <header className="w-full px-3 sm:px-6 md:px-10 py-4 md:py-6 bg-[#f5f7f5]">
-      <div className="max-w-[1700px] w-full mx-auto">
+      <div className="max-w-[1700px] lg:max-w-[2200px] w-full mx-auto">
         {/* Top section with logo and Voltar ao WiseMagic */}
         <div className="flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-3 md:gap-4">

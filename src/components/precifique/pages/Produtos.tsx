@@ -554,7 +554,7 @@ export default function Produtos() {
                   />
                   <div className="flex-1 space-y-1">
                     <p className="text-xs font-semibold text-gray-700 truncate">{formData.foto.name}</p>
-                    <p className="text-[11px] text-gray-500">Foto selecionada para o produto.</p>
+                    <p className="text-[11px] lg:text-sm text-gray-500">Foto selecionada para o produto.</p>
                     <Button
                       type="button"
                       variant="outline"

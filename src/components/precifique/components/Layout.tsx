@@ -15,7 +15,7 @@ export function Layout({ children, onClose }: LayoutProps) {
       <div className="min-h-screen bg-background">
         <Header onClose={onClose} />
         <main className="px-3 sm:px-6 md:px-10 pb-24 md:pb-10">
-          <div className="max-w-[1700px] w-full mx-auto">
+          <div className="max-w-[1700px] lg:max-w-[2200px] w-full mx-auto">
             {children}
           </div>
         </main>
