@@ -1740,27 +1740,10 @@ function AppInner() {
         </header>
 
         {/* ---------------- Editor ---------------- */}
-        <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
-          <div className="label-checker flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:sticky lg:top-4">
-            <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[1020px]">
-              <LabelView
-                design={design}
-                resolveSrc={resolveSrc}
-                selectedId={selectedId}
-                onSelect={setSelectedId}
-                onDragStart={handleDragStart}
-                onResizeStart={handleResizeStart}
-                onRotateStart={handleRotateStart}
-              />
-            </div>
-            <p className="mt-3 text-center text-xs text-[var(--dim)] lg:text-sm">
-              {design.widthCm} × {design.heightCm} cm · toque em um item: aparece o contorno ao redor dele todo, com os quatro quadradinhos nos cantos — arraste um quadradinho para aumentar ou diminuir, arraste a bolinha de cima para girar e arraste o meio para mover. Vale também para as imagens de fundo
-              {design.seamCm > 0 ? " · as faixas clarinhas das pontas são a margem de costura, sempre da mesma cor — só o centro muda de cor e de fundo" : ""}
-            </p>
-          </div>
-
-          <div className="mt-4 grid gap-4 lg:mt-0 xl:grid-cols-2">
-            <div>
+        <section ref={editorRef} aria-label="Editor da etiqueta" className="mt-4 flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
+          {/* Coluna 1 no computador: nome, tamanho e prévia da etiqueta */}
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
+            <div className="order-2 lg:order-1">
               <label htmlFor="nome-projeto" className="text-sm font-semibold lg:text-base">
                 Nome do projeto
               </label>
@@ -1777,7 +1760,7 @@ function AppInner() {
             </div>
 
             {/* Tamanho */}
-            <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <fieldset className="order-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:order-2">
               <legend className="px-1 text-sm font-bold lg:text-base">Tamanho da etiqueta</legend>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
@@ -1862,8 +1845,29 @@ function AppInner() {
               </div>
             </fieldset>
 
+          <div className="label-checker order-1 flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] p-3 sm:p-5 lg:order-3 lg:sticky lg:top-4">
+            <div className="mx-auto w-full max-w-xl shadow-2xl lg:max-w-[1020px]">
+              <LabelView
+                design={design}
+                resolveSrc={resolveSrc}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                onDragStart={handleDragStart}
+                onResizeStart={handleResizeStart}
+                onRotateStart={handleRotateStart}
+              />
+            </div>
+            <p className="mt-3 text-center text-xs text-[var(--dim)] lg:text-sm">
+              {design.widthCm} × {design.heightCm} cm · toque em um item: aparece o contorno ao redor dele todo, com os quatro quadradinhos nos cantos — arraste um quadradinho para aumentar ou diminuir, arraste a bolinha de cima para girar e arraste o meio para mover. Vale também para as imagens de fundo
+              {design.seamCm > 0 ? " · as faixas clarinhas das pontas são a margem de costura, sempre da mesma cor — só o centro muda de cor e de fundo" : ""}
+            </p>
+          </div>
+          </div>
+
+          {/* Coluna 2 no computador: fundos e elementos */}
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             {/* Fundo e adicionar */}
-            <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <fieldset className="order-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:order-none lg:flex-1">
               <legend className="px-1 text-sm font-bold lg:text-base">Fundos e elementos</legend>
               <button
                 type="button"
@@ -1995,9 +1999,12 @@ function AppInner() {
               <input ref={bgInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" aria-label="Enviar imagem de fundo posicionável" onChange={onFile("fundo")} />
               <input ref={fontInput} type="file" accept=".ttf,.otf,.woff,.woff2" className="hidden" aria-label="Enviar fonte do computador" onChange={onFontFile} />
             </fieldset>
+          </div>
 
+          {/* Coluna 3 no computador: camadas e edição da camada */}
+          <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4">
             {/* Camadas */}
-            <fieldset className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+            <fieldset className="order-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 lg:order-none lg:flex-1">
               <legend className="px-1 text-sm font-bold lg:text-base">Camadas</legend>
               {design.layers.length === 0 ? (
                 <p className="text-sm text-[var(--dim)] lg:text-base">
@@ -2028,7 +2035,7 @@ function AppInner() {
 
             {/* Camada selecionada */}
             {selected && (
-              <fieldset className="rounded-2xl border border-fuchsia-400/40 bg-[var(--surface)] p-4 xl:col-span-2">
+              <fieldset className="order-6 rounded-2xl border border-fuchsia-400/40 bg-[var(--surface)] p-4 lg:order-none lg:flex-1">
                 <legend className="px-1 text-sm font-bold lg:text-base">
                   Editando: {selected.kind === "texto" ? "texto" : selected.kind === "logo" ? "logo" : selected.kind === "fundo" ? "imagem de fundo" : "elemento / ícone"}
                 </legend>
