@@ -1,5 +1,8 @@
 import React, { useState, useRef } from "react";
 import { Copy, Upload, ChevronDown, Check, X, ArrowLeft, Sparkles, Video } from "lucide-react";
+import { sessionTokenHeaders } from "../../lib/space-client";
+
+const GEMINI_CONTENT_URL = "/api/gemini/generate-content";
 
 function compressImage(
   file: File,
@@ -112,101 +115,86 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
     setResults([]);
 
     try {
-      // Generate professional viral video prompts using Gemini API if available, or structured smart generator
+      // Roteiros gerados de verdade pela IA, pelo servidor, com a chave
+      // salva no Admin API. Nada de texto fixo: cada roteiro é criado
+      // para o produto, o público e o objetivo da dona.
       const qty = formData.quantidade || 5;
-      const generatedList = [];
+      const instrucao = instrucaoImagens.trim()
+        ? `\nINSTRUÇÃO SOBRE AS FOTOS DE REFERÊNCIA: ${instrucaoImagens.trim()}`
+        : "";
+      const fotos = imageData.length > 0
+        ? `\nA dona enviou ${imageData.length} foto(s) de referência para usar como base da cena (pessoa, produto ou cenário).`
+        : "";
 
-      const hooks = [
-        "Para tudo o que você está fazendo e presta muita atenção nisso!",
-        "Como ninguém te contou isso antes sobre " + formData.produto + "?",
-        "O segredo que os maiores especialistas não querem que você descubra.",
-        "Se você quer resultados rápidos com " + formData.produto + ", assista até o final.",
-        "Pare de perder tempo e dinheiro fazendo do jeito errado!"
-      ];
+      const systemPrompt = `Você é um diretor de criação especialista em vídeos virais de vendas para Instagram, TikTok e Reels, em português brasileiro.
+REGRAS:
+- Crie roteiros NOVOS e diferentes a cada pedido, sempre sobre o produto informado. Nunca repita textos prontos.
+- Cada roteiro precisa ter gancho, fala, CTA e prompt de vídeo coerentes com o produto, o público e o objetivo.
+- O prompt de vídeo (campo "prompt") deve ser em inglês, cinematográfico, vertical 9:16, para criar o vídeo na ferramenta informada.
+- Não invente preço, desconto, prazo ou promessa que a dona não informou.
+- Responda SOMENTE com JSON válido, sem nenhum texto fora do JSON, neste formato exato:
+{ "roteiros": [ { "legenda": "gancho falado curto e de impacto", "ganchoVisual": "descrição do gancho visual", "fala": "fala principal em português BR", "vozIA": "descrição da voz ideal em português BR", "cta": "chamada para ação", "efeitos": "edição e efeitos", "personagem": "quem aparece no vídeo", "look": "roupa/visual do personagem", "cenario": "cenário da gravação", "iluminacao": "iluminação", "movimento": "movimento de câmera", "prompt": "prompt cinematográfico em inglês para a ferramenta de vídeo" } ] }`;
 
-      const visualHooks = [
-        "Close-up dramático no produto com iluminação cinematográfica e partículas douradas flutuando.",
-        "Transição rápida em zoom out revelando o cenário moderno e sofisticado.",
-        "Apresentador(a) gesticulando com energia em frente a um painel LED futurista.",
-        "Câmera orbitando em 360 graus ao redor do item em destaque com efeito slow motion.",
-        "Split screen dinâmico mostrando o antes e depois com transição fluida."
-      ];
+      const userPrompt = `Crie exatamente ${qty} roteiros de vídeo viral para:
+Produto ou oferta: ${formData.produto}
+Público-alvo: ${formData.publico || "não informado"}
+Objetivo da campanha: ${formData.objetivo}
+Ferramenta onde o vídeo será criado: ${formData.ferramenta}${fotos}${instrucao}`;
 
-      const falaList = [
-        `Muitas pessoas me perguntam como alcançar o próximo nível com ${formData.produto}. A verdade é que o segredo está na consistência e na escolha das ferramentas certas para ${formData.publico || 'seu público'}.`,
-        `Se você trabalha com ${formData.produto}, você sabe o quanto é desafiador se destacar no mercado. Com esta estratégia, você consegue atrair clientes qualificados em minutos.`,
-        `Chegou a hora de transformar seus resultados. Veja como ${formData.produto} pode revolucionar sua rotina e acelerar suas vendas hoje mesmo.`,
-        `Não importa se você está começando agora ou se já tem experiência. O método que vou te mostrar agora foi feito sob medida para ${formData.publico || 'empreendedores de sucesso'}.`,
-        `Economize horas de trabalho e produza materiais profissionais instantaneamente. Descubra o poder de ${formData.produto} aplicado ao seu negócio.`
-      ];
+      const res = await fetch(GEMINI_CONTENT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...sessionTokenHeaders() },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: { responseMimeType: "application/json" },
+        }),
+      });
 
-      const ctas = [
-        "Clique no link da bio e garanta o seu agora mesmo!",
-        "Comente 'EU QUERO' aqui embaixo que te envio o link direto no direct.",
-        "Toque no botão abaixo e aproveite a condição especial por tempo limitado.",
-        "Compartilhe este vídeo com aquele amigo que precisa ver isso urgente!",
-        "Acesse agora e transforme sua estratégia digital."
-      ];
-
-      const personagens = [
-        "Especialista em marketing digital elegante e expressiva",
-        "Empreendedor dinâmico com visual moderno e cativante",
-        "Especialista criativa com tom acolhedor e profissional",
-        "Líder de projetos carismático e focado em resultados",
-        "Criadora de conteúdo profissional com sorriso marcante"
-      ];
-
-      const looks = [
-        "Blazer executivo moderno tom neutro com acessórios delicados",
-        "Camisa social casual estilosa com relógio minimalista",
-        "Blusa sofisticada com corte contemporâneo e elegante",
-        "Jaqueta urbana estilosa com acabamento premium",
-        "Visual casual chic com cores harmoniosas e sofisticadas"
-      ];
-
-      const cenarios = [
-        "Estúdio de produção minimalista com iluminação RGB roxa e dourada de fundo",
-        "Escritório executivo moderno com parede de vidro e plantas decorativas ao fundo",
-        "Ambiente criativo sofisticado com luzes suaves e decoração aconchegante",
-        "Cenário de gravação profissional com isolamento acústico e luzes de recorte",
-        "Loft de alto padrão com vista panorâmica e iluminação ambiente refinada"
-      ];
-
-      const iluminacao = [
-        "Key light suave frontal com contraluz dourada e recorte RGB nos ombros",
-        "Iluminação cinematográfica lateral com sombras suaves e contraluz quente",
-        "Softbox duplo com preenchimento homogêneo e destaque dramático nos olhos",
-        "Luz de estúdio profissional balanceada com tom quente e toque neon discreto",
-        "Iluminação natural difusa combinada com luz de preenchimento premium"
-      ];
-
-      const movimentos = [
-        "Slow zoom in contínuo (cinematic push-in) com foco nítido no rosto",
-        "Panorâmica suave da esquerda para a direita acompanhando os gestos",
-        "Câmera fixa com estabilização gimbal e leve efeito de flutuação orgânica",
-        "Dolly shot progressivo com profundidade de campo acentuada (bokeh)",
-        "Movimento dinâmico de aproximação com transição fluida a cada frase"
-      ];
-
-      for (let i = 1; i <= qty; i++) {
-        generatedList.push({
-          numero: i,
-          legenda: hooks[(i - 1) % hooks.length],
-          ganchoVisual: visualHooks[(i - 1) % visualHooks.length],
-          fala: falaList[(i - 1) % falaList.length],
-          vozIA: "Voz profissional em Português (BR) com entonação magnética e persuasiva",
-          cta: ctas[(i - 1) % ctas.length],
-          efeitos: `Transições suaves, legendas dinâmicas em destaque (${formData.ferramenta}), trilha sonora engajadora em alta qualidade`,
-          personagem: personagens[(i - 1) % personagens.length],
-          look: looks[(i - 1) % looks.length],
-          cenario: cenarios[(i - 1) % cenarios.length],
-          iluminacao: iluminacao[(i - 1) % iluminacao.length],
-          movimento: movimentos[(i - 1) % movimentos.length],
-          prompt: `Cinematic 4K vertical video shot on ${formData.ferramenta}, featuring ${personagens[(i - 1) % personagens.length]} wearing ${looks[(i - 1) % looks.length]}, set in ${cenarios[(i - 1) % cenarios.length]}. Illuminated by ${iluminacao[(i - 1) % iluminacao.length]}. Camera movement: ${movimentos[(i - 1) % movimentos.length]}. High production value, commercial advertising style for ${formData.produto}, 8k resolution, photorealistic.`
-        });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.ok === false) {
+        const msg =
+          (typeof data?.error === "string" && data.error) ||
+          (typeof data?.message === "string" && data.message) ||
+          "Não foi possível gerar os roteiros. Tente novamente.";
+        throw new Error(msg);
       }
 
-      await new Promise((r) => setTimeout(r, 1200));
+      const rawText =
+        (typeof data?.text === "string" && data.text) ||
+        data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+        "";
+      const cleaned = rawText
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/```\s*$/i, "")
+        .trim();
+      let parsed: any = null;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        throw new Error("A IA devolveu uma resposta inválida. Tente gerar de novo.");
+      }
+      const lista = Array.isArray(parsed?.roteiros) ? parsed.roteiros : [];
+      if (lista.length === 0) {
+        throw new Error("A IA não devolveu nenhum roteiro. Tente gerar de novo.");
+      }
+
+      const generatedList = lista.slice(0, qty).map((r: any, idx: number) => ({
+        numero: idx + 1,
+        legenda: String(r?.legenda ?? ""),
+        ganchoVisual: String(r?.ganchoVisual ?? ""),
+        fala: String(r?.fala ?? ""),
+        vozIA: String(r?.vozIA ?? ""),
+        cta: String(r?.cta ?? ""),
+        efeitos: String(r?.efeitos ?? ""),
+        personagem: String(r?.personagem ?? ""),
+        look: String(r?.look ?? ""),
+        cenario: String(r?.cenario ?? ""),
+        iluminacao: String(r?.iluminacao ?? ""),
+        movimento: String(r?.movimento ?? ""),
+        prompt: String(r?.prompt ?? ""),
+      }));
+
       setResults(generatedList);
     } catch (err: any) {
       setGenError(err?.message ?? "Não foi possível gerar os roteiros. Tente novamente.");
