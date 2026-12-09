@@ -60,6 +60,53 @@
   filter: drop-shadow(0 4px 12px rgba(217, 70, 239, 0.55));
 }
 
+/* Desenhos 3D dos cartões: mesma altura da prévia aprovada (96 px),
+   largura proporcional, sem quadrado atrás (PNG com fundo
+   transparente). */
+.landing-card-icon img {
+  height: 6rem;
+  width: auto;
+  display: inline-block;
+}
+
+/* Destaque da loja: faixa larga com o desenho da lojinha, no mesmo
+   padrão dos cartões (roxo brilhoso, borda lilás neon). */
+.landing-store-highlight {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#1a0533, #1a0533) padding-box,
+    linear-gradient(120deg, #a78bfa 0%, #f472b6 50%, #a78bfa 100%)
+      border-box;
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 40px rgba(236, 72, 153, 0.4),
+    0 0 80px rgba(167, 139, 250, 0.2);
+  padding: 2rem;
+  text-align: left;
+}
+
+.landing-store-icon {
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(217, 70, 239, 0.55));
+}
+
+.landing-store-icon img {
+  height: 110px;
+  width: auto;
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .landing-store-highlight {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
 /* Chip "IA" roxo, como o ícone do cartão Criar com IA da imagem. */
 .landing-ia-chip {
   display: inline-block;
