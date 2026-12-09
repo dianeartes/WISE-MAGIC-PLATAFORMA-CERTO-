@@ -23,6 +23,7 @@ import {
   Palette,
 } from 'lucide-react';
 import type { NavSection, Product, GeneratedImageItem } from './types.ts';
+import './postmagic.css';
 import { ImageUploader } from './components/ImageUploader.tsx';
 import { ProductStudio } from './components/ProductStudio.tsx';
 import { PovModule } from './components/PovModule.tsx';
@@ -131,7 +132,7 @@ export function PostMagicApp({ onClose, userEmail }: PostMagicAppProps) {
     { id: 'settings', label: 'Configurações', icon: Settings },
   ];
   return (
-    <div className="flex h-screen w-full bg-[#17151B] text-[#F5F0F7] overflow-hidden font-sans select-none">
+    <div className="postmagic-app flex h-screen w-full bg-[#17151B] text-[#F5F0F7] overflow-hidden font-sans select-none">
       {/* Menu Lateral Fixo / Drawer Responsivo */}
       <aside
         className={`fixed md:relative z-40 h-full w-64 bg-[#24212B] border-r border-[#303038] flex flex-col justify-between transition-transform duration-300 ${
@@ -242,7 +243,7 @@ export function PostMagicApp({ onClose, userEmail }: PostMagicAppProps) {
             <div className="space-y-6 text-left">
               {/* Hero Banner Home */}
               <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#7541A0] via-[#303038] to-[#17151B] p-8 border border-[#7541A0]/40 shadow-2xl">
-                <div className="relative z-10 space-y-3 max-w-xl">
+                <div className="relative z-10 space-y-3 max-w-xl lg:max-w-3xl">
                   <span className="px-3 py-1 bg-[#B56BE8]/20 border border-[#B56BE8]/40 text-[#D477D7] rounded-full text-[10px] font-extrabold uppercase tracking-widest">
                     POSTMAGIC AI ESTÚDIO
                   </span>
@@ -386,7 +387,7 @@ export function PostMagicApp({ onClose, userEmail }: PostMagicAppProps) {
             />
           )}
           {currentSection === 'settings' && (
-            <div className="bg-[#24212B] p-6 rounded-2xl border border-[#303038] text-left space-y-4 max-w-xl">
+            <div className="bg-[#24212B] p-6 rounded-2xl border border-[#303038] text-left space-y-4 max-w-xl lg:max-w-3xl">
               <h2 className="text-lg font-bold text-white">Configurações da Plataforma</h2>
               <div className="space-y-3 text-xs">
                 <div>

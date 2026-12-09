@@ -1,0 +1,28 @@
+/* POSTMAGIC AI — escala de fonte da WiseMagic no computador.
+   Padrão: texto 16 px, texto pequeno 14 px, título de seção 20 px,
+   título de tela 24 px, nada abaixo de 14 px. Só no computador
+   (a partir de 1024 px); no celular o formato original é mantido.
+   O shell do app já ocupa a largura toda (flex w-full), então não
+   há cartão estreito no meio da tela. */
+
+@media (min-width: 1024px) {
+  /* Nada abaixo de 14 px: miúdos do original viram texto pequeno */
+  .postmagic-app .text-xs,
+  .postmagic-app .text-\[9px\],
+  .postmagic-app .text-\[10px\],
+  .postmagic-app .text-\[11px\] {
+    font-size: 0.875rem !important; /* 14 px */
+    line-height: 1.4 !important;
+  }
+
+  /* Texto do corpo, botões, campos e rótulos: 16 px */
+  .postmagic-app .text-sm {
+    font-size: 1rem !important; /* 16 px */
+    line-height: 1.5 !important;
+  }
+
+  /* Título de seção: 20 px (os h1 dos módulos já usam text-xl = 20 px) */
+  .postmagic-app .text-lg {
+    font-size: 1.25rem !important; /* 20 px */
+  }
+}
