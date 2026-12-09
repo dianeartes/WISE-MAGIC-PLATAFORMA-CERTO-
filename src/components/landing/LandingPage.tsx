@@ -98,8 +98,8 @@ export function LandingPage({
             nem de drive cheio de arquivos soltos.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">✨</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon"><span className="landing-ia-chip">IA</span></p>
               <h3 className="mt-3 text-xl font-extrabold">Criar com IA</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Fotos de produtos, vídeos, posts e carrosséis com a foto do
@@ -107,8 +107,8 @@ export function LandingPage({
                 Premium, Viral Motion IA e Magic Studio.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">👜</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">👜</p>
               <h3 className="mt-3 text-xl font-extrabold">Moldes de bolsas</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Studio de Moldes e Moldes Box Sob Medida: bolsas,
@@ -116,56 +116,56 @@ export function LandingPage({
                 impressão.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">💰</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">🧮</p>
               <h3 className="mt-3 text-xl font-extrabold">Precificação</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Precifique Artes e Precifique Bordado: calcule o preço certo
                 das suas peças e monte orçamentos e fichas técnicas.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">🖼️</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">🖼️</p>
               <h3 className="mt-3 text-xl font-extrabold">Mockups</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Mockup Pro, MockupAI Studio e Mockup Necessaire: mostre seu
                 produto em cenas bonitas antes de vender.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">💌</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">✏️</p>
               <h3 className="mt-3 text-xl font-extrabold">Papelaria</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Magic Convite, Magic Grafts e Etiqueta Mágica: convites,
                 artes e etiquetas para personalizar tudo.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">📣</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">📣</p>
               <h3 className="mt-3 text-xl font-extrabold">Divulgação</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Galeria Story, figurinhas, thumbnails, Impulso Criativo e
                 Fábrica de Criativo para divulgar todos os dias.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">📁</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">📁</p>
               <h3 className="mt-3 text-xl font-extrabold">Organização</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Drive de Arquivos, Biblioteca Premium e Meu Ateliê com loja
                 própria: seus arquivos, projetos e pedidos organizados.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">🧵</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">🧵</p>
               <h3 className="mt-3 text-xl font-extrabold">Magic Costura</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Calcule o material de cada peça e de cada lote, na
                 quantidade certa, sem desperdício.
               </p>
             </div>
-            <div className="rounded-3xl border border-purple-400/30 bg-white/5 p-6">
-              <p className="text-2xl">🪄</p>
+            <div className="landing-tool-card">
+              <p className="landing-card-icon">🏪</p>
               <h3 className="mt-3 text-xl font-extrabold">Feito para você</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Simples e prática, mesmo para quem não tem experiência com
@@ -177,27 +177,34 @@ export function LandingPage({
 
         {/* Como funciona */}
         <section className="py-8">
-          <h2 className="landing-section-title text-center text-2xl font-extrabold sm:text-3xl">
-            Como funciona
-          </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-3xl border border-pink-400/30 bg-white/5 p-6 text-center">
-              <p className="landing-gradient-text text-4xl font-extrabold">1</p>
+          <div className="flex items-center gap-4">
+            <span className="landing-pill-line" aria-hidden="true" />
+            <h2 className="landing-pill-title landing-section-title text-2xl font-extrabold sm:text-3xl">
+              Como funciona
+            </h2>
+            <span className="landing-pill-line" aria-hidden="true" />
+          </div>
+          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+            <div className="landing-tool-card landing-step-card">
+              <span className="landing-step-num">1</span>
+              <p className="landing-card-icon">👤</p>
               <h3 className="mt-3 text-xl font-extrabold">Crie sua conta</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Nome, WhatsApp, e-mail e senha. Leva menos de um minuto.
               </p>
             </div>
-            <div className="rounded-3xl border border-pink-400/30 bg-white/5 p-6 text-center">
-              <p className="landing-gradient-text text-4xl font-extrabold">2</p>
+            <div className="landing-tool-card landing-step-card">
+              <span className="landing-step-num">2</span>
+              <p className="landing-card-icon">💳</p>
               <h3 className="mt-3 text-xl font-extrabold">Assine o plano mensal</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 R$ 49,90 por mês, pago no Mercado Pago. A assinatura libera
                 tudo sozinha.
               </p>
             </div>
-            <div className="rounded-3xl border border-pink-400/30 bg-white/5 p-6 text-center">
-              <p className="landing-gradient-text text-4xl font-extrabold">3</p>
+            <div className="landing-tool-card landing-step-card">
+              <span className="landing-step-num">3</span>
+              <p className="landing-card-icon">🚀</p>
               <h3 className="mt-3 text-xl font-extrabold">Use tudo</h3>
               <p className="landing-card-text mt-2 text-base text-white/75">
                 Crie com IA, faça moldes, precifique, monte sua loja e
