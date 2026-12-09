@@ -38,6 +38,7 @@ const MockupProApp = React.lazy(() => import('./components/mockup-pro/MockupProA
 const RemoveFundoApp = React.lazy(() => import('./components/remove-fundo/RemoveFundoApp.tsx').then((m) => ({ default: m.RemoveFundoApp })));
 const ArteMagicaApp = React.lazy(() => import('./components/arte-magica/ArteMagicaApp.tsx'));
 const InfluencerProApp = React.lazy(() => import('./components/influencer-pro/InfluencerProApp.tsx'));
+const InfluencerElitePremiumApp = React.lazy(() => import('./components/influencer-elite-premium/InfluencerElitePremiumApp.tsx').then((m) => ({ default: m.InfluencerElitePremiumApp })));
 const ImpulsoCriativoApp = React.lazy(() => import('./components/influencer-pro/ImpulsoCriativoApp.tsx').then((m) => ({ default: m.ImpulsoCriativoApp })));
 const LuminaStudioApp = React.lazy(() => import('./components/lumina-studio/LuminaStudioApp.tsx'));
 const MagicIAApp = React.lazy(() => import('./components/magicia/MagicIAApp.tsx'));
@@ -91,6 +92,7 @@ function AppShell() {
   const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(false);
   const [isArteMagicaOpen, setIsArteMagicaOpen] = useState(false);
   const [isInfluencerProOpen, setIsInfluencerProOpen] = useState(false);
+  const [isInfluencerElitePremiumOpen, setIsInfluencerElitePremiumOpen] = useState(false);
   const [isImpulsoCriativoOpen, setIsImpulsoCriativoOpen] = useState(false);
   const [isLuminaStudioOpen, setIsLuminaStudioOpen] = useState(false);
   const [isMagicIAOpen, setIsMagicIAOpen] = useState(false);
@@ -258,6 +260,14 @@ function AppShell() {
       tool.toLowerCase().includes('magic split')
     ) {
       setIsMagicSplitOpen(true);
+    } else if (
+      tool === 'Influencer Elite Premium' ||
+      tool === 'influencer-elite-premium' ||
+      tool.toLowerCase().includes('influencer elite premium')
+    ) {
+      // Antes do "influencer" genérico abaixo: o Premium é o aplicativo
+      // completo (foto + vídeo); o influencer_pro antigo só faz foto.
+      setIsInfluencerElitePremiumOpen(true);
     } else if (
       tool === 'influencer_pro' ||
       tool === 'influencer-pro' ||
@@ -860,6 +870,28 @@ function AppShell() {
           }
         >
           <InfluencerProApp onClose={() => setIsInfluencerProOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Influencer Elite Premium is open, render the full application
+  // (foto + vídeo com Veo, limite de 10 vídeos por mês).
+  if (isInfluencerElitePremiumOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-[#D4AF37] border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-[#D4AF37]">Carregando Influencer Elite Premium...</p>
+            </div>
+          }
+        >
+          <InfluencerElitePremiumApp
+            onClose={() => setIsInfluencerElitePremiumOpen(false)}
+            userEmail={user?.email ?? undefined}
+          />
         </React.Suspense>
       </FavoritesProvider>
     );

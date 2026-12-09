@@ -94,6 +94,13 @@ export const CriarIAScreen: React.FC<CriarIAScreenProps> = ({ onOpenTool }) => {
           gradient: 'bg-gradient-to-r from-[#06d6a0] via-[#10b981] to-[#059669]',
           shadow: 'shadow-[0_6px_20px_rgba(6,214,160,0.45)] hover:shadow-[0_10px_28px_rgba(6,214,160,0.7)]',
         },
+        {
+          id: 'influencer-elite-premium',
+          title: 'Influencer Elite Premium',
+          lines: ['Influencer Elite', 'Premium'],
+          gradient: 'bg-gradient-to-r from-[#d4af37] via-[#f2d06b] to-[#b8860b]',
+          shadow: 'shadow-[0_6px_20px_rgba(212,175,55,0.45)] hover:shadow-[0_10px_28px_rgba(212,175,55,0.7)]',
+        },
       ],
     },
     {
