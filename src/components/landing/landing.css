@@ -23,6 +23,159 @@
   filter: drop-shadow(0 0 28px rgba(236, 72, 153, 0.45));
 }
 
+/* Banner do herói no topo, na largura toda: moldura em gradiente
+   lilás e rosa bem visível e brilho forte para destacar a mascote. */
+.landing-hero-banner {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#100420, #100420) padding-box,
+    linear-gradient(120deg, #a78bfa 0%, #f472b6 50%, #a78bfa 100%)
+      border-box;
+  box-shadow:
+    0 0 60px rgba(236, 72, 153, 0.45),
+    0 0 120px rgba(167, 139, 250, 0.25);
+}
+
+/* Cartões das ferramentas e dos passos, como na imagem da dona:
+   roxo brilhoso com borda lilás neon, ícone 3D em cima, título em
+   branco e texto menor centralizado. */
+.landing-tool-card {
+  background: linear-gradient(
+    160deg,
+    rgba(88, 28, 135, 0.6) 0%,
+    rgba(26, 5, 51, 0.9) 100%
+  );
+  border: 1.5px solid rgba(216, 180, 254, 0.65);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 24px rgba(217, 70, 239, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.landing-card-icon {
+  font-size: 3rem;
+  line-height: 1;
+  filter: drop-shadow(0 4px 12px rgba(217, 70, 239, 0.55));
+}
+
+/* Desenhos 3D dos cartões: mesma altura da prévia aprovada (96 px),
+   largura proporcional, sem quadrado atrás (PNG com fundo
+   transparente). */
+.landing-card-icon img {
+  height: 6rem;
+  width: auto;
+  display: inline-block;
+}
+
+/* Destaque da loja: faixa larga com o desenho da lojinha, no mesmo
+   padrão dos cartões (roxo brilhoso, borda lilás neon). */
+.landing-store-highlight {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#1a0533, #1a0533) padding-box,
+    linear-gradient(120deg, #a78bfa 0%, #f472b6 50%, #a78bfa 100%)
+      border-box;
+  border-radius: 1.5rem;
+  box-shadow:
+    0 0 40px rgba(236, 72, 153, 0.4),
+    0 0 80px rgba(167, 139, 250, 0.2);
+  padding: 2rem;
+  text-align: left;
+}
+
+.landing-store-icon {
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(217, 70, 239, 0.55));
+}
+
+.landing-store-icon img {
+  height: 110px;
+  width: auto;
+  display: block;
+}
+
+@media (max-width: 639px) {
+  .landing-store-highlight {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Chip "IA" roxo, como o ícone do cartão Criar com IA da imagem. */
+.landing-ia-chip {
+  display: inline-block;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  border: 2px solid rgba(216, 180, 254, 0.8);
+  border-radius: 0.9rem;
+  padding: 0.35rem 0.9rem;
+  color: #ffffff;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 24px rgba(168, 85, 247, 0.7);
+}
+
+/* Título "Como funciona" em pílula rosa brilhosa, com linhas neon. */
+.landing-pill-title {
+  width: fit-content;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 114, 182, 0.7);
+  background: linear-gradient(120deg, #db2777, #d946ef 50%, #db2777);
+  padding: 0.75rem 2.5rem;
+  color: #ffffff;
+  white-space: nowrap;
+  box-shadow: 0 0 32px rgba(236, 72, 153, 0.55);
+}
+
+.landing-pill-line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(244, 114, 182, 0.8)
+  );
+}
+
+.landing-pill-line:last-child {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 114, 182, 0.8),
+    transparent
+  );
+}
+
+/* Cartão de passo: número em círculo rosa na borda de cima. */
+.landing-step-card {
+  position: relative;
+  padding-top: 2.75rem;
+}
+
+.landing-step-num {
+  position: absolute;
+  top: -1.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #ec4899, #d946ef);
+  color: #ffffff;
+  font-size: 1.75rem;
+  font-weight: 800;
+  box-shadow: 0 0 24px rgba(236, 72, 153, 0.6);
+}
+
 /* Só no computador: texto ainda maior, como no resto da plataforma. */
 @media (min-width: 1024px) {
   .landing-page .landing-hero-title {
