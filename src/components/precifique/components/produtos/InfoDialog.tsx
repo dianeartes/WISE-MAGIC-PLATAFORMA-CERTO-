@@ -177,7 +177,7 @@ export function InfoDialog({ produto, open, onOpenChange, onSave, onExcluir }: I
                 />
                 <div className="flex-1 space-y-1">
                   <p className="text-xs font-bold text-[#1e3836]">Foto vinculada ao produto</p>
-                  <p className="text-[11px] text-[#607d7b]">Envie uma nova imagem para substituir ou apague a foto atual.</p>
+                  <p className="text-[11px] lg:text-sm text-[#607d7b]">Envie uma nova imagem para substituir ou apague a foto atual.</p>
                   <div className="flex flex-wrap gap-2 pt-1">
                     <Button
                       type="button"
@@ -197,7 +197,7 @@ export function InfoDialog({ produto, open, onOpenChange, onSave, onExcluir }: I
             )}
 
             <div className="pt-1">
-              <Label className="text-[11px] text-[#1e3836] font-medium block mb-1">
+              <Label className="text-[11px] lg:text-sm text-[#1e3836] font-medium block mb-1">
                 {fotoPreview ? "Escolher outra foto para trocar:" : "Enviar foto:"}
               </Label>
               <Input
