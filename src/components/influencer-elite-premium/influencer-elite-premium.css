@@ -1,0 +1,168 @@
+/**
+ * Influencer Elite Premium — tema editorial dourado, com escopo .iep.
+ *
+ * Tudo aqui vive DENTRO de .iep para não tocar em nenhum outro aplicativo
+ * da WiseMagic: nenhuma regra global, nenhum token do tema principal é
+ * alterado. As classes são as mesmas do aplicativo original (fundo escuro,
+ * dourado, serifada nos títulos), só que definidas como CSS comum com o
+ * escopo — o Tailwind da WiseMagic não conhece esses nomes.
+ *
+ * Fonte no computador (exigência da dona): nada abaixo de 14 px, texto
+ * 16 px, título de seção 20 px, título de tela 24 px. No celular o formato
+ * original é mantido. Por isso os aumentos de fonte só valem em
+ * @media (min-width: 1024px).
+ */
+
+.iep {
+  --iep-bg: #0f0f0f;
+  --iep-fg: #f5f5f4;
+  --iep-surface: #1a1a1a;
+  --iep-surface-2: #262626;
+  --iep-muted: #292524;
+  --iep-muted-fg: #a8a29e;
+  --iep-accent: #33302b;
+  --iep-accent-fg: #f0e3ac;
+  --iep-popover: #1a1917;
+  --iep-gold: #d4af37;
+  --iep-gold-bright: #f0d060;
+  --iep-gold-fg: #171204;
+  --iep-border: #383838;
+  --iep-input: #333333;
+  --iep-destructive: #e5484d;
+  --iep-destructive-fg: #f5f5f4;
+  background-color: var(--iep-bg);
+  color: var(--iep-fg);
+}
+
+/* Fundos */
+.iep .bg-background { background-color: var(--iep-bg); }
+.iep .bg-background\/95 { background-color: color-mix(in srgb, var(--iep-bg) 95%, transparent); }
+.iep .bg-background\/90 { background-color: color-mix(in srgb, var(--iep-bg) 90%, transparent); }
+.iep .bg-background\/85 { background-color: color-mix(in srgb, var(--iep-bg) 85%, transparent); }
+.iep .bg-background\/80 { background-color: color-mix(in srgb, var(--iep-bg) 80%, transparent); }
+.iep .bg-background\/70 { background-color: color-mix(in srgb, var(--iep-bg) 70%, transparent); }
+.iep .bg-background\/60 { background-color: color-mix(in srgb, var(--iep-bg) 60%, transparent); }
+.iep .bg-background\/50 { background-color: color-mix(in srgb, var(--iep-bg) 50%, transparent); }
+.iep .bg-background\/40 { background-color: color-mix(in srgb, var(--iep-bg) 40%, transparent); }
+.iep .bg-surface { background-color: var(--iep-surface); }
+.iep .bg-surface\/60 { background-color: color-mix(in srgb, var(--iep-surface) 60%, transparent); }
+.iep .bg-surface\/50 { background-color: color-mix(in srgb, var(--iep-surface) 50%, transparent); }
+.iep .bg-surface\/30 { background-color: color-mix(in srgb, var(--iep-surface) 30%, transparent); }
+.iep .bg-surface-2 { background-color: var(--iep-surface-2); }
+.iep .bg-muted { background-color: var(--iep-muted); }
+.iep .bg-popover { background-color: var(--iep-popover); }
+.iep .bg-accent { background-color: var(--iep-accent); }
+.iep .bg-foreground { background-color: var(--iep-fg); }
+.iep .bg-gold\/5 { background-color: color-mix(in srgb, var(--iep-gold) 5%, transparent); }
+.iep .bg-destructive\/20 { background-color: color-mix(in srgb, var(--iep-destructive) 20%, transparent); }
+
+/* Textos */
+.iep .text-foreground { color: var(--iep-fg); }
+.iep .text-background { color: var(--iep-bg); }
+.iep .text-muted-foreground { color: var(--iep-muted-fg); }
+.iep .text-muted-foreground\/70 { color: color-mix(in srgb, var(--iep-muted-fg) 70%, transparent); }
+.iep .text-muted-foreground\/40 { color: color-mix(in srgb, var(--iep-muted-fg) 40%, transparent); }
+.iep .text-muted-foreground\/20 { color: color-mix(in srgb, var(--iep-muted-fg) 20%, transparent); }
+.iep .text-gold { color: var(--iep-gold); }
+.iep .text-gold\/70 { color: color-mix(in srgb, var(--iep-gold) 70%, transparent); }
+.iep .text-gold\/40 { color: color-mix(in srgb, var(--iep-gold) 40%, transparent); }
+.iep .text-gold\/30 { color: color-mix(in srgb, var(--iep-gold) 30%, transparent); }
+.iep .text-gold-foreground { color: var(--iep-gold-fg); }
+.iep .text-destructive { color: var(--iep-destructive); }
+.iep .text-destructive-foreground { color: var(--iep-destructive-fg); }
+
+/* Bordas */
+.iep .border-border { border-color: var(--iep-border); }
+.iep .border-input { border-color: var(--iep-input); }
+.iep .border-gold { border-color: var(--iep-gold); }
+.iep .border-gold\/50 { border-color: color-mix(in srgb, var(--iep-gold) 50%, transparent); }
+.iep .border-gold\/40 { border-color: color-mix(in srgb, var(--iep-gold) 40%, transparent); }
+.iep .border-destructive\/50 { border-color: color-mix(in srgb, var(--iep-destructive) 50%, transparent); }
+.iep .border-destructive\/40 { border-color: color-mix(in srgb, var(--iep-destructive) 40%, transparent); }
+
+/* Dourado: gradiente, texto com gradiente e sombras */
+.iep .bg-gradient-gold {
+  background-image: linear-gradient(90deg, var(--iep-gold-bright), var(--iep-gold), var(--iep-gold-bright));
+}
+.iep .text-gradient-gold {
+  background-image: linear-gradient(90deg, var(--iep-gold-bright), var(--iep-gold), var(--iep-gold-bright));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.iep .shadow-gold { box-shadow: 0 0 35px rgba(212, 175, 55, 0.35); }
+.iep .shadow-gold-soft { box-shadow: 0 0 20px rgba(212, 175, 55, 0.15); }
+
+/* Tipografia editorial */
+.iep .font-display {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+}
+
+/* Hovers e foco */
+.iep .hover\:text-gold:hover { color: var(--iep-gold); }
+.iep .hover\:text-foreground:hover { color: var(--iep-fg); }
+.iep .hover\:text-gold-foreground:hover { color: var(--iep-gold-fg); }
+.iep .hover\:border-gold:hover { border-color: var(--iep-gold); }
+.iep .hover\:border-gold\/50:hover { border-color: color-mix(in srgb, var(--iep-gold) 50%, transparent); }
+.iep .hover\:border-gold\/60:hover { border-color: color-mix(in srgb, var(--iep-gold) 60%, transparent); }
+.iep .hover\:border-gold\/40:hover { border-color: color-mix(in srgb, var(--iep-gold) 40%, transparent); }
+.iep .hover\:bg-surface-2:hover { background-color: var(--iep-surface-2); }
+.iep .hover\:bg-accent:hover { background-color: var(--iep-accent); }
+.iep .hover\:bg-gold:hover { background-color: var(--iep-gold); }
+.iep .hover\:bg-destructive\/10:hover { background-color: color-mix(in srgb, var(--iep-destructive) 10%, transparent); }
+.iep .hover\:bg-destructive\/20:hover { background-color: color-mix(in srgb, var(--iep-destructive) 20%, transparent); }
+.iep .hover\:shadow-gold:hover { box-shadow: 0 0 35px rgba(212, 175, 55, 0.35); }
+.iep .hover\:shadow-gold-soft:hover { box-shadow: 0 0 20px rgba(212, 175, 55, 0.15); }
+.iep .focus\:border-gold:focus { border-color: var(--iep-gold); }
+.iep .placeholder\:text-muted-foreground::placeholder { color: var(--iep-muted-fg); }
+.iep .placeholder\:text-muted-foreground\/70::placeholder { color: color-mix(in srgb, var(--iep-muted-fg) 70%, transparent); }
+
+/* Degradê da galeria (o Tailwind da WiseMagic não tem o tom background) */
+.iep .iep-fade-overlay {
+  background: linear-gradient(to top, rgba(15, 15, 15, 0.96), rgba(15, 15, 15, 0.25), transparent);
+}
+
+/* Barra de rolagem fina da galeria */
+.iep .scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: var(--iep-surface-2) transparent;
+}
+
+/* Animações do aplicativo original */
+@keyframes iep-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes iep-catwalk {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.05) translateY(-3%); }
+}
+@keyframes iep-subtle-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+@keyframes iep-posing {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.03) rotate(1deg); }
+  75% { transform: scale(1.03) rotate(-1deg); }
+}
+.iep .animate-fade-in { animation: iep-fade-in 0.8s ease-out both; }
+.iep .anim-desfilando { animation: iep-catwalk 6s infinite ease-in-out; }
+.iep .anim-sutil { animation: iep-subtle-breathe 8s infinite ease-in-out; }
+.iep .anim-posando { animation: iep-posing 4s infinite ease-in-out; }
+
+/* ==========================================================================
+   COMPUTADOR: fonte mínima 16 px (texto pequeno 14 px, título de seção
+   20 px, título de tela 24 px, nada abaixo de 14 px) e nada de aplicativo
+   pequeno no meio da tela (o contêiner usa max-w-[1600px] no componente).
+   No celular nada muda: as regras abaixo só valem a partir de 1024 px.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .iep .text-\[8px\] { font-size: 14px; }
+  .iep .text-\[9px\] { font-size: 14px; }
+  .iep .text-\[10px\] { font-size: 14px; }
+  .iep .text-\[11px\] { font-size: 14px; }
+  .iep .text-xs { font-size: 16px; }
+  .iep .text-sm { font-size: 16px; }
+  .iep .text-lg { font-size: 20px; }
+}
