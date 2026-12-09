@@ -125,6 +125,8 @@ export function PhotoDisplay({
   shot,
   index,
   videoRemaining,
+  videoDuration,
+  onVideoDurationChange,
   onZoom,
   onDownload,
   onRegenerate,
@@ -137,6 +139,8 @@ export function PhotoDisplay({
   shot: Shot;
   index: number;
   videoRemaining: number;
+  videoDuration: number;
+  onVideoDurationChange: (seconds: number) => void;
   onZoom: (url: string) => void;
   onDownload: (url: string, ratio?: string | null) => void;
   onRegenerate: (index: number) => void;
@@ -459,11 +463,33 @@ export function PhotoDisplay({
           />
 
           <p className="text-[10px] leading-relaxed text-muted-foreground">
-            Cada vídeo tem 8 segundos e é gerado separadamente. Você tem{' '}
+            Cada vídeo tem {videoDuration} segundos e é gerado separadamente. Você tem{' '}
             <span className="font-bold text-gold">{videoRemaining} de 10 vídeos</span> neste
             mês. Gere o 1, depois troque para o 2 e o 3 — a IA muda a fala mantendo modelo,
             produto e cenário.
           </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              Duração:
+            </span>
+            {[
+              { sec: 8, label: '8 segundos' },
+              { sec: 15, label: '15 segundos' },
+            ].map((d) => (
+              <button
+                key={d.sec}
+                onClick={() => onVideoDurationChange(d.sec)}
+                className={`rounded-lg border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                  videoDuration === d.sec
+                    ? 'border-gold bg-accent text-gold'
+                    : 'border-border bg-background text-muted-foreground hover:border-gold/40'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
           <button
             onClick={() => onAnimate(index, videoPrompt.trim(), part)}
             disabled={shot.videoLoading || !videoPrompt.trim() || videoRemaining <= 0}
@@ -478,7 +504,7 @@ export function PhotoDisplay({
               <>Você já usou seus 10 vídeos deste mês</>
             ) : (
               <>
-                <Film className="h-3.5 w-3.5" /> Criar vídeo {part} (8s)
+                <Film className="h-3.5 w-3.5" /> Criar vídeo {part} ({videoDuration}s)
               </>
             )}
           </button>

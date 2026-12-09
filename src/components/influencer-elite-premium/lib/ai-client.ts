@@ -253,7 +253,7 @@ export async function suggestVideoPrompt(input: {
     3: 'CHAMADA PARA AÇÃO direta e desejável (chamar no direct / clicar no link), citando a marca. Sem gancho, sem repetir benefícios já ditos.',
   };
   const system = [
-    'Você é diretor de vídeo publicitário e escreve prompts para o modelo Veo (imagem-para-vídeo).',
+    'Você é diretor de vídeo publicitário e escreve prompts para o modelo de vídeo (imagem-para-vídeo).',
     'Primeiro OBSERVE a imagem com muita atenção: quem é a modelo, roupa, cabelo, mãos, o produto (formato, cor, estampa, alças, zíperes, ferragens, compartimentos), o cenário, a luz e o enquadramento.',
     `Escreva UM ÚNICO bloco de 8 segundos: este é o VÍDEO ${part} de uma sequência de 3 vídeos separados com a MESMA modelo, mesma roupa, mesmo produto, mesmo cenário e mesma luz. A fala deste vídeo deve ser exclusivamente ${PART_ROLE[part]}`,
     'Cada bloco deve conter, nesta ordem:',
@@ -316,14 +316,16 @@ export async function getVideoUsage(): Promise<VideoUsage> {
 }
 
 /**
- * Gera um vídeo de 8 segundos com o Veo, a partir da foto e do prompt.
- * O servidor devolve a operação e a tela acompanha até o vídeo ficar
- * pronto (até 6 minutos). O limite de 10 vídeos por mês é conferido no
+ * Gera um vídeo com o Gemini Omni Flash, a partir da foto e do prompt.
+ * O servidor devolve o trabalho e a tela acompanha até o vídeo ficar
+ * pronto (até 10 minutos). O limite de 10 vídeos por mês é conferido no
  * servidor: quando acaba, a mensagem vem de lá e não há nova tentativa.
  */
 export async function generateEliteVideo(opts: {
   prompt: string;
   imageDataUrl?: string;
+  /** Fotos de referência extras (pessoa e produto). */
+  imageDataUrls?: string[];
   ratio?: string;
   duration?: number;
   onProgress?: (text: string) => void;
@@ -338,6 +340,7 @@ export async function generateEliteVideo(opts: {
         action: 'start',
         prompt: opts.prompt,
         imageDataUrl: opts.imageDataUrl,
+        imageDataUrls: opts.imageDataUrls,
         ratio: opts.ratio,
         duration: opts.duration ?? 8,
       }),
@@ -374,7 +377,7 @@ export async function generateEliteVideo(opts: {
   if (!start) throw new Error(startError);
   const { operation } = (await start.json()) as { operation: string };
 
-  const deadline = Date.now() + 6 * 60 * 1000;
+  const deadline = Date.now() + 10 * 60 * 1000;
   let tick = 0;
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 8000));

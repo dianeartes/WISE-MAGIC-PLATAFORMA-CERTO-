@@ -1726,7 +1726,7 @@ apiRouter.post('/gemini/generate-content', geminiPayloadLimit('image'), geminiRa
 apiRouter.post('/gemini/generate-image', geminiPayloadLimit('image'), geminiRateLimit('image'), handleGenerateImage);
 apiRouter.post('/gemini/stream', geminiPayloadLimit('text'), geminiRateLimit('text'), handleStreamContent);
 apiRouter.post('/gemini/proxy', geminiPayloadLimit('image'), geminiRateLimit('text'), handleGenerateContent);
-// Vídeo do PostMagic AI (Veo): o corpo do start traz a foto do produto em
+// Vídeo do PostMagic AI (Omni Flash): o corpo do start traz a foto do produto em
 // base64, por isso usa o mesmo teto de envio das imagens. O limite de
 // 10 vídeos por usuário por mês vive no próprio handler de vídeo.
 apiRouter.post('/gemini/video/start', geminiPayloadLimit('image'), handleVideoStart);

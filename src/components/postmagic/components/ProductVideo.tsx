@@ -1,8 +1,8 @@
 // Vídeo publicitário de produto (Cinematic) — geração ligada de verdade
-// pelo servidor com o Veo 3.1 fast da API do Gemini (POST
+// pelo servidor com o Gemini Omni Flash da API do Google (POST
 // /api/gemini/video/start + GET /api/gemini/video/status), com a chave só
 // no servidor. Limite de 10 vídeos por usuário por mês (regra da dona,
-// para segurar o custo do Veo). Se falhar, mostra o erro em português —
+// para segurar o custo do vídeo). Se falhar, mostra o erro em português —
 // nunca devolve a foto do produto como se fosse vídeo.
 import React, { useState, useEffect, useRef } from 'react';
 import { Film, Download, RefreshCcw, AlertTriangle } from 'lucide-react';
@@ -24,7 +24,7 @@ const MOTION_PROMPTS: Record<string, string> = {
 
 export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGenerated }) => {
   const [cameraMotion, setCameraMotion] = useState<string>('slow_pan');
-  const [durationSeconds, setDurationSeconds] = useState<number>(4);
+  const [durationSeconds, setDurationSeconds] = useState<number>(8);
   const [aspectRatio, setAspectRatio] = useState<string>('9:16');
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [progressMsg, setProgressMsg] = useState<string>('');
@@ -79,7 +79,7 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGene
     setIsGenerating(true);
     setErrorMsg('');
     setGeneratedVideo(null);
-    setProgressMsg('Enviando o produto para o Veo...');
+    setProgressMsg('Enviando o produto para a IA...');
     try {
       const selectedMotionObj = motions.find((m) => m.id === cameraMotion);
       // Instrução estrita para o modelo de vídeo mantendo integridade física 100%
@@ -107,9 +107,9 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGene
       }
       const operation = startData.operation as string;
 
-      // O Veo demora 1 a 2 minutos: pergunta de 5 em 5 segundos, até 6 minutos.
-      setProgressMsg('O vídeo está sendo gerado, isso leva 1 a 2 minutos...');
-      const deadline = Date.now() + 6 * 60 * 1000;
+      // A geração pode levar alguns minutos: pergunta de 5 em 5 segundos, até 10 minutos.
+      setProgressMsg('O vídeo está sendo gerado, isso pode levar alguns minutos...');
+      const deadline = Date.now() + 10 * 60 * 1000;
       let videoDataUrl = '';
       for (;;) {
         await new Promise((r) => {
@@ -198,13 +198,14 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGene
       <div className="bg-[#24212B] p-5 rounded-2xl border border-[#303038] space-y-3">
         <div className="flex justify-between items-center">
           <h2 className="text-sm font-semibold text-gray-200">2. Duração do Vídeo</h2>
-          <span className="text-[11px] text-[#D477D7] font-semibold">O Veo gera vídeos de 4, 6 ou 8 segundos</span>
+          <span className="text-[11px] text-[#D477D7] font-semibold">Vídeos de 4 a 15 segundos, com som</span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             { sec: 4, label: '4 Segundos (Rápido)' },
             { sec: 6, label: '6 Segundos (Padrão)' },
             { sec: 8, label: '8 Segundos (Completo)' },
+            { sec: 15, label: '15 Segundos (Longo)' },
           ].map((item) => (
             <button
               key={item.sec}
@@ -260,7 +261,7 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGene
             </>
           ) : (
             <>
-              <Film size={18} /> GERAR VÍDEO PUBLICITÁRIO (VEO)
+              <Film size={18} /> GERAR VÍDEO PUBLICITÁRIO
             </>
           )}
         </button>
@@ -283,7 +284,7 @@ export const ProductVideo: React.FC<ProductVideoProps> = ({ product, onVideoGene
               <h3 className="text-sm font-bold text-[#D477D7] flex items-center gap-1.5">
                 <Film size={16} /> Vídeo Comercial Prontinho!
               </h3>
-              <p className="text-xs text-gray-400">Gerado com Veo • Movimentos de câmera preservados</p>
+              <p className="text-xs text-gray-400">Gerado com IA • Movimentos de câmera preservados</p>
             </div>
             <button
               onClick={() => {
