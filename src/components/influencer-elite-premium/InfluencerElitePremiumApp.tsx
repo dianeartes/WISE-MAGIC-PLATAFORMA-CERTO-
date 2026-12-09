@@ -59,6 +59,7 @@ export function InfluencerElitePremiumApp({
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [videoUsage, setVideoUsage] = useState<VideoUsage>({ used: 0, limit: 10, month: '' });
+  const [videoDuration, setVideoDuration] = useState(8);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const [copyLoading, setCopyLoading] = useState<CopyMode | null>(null);
@@ -227,14 +228,19 @@ export function InfluencerElitePremiumApp({
     });
 
     try {
-      // Veo entrega 9:16; recortamos a foto para 9:16 antes de enviar
+      // O vídeo sai em 9:16; recortamos a foto para 9:16 antes de enviar
       // para o vídeo não sair com faixas pretas em cima e embaixo.
       const source = await cropToRatio(shot.imageUrl, '9:16');
       const clip = await generateEliteVideo({
         prompt: cleaned,
         imageDataUrl: source,
+        // Fotos de referência: a pessoa e o produto, para a IA manter
+        // os dois fiéis no vídeo (o take já traz os dois juntos).
+        imageDataUrls: [personImage, productImage].filter(
+          (url): url is string => typeof url === 'string' && url.startsWith('data:image'),
+        ),
         ratio: '9:16',
-        duration: 8,
+        duration: videoDuration,
         onProgress: (text) =>
           updateShot(index, { videoProgress: `Vídeo ${slot + 1} — ${text}` }),
       });
@@ -449,6 +455,8 @@ export function InfluencerElitePremiumApp({
                       shot={shot}
                       index={index}
                       videoRemaining={videoRemaining}
+                      videoDuration={videoDuration}
+                      onVideoDurationChange={setVideoDuration}
                       onZoom={setZoomed}
                       onDownload={handleDownload}
                       onRegenerate={handleRegenerate}
