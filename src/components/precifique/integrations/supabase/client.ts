@@ -294,64 +294,135 @@ const INITIAL_ORCAMENTOS = [
 function getStoredTable(table: string): any[] {
   if (typeof window === "undefined") return [];
   const key = tableKey(table);
-  const data = localStorage.getItem(key);
-  if (data) {
-    try {
-      const parsed = JSON.parse(data);
-      if (table === "produtos" && Array.isArray(parsed)) {
-        parsed.forEach((p: any) => {
-          if (!p.foto && !p.foto_url) {
-            if (p.id === "prod-1" || (p.nome && p.nome.includes("Necessaire"))) {
-              p.foto = "/src/components/moldes-box/assets/images/box1_real.jpg";
-              p.foto_url = "/src/components/moldes-box/assets/images/box1_real.jpg";
-            } else if (p.id === "prod-2" || (p.nome && p.nome.includes("Almofada"))) {
-              p.foto = "/src/components/precifique/assets/conheca-hero.png";
-              p.foto_url = "/src/components/precifique/assets/conheca-hero.png";
-            }
-          }
-        });
-      }
-      if (table === "orcamentos" && Array.isArray(parsed)) {
-        parsed.forEach((o: any) => {
-          if (!o.foto_url && (o.descricao?.includes("Necessaire") || o.id === "orc-1")) {
-            o.foto_url = "/src/components/moldes-box/assets/images/box1_real.jpg";
-          }
-        });
-      }
-      return parsed;
-    } catch {
-      // ignore
-    }
-  }
+  const raw = localStorage.getItem(key);
 
+  // Primeira vez: a chave nunca existiu — só aqui o exemplo pode nascer.
   // Dados de exemplo só para a dona. Outra cliente começa vazia: os
   // materiais, produtos, clientes, vendas e orçamentos da dona não
   // aparecem na conta dela.
-  if (activeUserId !== DEFAULT_USER_ID) return [];
-  // Seed default data if empty
-  let seed: any[] = [];
-  if (table === "materiais") seed = INITIAL_MATERIAIS;
-  else if (table === "produtos") seed = INITIAL_PRODUTOS;
-  else if (table === "clientes") seed = INITIAL_CLIENTES;
-  else if (table === "vendas") seed = INITIAL_VENDAS;
-  else if (table === "orcamentos") seed = INITIAL_ORCAMENTOS;
-  else if (table === "user_config" || table === "user_settings") seed = [INITIAL_CONFIG];
-  else if (table === "subscriptions") {
-    seed = [{ id: "sub-active", user_id: DEFAULT_USER_ID, status: "active", expires_at: "2099-12-31T23:59:59.000Z" }];
-  } else if (table === "user_roles") {
-    seed = [{ id: "role-1", user_id: DEFAULT_USER_ID, role: "admin" }];
+  if (raw === null) {
+    if (activeUserId !== DEFAULT_USER_ID) return [];
+    // Seed default data if empty
+    let seed: any[] = [];
+    if (table === "materiais") seed = INITIAL_MATERIAIS;
+    else if (table === "produtos") seed = INITIAL_PRODUTOS;
+    else if (table === "clientes") seed = INITIAL_CLIENTES;
+    else if (table === "vendas") seed = INITIAL_VENDAS;
+    else if (table === "orcamentos") seed = INITIAL_ORCAMENTOS;
+    else if (table === "user_config" || table === "user_settings") seed = [INITIAL_CONFIG];
+    else if (table === "subscriptions") {
+      seed = [{ id: "sub-active", user_id: DEFAULT_USER_ID, status: "active", expires_at: "2099-12-31T23:59:59.000Z" }];
+    } else if (table === "user_roles") {
+      seed = [{ id: "role-1", user_id: DEFAULT_USER_ID, role: "admin" }];
+    }
+
+    if (seed.length > 0) {
+      try {
+        localStorage.setItem(key, JSON.stringify(seed));
+      } catch {
+        // Sem espaço até para o exemplo: devolve em memória sem apagar nada.
+      }
+    }
+    return seed;
   }
 
-  if (seed.length > 0) {
-    localStorage.setItem(key, JSON.stringify(seed));
+  // A chave existe: NUNCA escrever o exemplo por cima — nem se o valor
+  // estiver vazio ("[]"). Vazio é um estado válido: a dona apagou tudo.
+  let parsed: any;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Valor ilegível: guarda uma cópia de segurança e devolve vazio.
+    // Nunca apaga e nunca coloca o exemplo por cima.
+    try {
+      localStorage.setItem(`${key}__backup_${Date.now()}`, raw);
+    } catch {
+      // Sem espaço até para o backup: não há nada a fazer aqui.
+    }
+    console.error(`[Precifiq] Dados de "${table}" ilegíveis; cópia guardada em ${key}__backup.`);
+    return [];
   }
-  return seed;
+  if (!Array.isArray(parsed)) {
+    try {
+      localStorage.setItem(`${key}__backup_${Date.now()}`, raw);
+    } catch {
+      // ignore
+    }
+    return [];
+  }
+
+  if (table === "produtos" && Array.isArray(parsed)) {
+    parsed.forEach((p: any) => {
+      if (!p.foto && !p.foto_url) {
+        if (p.id === "prod-1" || (p.nome && p.nome.includes("Necessaire"))) {
+          p.foto = "/src/components/moldes-box/assets/images/box1_real.jpg";
+          p.foto_url = "/src/components/moldes-box/assets/images/box1_real.jpg";
+        } else if (p.id === "prod-2" || (p.nome && p.nome.includes("Almofada"))) {
+          p.foto = "/src/components/precifique/assets/conheca-hero.png";
+          p.foto_url = "/src/components/precifique/assets/conheca-hero.png";
+        }
+      }
+    });
+  }
+  if (table === "orcamentos" && Array.isArray(parsed)) {
+    parsed.forEach((o: any) => {
+      if (!o.foto_url && (o.descricao?.includes("Necessaire") || o.id === "orc-1")) {
+        o.foto_url = "/src/components/moldes-box/assets/images/box1_real.jpg";
+      }
+    });
+  }
+  return parsed;
 }
 
 function setStoredTable(table: string, data: any[]) {
   if (typeof window === "undefined") return;
   const key = tableKey(table);
-  localStorage.setItem(key, JSON.stringify(data));
+  const value = JSON.stringify(data);
+  try {
+    localStorage.setItem(key, value);
+  } catch (err: any) {
+    if (err?.name === "QuotaExceededError" || err?.code === 22) {
+      // Sem espaço: tenta liberar apagando fotos órfãs (arquivos que
+      // nenhuma tabela referencia mais) e tenta de novo uma vez.
+      freeOrphanedFiles();
+      try {
+        localStorage.setItem(key, value);
+        return;
+      } catch {
+        // Continua para o erro claro abaixo.
+      }
+    }
+    throw new Error(
+      "Não foi possível gravar: o armazenamento do navegador está cheio. Apague fotos antigas e tente de novo."
+    );
+  }
+}
+
+/** Apaga arquivos de foto guardados que nenhuma tabela usa mais.
+ *  Melhor esforço: nunca lança erro. */
+function freeOrphanedFiles(): void {
+  try {
+    const allKeys = Object.keys(localStorage);
+    const tableKeys = allKeys.filter(
+      (k) => k.startsWith("precifiq_") && !k.startsWith("precifiq_file_") && !k.includes("__backup_")
+    );
+    let haystack = "";
+    for (const k of tableKeys) {
+      const raw = localStorage.getItem(k);
+      if (raw) haystack += raw + "\n";
+    }
+    for (const k of allKeys) {
+      if (!k.startsWith("precifiq_file_")) continue;
+      const marker = "product-images_";
+      const idx = k.indexOf(marker);
+      const path = idx >= 0 ? k.slice(idx + marker.length) : k;
+      if (!haystack.includes(path)) {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch {
+    // ignore
+  }
 }
 
 function generateId(): string {
@@ -414,11 +485,7 @@ class QueryBuilder {
   }
 
   eq(field: string, val: any) {
-    this.filters.push((item) => {
-      // Map aliases if needed
-      if (item[field] !== undefined) return item[field] === val;
-      return true;
-    });
+    this.filters.push((item) => item[field] === val);
     return this;
   }
 
@@ -591,6 +658,38 @@ class QueryBuilder {
   }
 }
 
+/** Diminui a foto antes de guardar no navegador (máx. 1024 px, JPEG).
+ *  Foto de celular cai para 100–300 KB e cabe na cota. Se não der para
+ *  comprimir, devolve o arquivo original. */
+async function compressImageFile(file: File | Blob): Promise<Blob> {
+  if (typeof window === "undefined" || !file.type.startsWith("image/")) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const MAX = 1024;
+    const scale = Math.min(1, MAX / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= 300 * 1024) {
+      bitmap.close();
+      return file;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.82)
+    );
+    return blob && blob.size < file.size ? blob : file;
+  } catch {
+    return file;
+  }
+}
+
 export const supabase = {
   auth: {
     async getUser() {
@@ -692,11 +791,12 @@ export const supabase = {
       return {
         async upload(path: string, file: File | Blob, _options?: any) {
           try {
+            const compressed = await compressImageFile(file);
             const dataUrl = await new Promise<string>((resolve, reject) => {
               const reader = new FileReader();
               reader.onload = () => resolve(reader.result as string);
               reader.onerror = reject;
-              reader.readAsDataURL(file);
+              reader.readAsDataURL(compressed);
             });
             localStorage.setItem(fileKey(bucket, path), dataUrl);
             return { data: { path }, error: null };
