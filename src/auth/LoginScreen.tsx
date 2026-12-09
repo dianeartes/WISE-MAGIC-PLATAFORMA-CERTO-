@@ -26,15 +26,17 @@ const mascoteWiseMagic = "/images/banner_1.png";
 
 function AuthScreen({
   onSignedIn,
+  initialTab = "login",
 }: {
   onSignedIn: (token: string) => void;
+  initialTab?: "login" | "register";
 }) {
   const queryClient = useQueryClient();
   const config = useQuery({
     queryKey: ["public-config"],
     queryFn: () => api.getPublicConfig({}),
   });
-  const [tab, setTab] = useState<"login" | "register">("login");
+  const [tab, setTab] = useState<"login" | "register">(initialTab);
   const [mode, setMode] = useState<"auth" | "forgot">("auth");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -799,7 +801,7 @@ export function AccountScreen({
 // É este componente que o App da plataforma renderiza quando ninguém está
 // logado (veja src/App.tsx).
 
-export function LoginScreen() {
+export function LoginScreen({ initialTab }: { initialTab?: "login" | "register" } = {}) {
   const { token, user, isPending, signIn, logout } = useAuth();
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -823,7 +825,7 @@ export function LoginScreen() {
             </button>
           </div>
         ) : (
-          <AuthScreen onSignedIn={signIn} />
+          <AuthScreen onSignedIn={signIn} initialTab={initialTab} />
         )}
       </main>
     </div>
