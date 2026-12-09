@@ -1028,7 +1028,7 @@ function AppShell() {
             </div>
           }
         >
-          <MagicCosturaApp onClose={() => setIsMagicCosturaOpen(false)} />
+          <MagicCosturaApp onClose={() => setIsMagicCosturaOpen(false)} userEmail={user?.email ?? undefined} />
         </React.Suspense>
       </FavoritesProvider>
     );

@@ -11,6 +11,8 @@ export interface Componente {
   materialId: string;
   materialNome: string;
   quantidade: number;
+  /** Unidade do material (ex.: "m", "un") — vem do Costura ou do cadastro do material. */
+  unidade?: string;
   custoUnitario: number;
   custoTotal: number;
 }
