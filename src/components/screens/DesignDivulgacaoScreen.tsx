@@ -19,6 +19,7 @@ export const DesignDivulgacaoScreen: React.FC<DesignDivulgacaoScreenProps> = ({ 
     { id: 'impulso-criativo', title: 'Impulso Criativo', gradient: 'bg-gradient-to-r from-[#ec4899] to-[#f43f5e]' },
     { id: 'fabrica-criativo', title: 'Fábrica de Criativo', gradient: 'bg-gradient-to-r from-[#2563eb] to-[#38bdf8]' },
     { id: 'viral-motion', title: 'Viral Motion IA', gradient: 'bg-gradient-to-r from-[#8b3df5] to-[#a855f7]' },
+    { id: 'postmagic', title: 'PostMagic AI', gradient: 'bg-gradient-to-r from-[#B56BE8] to-[#E78BCB]' },
     { id: 'magic-split', title: 'Magic Split', gradient: 'bg-gradient-to-r from-[#ea580c] to-[#f97316]' },
     { id: 'criar-etiquetas', title: 'Criar Etiquetas', gradient: 'bg-gradient-to-r from-[#e11d48] to-[#f43f5e]' },
     { id: 'qr-magic', title: 'QR Magic Studio', gradient: 'bg-gradient-to-r from-[#6366f1] to-[#8b5cf6]' },
