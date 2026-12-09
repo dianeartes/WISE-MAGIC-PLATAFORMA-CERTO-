@@ -13,6 +13,7 @@ import { PrecificarVenderDialog } from "@/components/precifique/components/produ
 import { RelatorioDialog } from "@/components/precifique/components/produtos/RelatorioDialog";
 import { InfoDialog } from "@/components/precifique/components/produtos/InfoDialog";
 import { Produto, Material, Componente } from "@/components/precifique/types/produto";
+import { lerImportacaoPendente, descartarImportacaoPendente, importarDoCostura } from "@/components/precifique/lib/importarDoCostura";
 import { toast } from "sonner";
 
 const db = supabase as any;
@@ -58,6 +59,7 @@ export default function Produtos() {
         materialId: String(comp.materialId),
         materialNome: String(comp.materialNome),
         quantidade: Number(comp.quantidade) || 0,
+        unidade: typeof comp.unidade === "string" ? comp.unidade : undefined,
         custoUnitario: Number(comp.custoUnitario) || 0,
         custoTotal: Number(comp.custoTotal) || 0,
       })),
@@ -144,8 +146,32 @@ export default function Produtos() {
   };
 
   useEffect(() => {
-    loadMateriais();
-    loadProdutos();
+    const init = async () => {
+      await loadMateriais();
+      await loadProdutos();
+      // Entrega do Magic Costura: a peça calculada chega como um produto
+      // novo, com os materiais nas quantidades certas. Abre direto a tela
+      // de componentes para a pessoa colocar o preço de cada material.
+      const pendente = lerImportacaoPendente();
+      if (!pendente) return;
+      try {
+        const resultado = await importarDoCostura(pendente);
+        descartarImportacaoPendente();
+        if (!resultado) return; // entrega de outra conta: descarta sem importar
+        const produto = await mapProduto(resultado.produto);
+        setProdutos((prev) => [produto, ...prev.filter((p) => p.id !== produto.id)]);
+        setProdutoAtual(produto);
+        setIsComponentesDialogOpen(true);
+        toast.success(
+          `Materiais de "${pendente.produtoNome}" chegaram do Magic Costura. Coloque o preço de cada material para precificar.`,
+        );
+      } catch (error) {
+        console.error("Erro ao importar materiais do Costura:", error);
+        descartarImportacaoPendente();
+        toast.error("Não deu certo trazer os materiais do Costura. Toque no botão de novo no Magic Costura.");
+      }
+    };
+    init();
   }, []);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -248,6 +274,7 @@ export default function Produtos() {
       materialId: materialSelecionado.id,
       materialNome: materialSelecionado.nome,
       quantidade: qtd,
+      unidade: materialSelecionado.unidade,
       custoUnitario: materialSelecionado.custoCalculado,
       custoTotal: custoTotal,
     };
@@ -291,6 +318,31 @@ export default function Produtos() {
     } catch (error) {
       console.error("Erro ao remover componente:", error);
       toast.error("Erro ao remover componente");
+    }
+  };
+
+  // Preço unitário do material dentro do produto: é aqui que a pessoa
+  // preenche o preço dos materiais que vieram do Magic Costura (o Costura
+  // não tem valor). O total do componente e do produto recalculam sozinhos.
+  const handleEditarPrecoComponente = async (componenteId: number, novoPreco: number) => {
+    if (!produtoAtual) return;
+    const preco = Math.max(0, novoPreco || 0);
+    const componentes = produtoAtual.componentes.map(c =>
+      c.id === componenteId ? { ...c, custoUnitario: preco, custoTotal: c.quantidade * preco } : c
+    );
+    const produtoAtualizado = {
+      ...produtoAtual,
+      componentes,
+      custoTotal: componentes.reduce((acc, c) => acc + c.custoTotal, 0),
+    };
+
+    try {
+      await salvarProdutoNoBanco(produtoAtualizado);
+      setProdutoAtual(produtoAtualizado);
+      setProdutos(produtos.map(p => p.id === produtoAtual.id ? produtoAtualizado : p));
+    } catch (error) {
+      console.error("Erro ao salvar preço do componente:", error);
+      toast.error("Erro ao salvar o preço");
     }
   };
 
@@ -651,12 +703,24 @@ export default function Produtos() {
               ) : (
                 <div className="space-y-2">
                   {produtoAtual?.componentes.map((comp) => (
-                    <div key={comp.id} className="flex justify-between items-center bg-white p-3 rounded-lg border border-gray-200">
-                      <div>
+                    <div key={comp.id} className="flex justify-between items-start bg-white p-3 rounded-lg border border-gray-200">
+                      <div className="min-w-0 flex-1">
                         <p className="font-medium !text-black">{comp.materialNome}</p>
-                        <p className="text-sm text-gray-500">{comp.quantidade} x R$ {formatCurrency(comp.custoUnitario)}</p>
+                        <p className="text-sm text-gray-500">{comp.quantidade}{comp.unidade ? ` ${comp.unidade}` : ""} x R$ {formatCurrency(comp.custoUnitario)}</p>
+                        <div className="mt-1.5 flex items-center gap-2">
+                          <Label className="text-xs shrink-0">Preço por {comp.unidade || "unidade"} (R$)</Label>
+                          <Input
+                            type="number"
+                            min={0}
+                            step={0.01}
+                            aria-label={`Preço unitário de ${comp.materialNome}`}
+                            defaultValue={comp.custoUnitario}
+                            onBlur={(e) => handleEditarPrecoComponente(comp.id, parseFloat(e.target.value) || 0)}
+                            className="h-8 w-28 bg-white border-gray-300"
+                          />
+                        </div>
                       </div>
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 shrink-0">
                         <span className="font-semibold text-primary">R$ {formatCurrency(comp.custoTotal)}</span>
                         <Button variant="ghost" size="icon" onClick={() => handleRemoverComponente(comp.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />

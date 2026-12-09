@@ -17,6 +17,7 @@ import CalculadoraMaterial from "./pages/CalculadoraMaterial";
 import Ajuda from "./pages/Ajuda";
 
 import { setPrecifiqUser } from "./integrations/supabase/client";
+import { PRECIFIQ_IMPORT_KEY } from "./lib/importarDoCostura";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -32,13 +33,22 @@ export function PrecifiqueArtesApp({ onClose, userEmail }: PrecifiqueArtesAppPro
   // Define de quem são os dados antes das telas carregarem (o cliente
   // local lê as tabelas do navegador por conta).
   setPrecifiqUser(userEmail);
+  // Se o Magic Costura mandou materiais, o Precifiq já abre na tela de
+  // Produtos, onde a entrega vira um produto com os materiais.
+  const temImportacaoPendente = (() => {
+    try {
+      return window.localStorage.getItem(PRECIFIQ_IMPORT_KEY) !== null;
+    } catch {
+      return false;
+    }
+  })();
   return (
     <div className="precifique-artes-app min-h-screen bg-[#f5f7f5] text-[#1e3836] antialiased selection:bg-[#d96b27]/20">
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <MemoryRouter initialEntries={["/dashboard"]}>
+          <MemoryRouter initialEntries={[temImportacaoPendente ? "/produtos" : "/dashboard"]}>
             <Layout onClose={onClose}>
               <Routes>
                 <Route path="/" element={<Navigate to="/dashboard" replace />} />

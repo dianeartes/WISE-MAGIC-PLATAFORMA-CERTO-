@@ -6,9 +6,10 @@ import { SafeAreaTopScrim, fileToBase64, setFailureNoticeText } from "../../../l
 import {
 ArrowLeft, ArrowRight, BookOpen, Calculator, Camera, Check, ChevronRight, Copy,
 Eraser, FileText, ImagePlus, ListChecks, Package, Pencil, Play, Plus,
-Scissors, Search, Trash2, TriangleAlert, X,
+Scissors, Search, Tag, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
+import { PRECIFIQ_IMPORT_KEY, type ImportacaoDoCostura } from "../../../lib/precifiq-handoff";
 import { actionFields } from "../../../lib/space-fields";
 import type { Actions } from "../../../../server/apps/costura/actions";
 import {
@@ -1413,12 +1414,14 @@ function groupNests(cutParts: CutPart[], qty: number, fabricWidth: number, gap: 
 }
 
 function GuidedFlow({
-  pattern, stock, go, back,
+  pattern, stock, go, back, userEmail,
 }: {
   pattern: PatternRow;
   stock: StockRow[];
   go: (s: Screen) => void;
   back: () => void;
+  /** E-mail da conta logada: a entrega para o Precifiq só entra nos dados desta conta. */
+  userEmail?: string;
 }) {
   const queryClient = useQueryClient();
   const recipe = useMemo(() => parseRecipe(pattern.recipe), [pattern.recipe]);
@@ -1522,6 +1525,46 @@ function GuidedFlow({
     }
     return rows;
   }, [suppliesCalc, nests, stock, pattern.unit]);
+
+  // Lista de materiais do lote para o Precifiq Artes: aviamentos com o
+  // gasto total (por peça × quantidade de peças) mais o tecido de cada
+  // encaixe (comprimento já multiplicado pelo lote). A sublimação vai junto
+  // se estiver na lista de materiais da peça — nada é inventado aqui.
+  const materiaisParaPrecifiq = useMemo(() => {
+    const itens = new Map<string, { nome: string; quantidade: number; unidade: string }>();
+    const somar = (nome: string, quantidade: number, unidade: string) => {
+      const chave = `${nome.trim().toLowerCase()}|${unidade}`;
+      const atual = itens.get(chave);
+      if (atual) atual.quantidade = round2(atual.quantidade + quantidade);
+      else itens.set(chave, { nome: nome.trim(), quantidade: round2(quantidade), unidade });
+    };
+    for (const sc of suppliesCalc) somar(sc.supply.name, sc.technical, sc.supply.unit);
+    for (const fn of nests) {
+      if (fn.nest.ok) somar(`${fn.material} (tecido)`, fn.nest.usedLength, pattern.unit);
+    }
+    return [...itens.values()].filter((m) => m.quantidade > 0);
+  }, [suppliesCalc, nests, pattern.unit]);
+
+  // Manda os materiais do lote para o Precifiq Artes e abre ele: o Precifiq
+  // lê a entrega ao abrir e cria o produto com os materiais, para a pessoa
+  // só colocar o preço de cada material e precificar.
+  const enviarParaPrecifiq = () => {
+    if (materiaisParaPrecifiq.length === 0) return;
+    const payload: ImportacaoDoCostura = {
+      origem: "magic-costura",
+      produtoNome: `${pattern.name} — ${qty} peça(s)`,
+      quantidadePecas: qty,
+      email: userEmail,
+      criadoEm: new Date().toISOString(),
+      materiais: materiaisParaPrecifiq,
+    };
+    try {
+      window.localStorage.setItem(PRECIFIQ_IMPORT_KEY, JSON.stringify(payload));
+    } catch {
+      return;
+    }
+    window.dispatchEvent(new CustomEvent("wisemagic_open_tool", { detail: "Precifique Artes" }));
+  };
 
   const savePlanMut = useMutation({
     mutationFn: async () => {
@@ -2003,7 +2046,15 @@ function GuidedFlow({
             <GhostBtn onClick={() => savePlanMut.mutate()} disabled={savePlanMut.isPending}>
               <ListChecks size={17} /> Salvar no Planejador
             </GhostBtn>
+            <PrimaryBtn onClick={enviarParaPrecifiq} disabled={materiaisParaPrecifiq.length === 0} className="sm:col-span-2">
+              <Tag size={18} /> Precificar no Precifiq Artes
+            </PrimaryBtn>
           </div>
+          {materiaisParaPrecifiq.length === 0 && (
+            <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
+              Sem materiais para precificar: cadastre os materiais na etapa Consumo para mandar para o Precifiq.
+            </p>
+          )}
         </div>
       )}
 
@@ -2580,7 +2631,7 @@ function StockScreen({ stock }: { stock: StockRow[] }) {
 
 // ------------------------------------------------------------------ App
 
-function AppInner() {
+function AppInner({ userEmail }: { userEmail?: string }) {
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
 
   const patternsQuery = useQuery({ queryKey: ["patterns"], queryFn: () => api.listPatterns({}) });
@@ -2684,9 +2735,9 @@ function AppInner() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
-      {/* No computador o app usa a tela toda (até 6xl); no celular continua
+      {/* No computador o app usa a tela toda (até 1600 px); no celular continua
           igual, ocupando a largura cheia e empilhado. */}
-      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 md:max-w-5xl lg:max-w-6xl">
+      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 md:max-w-5xl lg:max-w-[1600px]">
         <header className="mb-4 flex items-center gap-2.5">
           <span className="grad-bg flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-white">
             <Scissors size={20} />
@@ -2731,7 +2782,7 @@ function AppInner() {
               />
             )}
             {screen.kind === "flow" && currentPattern && (
-              <GuidedFlow pattern={currentPattern} stock={stock} go={go} back={() => go({ kind: "detail", id: currentPattern.id })} />
+              <GuidedFlow pattern={currentPattern} stock={stock} go={go} back={() => go({ kind: "detail", id: currentPattern.id })} userEmail={userEmail} />
             )}
             {screen.kind === "ficha" && currentPattern && (
               <Ficha pattern={currentPattern} stock={stock} go={go} back={() => go({ kind: "detail", id: currentPattern.id })} />
@@ -2745,7 +2796,7 @@ function AppInner() {
       </main>
 
       <nav className="fixed right-0 bottom-0 left-0 z-20 border-t border-[var(--border)] bg-[#171423f2] pb-safe backdrop-blur">
-        <div className="mx-auto flex max-w-3xl md:max-w-5xl lg:max-w-6xl">
+        <div className="mx-auto flex max-w-3xl md:max-w-5xl lg:max-w-[1600px]">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.key;
@@ -2778,7 +2829,7 @@ function AppInner() {
 }
 
 
-export function App({ onClose }: { onClose?: () => void }) {
+export function App({ onClose, userEmail }: { onClose?: () => void; userEmail?: string }) {
   // Quando o aplicativo abre a partir de um botão da WiseMagic, o App passa
   // onClose e esta barra aparece no topo para voltar à plataforma. No uso
   // isolado (sem onClose) o aplicativo abre exatamente como no espaço.
@@ -2798,7 +2849,7 @@ export function App({ onClose }: { onClose?: () => void }) {
           </span>
         </div>
       ) : null}
-      <AppInner />
+      <AppInner userEmail={userEmail} />
     </QueryClientProvider>
   );
 }
