@@ -314,7 +314,9 @@ export async function handleGenerateImage(req: Request, res: Response) {
         contents: { parts },
         config: {
           imageConfig: {
-            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '4:3' || aspectRatio === '3:4') ? aspectRatio : '1:1',
+            // 4:5 e 5:4 também valem no modelo de imagem (o PostMagic AI usa
+            // 4:5 nos posts e carrosséis); o resto continua caindo em 1:1.
+            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '4:3' || aspectRatio === '3:4' || aspectRatio === '4:5' || aspectRatio === '5:4') ? aspectRatio : '1:1',
           },
         },
       });

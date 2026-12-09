@@ -50,6 +50,7 @@ const GeradorThumbnailApp = React.lazy(() => import('./components/gerador-thumbn
 const FabricaDeCriativosApp = React.lazy(() => import('./components/fabrica-criativos/FabricaDeCriativosApp.tsx').then((m) => ({ default: m.FabricaDeCriativosApp })));
 const MagicArtMakerApp = React.lazy(() => import('./components/magic-art-maker/MagicArtMakerApp.tsx').then((m) => ({ default: m.MagicArtMakerApp })));
 const ViralMotionApp = React.lazy(() => import('./components/viral-motion/ViralMotionApp.tsx').then((m) => ({ default: m.ViralMotionApp })));
+const PostMagicApp = React.lazy(() => import('./components/postmagic/PostMagicApp.tsx').then((m) => ({ default: m.PostMagicApp })));
 const AdsStudioProApp = React.lazy(() => import('./components/ads-studio-pro/AdsStudioProApp.tsx').then((m) => ({ default: m.AdsStudioProApp })));
 const MagicSplitApp = React.lazy(() => import('./components/magic-split/MagicSplitApp.tsx').then((m) => ({ default: m.MagicSplitApp })));
 const QrMagicStudioApp = React.lazy(() => import('./components/qr-magic-studio/QrMagicStudioApp.tsx').then((m) => ({ default: m.QrMagicStudioApp })));
@@ -103,6 +104,7 @@ function AppShell() {
   const [isFabricaCriativosOpen, setIsFabricaCriativosOpen] = useState(false);
   const [isMagicArtMakerOpen, setIsMagicArtMakerOpen] = useState(false);
   const [isViralMotionOpen, setIsViralMotionOpen] = useState(false);
+  const [isPostMagicOpen, setIsPostMagicOpen] = useState(false);
   const [isAdsStudioProOpen, setIsAdsStudioProOpen] = useState(false);
   const [isMagicSplitOpen, setIsMagicSplitOpen] = useState(false);
   const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(false);
@@ -234,6 +236,14 @@ function AppShell() {
       tool.toLowerCase().includes('viral motion')
     ) {
       setIsViralMotionOpen(true);
+    } else if (
+      tool === 'PostMagic AI' ||
+      tool === 'postmagic' ||
+      tool === 'postmagic-ai' ||
+      tool === 'postmagic_ai' ||
+      tool.toLowerCase().includes('postmagic')
+    ) {
+      setIsPostMagicOpen(true);
     } else if (
       tool === 'ADS Studio Pro' ||
       tool === 'ads-studio-pro' ||
@@ -558,6 +568,25 @@ function AppShell() {
           }
         >
           <ViralMotionApp onClose={() => setIsViralMotionOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When PostMagic AI is open, render the application (estúdio de IA
+  // publicitário da dona, portado do Google Flow, em Design e Divulgação)
+  if (isPostMagicOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center text-white gap-3 font-sans">
+              <div className="w-10 h-10 rounded-full border-4 border-purple-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-400">Carregando PostMagic AI...</p>
+            </div>
+          }
+        >
+          <PostMagicApp onClose={() => setIsPostMagicOpen(false)} userEmail={user?.email ?? undefined} />
         </React.Suspense>
       </FavoritesProvider>
     );
