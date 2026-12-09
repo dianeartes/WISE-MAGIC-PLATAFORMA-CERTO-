@@ -6,8 +6,7 @@ import { Label } from "@/components/precifique/components/ui/label";
 import { Textarea } from "@/components/precifique/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/precifique/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/precifique/components/ui/table";
-import { Card, CardContent } from "@/components/precifique/components/ui/card";
-import { Download, AlertTriangle } from "lucide-react";
+import { Download } from "lucide-react";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import logo from "@/components/precifique/assets/logo.png";
@@ -56,8 +55,6 @@ const empresaConfig = {
   endereco: "Quadra x casa 38 Teresina-Piauí",
 };
 
-const LIMITE_ORCAMENTOS_BASICO = 50;
-
 export default function Orcamentos() {
   const [orcamentos, setOrcamentos] = useState<Orcamento[]>([]);
   const [produtosList, setProdutosList] = useState<ProdutoOption[]>([]);
@@ -67,9 +64,6 @@ export default function Orcamentos() {
   const [orcamentoAtual, setOrcamentoAtual] = useState<Orcamento | null>(null);
   const [orcamentoEditando, setOrcamentoEditando] = useState<Orcamento | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isPlanoBasico, setIsPlanoBasico] = useState(false);
-  const [orcamentosEsteMes, setOrcamentosEsteMes] = useState(0);
-  const [limiteAtingido, setLimiteAtingido] = useState(false);
   const pdfRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
@@ -93,7 +87,6 @@ export default function Orcamentos() {
     fetchOrcamentos();
     fetchProdutos();
     fetchClientes();
-    checkPlanoUsuario();
   }, []);
 
   const fetchProdutos = async () => {
@@ -161,39 +154,6 @@ export default function Orcamentos() {
     setClientesList(Array.from(map.values()));
   };
 
-  const checkPlanoUsuario = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-
-    // Check subscription
-    const { data: subData } = await supabase
-      .from("subscriptions")
-      .select("plano")
-      .eq("user_id", session.user.id)
-      .eq("status", "active")
-      .maybeSingle();
-
-    const isBasico = subData?.plano?.includes("Básico") || false;
-    setIsPlanoBasico(isBasico);
-
-    if (isBasico) {
-      // Count this month's orçamentos
-      const startOfMonth = new Date();
-      startOfMonth.setDate(1);
-      startOfMonth.setHours(0, 0, 0, 0);
-
-      const { count } = await supabase
-        .from("orcamentos")
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", session.user.id)
-        .gte("created_at", startOfMonth.toISOString());
-
-      const total = count || 0;
-      setOrcamentosEsteMes(total);
-      setLimiteAtingido(total >= LIMITE_ORCAMENTOS_BASICO);
-    }
-  };
-
   const fetchOrcamentos = async () => {
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
@@ -237,10 +197,6 @@ export default function Orcamentos() {
   };
 
   const handleOpenDialog = () => {
-    if (limiteAtingido) {
-      toast.error("Você atingiu o limite de 50 orçamentos por mês do Plano Básico. Faça upgrade para o Plano Profissional para orçamentos ilimitados!");
-      return;
-    }
     resetForm();
     setIsDialogOpen(true);
   };
@@ -322,12 +278,6 @@ export default function Orcamentos() {
         fetchOrcamentos();
       }
     } else {
-      // Check limit again before insert
-      if (isPlanoBasico && orcamentosEsteMes >= LIMITE_ORCAMENTOS_BASICO) {
-        toast.error("Limite de 50 orçamentos atingido! Faça upgrade para continuar.");
-        return;
-      }
-
       const { error } = await supabase
         .from("orcamentos")
         .insert({
@@ -351,7 +301,6 @@ export default function Orcamentos() {
       } else {
         toast.success("Orçamento criado!");
         fetchOrcamentos();
-        checkPlanoUsuario(); // Update count
       }
     }
 
@@ -399,7 +348,6 @@ export default function Orcamentos() {
     } else {
       toast.success("Orçamento excluído");
       fetchOrcamentos();
-      checkPlanoUsuario(); // Update count
     }
   };
 
@@ -550,28 +498,6 @@ export default function Orcamentos() {
           Novo Orçamento
         </Button>
       </div>
-
-      {/* Limite warning for Plano Básico */}
-      {isPlanoBasico && (
-        <Card className={`${limiteAtingido ? 'border-red-400 bg-red-50' : 'border-amber-400 bg-amber-50'} rounded-2xl`}>
-          <CardContent className="p-4 flex items-center gap-3">
-            <AlertTriangle className={`h-5 w-5 ${limiteAtingido ? 'text-red-600' : 'text-amber-600'}`} />
-            <div>
-              <p className={`font-medium ${limiteAtingido ? 'text-red-800' : 'text-amber-800'}`}>
-                {limiteAtingido 
-                  ? "Limite de orçamentos atingido!" 
-                  : `Plano Básico: ${orcamentosEsteMes}/${LIMITE_ORCAMENTOS_BASICO} orçamentos este mês`
-                }
-              </p>
-              {limiteAtingido && (
-                <p className="text-red-700 text-sm">
-                  Faça upgrade para o Plano Profissional para orçamentos ilimitados.
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Lista de Orçamentos */}
       <div className="rounded-2xl border border-[#e2ebe3] bg-white overflow-hidden shadow-sm">
