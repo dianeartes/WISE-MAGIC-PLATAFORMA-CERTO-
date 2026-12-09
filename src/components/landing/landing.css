@@ -23,6 +23,19 @@
   filter: drop-shadow(0 0 28px rgba(236, 72, 153, 0.45));
 }
 
+/* Banner do herói no topo, na largura toda: moldura em gradiente
+   lilás e rosa bem visível e brilho forte para destacar a mascote. */
+.landing-hero-banner {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(#100420, #100420) padding-box,
+    linear-gradient(120deg, #a78bfa 0%, #f472b6 50%, #a78bfa 100%)
+      border-box;
+  box-shadow:
+    0 0 60px rgba(236, 72, 153, 0.45),
+    0 0 120px rgba(167, 139, 250, 0.25);
+}
+
 /* Só no computador: texto ainda maior, como no resto da plataforma. */
 @media (min-width: 1024px) {
   .landing-page .landing-hero-title {

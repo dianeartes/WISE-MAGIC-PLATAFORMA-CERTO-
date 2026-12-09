@@ -31,9 +31,17 @@ export function LandingPage({
       </header>
 
       <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6">
-        {/* Hero: mascote, o que é, preço e botões */}
-        <section className="grid items-center gap-8 py-8 sm:py-12 lg:grid-cols-2">
-          <div>
+        {/* Hero: banner da mascote em cima, em destaque na largura toda,
+            e o título, o texto, o preço e os botões abaixo dele */}
+        <section className="py-8 sm:py-12">
+          <div className="landing-hero-banner overflow-hidden rounded-3xl">
+            <img
+              src="/images/mascote-wisemagic.png"
+              alt="Mascote da WiseMagic, a Caju"
+              className="h-auto w-full"
+            />
+          </div>
+          <div className="mx-auto mt-10 max-w-3xl text-center">
             <p className="inline-block rounded-full border border-pink-400/50 bg-pink-500/10 px-4 py-1.5 text-sm font-bold text-pink-200">
               Para artesãs de sublimação, costura criativa e papelaria
             </p>
@@ -47,7 +55,7 @@ export function LandingPage({
               drive de arquivos e muito mais — tudo pensado para a rotina da
               artesã, sem complicação.
             </p>
-            <p className="mt-6 flex flex-wrap items-baseline gap-2">
+            <p className="mt-6 flex flex-wrap items-baseline justify-center gap-2">
               <span className="landing-price text-4xl font-extrabold text-pink-300">
                 R$ 49,90
               </span>
@@ -58,7 +66,7 @@ export function LandingPage({
                 — todas as ferramentas liberadas
               </span>
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={onRegister}
@@ -77,13 +85,6 @@ export function LandingPage({
             <p className="mt-4 text-sm text-white/60">
               Você cria a conta e assina no Mercado Pago. Sem fidelidade.
             </p>
-          </div>
-          <div className="flex justify-center">
-            <img
-              src="/images/mascote-wisemagic.png"
-              alt="Mascote da WiseMagic, a Caju"
-              className="landing-mascot-glow w-full max-w-md rounded-3xl border border-purple-400/40 object-cover"
-            />
           </div>
         </section>
 
