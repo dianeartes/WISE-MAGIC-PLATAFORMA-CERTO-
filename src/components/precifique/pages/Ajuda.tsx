@@ -123,84 +123,11 @@ export default function Ajuda() {
         </Card>
       </div>
 
-      {/* 1. Escolhendo o Plano Ideal */}
+      {/* 1. Como Cadastrar Materiais */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">1</span>
-            Escolhendo o Plano Ideal
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">Entenda qual plano é melhor para você</p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <h4 className="font-semibold">Plano Básico - R$ 29/mês</h4>
-            <p className="text-sm text-muted-foreground mb-2">Ideal para quem está começando:</p>
-            <ul className="text-sm space-y-1 ml-4">
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Cadastro de produtos ilimitados</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Cadastro de clientes ilimitados</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Até 50 orçamentos por mês</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Relatórios simples</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Relatórios simples</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-semibold">Plano Profissional - R$ 79/mês</h4>
-            <p className="text-sm text-muted-foreground mb-2">Para ateliês em crescimento:</p>
-            <ul className="text-sm space-y-1 ml-4">
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Produtos e clientes ilimitados</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Gestão completa de materiais</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Gestão completa de materiais</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Relatórios detalhados e gráficos</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Controle de vendas</li>
-              <li className="flex items-center gap-2"><span className="text-muted-foreground">•</span> Suporte prioritário</li>
-            </ul>
-          </div>
-          <div className="bg-[#fffbe6] border border-[#f0e6b8] rounded-lg p-3">
-            <p className="text-sm !text-black">
-              <span className="font-semibold">💡 Dica:</span> Comece com o Plano Básico e faça upgrade quando precisar de mais recursos!
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 2. Como Fazer Cadastro e Login */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">2</span>
-            Como Fazer Cadastro e Login
-          </CardTitle>
-          <p className="text-sm text-muted-foreground">Primeiros passos no sistema</p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <h4 className="font-semibold mb-2">Criar sua conta:</h4>
-            <ol className="text-sm space-y-1 ml-4 list-decimal list-inside">
-              <li>Clique em "Criar conta" na página inicial</li>
-              <li>Digite seu e-mail e crie uma senha segura</li>
-              <li>Clique em "Cadastrar"</li>
-              <li>Escolha seu plano (Básico ou Profissional)</li>
-              <li>Faça o pagamento via Mercado Pago</li>
-              <li>Pronto! Você já pode usar o sistema</li>
-            </ol>
-          </div>
-          <div>
-            <h4 className="font-semibold mb-2">Fazer login:</h4>
-            <ol className="text-sm space-y-1 ml-4 list-decimal list-inside">
-              <li>Digite seu e-mail e senha</li>
-              <li>Clique em "Entrar"</li>
-              <li>Você será direcionado para o Dashboard</li>
-            </ol>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. Como Cadastrar Materiais */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">3</span>
             Como Cadastrar Materiais
           </CardTitle>
           <p className="text-sm text-muted-foreground">Cadastre os materiais que você usa na produção</p>
@@ -233,11 +160,11 @@ export default function Ajuda() {
         </CardContent>
       </Card>
 
-      {/* 4. Como Cadastrar Produtos */}
+      {/* 2. Como Cadastrar Produtos */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">4</span>
+            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">2</span>
             Como Cadastrar Produtos
           </CardTitle>
           <p className="text-sm text-muted-foreground">Adicione os produtos que você vende</p>
@@ -265,11 +192,11 @@ export default function Ajuda() {
         </CardContent>
       </Card>
 
-      {/* 5. Como Cadastrar Clientes */}
+      {/* 3. Como Cadastrar Clientes */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">5</span>
+            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">3</span>
             Como Cadastrar Clientes
           </CardTitle>
           <p className="text-sm text-muted-foreground">Organize seus clientes</p>
@@ -296,11 +223,11 @@ export default function Ajuda() {
         </CardContent>
       </Card>
 
-      {/* 6. Como Criar Orçamentos */}
+      {/* 4. Como Criar Orçamentos */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">6</span>
+            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">4</span>
             Como Criar Orçamentos
           </CardTitle>
           <p className="text-sm text-muted-foreground">Faça orçamentos profissionais para seus clientes</p>
@@ -330,11 +257,11 @@ export default function Ajuda() {
         </CardContent>
       </Card>
 
-      {/* 7. Como Registrar Vendas */}
+      {/* 5. Como Registrar Vendas */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">7</span>
+            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">5</span>
             Como Registrar Vendas
           </CardTitle>
           <p className="text-sm text-muted-foreground">Controle todas as suas vendas</p>
@@ -352,11 +279,11 @@ export default function Ajuda() {
         </CardContent>
       </Card>
 
-      {/* 8. Como Ver Relatórios */}
+      {/* 6. Como Ver Relatórios */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">8</span>
+            <span className="bg-primary text-primary-foreground px-2 py-0.5 rounded text-sm">6</span>
             Como Ver Relatórios
           </CardTitle>
           <p className="text-sm text-muted-foreground">Acompanhe o desempenho do seu ateliê</p>
