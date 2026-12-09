@@ -76,7 +76,13 @@ export default function Produtos() {
   };
 
   const salvarProdutoNoBanco = async (produto: Produto) => {
-    const finalFotoUrl = produto.foto === "" ? "" : (produto.fotoPath || produto.foto || "");
+    // Nunca gravar URL temporária (blob:) como foto: ela morre ao recarregar
+    // a página e a foto some. Só vale o caminho do armazenamento.
+    const fotoCandidata = produto.fotoPath || produto.foto || "";
+    const finalFotoUrl =
+      produto.foto === "" || fotoCandidata.startsWith("blob:")
+        ? ""
+        : fotoCandidata;
     const { error } = await db
       .from("produtos")
       .update({
@@ -259,7 +265,10 @@ export default function Produtos() {
       toast.success("Produto salvo!");
     } catch (error) {
       console.error("Erro ao salvar produto:", error);
-      toast.error("Erro ao salvar produto");
+      toast.error(
+        "Erro ao salvar produto" +
+          (error instanceof Error && error.message ? ": " + error.message : "")
+      );
     }
   };
 
@@ -294,7 +303,10 @@ export default function Produtos() {
       toast.success("Componente salvo!");
     } catch (error) {
       console.error("Erro ao salvar componente:", error);
-      toast.error("Erro ao salvar componente");
+      toast.error(
+        "Erro ao salvar componente" +
+          (error instanceof Error && error.message ? ": " + error.message : "")
+      );
     }
   };
 
@@ -317,7 +329,10 @@ export default function Produtos() {
       toast.success("Componente removido!");
     } catch (error) {
       console.error("Erro ao remover componente:", error);
-      toast.error("Erro ao remover componente");
+      toast.error(
+        "Erro ao remover componente" +
+          (error instanceof Error && error.message ? ": " + error.message : "")
+      );
     }
   };
 
@@ -402,6 +417,15 @@ export default function Produtos() {
       let produtoParaSalvar = produtoAtualizado;
 
       if (produtoAtualizado.fotoFile) {
+        // Apaga a foto antiga antes de subir a nova, para não acumular
+        // arquivos órfãos ocupando o armazenamento do navegador.
+        if (produtoAtualizado.fotoPath) {
+          try {
+            await supabase.storage.from("product-images").remove([produtoAtualizado.fotoPath]);
+          } catch {
+            // ignore
+          }
+        }
         const fotoPath = await uploadFotoProduto(user.id, produtoAtualizado.id, produtoAtualizado.fotoFile);
         const foto = await getFotoAssinada(fotoPath);
         produtoParaSalvar = { ...produtoAtualizado, foto, fotoPath, fotoFile: null };
@@ -415,7 +439,10 @@ export default function Produtos() {
       toast.success("Produto atualizado com sucesso!");
     } catch (error) {
       console.error("Erro ao atualizar produto:", error);
-      toast.error("Erro ao atualizar produto");
+      toast.error(
+        "Erro ao atualizar produto" +
+          (error instanceof Error && error.message ? ": " + error.message : "")
+      );
     }
   };
 
