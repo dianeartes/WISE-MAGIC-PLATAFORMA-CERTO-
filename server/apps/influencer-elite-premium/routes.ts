@@ -98,6 +98,21 @@ function countVideo(email: string): number {
   return next;
 }
 
+/** Devolve 1 vídeo ao limite do mês (quando a geração falha): nunca abaixo de zero. */
+function refundVideo(email: string): number {
+  const store = readStore();
+  const key = email.toLowerCase();
+  const month = monthKey();
+  const perUser = store.videoUsage?.[key] ?? {};
+  const next = Math.max(0, (perUser[month] ?? 0) - 1);
+  store.videoUsage = {
+    ...(store.videoUsage ?? {}),
+    [key]: { ...perUser, [month]: next },
+  };
+  writeStore(store);
+  return next;
+}
+
 function monthlyLimitMessage(): string {
   return `Você já usou seus ${VIDEO_LIMIT_PER_MONTH} vídeos deste mês. O limite renova no próximo mês.`;
 }
@@ -201,10 +216,25 @@ influencer_elite_premium_router.post('/video', async (req: AuthedRequest, res: R
     const durationSeconds = normalizeOmniDuration(body.duration);
 
     // A geração do Omni é síncrona e demora minutos: ela roda em segundo
-    // plano e a tela acompanha pelo status. Só conta o vídeo quando a
-    // geração começa de verdade — se ela falhar depois, conta, porque o
-    // Google cobra a tentativa.
-    const operation = startOmniVideoJob({ key, prompt, images, aspectRatio, durationSeconds });
+    // plano e a tela acompanha pelo status. A contagem soma quando a
+    // geração começa e é devolvida se ela falhar depois: só conta o
+    // vídeo quando ele fica pronto (decisão da dona — se falhar, não
+    // desconta do limite).
+    const operation = startOmniVideoJob({
+      key,
+      prompt,
+      images,
+      aspectRatio,
+      durationSeconds,
+      onSettled: (ok) => {
+        if (!ok) {
+          const refunded = refundVideo(user.email);
+          console.log(
+            `[IA] ${new Date().toISOString()} ${user.email} POST /influencer-elite-premium/video start vídeo falhou, devolvido ${refunded}/${VIDEO_LIMIT_PER_MONTH}`,
+          );
+        }
+      },
+    });
     const usedNow = countVideo(user.email);
     console.log(
       `[IA] ${new Date().toISOString()} ${user.email} POST /influencer-elite-premium/video start ${usedNow}/${VIDEO_LIMIT_PER_MONTH} ok`,

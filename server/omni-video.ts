@@ -23,6 +23,9 @@
 // uma geração, o trabalho some e a tela avisa para gerar de novo. O vídeo
 // é cobrado pela API do Google — por isso o limite de 10 vídeos por
 // usuário por mês continua valendo, conferido por quem chama este motor.
+// Quem chama recebe o aviso onSettled quando o trabalho termina e só
+// soma no limite quando o vídeo fica pronto (se falhar, não desconta —
+// decisão da dona).
 // ---------------------------------------------------------------------------
 import crypto from 'node:crypto';
 import { sanitizeGeminiError } from './gemini';
@@ -39,6 +42,22 @@ export const OMNI_MAX_REFERENCE_IMAGES = 6;
 /** Duração em segundos: de 3 s a 15 s (padrão da API: 10 s). */
 export const OMNI_MIN_DURATION_SECONDS = 3;
 export const OMNI_MAX_DURATION_SECONDS = 15;
+
+/**
+ * Qualidade do vídeo: 1080p (Full HD).
+ * A API aceita 360p, 720p (padrão), 1080p e 4k — 1080p e 4K são
+ * "upscaled" (aumentados a partir do 720p), não nativos, segundo a
+ * documentação oficial: https://ai.google.dev/gemini-api/docs/omni
+ * Preço oficial (https://ai.google.dev/gemini-api/docs/pricing):
+ * 720p ≈ US$ 0,07/s, 1080p ≈ US$ 0,104/s e 4K ≈ US$ 0,209/s.
+ * 1080p é o melhor equilíbrio de qualidade e custo: 4K custaria o
+ * dobro da 1080p e também é só upscale, não vídeo nativo em 4K.
+ * Não existe variante "Pro" do Omni na API do Gemini — o
+ * gemini-omni-1.2-flash é o único (e melhor) modelo de vídeo
+ * disponível; o Veo saiu da API (só existe na plataforma
+ * Enterprise do Google).
+ */
+export const OMNI_VIDEO_RESOLUTION = '1080p';
 
 /** A geração síncrona pode demorar minutos em vídeos longos. */
 const GENERATION_TIMEOUT_MS = 10 * 60 * 1000;
@@ -147,12 +166,15 @@ export type StartOmniVideoJobOptions = {
   images: OmniVideoImage[];
   aspectRatio: string;
   durationSeconds: number;
+  /** Chamado uma única vez quando o trabalho termina: true = vídeo pronto, false = falhou. */
+  onSettled?: (ok: boolean) => void;
 };
 
 /**
  * Dispara a geração em segundo plano e devolve o id do trabalho na hora.
- * O chamador conta o vídeo no limite mensal quando esta função devolve
- * o id (o Google cobra a tentativa mesmo se a geração falhar depois).
+ * Quando o trabalho termina, chama options.onSettled(true) se o vídeo
+ * ficou pronto ou options.onSettled(false) se falhou — é por esse aviso
+ * que quem chama soma (ou devolve) o vídeo no limite mensal.
  */
 export function startOmniVideoJob(options: StartOmniVideoJobOptions): string {
   purgeOldJobs();
@@ -172,6 +194,25 @@ async function runOmniVideoJob(
   job: OmniVideoJob,
   options: StartOmniVideoJobOptions,
 ): Promise<void> {
+  // Avisa quem chamou uma única vez quando o trabalho termina, para a
+  // contagem do limite só somar quando o vídeo fica pronto.
+  let settled = false;
+  const settle = (ok: boolean, error?: string): void => {
+    if (settled) return;
+    settled = true;
+    if (ok) {
+      job.status = 'done';
+    } else {
+      job.status = 'failed';
+      job.error = error ?? 'A geração do vídeo falhou. Tente de novo.';
+    }
+    try {
+      options.onSettled?.(ok);
+    } catch (err) {
+      console.error('[Omni] Erro no aviso de término do vídeo:', sanitizeGeminiError(err));
+    }
+  };
+
   const input: Array<Record<string, unknown>> = [];
   for (const image of options.images.slice(0, OMNI_MAX_REFERENCE_IMAGES)) {
     if (!image.base64) continue;
@@ -196,6 +237,7 @@ async function runOmniVideoJob(
           type: 'video',
           aspect_ratio: options.aspectRatio,
           duration: `${options.durationSeconds}s`,
+          resolution: OMNI_VIDEO_RESOLUTION,
         },
       }),
       signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
@@ -203,8 +245,7 @@ async function runOmniVideoJob(
     text = await upstream.text();
   } catch (err) {
     console.error('[Omni] Falha ao falar com o Google:', sanitizeGeminiError(err));
-    job.status = 'failed';
-    job.error = 'Não consegui falar com o serviço de vídeo agora. Tente de novo em instantes.';
+    settle(false, 'Não consegui falar com o serviço de vídeo agora. Tente de novo em instantes.');
     return;
   }
 
@@ -220,22 +261,19 @@ async function runOmniVideoJob(
       '[Omni] O Google recusou a geração do vídeo:',
       sanitizeGeminiError(text).slice(0, 500),
     );
-    job.status = 'failed';
-    job.error = omniErrorMessage(
-      data,
-      upstream.status,
-      'O Google recusou a geração do vídeo. Tente de novo.',
+    settle(
+      false,
+      omniErrorMessage(data, upstream.status, 'O Google recusou a geração do vídeo. Tente de novo.'),
     );
     return;
   }
 
   const base64 = extractOmniVideoBase64(data);
   if (!base64) {
-    job.status = 'failed';
-    job.error = 'O Google não devolveu o vídeo. Tente gerar de novo.';
+    settle(false, 'O Google não devolveu o vídeo. Tente gerar de novo.');
     return;
   }
 
-  job.status = 'done';
   job.videoDataUrl = `data:video/mp4;base64,${base64}`;
+  settle(true);
 }

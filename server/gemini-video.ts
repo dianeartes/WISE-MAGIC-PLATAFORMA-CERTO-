@@ -23,8 +23,9 @@
 // Limite de custo (regra da dona): no máximo 10 vídeos por usuário, por
 // mês. A contagem fica salva em data/video-usage.json (não some quando o
 // servidor reinicia, diferente do limite diário de imagens, que é em
-// memória). Só conta quando a geração começa; se a geração falhar depois,
-// conta — o Google cobra a tentativa.
+// memória). Só conta quando o vídeo fica pronto: a contagem soma quando a
+// geração começa e é devolvida se ela falhar depois — se falhar, não
+// desconta do limite (decisão da dona).
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
 import path from 'node:path';
@@ -100,6 +101,17 @@ function countVideo(email: string): number {
   return next;
 }
 
+/** Devolve 1 vídeo ao limite do mês (quando a geração falha): nunca abaixo de zero. */
+function refundVideo(email: string): number {
+  const usage = readUsage();
+  const key = monthKey(email);
+  const next = Math.max(0, (usage[key] ?? 0) - 1);
+  if (next > 0) usage[key] = next;
+  else delete usage[key];
+  writeUsage(usage);
+  return next;
+}
+
 // ---------------------------------------------------------------------------
 // GET /api/gemini/video/usage — quantos vídeos a conta já usou neste mês.
 // ---------------------------------------------------------------------------
@@ -169,10 +181,25 @@ export async function handleVideoStart(req: Request, res: ExpressResponse): Prom
   }
 
   // A geração do Omni é síncrona e demora minutos: ela roda em segundo
-  // plano e o cliente acompanha pelo /status. A contagem do mês soma aqui,
-  // quando a geração começa — se ela falhar depois, conta, porque o
-  // Google cobra a tentativa.
-  const operation = startOmniVideoJob({ key, prompt, images, aspectRatio, durationSeconds });
+  // plano e o cliente acompanha pelo /status. A contagem do mês soma
+  // aqui, quando a geração começa, e é devolvida se ela falhar depois:
+  // só conta o vídeo quando ele fica pronto (decisão da dona — se
+  // falhar, não desconta do limite).
+  const operation = startOmniVideoJob({
+    key,
+    prompt,
+    images,
+    aspectRatio,
+    durationSeconds,
+    onSettled: (ok) => {
+      if (!ok) {
+        const refunded = refundVideo(user.email);
+        console.log(
+          `[IA] ${new Date().toISOString()} ${user.email} POST /gemini/video/start vídeo falhou, devolvido ${refunded}/${VIDEO_LIMIT_PER_MONTH}`,
+        );
+      }
+    },
+  });
 
   const nextUsed = countVideo(user.email);
   console.log(
