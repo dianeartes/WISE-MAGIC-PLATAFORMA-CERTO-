@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   Wand2,
+  ArrowLeft,
   ArrowRight,
   Film,
   Palette,
@@ -193,6 +194,13 @@ export function PostMagicApp({ onClose, userEmail }: PostMagicAppProps) {
         {/* Cabeçalho do Aplicativo */}
         <header className="h-16 border-b border-[#303038] bg-[#24212B]/80 backdrop-blur-md px-6 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
+            <button
+              onClick={onClose}
+              className="flex items-center gap-2 px-3 py-1.5 bg-[#17151B] border border-[#303038] hover:border-[#B56BE8] rounded-lg text-gray-300 hover:text-white transition-colors text-xs font-semibold shrink-0"
+              title="Voltar para a WiseMagic"
+            >
+              <ArrowLeft size={16} /> <span className="hidden sm:inline">Voltar para WiseMagic</span>
+            </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden text-gray-300 hover:text-white p-1"

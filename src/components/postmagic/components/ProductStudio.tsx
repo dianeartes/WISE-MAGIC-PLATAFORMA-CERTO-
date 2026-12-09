@@ -111,12 +111,12 @@ CRITICAL REQUIREMENT: Strictly preserve all physical details, colors, textures, 
         {/* Opções da Categoria */}
         <div className="pt-2">
           <label className="text-xs text-gray-400 block mb-2 font-medium">Ambiente & Cenário Específico:</label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
             {currentCatObj.options.map((opt) => (
               <button
                 key={opt}
                 onClick={() => setSelectedOption(opt)}
-                className={`p-2.5 rounded-lg text-xs text-left border transition-all flex items-center justify-between ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs text-left border transition-all flex items-center justify-between ${
                   selectedOption === opt
                     ? 'bg-[#7541A0]/30 border-[#B56BE8] text-white font-medium'
                     : 'bg-[#17151B] border-[#303038] text-gray-400 hover:text-gray-200'
