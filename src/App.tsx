@@ -57,6 +57,7 @@ const MagicSplitApp = React.lazy(() => import('./components/magic-split/MagicSpl
 const QrMagicStudioApp = React.lazy(() => import('./components/qr-magic-studio/QrMagicStudioApp.tsx').then((m) => ({ default: m.QrMagicStudioApp })));
 // Aplicativos portados do Muse (um por vez, começando pelo login).
 const LoginScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.LoginScreen })));
+const LandingPage = React.lazy(() => import('./components/landing/LandingPage.tsx').then((m) => ({ default: m.LandingPage })));
 const AccountScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.AccountScreen })));
 const TelefoneGateScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.TelefoneGateScreen })));
 const MagicGraftsApp = React.lazy(() => import('./components/apps/grafts/App.tsx').then((m) => ({ default: m.App })));
@@ -116,6 +117,10 @@ function AppShell() {
   const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  // Página de apresentação: visitante sem login vê a landing primeiro;
+  // ao clicar em "Criar minha conta" ou "Entrar", abre o login na aba
+  // certa. Nulo = mostrar a landing; quem já está logado nem chega aqui.
+  const [authTab, setAuthTab] = useState<"login" | "register" | null>(null);
   const { token, user, isPending, logout } = useAuth();
 
   // Sem assinatura ativa, cliente não entra: só a dona passa sem pagar.
@@ -418,8 +423,10 @@ function AppShell() {
     }
   }, [activeScreen]);
 
-  // Portão de login: sem sessão, só a tela de entrar/criar conta (ou a
-  // vitrine pública da loja, que continua aberta sem login).
+  // Portão de login: sem sessão, primeiro a página de apresentação
+  // (o que é a WiseMagic, o que tem dentro e o preço); os botões dela
+  // abrem a tela de entrar/criar conta que já existe. A vitrine pública
+  // da loja continua aberta sem login.
   if (!isDirectStore && !token) {
     return (
       <React.Suspense
@@ -430,7 +437,14 @@ function AppShell() {
           </div>
         }
       >
-        <LoginScreen />
+        {authTab ? (
+          <LoginScreen initialTab={authTab} />
+        ) : (
+          <LandingPage
+            onLogin={() => setAuthTab("login")}
+            onRegister={() => setAuthTab("register")}
+          />
+        )}
       </React.Suspense>
     );
   }

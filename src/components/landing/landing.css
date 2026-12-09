@@ -1,0 +1,48 @@
+/* Página de apresentação da WiseMagic (visitante sem login).
+   Padrão WiseMagic: preto/grafite com gradiente lilás e rosa.
+   Fonte grande no computador, nada abaixo de 14 px; no celular o
+   formato normal (as classes responsivas do componente cuidam disso). */
+
+.landing-page {
+  background: #100420;
+  color: #ffffff;
+}
+
+.landing-gradient-text {
+  background: linear-gradient(120deg, #c4b5fd 0%, #f9a8d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-gradient-btn {
+  background: linear-gradient(120deg, #a78bfa 0%, #f472b6 100%);
+}
+
+.landing-mascot-glow {
+  filter: drop-shadow(0 0 28px rgba(236, 72, 153, 0.45));
+}
+
+/* Só no computador: texto ainda maior, como no resto da plataforma. */
+@media (min-width: 1024px) {
+  .landing-page .landing-hero-title {
+    font-size: 3.25rem;
+    line-height: 1.1;
+  }
+  .landing-page .landing-hero-sub {
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+  .landing-page .landing-section-title {
+    font-size: 2rem;
+    line-height: 1.25;
+  }
+  .landing-page .landing-card-text {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  .landing-page .landing-price {
+    font-size: 3.5rem;
+    line-height: 1;
+  }
+}
