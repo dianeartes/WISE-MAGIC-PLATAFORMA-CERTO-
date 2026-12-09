@@ -71,6 +71,7 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
   const formatCopyText = (v: any) => {
     let texto = "";
     if (v.legenda) texto += `🎣 Gancho Falado: ${v.legenda}\n`;
+    if (v.textoNaTela) texto += `🔤 Texto na tela: ${v.textoNaTela}\n`;
     texto += `👀 Gancho Visual: ${v.ganchoVisual}\n`;
     texto += `🎤 Fala (Normal/Pausada): ${v.fala}\n`;
     texto += `🗣️ Voz IA: ${v.vozIA}\n`;
@@ -130,15 +131,19 @@ export function ViralMotionApp({ onClose }: ViralMotionAppProps) {
 REGRAS:
 - Crie roteiros NOVOS e diferentes a cada pedido, sempre sobre o produto informado. Nunca repita textos prontos.
 - Cada roteiro precisa ter gancho, fala, CTA e prompt de vídeo coerentes com o produto, o público e o objetivo.
+- DURAÇÃO DE 10 SEGUNDOS: o vídeo tem só 10 segundos, então TODA a fala do vídeo (gancho falado + fala + CTA) junta NÃO pode passar de 30 palavras, para o áudio não ficar cortado na ferramenta de vídeo. Conte as palavras antes de responder: gancho falado com no máximo 8 palavras, fala com no máximo 15 palavras e CTA com no máximo 7 palavras. Fala longa demais estraga o vídeo — prefira frase curta e direta.
+- TEXTO DO GANCHO NA TELA: o gancho falado aparece também escrito na frente do vídeo, em letras grandes, em negrito e animado (on-screen text). O campo "prompt" tem que dizer isso e trazer as palavras exatas do gancho para aparecerem escritas na tela. O campo "textoNaTela" traz o texto exato do gancho que aparece escrito no vídeo.
+- ANIMAÇÃO DE VERDADE: o vídeo tem que ter movimento, nunca uma pose parada. O campo "prompt" tem que pedir a personagem se movendo de verdade — gesticulando, sorrindo, mostrando o produto com as mãos, pegando o produto, batendo palmas — e a câmera se movendo junto (aproximação rápida, leve giro ou travelling). O campo "movimento" tem que descrever esse movimento de câmera.
 - O prompt de vídeo (campo "prompt") deve ser em inglês, cinematográfico, vertical 9:16, para criar o vídeo na ferramenta informada.
 - Não invente preço, desconto, prazo ou promessa que a dona não informou.
 - Responda SOMENTE com JSON válido, sem nenhum texto fora do JSON, neste formato exato:
-{ "roteiros": [ { "legenda": "gancho falado curto e de impacto", "ganchoVisual": "descrição do gancho visual", "fala": "fala principal em português BR", "vozIA": "descrição da voz ideal em português BR", "cta": "chamada para ação", "efeitos": "edição e efeitos", "personagem": "quem aparece no vídeo", "look": "roupa/visual do personagem", "cenario": "cenário da gravação", "iluminacao": "iluminação", "movimento": "movimento de câmera", "prompt": "prompt cinematográfico em inglês para a ferramenta de vídeo" } ] }`;
+{ "roteiros": [ { "legenda": "gancho falado curto e de impacto, no máximo 8 palavras", "textoNaTela": "texto exato do gancho que aparece escrito na frente do vídeo, em letras grandes", "ganchoVisual": "descrição do gancho visual", "fala": "fala principal em português BR, no máximo 15 palavras", "vozIA": "descrição da voz ideal em português BR", "cta": "chamada para ação, no máximo 7 palavras", "efeitos": "edição e efeitos", "personagem": "quem aparece no vídeo", "look": "roupa/visual do personagem", "cenario": "cenário da gravação", "iluminacao": "iluminação", "movimento": "movimento de câmera com animação", "prompt": "prompt cinematográfico em inglês para a ferramenta de vídeo, com o gancho escrito na tela em letras grandes e animação de verdade" } ] }`;
 
       const userPrompt = `Crie exatamente ${qty} roteiros de vídeo viral para:
 Produto ou oferta: ${formData.produto}
 Público-alvo: ${formData.publico || "não informado"}
 Objetivo da campanha: ${formData.objetivo}
+Duração do vídeo: 10 segundos (fala curta, para o áudio não ficar cortado)
 Ferramenta onde o vídeo será criado: ${formData.ferramenta}${fotos}${instrucao}`;
 
       const res = await fetch(GEMINI_CONTENT_URL, {
@@ -182,6 +187,7 @@ Ferramenta onde o vídeo será criado: ${formData.ferramenta}${fotos}${instrucao
       const generatedList = lista.slice(0, qty).map((r: any, idx: number) => ({
         numero: idx + 1,
         legenda: String(r?.legenda ?? ""),
+        textoNaTela: String(r?.textoNaTela ?? ""),
         ganchoVisual: String(r?.ganchoVisual ?? ""),
         fala: String(r?.fala ?? ""),
         vozIA: String(r?.vozIA ?? ""),
