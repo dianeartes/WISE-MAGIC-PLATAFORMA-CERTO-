@@ -247,6 +247,10 @@ export function TemplatePanel() {
   const hasTemplate = project.template.id !== BLANK_TEMPLATE_ID;
 
   const restoreOriginal = () => {
+    if (useEditor.getState().project?.moldLocked) {
+      toast.info("Molde travado — destrave o molde para mudar o tamanho.");
+      return;
+    }
     let oversize: string[] = [];
     update("Restaurar tamanho original do molde", (d) => {
       scaleProjectMold(d, 1);
@@ -257,6 +261,10 @@ export function TemplatePanel() {
   };
 
   const reduceToA4 = () => {
+    if (useEditor.getState().project?.moldLocked) {
+      toast.info("Molde travado — destrave o molde para ajustar à A4.");
+      return;
+    }
     const suggestion = fitProjectMoldToA4(project);
     if (!suggestion) {
       toast.error("Não foi possível ajustar à A4 com estas margens.");
@@ -278,6 +286,10 @@ export function TemplatePanel() {
   };
 
   const rotateMold = () => {
+    if (useEditor.getState().project?.moldLocked) {
+      toast.info("Molde travado — destrave o molde para girar.");
+      return;
+    }
     let oversize: string[] = [];
     update("Girar molde 90°", (d) => {
       rotateProjectMold(d, 90);
@@ -309,7 +321,9 @@ export function TemplatePanel() {
               <button
                 type="button"
                 onClick={restoreOriginal}
-                className="text-sm font-semibold text-zinc-300 hover:text-white transition cursor-pointer pt-0.5"
+                disabled={project.moldLocked}
+                title={project.moldLocked ? "Molde travado — destrave o molde para mudar o tamanho." : undefined}
+                className="text-sm font-semibold text-zinc-300 hover:text-white transition cursor-pointer pt-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Tamanho original
               </button>
@@ -317,8 +331,10 @@ export function TemplatePanel() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                disabled={project.moldLocked}
+                title={project.moldLocked ? "Molde travado — destrave o molde para puxar os cantos." : undefined}
                 className={cn(
-                  "w-full rounded-xl px-4 py-2.5 text-sm font-bold transition-all cursor-pointer flex items-center justify-center shadow-md",
+                  "w-full rounded-xl px-4 py-2.5 text-sm font-bold transition-all cursor-pointer flex items-center justify-center shadow-md disabled:opacity-50 disabled:cursor-not-allowed",
                   moldResizeMode
                     ? "border border-pink-500/70 bg-[#250938] text-white"
                     : "bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] hover:brightness-110",
@@ -335,7 +351,9 @@ export function TemplatePanel() {
               </button>
               <button
                 type="button"
-                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center"
+                disabled={project.moldLocked}
+                title={project.moldLocked ? "Molde travado — destrave o molde para ajustar à A4." : undefined}
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={reduceToA4}
               >
                 Ajustar A4
@@ -344,7 +362,9 @@ export function TemplatePanel() {
             <div className="mt-2">
               <button
                 type="button"
-                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                disabled={project.moldLocked}
+                title={project.moldLocked ? "Molde travado — destrave o molde para girar." : undefined}
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={rotateMold}
               >
                 ↻ Girar molde 90°
@@ -360,20 +380,29 @@ export function TemplatePanel() {
                     : "border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white",
                 )}
                 onClick={() => {
-                  update(project.moldLocked ? "Destravar folha" : "Travar folha", (d) => {
+                  update(project.moldLocked ? "Destravar molde" : "Travar molde", (d) => {
                     d.moldLocked = !d.moldLocked;
                   });
-                  toast.success(project.moldLocked ? "Folha destravada para mover o molde." : "Folha e molde travados.");
+                  // Travar sai do modo "Puxar os cantos" para os cantos
+                  // não ficarem ativos com o molde parado.
+                  if (!project.moldLocked) setMoldResizeMode(false);
+                  toast.success(project.moldLocked ? "Molde destravado — pode mover de novo." : "Molde travado — não sai do lugar enquanto você faz a arte.");
                 }}
               >
-                {project.moldLocked ? "🔒 Folha Travada" : "🔓 Travar Folha"}
+                {project.moldLocked ? "🔒 Molde travado" : "🔓 Travar molde"}
               </button>
             </div>
             <div className="mt-2">
               <button
                 type="button"
-                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                disabled={project.moldLocked}
+                title={project.moldLocked ? "Molde travado — destrave o molde para centralizar." : undefined}
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={() => {
+                  if (project.moldLocked) {
+                    toast.info("Molde travado — destrave o molde para centralizar.");
+                    return;
+                  }
                   update("Centralizar molde na folha", (d) => centerProjectMold(d));
                   requestFit();
                   toast.success("Molde centralizado no meio da folha.");
