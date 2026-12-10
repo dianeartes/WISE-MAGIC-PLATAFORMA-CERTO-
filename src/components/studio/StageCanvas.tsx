@@ -1321,16 +1321,24 @@ export function StageCanvas() {
         const square = computeRegions(p).find((r) => r.slot === 1);
         if (!square || !pointInPoly(mx, my, square.poly)) return false;
       }
-      if (sp.fit === "repeat") return inShape;
+      if (sp.fit === "repeat") {
+        // O papel "repeat" (estampa que repete) cobre a REGIÃO dele — a faixa,
+        // o retângulo central etc. — não o molde inteiro. Testar a região faz
+        // o clique acertar a faixa que a artesã clicou, e não qualquer papel.
+        const region = computeRegions(p).find((r) => r.slot === slot);
+        return !!region && inShape && pointInPoly(mx, my, region.poly);
+      }
       const pb = paperSelBox(p, slot);
       return !!pb && pointInBox(mx, my, pb.cx, pb.cy, pb.w, pb.h, pb.rotation);
     };
     const n = regionCount(p.split, p.template);
     // O clique pega primeiro o papel que está por cima na ordem das camadas.
+    // Não dar preferência ao papel já selecionado: ele segurava o clique —
+    // o repeat dele cobre o molde todo — e a artesã não conseguia mais
+    // trocar de papel clicando: clicava no outro e o primeiro é que se mexia.
     const order = [...paperOrderOf(p)].reverse().filter((s) => s < n);
     let hitSlot: SlotId | null = null;
     if (dentroPainelCaixa && paperHit(1)) hitSlot = 1;
-    else if (st.selectedSlot !== null && paperHit(st.selectedSlot)) hitSlot = st.selectedSlot;
     else if (inShape) hitSlot = order.find((s) => paperHit(s)) ?? null;
     if (hitSlot !== null) {
       const sp = p.papers[hitSlot];
