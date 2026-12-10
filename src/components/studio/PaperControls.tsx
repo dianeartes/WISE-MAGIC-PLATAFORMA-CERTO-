@@ -1,5 +1,7 @@
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   Crosshair,
   FlipHorizontal2,
   FlipVertical2,
@@ -13,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { getImage, useAssetsVersion } from "@/lib/studio/assets";
 import { computeRegions } from "@/lib/studio/geometry";
-import { activeVariant } from "@/lib/studio/project";
+import { activeVariant, canMovePaperOrder, movePaperOrder } from "@/lib/studio/project";
 import { coverScale, paperDpi } from "@/lib/studio/render";
 import { useEditor } from "@/lib/studio/store";
 import type { SlotId } from "@/lib/studio/types";
@@ -265,6 +267,35 @@ export function PaperControls({ slot }: { slot: SlotId }) {
         >
           {sp.locked ? <Unlock /> : <Lock />} {sp.locked ? "Destravar" : "Travar"}
         </Button>
+      </div>
+
+      {/* Ordem das camadas: esta estampa na frente ou atrás das outras. */}
+      <div>
+        <p className="mb-1.5 text-xs text-muted-foreground">
+          Coloque esta estampa na frente ou atrás das outras, sem mudar o desenho.
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          <Button
+            variant="soft"
+            size="xs"
+            disabled={sp.locked || !canMovePaperOrder(project, slot, -1)}
+            onClick={() =>
+              update("Enviar estampa para trás", (d) => movePaperOrder(d, slot, -1))
+            }
+          >
+            <ArrowDown /> Para Trás
+          </Button>
+          <Button
+            variant="brand"
+            size="xs"
+            disabled={sp.locked || !canMovePaperOrder(project, slot, 1)}
+            onClick={() =>
+              update("Trazer estampa para frente", (d) => movePaperOrder(d, slot, 1))
+            }
+          >
+            <ArrowUp /> Para Frente
+          </Button>
+        </div>
       </div>
 
       {dpi !== null && (

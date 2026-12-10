@@ -6,6 +6,7 @@ import {
   DEG,
   dividerLines,
   fractionAt,
+  moldBBox,
   pointInBox,
   pointInPoly,
   regionCount,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/studio/geometry";
 import { clamp, fmtCm, uid } from "@/lib/studio/id";
 import { itemBox, sheetSize } from "@/lib/studio/layout";
-import { activeVariant, BLANK_TEMPLATE_ID, rotatedPart, scaleProjectMold, type PartRotationOrigin } from "@/lib/studio/project";
+import { activeVariant, BLANK_TEMPLATE_ID, paperOrderOf, rotatedPart, scaleProjectMold, type PartRotationOrigin } from "@/lib/studio/project";
 import { arrangePrint } from "@/lib/studio/print-actions";
 import { toast } from "sonner";
 import {
@@ -303,6 +304,10 @@ export function StageCanvas() {
     const ctx = c.getContext("2d")!;
     const { zoom, panX, panY } = view.current;
     const ab = artboardSize(p.template);
+    // Caixa do molde onde ele está na folha: moldura, setinha de girar,
+    // régua de medida e cantos usam ELA, não a prancheta na origem.
+    const mbb0 = moldBBox(p.template);
+    const mbb = mbb0.w > 0 && mbb0.h > 0 ? mbb0 : { x: 0, y: 0, w: ab.w, h: ab.h };
     const boxPages = p.template.id === "builtin:caixa-duas-folhas";
     const allSheets = previewSheets(p);
     const sheets = boxPages ? allSheets.slice(boxPageRef.current, boxPageRef.current + 1) : allSheets;
@@ -614,7 +619,7 @@ export function StageCanvas() {
     if (st.moldResizeMode) {
       // The four handles surround the *whole* template, never individual segments.
       const corners: [number, number][] = [
-        [0, 0], [ab.w, 0], [ab.w, ab.h], [0, ab.h],
+        [mbb.x, mbb.y], [mbb.x + mbb.w, mbb.y], [mbb.x + mbb.w, mbb.y + mbb.h], [mbb.x, mbb.y + mbb.h],
       ];
       const pts = corners.map(([x, y]) => toScreen(x, y));
       ctx.save();
@@ -637,11 +642,11 @@ export function StageCanvas() {
 
     // Setinha de rotação do molde: sempre visível quando há um molde na
     // folha (não só no modo "Puxar os cantos") — é ela que gira o desenho
-    // e a arte juntos, em passos de 90°.
+    // e a arte juntos, em passos de 90°. Fica em cima do molde, no meio.
     if (p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode) {
-      const topCenter = toScreen(ab.w / 2, 0);
+      const topCenter = toScreen(mbb.x + mbb.w / 2, mbb.y);
       const rotHandleOffset = 30 / zoom;
-      const moldRotHandle = toScreen(ab.w / 2, -rotHandleOffset);
+      const moldRotHandle = toScreen(mbb.x + mbb.w / 2, mbb.y - rotHandleOffset);
       ctx.save();
       ctx.strokeStyle = UI.sel;
       ctx.lineWidth = 2;
@@ -703,7 +708,7 @@ export function StageCanvas() {
     ctx.textBaseline = "bottom";
     const dimensions = p.template.id === "builtin:caixa-duas-folhas"
       ? p.template.parts.map((part) => ({ x: part.x, y: part.y, w: part.w, h: part.h }))
-      : [{ x: 0, y: 0, w: ab.w, h: ab.h }];
+      : [{ x: mbb.x, y: mbb.y, w: mbb.w, h: mbb.h }];
     for (const dim of dimensions) {
       ctx.save();
       const [ax0, ay0] = toScreen(dim.x, dim.y);
@@ -1040,11 +1045,13 @@ export function StageCanvas() {
     // Setinha de rotação do molde: sempre disponível, não só no modo
     // "Puxar os cantos" — a artesã espera a setinha em cima do molde.
     const abRot = artboardSize(p.template);
-    const [rhx, rhy] = toScreen(abRot.w / 2, -30 / view.current.zoom);
+    const mbbRot0 = moldBBox(p.template);
+    const mbbRot = mbbRot0.w > 0 && mbbRot0.h > 0 ? mbbRot0 : { x: 0, y: 0, w: abRot.w, h: abRot.h };
+    const [rhx, rhy] = toScreen(mbbRot.x + mbbRot.w / 2, mbbRot.y - 30 / view.current.zoom);
     const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode &&
       Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
     if (nearMoldRot) {
-      const center: [number, number] = [abRot.w / 2, abRot.h / 2];
+      const center: [number, number] = [mbbRot.x + mbbRot.w / 2, mbbRot.y + mbbRot.h / 2];
       st.beginGesture();
       drag.current = {
         kind: "mold-rotate",
@@ -1063,13 +1070,15 @@ export function StageCanvas() {
     // so a normal pinch elsewhere keeps its usual canvas-zoom behavior.
     if (st.moldResizeMode) {
       const ab = artboardSize(p.template);
-      const corners: [number, number][] = [[0, 0], [ab.w, 0], [ab.w, ab.h], [0, ab.h]];
+      const mbbS0 = moldBBox(p.template);
+      const mbbS = mbbS0.w > 0 && mbbS0.h > 0 ? mbbS0 : { x: 0, y: 0, w: ab.w, h: ab.h };
+      const corners: [number, number][] = [[mbbS.x, mbbS.y], [mbbS.x + mbbS.w, mbbS.y], [mbbS.x + mbbS.w, mbbS.y + mbbS.h], [mbbS.x, mbbS.y + mbbS.h]];
       const nearCorner = corners.some(([x, y]) => {
         const [px, py] = toScreen(x, y);
         return Math.hypot(px - sx, py - sy) <= (touch ? 30 : 18);
       });
       if (nearCorner) {
-        const center: [number, number] = [ab.w / 2, ab.h / 2];
+        const center: [number, number] = [mbbS.x + mbbS.w / 2, mbbS.y + mbbS.h / 2];
         const [cx, cy] = toScreen(...center);
         st.beginGesture();
         drag.current = {
@@ -1093,6 +1102,8 @@ export function StageCanvas() {
       });
       if (frame && handle) {
         const ab = artboardSize(p.template);
+        const mbbF0 = moldBBox(p.template);
+        const mbbF = mbbF0.w > 0 && mbbF0.h > 0 ? mbbF0 : { x: 0, y: 0, w: ab.w, h: ab.h };
         st.beginGesture();
         drag.current = {
           kind: "frame-resize",
@@ -1101,8 +1112,9 @@ export function StageCanvas() {
           start: [mx, my],
           width0: frame.coverW,
           height0: frame.coverH,
-          artW: ab.w,
-          artH: ab.h,
+          // As frações da moldura são relativas ao molde (não à prancheta).
+          artW: mbbF.w,
+          artH: mbbF.h,
         };
       } else {
         drag.current = { kind: "pan", sx, sy, panX: view.current.panX, panY: view.current.panY };
@@ -1314,7 +1326,8 @@ export function StageCanvas() {
       return !!pb && pointInBox(mx, my, pb.cx, pb.cy, pb.w, pb.h, pb.rotation);
     };
     const n = regionCount(p.split, p.template);
-    const order = ([2, 1, 0] as SlotId[]).filter((s) => s < n);
+    // O clique pega primeiro o papel que está por cima na ordem das camadas.
+    const order = [...paperOrderOf(p)].reverse().filter((s) => s < n);
     let hitSlot: SlotId | null = null;
     if (dentroPainelCaixa && paperHit(1)) hitSlot = 1;
     else if (st.selectedSlot !== null && paperHit(st.selectedSlot)) hitSlot = st.selectedSlot;
@@ -1533,17 +1546,21 @@ export function StageCanvas() {
         snapLines.current = {};
         if (snapOn) {
           const ab = artboardSize(p.template);
+          const mbbSn0 = moldBBox(p.template);
+          const mbbSn = mbbSn0.w > 0 && mbbSn0.h > 0 ? mbbSn0 : { x: 0, y: 0, w: ab.w, h: ab.h };
           const thr = 7 / view.current.zoom;
           const xs = [
             0,
-            ab.w / 2,
-            ab.w,
+            mbbSn.x,
+            mbbSn.x + mbbSn.w / 2,
+            mbbSn.x + mbbSn.w,
             ...p.guides.filter((g) => g.axis === "x").map((g) => g.pos),
           ];
           const ys = [
             0,
-            ab.h / 2,
-            ab.h,
+            mbbSn.y,
+            mbbSn.y + mbbSn.h / 2,
+            mbbSn.y + mbbSn.h,
             ...p.guides.filter((g) => g.axis === "y").map((g) => g.pos),
           ];
           const b = d.box;
