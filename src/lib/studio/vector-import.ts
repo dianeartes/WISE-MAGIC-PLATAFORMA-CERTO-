@@ -21,6 +21,13 @@ export interface VectorOutline {
   vb: [number, number, number, number];
   /** Proporção do contorno (largura / altura). */
   aspect: number;
+  /**
+   * Tamanho real do desenho no arquivo, em cm — medido no contorno da peça,
+   * nunca na página. PDF: o contorno está em pontos (1/72 de polegada);
+   * SVG: em px a 96 dpi. É o tamanho que o diálogo preenche sozinho.
+   */
+  realWcm: number;
+  realHcm: number;
 }
 
 export interface VectorPartInput {
@@ -132,13 +139,21 @@ function selectOutline(subs: RawSubpath[]): { d: string; guideD?: string } {
   return { d: biggest.d, guideD: guide || undefined };
 }
 
-function finishOutline(subs: RawSubpath[]): VectorOutline {
+/** Fecha o contorno da peça e mede o tamanho real do desenho no arquivo. */
+function finishOutline(subs: RawSubpath[], unitToCm: number): VectorOutline {
   const { d, guideD } = selectOutline(subs);
   const vb = measurePath(d);
   if (vb[2] <= 0 || vb[3] <= 0) {
     throw new Error("O contorno encontrado está vazio. Envie o arquivo da peça de novo.");
   }
-  return { d, guideD, vb, aspect: vb[2] / vb[3] };
+  return {
+    d,
+    guideD,
+    vb,
+    aspect: vb[2] / vb[3],
+    realWcm: vb[2] * unitToCm,
+    realHcm: vb[3] * unitToCm,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -384,7 +399,7 @@ async function extractFromPdf(file: File): Promise<VectorOutline> {
     // O resto (texto, imagens, cores, recortes) não desenha contorno vetorial.
   }
 
-  return finishOutline(subs);
+  return finishOutline(subs, 2.54 / 72); // PDF: contorno em pontos (1/72 de polegada).
 }
 
 /* ------------------------------------------------------------------ */
@@ -691,7 +706,7 @@ async function extractFromSvg(file: File): Promise<VectorOutline> {
       "Não encontrei um contorno neste SVG. Envie a peça como PDF ou como SVG com o contorno da peça.",
     );
   }
-  return finishOutline(subs);
+  return finishOutline(subs, 2.54 / 96); // SVG: contorno em px a 96 dpi.
 }
 
 /* ------------------------------------------------------------------ */
