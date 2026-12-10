@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { kitsDb, templatesDb } from "./db";
+import { api as studioApi, toServerTemplate } from "./api";
+import { ACCOUNT_EMAIL_KEY } from "../space-client";
 import { buildTemplatesFromVectorParts, deriveMoldName, fixGenericPecaNames } from "./vector-import";
 import type { Kit, Template } from "./types";
 
@@ -7,21 +9,46 @@ interface LibraryState {
   templates: Template[];
   kits: Kit[];
   loaded: boolean;
+  /** E-mail da conta para a qual os gabaritos foram carregados (troca de conta recarrega). */
+  loadedFor: string | null;
   load: () => Promise<void>;
   refreshTemplates: () => Promise<void>;
   refreshKits: () => Promise<void>;
+}
+
+function readAccountEmail(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_EMAIL_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Chave da importação única, uma por conta: cada conta importa os gabaritos dela uma só vez. */
+function migratedKey(email: string | null): string | null {
+  if (!email) return null;
+  return `studio-moldes-server-migrated-v1:${email.toLowerCase()}`;
 }
 
 export const useLibrary = create<LibraryState>((set, get) => ({
   templates: [],
   kits: [],
   loaded: false,
+  loadedFor: null,
   load: async () => {
-    if (get().loaded) return;
+    // Troca de conta no mesmo navegador: os gabaritos da conta anterior
+    // não podem aparecer para a nova — limpa e recarrega do servidor.
+    const email = readAccountEmail();
+    if (get().loaded && get().loadedFor === email) return;
+    if (get().loaded) set({ templates: [], loaded: false, loadedFor: null });
     await Promise.all([get().refreshTemplates(), get().refreshKits()]);
-    set({ loaded: true });
+    set({ loaded: true, loadedFor: email });
   },
   refreshTemplates: async () => {
+    // 1) Limpeza e migração LOCAL antiga (PRs #72/#74/#75): roda sobre o
+    // IndexedDB antes de importar, para o servidor receber os dados já
+    // certos (108 cm dividido, "Peça" renomeado). Depois da importação o
+    // navegador local fica parado — o servidor é a fonte da verdade.
     const stored = await templatesDb.list();
     for (const t of stored) {
       if (t.id.startsWith("custom_mold_") || t.id === "builtin:necessaire-pdf" || t.name.toLowerCase().includes("necessario")) {
@@ -87,7 +114,51 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       }
     }
     if (renamed) cleanStored = await templatesDb.list();
-    set({ templates: cleanStored });
+    // 2) Importação única para o servidor (uma vez por conta): os moldes
+    // que estavam só neste navegador vão para o servidor — os da dona para
+    // o compartilhado (aparecem para todas as contas, em qualquer aparelho)
+    // e os da cliente só para o arquivo dela. O servidor carimba o dono a
+    // partir da sessão e não duplica quem já existe lá.
+    const key = migratedKey(readAccountEmail());
+    if (key) {
+      let migrated = false;
+      try {
+        migrated = localStorage.getItem(key) === "1";
+      } catch {
+        migrated = false;
+      }
+      if (!migrated) {
+        try {
+          if (cleanStored.length > 0) {
+            await studioApi.importTemplates({ templates: cleanStored.map(toServerTemplate) });
+          }
+          try {
+            localStorage.setItem(key, "1");
+          } catch {
+            // Sem localStorage, tenta de novo na próxima abertura.
+          }
+        } catch (err) {
+          // Sem servidor ou sem sessão: não mostra nada (fail closed) — os
+          // gabaritos continuam guardados no navegador e a importação tenta
+          // de novo na próxima abertura.
+          console.error("Estúdio de Moldes: não foi possível falar com o servidor.", err);
+          set({ templates: [] });
+          return;
+        }
+      }
+    }
+    // 3) Lista do servidor (fonte da verdade): os meus gabaritos + os
+    // publicados pela dona. Se falhar, não mostra nada (fail closed).
+    try {
+      const { templates } = await studioApi.listTemplates({});
+      // O `shape` da resposta vem como desconhecido (o servidor não valida
+      // o formato paramétrico) — o dado é um gabarito válido, guardado
+      // igual ao que o cliente mandou.
+      set({ templates: templates as unknown as Template[] });
+    } catch (err) {
+      console.error("Estúdio de Moldes: não foi possível listar os gabaritos.", err);
+      set({ templates: [] });
+    }
   },
   refreshKits: async () => {
     // Only the artisan's own kits are listed (no example kit).

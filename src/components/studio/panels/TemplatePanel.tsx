@@ -14,7 +14,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLibrary } from "@/lib/studio/library-store";
-import { templatesDb } from "@/lib/studio/db";
+import { api as studioApi } from "@/lib/studio/api";
+import { useAuth } from "@/auth/AuthContext";
 import { builtinTemplates, isTwoSidedTemplate, TEMPLATE_CATEGORIES } from "@/lib/studio/templates";
 import { useEditor } from "@/lib/studio/store";
 import type { Template } from "@/lib/studio/types";
@@ -50,13 +51,20 @@ export function TemplateGrid({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Template | null>(null);
   const refreshTemplates = useLibrary((s) => s.refreshTemplates);
+  // Molde da dona: a cliente vê e usa, mas não apaga (só a dona apaga).
+  const { user } = useAuth();
+  const isOwner = user?.role === "owner";
 
   const deleteTemplate = async (t: Template | null) => {
     if (!t) return;
-    await templatesDb.delete(t.id);
-    await refreshTemplates();
-    setDeleteTarget(null);
-    toast.success(`Gabarito “${t.name}” apagado da biblioteca.`);
+    try {
+      await studioApi.deleteTemplate({ id: t.id });
+      await refreshTemplates();
+      setDeleteTarget(null);
+      toast.success(`Gabarito “${t.name}” apagado da biblioteca.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível apagar o gabarito.");
+    }
   };
   const [cat, setCat] = useState<string>(
     activeId?.startsWith("builtin:tag-") || activeId?.startsWith("builtin:sacola-papel-") || activeId?.startsWith("builtin:caixa-presente-visor-") || activeId?.startsWith("builtin:caixinha-papel-") || activeId === "builtin:caixa-duas-folhas" ? "Papelaria Criativa" : "Todos",
@@ -176,7 +184,7 @@ export function TemplateGrid({
                   </div>
                 </div>
               </button>
-              {isCustom && (
+              {isCustom && (isOwner || !t.sharedByOwner) && (
                 <button
                   type="button"
                   aria-label={`Apagar ${t.name}`}
