@@ -1,9 +1,12 @@
+import { useState } from "react";
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
   Copy,
+  Eraser,
   FlipHorizontal2,
   FlipVertical2,
+  Loader2,
   Lock,
   Minus,
   MousePointerClick,
@@ -11,11 +14,13 @@ import {
   Trash2,
   Unlock,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getImage } from "@/lib/studio/assets";
 import { fmtCm } from "@/lib/studio/id";
 import { activeVariant } from "@/lib/studio/project";
 import { objectSize } from "@/lib/studio/render";
+import { removeBackgroundFromAsset, shortBgStage } from "@/lib/studio/remove-bg";
 import { useEditor } from "@/lib/studio/store";
 import { artboardSize } from "@/lib/studio/templates";
 import type { SceneObject } from "@/lib/studio/types";
@@ -68,6 +73,37 @@ export function ObjectPanel() {
   const firstLocked = objs[0]?.locked ?? false;
   const single = objs.length === 1 ? objs[0] : null;
   const size = single ? objectSize(single) : null;
+  const [removingBg, setRemovingBg] = useState(false);
+  const [bgStage, setBgStage] = useState("");
+
+  /** Tira o fundo da imagem selecionada ali mesmo, sem abrir o app separado. */
+  const handleRemoveBg = async () => {
+    if (!single || single.type !== "image" || removingBg) return;
+    const objectId = single.id;
+    const assetId = single.assetId;
+    const name = single.name;
+    setRemovingBg(true);
+    setBgStage("Carregando modelo…");
+    try {
+      const rec = await removeBackgroundFromAsset(assetId, name, (stage) =>
+        setBgStage(shortBgStage(stage)),
+      );
+      // Troca só o asset: o resultado tem as mesmas dimensões, então a
+      // imagem sem fundo cai no mesmo lugar e tamanho. O update registra
+      // no histórico, então o Desfazer volta a original.
+      update("Remover fundo", (d) => {
+        const o = d.objects.find((x) => x.id === objectId);
+        if (o && o.type === "image") o.assetId = rec.id;
+      });
+      toast.success("Fundo removido!");
+    } catch (e) {
+      // Se falhar, nada muda: a original continua intacta.
+      toast.error(e instanceof Error ? e.message : "Não foi possível remover o fundo.");
+    } finally {
+      setRemovingBg(false);
+      setBgStage("");
+    }
+  };
   const setAll = (label: string, fn: (o: SceneObject) => void, key?: string) =>
     update(label, (d) => d.objects.forEach((o) => ids.includes(o.id) && fn(o)), key);
 
@@ -320,6 +356,18 @@ export function ObjectPanel() {
           >
             {firstLocked ? <Unlock /> : <Lock />} {firstLocked ? "Destravar" : "Travar"}
           </Button>
+          {single?.type === "image" && (
+            <Button
+              variant="brand"
+              size="sm"
+              className="col-span-2"
+              disabled={removingBg || single.locked}
+              onClick={handleRemoveBg}
+            >
+              {removingBg ? <Loader2 className="animate-spin" /> : <Eraser />}
+              {removingBg ? bgStage : "Remover fundo"}
+            </Button>
+          )}
           <Button
             variant="destructive"
             size="sm"
