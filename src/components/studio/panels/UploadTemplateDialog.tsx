@@ -22,7 +22,10 @@ import { templatesDb } from "@/lib/studio/db";
 import { useLibrary } from "@/lib/studio/library-store";
 import {
   buildTemplatesFromVectorParts,
+  deriveMoldName,
+  isGenericPecaName,
   parseVectorMoldFile,
+  partNameFromFile,
   type VectorOutline,
 } from "@/lib/studio/vector-import";
 import type { Template } from "@/lib/studio/types";
@@ -107,7 +110,7 @@ export function UploadTemplateDialog({
       // e corrige digitando, se precisar.
       setWidthCm(Math.round(outline.realWcm * 10) / 10);
       setHeightCm(Math.round(outline.realHcm * 10) / 10);
-      if (!partName.trim()) setPartName(`Peça ${parts.length + 1}`);
+      if (!partName.trim()) setPartName(partNameFromFile(f.name) ?? `Peça ${parts.length + 1}`);
     } catch (err) {
       setPending(null);
       setError(err instanceof Error ? err.message : "Não foi possível ler este arquivo.");
@@ -145,18 +148,30 @@ export function UploadTemplateDialog({
 
   const addPart = () => {
     if (!pending) return;
-    const name = partName.trim() || `Peça ${parts.length + 1}`;
-    setParts((prev) => [
-      ...prev,
+    // O nome da parte vem do arquivo (ex.: "CORPO CAPA DE VACINA 35X25.pdf"
+    // → "CORPO CAPA DE VACINA") — nunca "Peça N" quando o arquivo já diz o
+    // nome. A artesã pode corrigir digitando antes de adicionar.
+    const name = partName.trim() || (partNameFromFile(pending.fileName) ?? `Peça ${parts.length + 1}`);
+    const next = [
+      ...parts,
       {
-        id: `${Date.now()}-${prev.length}`,
+        id: `${Date.now()}-${parts.length}`,
         name,
         fileName: pending.fileName,
         outline: pending.outline,
         wMm: Math.round(widthCm * 10),
         hMm: Math.round(heightCm * 10),
       },
-    ]);
+    ];
+    setParts(next);
+    // Sugere o nome do molde pelas palavras em comum nas partes (ex.: "Capa
+    // de Vacina") para a pasta já nascer certa — a artesã pode corrigir
+    // digitando no campo do nome do molde. O genérico "Peça" nunca é
+    // sugerido: ele é o que o envio antigo deixava para trás.
+    if (!moldName.trim()) {
+      const derived = deriveMoldName(next.map((pp) => pp.name));
+      if (derived && !isGenericPecaName(derived)) setMoldName(derived);
+    }
     setPending(null);
     setPartName("");
     setError(null);

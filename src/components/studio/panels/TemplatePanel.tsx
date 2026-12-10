@@ -461,6 +461,9 @@ export function TemplatePanel() {
             else if (t.id === "builtin:caixinha-papel-tampa") d.split.mode = "caixa-tampa";
             else if (t.id === "builtin:caixinha-papel-base") d.split.mode = "single";
             else if (d.split.mode === "caixa-duas-folhas" || d.split.mode === "caixa-tampa") d.split.mode = "layers";
+            // O molde abre no meio da folha, não encostado no topo — igual a
+            // um projeto novo. A arte acompanha o molde no mesmo deslocamento.
+            centerProjectMold(d);
           });
           setMoldResizeMode(true);
           requestFit();

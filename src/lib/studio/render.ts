@@ -50,21 +50,38 @@ function getScratch(i: number, w: number, h: number): HTMLCanvasElement {
 /* Template paths                                                      */
 /* ------------------------------------------------------------------ */
 
-const pathCache = new Map<string, Path2D>();
-export function partPath(part: TemplatePart): Path2D | null {
+const basePathCache = new Map<string, Path2D>();
+
+/**
+ * Caminho já interpretado, SEM a posição na folha: o `d` (que nos moldes
+ * enviados por PDF pode ter milhares de segmentos) é interpretado uma só
+ * vez por geometria (desenho + tamanho). Mover o molde muda só x/y e não
+ * reinterpreta o desenho — antes, cada movimento do mouse errava o cache
+ * (a chave incluía x|y) e o caminho gigante era reinterpretado a cada
+ * quadro, e o arrastar travava.
+ */
+function basePartPath(part: TemplatePart): Path2D | null {
   if (!part.d) return null;
-  const key = `${part.d}|${part.vb.join(",")}|${part.w}|${part.h}|${part.x}|${part.y}`;
-  let p = pathCache.get(key);
-  if (!p) {
+  const key = `${part.d}|${part.vb.join(",")}|${part.w}|${part.h}`;
+  let b = basePathCache.get(key);
+  if (!b) {
     const m = new DOMMatrix()
-      .translateSelf(part.x, part.y)
       .scaleSelf(part.w / part.vb[2], part.h / part.vb[3])
       .translateSelf(-part.vb[0], -part.vb[1]);
-    p = new Path2D();
-    p.addPath(new Path2D(part.d), m);
-    if (pathCache.size > 300) pathCache.clear();
-    pathCache.set(key, p);
+    b = new Path2D();
+    b.addPath(new Path2D(part.d), m);
+    if (basePathCache.size > 300) basePathCache.clear();
+    basePathCache.set(key, b);
   }
+  return b;
+}
+
+export function partPath(part: TemplatePart): Path2D | null {
+  const base = basePartPath(part);
+  if (!base) return null;
+  if (part.x === 0 && part.y === 0) return base;
+  const p = new Path2D();
+  p.addPath(base, new DOMMatrix().translateSelf(part.x, part.y));
   return p;
 }
 
