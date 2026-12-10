@@ -267,6 +267,18 @@ export interface Project {
   moldRotation?: number;
   moldLocked?: boolean;
   papers: [PaperSlot, PaperSlot, PaperSlot];
+  /**
+   * Ordem das camadas dos papéis, de trás para frente (o último é desenhado
+   * por cima). Padrão [0, 1, 2]: Papel 1 é a base, 2 e 3 ficam por cima.
+   * Os botões PARA FRENTE / PARA TRÁS do painel do papel mexem aqui.
+   */
+  paperOrder?: [SlotId, SlotId, SlotId];
+  /**
+   * Verdadeiro quando os offsets dos papéis já são relativos ao centro do
+   * molde (nova âncora). Projetos salvos antes usavam o centro da prancheta
+   * na origem; a migração converte os offsets uma só vez e marca aqui.
+   */
+  paperAnchorV2?: boolean;
   split: Split;
   objects: SceneObject[];
   /** Repeat only the digital-paper background from the upper to the lower half at 180°. */

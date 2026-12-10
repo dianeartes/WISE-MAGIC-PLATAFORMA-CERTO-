@@ -2,8 +2,8 @@
 // The caller sets ctx's transform so that 1 unit = 1 mm on the artboard.
 
 import { getImage } from "./assets";
-import { BLANK_TEMPLATE_ID } from "./project";
-import { computeRegions, DEG, type Region } from "./geometry";
+import { BLANK_TEMPLATE_ID, paperOrderOf } from "./project";
+import { computeRegions, moldBBox, DEG, type Region } from "./geometry";
 import { artboardSize, caixaDuasFolhasAbasBrancas, caixaPresenteFlapZones } from "./templates";
 import { centeredSheetOffset, itemBox, pieceSize, sheetSize, SCALE_CHECK_MM, type TilePage } from "./layout";
 import type {
@@ -625,8 +625,17 @@ export function renderDesign(
   const parts = partsFor(project, opts.partIndex);
   const bleed = project.marks.bleed ? project.marks.bleedMm : 0;
   const regions = computeRegions(project);
+  // Os papéis são desenhados de trás para frente na ordem das camadas
+  // (paperOrder): o Papel 1 é a base e os papéis 2 e 3 ficam por cima, salvo
+  // quando a artesã muda a ordem com PARA FRENTE / PARA TRÁS.
+  const order = paperOrderOf(project);
+  regions.sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
   const objects = variantObjects(project, opts.variant);
   const ab = artboardSize(project.template);
+  // Caixa do molde (onde ele está na folha); o espelho 180° gira em torno
+  // do centro dela, não da prancheta.
+  const mbb0 = moldBBox(project.template);
+  const mbb = mbb0.w > 0 && mbb0.h > 0 ? mbb0 : { x: 0, y: 0, w: ab.w, h: ab.h };
   // The optional 180° duplication always applies to digital paper only,
   // never to separate PNG/text objects. On independent pieces it acts only
   // inside the selected physical contour, leaving all other pieces intact.
@@ -729,32 +738,35 @@ export function renderDesign(
   } else if (mirrorBackground) {
     // Apenas o papel escolhido (mirrorDownSlot) é duplicado para baixo a 180°.
     // Os outros papéis (ex.: moldura, faixa central, estampa 2) mantêm sua posição própria e independente.
+    // A ordem das camadas vale aqui também: o papel espelhado é desenhado na
+    // posição dele na ordem (por padrão embaixo, como base). Antes ele era
+    // sempre desenhado por último, por cima dos papéis 2 e 3 — por isso as
+    // estampas de cima "não vinham para frente".
     const mirrorSlot = (project.mirrorDownSlot ?? 0) as SlotId;
-    const halfH = ab.h / 2;
-
-    // Desenha os outros papéis normalmente, sem duplicá-los indevidamente
+    const halfH = mbb.h / 2;
     for (const region of regions) {
       if (region.slot !== mirrorSlot) {
         drawClippedPapers(region.slot);
+        continue;
       }
+      // Duplica apenas o papel selecionado: metade de cima normal, metade de
+      // baixo girada 180° em torno do centro do molde.
+      l.save();
+      l.beginPath();
+      l.rect(mbb.x - bleed - 1, mbb.y - bleed - 1, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
+      l.clip();
+      drawClippedPapers(mirrorSlot);
+      l.restore();
+
+      l.save();
+      l.beginPath();
+      l.rect(mbb.x - bleed - 1, mbb.y + halfH, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
+      l.clip();
+      l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
+      l.rotate(Math.PI);
+      drawClippedPapers(mirrorSlot);
+      l.restore();
     }
-
-    // Duplica apenas o papel selecionado
-    l.save();
-    l.beginPath();
-    l.rect(-bleed - 1, -bleed - 1, ab.w + bleed * 2 + 2, halfH + bleed + 1);
-    l.clip();
-    drawClippedPapers(mirrorSlot);
-    l.restore();
-
-    l.save();
-    l.beginPath();
-    l.rect(-bleed - 1, halfH, ab.w + bleed * 2 + 2, halfH + bleed + 1);
-    l.clip();
-    l.translate(ab.w, ab.h);
-    l.rotate(Math.PI);
-    drawClippedPapers(mirrorSlot);
-    l.restore();
   } else {
     drawClippedPapers();
   }

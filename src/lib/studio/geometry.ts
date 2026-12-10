@@ -117,13 +117,40 @@ function projRange(r: Rect, nx: number, ny: number): [number, number] {
 
 export const SLOT_LABELS = ["Papel 1", "Papel 2", "Papel 3"] as const;
 
+/**
+ * Caixa que envolve o molde de verdade (união das partes), na posição em que
+ * ele está na folha. As regiões dos papéis, as divisórias e a setinha de
+ * girar são ancoradas NESTA caixa — nunca na prancheta na origem (0,0).
+ * Antes as regiões usavam a prancheta (0,0,ab.w,ab.h): quando o molde se
+ * mexia (centralizar ao abrir, arrastar, girar), a região só acompanhava
+ * metade do deslocamento e os papéis 2 e 3 ficavam fora do molde.
+ * Com o molde em (0,0) a caixa é igual à prancheta: nada muda.
+ */
+export function moldBBox(template: Template): Rect {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of template.parts) {
+    x0 = Math.min(x0, p.x);
+    y0 = Math.min(y0, p.y);
+    x1 = Math.max(x1, p.x + p.w);
+    y1 = Math.max(y1, p.y + p.h);
+  }
+  if (!isFinite(x0) || !isFinite(y0) || x1 <= x0 || y1 <= y0) return { x: 0, y: 0, w: 0, h: 0 };
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
 export function computeRegions(project: Pick<Project, "template" | "split" | "marks">): Region[] {
   const { template, split, marks } = project;
   const ab = artboardSize(template);
-  const base: Rect = { x: 0, y: 0, w: ab.w, h: ab.h };
+  // As regiões seguem o molde onde ele estiver na folha (a prancheta na
+  // origem só vale quando o molde ainda está em (0,0), caso em que as duas
+  // caixas são iguais).
+  const mbb = moldBBox(template);
+  const base: Rect = mbb.w > 0 && mbb.h > 0
+    ? { x: mbb.x, y: mbb.y, w: mbb.w, h: mbb.h }
+    : { x: 0, y: 0, w: ab.w, h: ab.h };
   const bleed = marks.bleed ? marks.bleedMm : 0;
   const allowance = marks.bleedMm * 2;
-  const expanded: Rect = { x: -bleed, y: -bleed, w: ab.w + 2 * bleed, h: ab.h + 2 * bleed };
+  const expanded: Rect = { x: base.x - bleed, y: base.y - bleed, w: base.w + 2 * bleed, h: base.h + 2 * bleed };
 
   if (split.mode === "caixa-tampa") {
     const painel = caixaDuasFolhasPainel(template);
@@ -184,14 +211,16 @@ export function computeRegions(project: Pick<Project, "template" | "split" | "ma
   if (split.mode === "layers") {
     // Free layers: every paper covers the whole mold and is placed freely
     // (move / scale / rotate). Slot 0 is the base, 1 and 2 are drawn on top.
+    // O centro é o centro DO MOLDE (base), não da prancheta: com o molde
+    // centralizado na folha, o papel abre em cima dele.
     const labels = ["Papel 1 · Base", "Papel 2 · Por cima", "Papel 3 · Por cima"];
     return ([0, 1, 2] as SlotId[]).map((slot) => ({
       slot,
       poly: rectPoly(expanded),
-      cx: ab.w / 2,
-      cy: ab.h / 2,
-      coverW: ab.w + allowance,
-      coverH: ab.h + allowance,
+      cx: base.x + base.w / 2,
+      cy: base.y + base.h / 2,
+      coverW: base.w + allowance,
+      coverH: base.h + allowance,
       extraRotation: 0,
       label: labels[slot]!,
     }));
@@ -208,11 +237,11 @@ export function computeRegions(project: Pick<Project, "template" | "split" | "ma
     const heightFraction = split.mode === "center-square"
       ? 0.38
       : Math.max(0.18, Math.min(0.75, split.d2 || 0.38));
-    const width = ab.w * widthFraction;
-    const height = ab.h * heightFraction;
+    const width = base.w * widthFraction;
+    const height = base.h * heightFraction;
     const rectangle: Rect = {
-      x: (ab.w - width) / 2,
-      y: (ab.h - height) / 2,
+      x: base.x + (base.w - width) / 2,
+      y: base.y + (base.h - height) / 2,
       w: width,
       h: height,
     };
@@ -220,18 +249,18 @@ export function computeRegions(project: Pick<Project, "template" | "split" | "ma
       {
         slot: 0,
         poly: rectPoly(expanded),
-        cx: ab.w / 2,
-        cy: ab.h / 2,
-        coverW: ab.w + allowance,
-        coverH: ab.h + allowance,
+        cx: base.x + base.w / 2,
+        cy: base.y + base.h / 2,
+        coverW: base.w + allowance,
+        coverH: base.h + allowance,
         extraRotation: 0,
         label: "Papel 1 · Fundo inteiro",
       },
       {
         slot: 1,
         poly: rectPoly(rectangle),
-        cx: ab.w / 2,
-        cy: ab.h / 2,
+        cx: base.x + base.w / 2,
+        cy: base.y + base.h / 2,
         coverW: width,
         coverH: height,
         extraRotation: 0,
@@ -340,21 +369,24 @@ export function resizeCenterFrame(
   }
 }
 
-/** Endpoints of divider lines clipped to the artboard (for drawing / dragging). */
+/** Endpoints of divider lines clipped to the mold (for drawing / dragging). */
 export function dividerLines(
   project: Pick<Project, "template" | "split">,
 ): { index: 0 | 1; a: Pt; b: Pt; mid: Pt }[] {
   const cfg = stripConfig(project.split);
   if (!cfg || cfg.cuts.length === 0) return [];
   const ab = artboardSize(project.template);
-  const base: Rect = { x: 0, y: 0, w: ab.w, h: ab.h };
+  const mbb = moldBBox(project.template);
+  const base: Rect = mbb.w > 0 && mbb.h > 0
+    ? { x: mbb.x, y: mbb.y, w: mbb.w, h: mbb.h }
+    : { x: 0, y: 0, w: ab.w, h: ab.h };
   const [nx, ny] = normalFor(cfg.angle);
   const [t0, t1] = projRange(base, nx, ny);
   const ux = ny;
   const uy = -nx;
-  const cx = ab.w / 2;
-  const cy = ab.h / 2;
-  const L = Math.hypot(ab.w, ab.h);
+  const cx = base.x + base.w / 2;
+  const cy = base.y + base.h / 2;
+  const L = Math.hypot(base.w, base.h);
   return cfg.cuts.map((d, i) => {
     const c = t0 + d * (t1 - t0);
     const off = c - (nx * cx + ny * cy);
@@ -374,16 +406,16 @@ export function dividerLines(
       const p: Pt = [s[0][0] + (s[1][0] - s[0][0]) * t, s[0][1] + (s[1][1] - s[0][1]) * t];
       return da >= 0 ? [p, s[1]] : [s[0], p];
     };
-    seg = clipSeg(seg, -1, 0, 0);
-    seg = clipSeg(seg, 1, 0, ab.w);
-    seg = clipSeg(seg, 0, -1, 0);
-    seg = clipSeg(seg, 0, 1, ab.h);
+    seg = clipSeg(seg, -1, 0, -base.x);
+    seg = clipSeg(seg, 1, 0, base.x + base.w);
+    seg = clipSeg(seg, 0, -1, -base.y);
+    seg = clipSeg(seg, 0, 1, base.y + base.h);
     const mid: Pt = [(seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2];
     return { index: i as 0 | 1, a: seg[0], b: seg[1], mid };
   });
 }
 
-/** Converts a point on the artboard into a divider fraction for the current split. */
+/** Converts a point on the mold into a divider fraction for the current split. */
 export function fractionAt(
   project: Pick<Project, "template" | "split">,
   x: number,
@@ -392,8 +424,12 @@ export function fractionAt(
   const cfg = stripConfig(project.split);
   if (!cfg) return 0.5;
   const ab = artboardSize(project.template);
+  const mbb = moldBBox(project.template);
+  const base: Rect = mbb.w > 0 && mbb.h > 0
+    ? { x: mbb.x, y: mbb.y, w: mbb.w, h: mbb.h }
+    : { x: 0, y: 0, w: ab.w, h: ab.h };
   const [nx, ny] = normalFor(cfg.angle);
-  const [t0, t1] = projRange({ x: 0, y: 0, w: ab.w, h: ab.h }, nx, ny);
+  const [t0, t1] = projRange(base, nx, ny);
   return (nx * x + ny * y - t0) / (t1 - t0);
 }
 

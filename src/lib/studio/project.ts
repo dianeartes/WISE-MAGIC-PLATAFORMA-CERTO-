@@ -1,5 +1,5 @@
 import { uid } from "./id";
-import { computeRegions } from "./geometry";
+import { computeRegions, moldBBox } from "./geometry";
 import { sheetSize } from "./layout";
 import { artboardSize, builtinTemplates, isTwoSidedTemplate } from "./templates";
 import { transformPathData, type Matrix } from "./vector-import";
@@ -92,6 +92,8 @@ export function newProject(template: Template, name?: string): Project {
     templateLocked: true,
     moldScale: 1,
     papers: [defaultPaper(0), defaultPaper(1), defaultPaper(2)],
+    paperOrder: [0, 1, 2],
+    paperAnchorV2: true,
     split: {
       // The porta-celular PDF contains independent front and back pieces.
       // Assign a paper to each side instead of overlaying both on the whole mold.
@@ -172,6 +174,73 @@ export function placeNewPaper(p: Project, slot: SlotId) {
   } else {
     ps.scale = 0.5;
     ps.offsetY = slot === 1 ? ab.h / 4 : -ab.h / 4;
+  }
+}
+
+/** Ordem das camadas dos papéis, de trás para frente. Padrão [0, 1, 2]. */
+export function paperOrderOf(p: Pick<Project, "paperOrder">): [SlotId, SlotId, SlotId] {
+  return p.paperOrder ?? [0, 1, 2];
+}
+
+/**
+ * Move um papel um passo para frente (dir = 1, por cima do vizinho) ou para
+ * trás (dir = -1, por baixo do vizinho) na ordem das camadas, pulando
+ * espaços vazios (sem estampa). Nas pontas não faz nada. A ordem é o que o
+ * desenho, a impressão e o clique respeitam.
+ */
+export function movePaperOrder(p: Project, slot: SlotId, dir: 1 | -1): void {
+  const order = [...paperOrderOf(p)];
+  const i = order.indexOf(slot);
+  if (i < 0) return;
+  const occupied = (s: SlotId) => !!activeVariant(p).papers[s];
+  let j = i + dir;
+  while (j >= 0 && j < order.length && !occupied(order[j]!)) j += dir;
+  if (j < 0 || j >= order.length) return;
+  const tmp = order[i]!;
+  order[i] = order[j]!;
+  order[j] = tmp;
+  p.paperOrder = order as [SlotId, SlotId, SlotId];
+}
+
+/** Se o papel consegue ir um passo para frente (dir = 1) ou para trás (dir = -1). */
+export function canMovePaperOrder(p: Project, slot: SlotId, dir: 1 | -1): boolean {
+  const order = paperOrderOf(p);
+  const i = order.indexOf(slot);
+  if (i < 0) return false;
+  let j = i + dir;
+  while (j >= 0 && j < order.length) {
+    if (activeVariant(p).papers[order[j]!]) return true;
+    j += dir;
+  }
+  return false;
+}
+
+/**
+ * Converte os offsets dos papéis da âncora antiga (centro da prancheta na
+ * origem 0,0) para a nova (centro do molde). Roda uma só vez, ao carregar um
+ * projeto salvo antes da correção, e preserva a posição absoluta de cada
+ * estampa: nada se mexe na tela, só a referência muda — a partir daí o papel
+ * acompanha o molde para onde ele for. Projetos com o molde em (0,0) ou com
+ * regiões que já seguiam as partes ("parts", "caixa-*") não mudam nada.
+ */
+export function migratePaperAnchor(p: Project): void {
+  if (p.paperAnchorV2) return;
+  p.paperAnchorV2 = true;
+  const mbb = moldBBox(p.template);
+  const ab = artboardSize(p.template);
+  if (mbb.w <= 0 || mbb.h <= 0 || ab.w <= 0 || ab.h <= 0) return;
+  if (mbb.x === 0 && mbb.y === 0) return;
+  if (p.split.mode === "parts" || p.split.mode === "caixa-tampa" || p.split.mode === "caixa-duas-folhas") return;
+  const regions = computeRegions(p);
+  for (const r of regions) {
+    // A âncora antiga era a prancheta (0,0,ab.w,ab.h); a nova é a caixa do
+    // molde. O mapa entre elas é uma escala por eixo + translação, então o
+    // centro antigo sai do centro novo por inversão direta.
+    const oldCx = (r.cx - mbb.x) * (ab.w / mbb.w);
+    const oldCy = (r.cy - mbb.y) * (ab.h / mbb.h);
+    const slot = p.papers[r.slot];
+    slot.offsetX += oldCx - r.cx;
+    slot.offsetY += oldCy - r.cy;
   }
 }
 
@@ -502,7 +571,7 @@ export function migrateProject(raw: Project): Project {
   // duplicate-down effect on every reopened project.
   const independentParts = isTwoSidedTemplate(raw.template) ||
     (raw.template.id === "builtin:frasqueira-a3" && raw.template.parts.length === 2);
-  return {
+  const migrated: Project = {
     ...base,
     ...raw,
     template: correctedTemplate,
@@ -523,6 +592,12 @@ export function migrateProject(raw: Project): Project {
       : base.variants,
     activeVariantId: raw.activeVariantId ?? raw.variants?.[0]?.id ?? base.activeVariantId,
   };
+  // Ordem das camadas dos papéis (padrão: base embaixo, 2 e 3 por cima) e
+  // conversão única dos offsets para a âncora do molde — sem ela, um projeto
+  // salvo com o molde fora da origem abriria com os papéis deslocados.
+  migrated.paperOrder = raw.paperOrder ?? [0, 1, 2];
+  migratePaperAnchor(migrated);
+  return migrated;
 }
 
 /** Geometria original de uma parte, para girar a partir do original (sem acumular erro). */
