@@ -62,8 +62,8 @@ export function Hint({ children }: { children: ReactNode }) {
   );
 }
 
-export function FieldLabel({ children }: { children: ReactNode }) {
-  return <div className="mb-1.5 text-xs font-bold text-white">{children}</div>;
+export function FieldLabel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("mb-1.5 text-xs font-bold text-white", className)}>{children}</div>;
 }
 
 /** Number input that lets the user type freely and commits on blur / Enter. */
@@ -76,6 +76,9 @@ export function NumberField({
   max,
   digits = 1,
   label,
+  labelClassName,
+  inputClassName,
+  unitClassName,
   disabled,
 }: {
   value: number;
@@ -86,6 +89,9 @@ export function NumberField({
   max?: number;
   digits?: number;
   label?: string;
+  labelClassName?: string;
+  inputClassName?: string;
+  unitClassName?: string;
   disabled?: boolean;
 }) {
   const fmt = (v: number) => String(+v.toFixed(digits)).replace(".", ",");
@@ -102,7 +108,7 @@ export function NumberField({
   };
   return (
     <label className="block">
-      {label && <FieldLabel>{label}</FieldLabel>}
+      {label && <FieldLabel className={labelClassName}>{label}</FieldLabel>}
       <div
         className={cn(
           "flex h-9 items-center rounded-xl border border-purple-800/60 bg-[#160a2c] pr-2 focus-within:border-pink-500",
@@ -112,7 +118,10 @@ export function NumberField({
         <input
           inputMode="decimal"
           disabled={disabled}
-          className="h-full w-full min-w-0 bg-transparent px-2.5 font-mono text-xs font-bold text-white outline-none"
+          className={cn(
+            "h-full w-full min-w-0 bg-transparent px-2.5 font-mono text-xs font-bold text-white outline-none",
+            inputClassName,
+          )}
           value={text}
           step={step}
           onChange={(e) => {
@@ -130,7 +139,7 @@ export function NumberField({
             if (e.key === "Enter") (e.target as HTMLInputElement).blur();
           }}
         />
-        {unit && <span className="shrink-0 text-xs font-medium text-zinc-400">{unit}</span>}
+        {unit && <span className={cn("shrink-0 text-xs font-medium text-zinc-400", unitClassName)}>{unit}</span>}
       </div>
     </label>
   );

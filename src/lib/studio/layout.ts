@@ -14,6 +14,19 @@ export const SHEETS: Record<SheetKind, { label: string; w: number; h: number } |
 export const SCALE_CHECK_MM = 50;
 export const SCALE_CHECK_BOX = { w: 50, h: 58 };
 
+/**
+ * Folha de cada parte do molde: A4 se a peça cabe na A4 (com 5 mm de margem
+ * em cada lado, girando se preciso), senão A3. Cada parte guarda a sua —
+ * o corpo da capa de vacina vai na A3 e as outras partes na A4, e a
+ * impressão de cada parte usa a folha dela.
+ */
+export function sheetForPartSize(wMm: number, hMm: number): SheetKind {
+  const fits = (sw: number, sh: number) => wMm <= sw - 10 && hMm <= sh - 10;
+  const a4 = SHEETS.A4!;
+  if (fits(a4.w, a4.h) || fits(a4.h, a4.w)) return "A4";
+  return "A3";
+}
+
 /** Size (mm) of a printable piece: whole artboard or a single part, plus bleed when enabled. */
 export function pieceSize(
   project: Pick<Project, "template" | "marks">,

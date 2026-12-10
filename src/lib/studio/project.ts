@@ -2,6 +2,7 @@ import { uid } from "./id";
 import { computeRegions } from "./geometry";
 import { sheetSize } from "./layout";
 import { artboardSize, builtinTemplates, isTwoSidedTemplate } from "./templates";
+import { transformPathData, type Matrix } from "./vector-import";
 import type {
   ImageObject,
   PaperSlot,
@@ -111,14 +112,17 @@ export function newProject(template: Template, name?: string): Project {
     variants: [v],
     activeVariantId: v.id,
     print: {
-      sheet: mochilaSaco || almofadaBrindeRetangular || almofadaCoracao || frasqueiraA3 || caixaPresenteAlta
+      // Molde enviado pelo "Enviar molde": cada parte guarda a sua folha
+      // (corpo da capa de vacina na A3, as outras na A4) e a impressão usa
+      // a folha dela, na orientação do formato da parte.
+      sheet: template.sheet ?? (mochilaSaco || almofadaBrindeRetangular || almofadaCoracao || frasqueiraA3 || caixaPresenteAlta
         ? "A3"
         : almofada && !almofadaBrindeQuadrada
           ? "original"
-          : "A4",
+          : "A4"),
       customW: 300,
       customH: 450,
-      orientation: portaCelular || bolsaCoracao || almofadaCoracao || caneca || almofadaBrindeRetangular || sacolinhaPapel || caixaDuasFolhas || caixinhaTampa || caixinhaBase || ab.w > ab.h ? "landscape" : "portrait",
+      orientation: template.sheet ? (ab.w > ab.h ? "landscape" : "portrait") : portaCelular || bolsaCoracao || almofadaCoracao || caneca || almofadaBrindeRetangular || sacolinhaPapel || caixaDuasFolhas || caixinhaTampa || caixinhaBase || ab.w > ab.h ? "landscape" : "portrait",
       // The original two-side PDF nearly fills the short side of landscape A4.
       marginMm: doisLados || bolsaCoracao || mochilaSaco || almofada || frasqueiraA3 || sacolinhaPapel || portaCanetas || caixaPresente || caixaDuasFolhas || caixinhaTampa || caixinhaBase ? (almofadaCoracao ? 5 : 2) : 8,
       spacingMm: 5,
@@ -249,7 +253,7 @@ export function changeTemplate(p: Project, t: Template): Project {
     mirrorDownSlot: 0,
     repeatSides: [false, false, false],
     split: { ...p.split, mode: t.id === "builtin:caixa-duas-folhas" ? "caixa-duas-folhas" : caixaTampa ? "caixa-tampa" : caixaBase ? "single" : independentParts ? "parts" : p.split.mode === "parts" || p.split.mode === "caixa-duas-folhas" || p.split.mode === "caixa-tampa" ? "single" : p.split.mode },
-    print: { ...p.print, sheet: caixaSeparada ? "A4" : p.print.sheet, orientation: t.id === "builtin:caixa-duas-folhas" || caixaSeparada || ab.w > ab.h ? "landscape" : p.print.orientation, marginMm: caixaSeparada ? 2 : p.print.marginMm, items: [] },
+    print: { ...p.print, sheet: t.sheet ?? (caixaSeparada ? "A4" : p.print.sheet), orientation: t.sheet ? (ab.w > ab.h ? "landscape" : "portrait") : t.id === "builtin:caixa-duas-folhas" || caixaSeparada || ab.w > ab.h ? "landscape" : p.print.orientation, marginMm: caixaSeparada ? 2 : p.print.marginMm, items: [] },
   };
 }
 
@@ -521,8 +525,61 @@ export function migrateProject(raw: Project): Project {
   };
 }
 
+/** Geometria original de uma parte, para girar a partir do original (sem acumular erro). */
+export interface PartRotationOrigin {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  d?: string | undefined;
+  guideD?: string | undefined;
+  vb: [number, number, number, number];
+}
+
+/**
+ * Gira a geometria de uma parte em passos de 90° (horário) em torno do centro
+ * da própria parte: o desenho (d), a guia (guideD) e o viewBox giram de
+ * verdade, e largura/altura trocam nos passos ímpares. O centro da parte fica
+ * no mesmo lugar. Partes sem desenho vetorial (só máscara) não giram.
+ */
+export function rotatedPart(
+  orig: PartRotationOrigin,
+  steps: number,
+): { d: string; guideD?: string; vb: [number, number, number, number]; w: number; h: number } | null {
+  if (!orig.d) return null;
+  const s = (((steps % 4) + 4) % 4);
+  if (s === 0) return { d: orig.d, guideD: orig.guideD, vb: orig.vb, w: orig.w, h: orig.h };
+  const [bx, by, bw, bh] = orig.vb;
+  const cx = bx + bw / 2;
+  const cy = by + bh / 2;
+  const rad = (s * 90 * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const m: Matrix = [cos, sin, -sin, cos, cx - (cos * cx - sin * cy), cy - (sin * cx + cos * cy)];
+  const odd = s % 2 === 1;
+  return {
+    d: transformPathData(orig.d, m),
+    guideD: orig.guideD ? transformPathData(orig.guideD, m) : undefined,
+    vb: odd ? [cx - bh / 2, cy - bw / 2, bh, bw] : [bx, by, bw, bh],
+    w: odd ? orig.h : orig.w,
+    h: odd ? orig.w : orig.h,
+  };
+}
+
+/**
+ * Gira o molde em passos de 90° (horário), de verdade: cada parte gira o
+ * desenho em torno do próprio centro (largura/altura trocam), os centros das
+ * partes orbitam em torno do centro do molde, a arte (papéis) gira junto e
+ * os objetos giram junto. A rotação fica salva na parte (desenho + tamanho),
+ * então vale na impressão. Antes só os centros orbitavam — numa parte só o
+ * centro é o centro do molde e não se mexia nada, por isso a setinha de
+ * rotação não girava nada.
+ */
 export function rotateProjectMold(p: Project, angleDeg = 90) {
-  p.moldRotation = (((p.moldRotation ?? 0) + angleDeg) % 360 + 360) % 360;
+  const steps = Math.round(angleDeg / 90);
+  if (steps === 0) return;
+  const angle = steps * 90;
+  p.moldRotation = (((p.moldRotation ?? 0) + angle) % 360 + 360) % 360;
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const part of p.template.parts) {
     minX = Math.min(minX, part.x);
@@ -532,17 +589,32 @@ export function rotateProjectMold(p: Project, angleDeg = 90) {
   }
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
-  const rad = (angleDeg * Math.PI) / 180;
+  const rad = (angle * Math.PI) / 180;
   const cos = Math.cos(rad);
   const sin = Math.sin(rad);
 
   for (const part of p.template.parts) {
+    // 1) o centro da parte orbita em torno do centro do molde.
     const pcx = part.x + part.w / 2;
     const pcy = part.y + part.h / 2;
-    const nx = cx + (pcx - cx) * cos - (pcy - cy) * sin;
-    const ny = cy + (pcx - cx) * sin + (pcy - cy) * cos;
-    part.x = nx - part.w / 2;
-    part.y = ny - part.h / 2;
+    const ncx = cx + (pcx - cx) * cos - (pcy - cy) * sin;
+    const ncy = cy + (pcx - cx) * sin + (pcy - cy) * cos;
+    // 2) o desenho gira em torno do centro da própria parte.
+    const rot = rotatedPart(part, steps);
+    if (rot) {
+      part.d = rot.d;
+      part.guideD = rot.guideD;
+      part.vb = rot.vb;
+      part.w = rot.w;
+      part.h = rot.h;
+    }
+    part.x = ncx - part.w / 2;
+    part.y = ncy - part.h / 2;
+  }
+
+  // A arte gira junto com o molde.
+  for (const slot of p.papers) {
+    slot.rotation = (((slot.rotation ?? 0) + angle) % 360 + 360) % 360;
   }
 
   for (const o of p.objects) {
@@ -550,7 +622,7 @@ export function rotateProjectMold(p: Project, angleDeg = 90) {
     const ny = cy + (o.x - cx) * sin + (o.y - cy) * cos;
     o.x = nx;
     o.y = ny;
-    o.rotation = (((o.rotation + angleDeg) % 360) + 360) % 360;
+    o.rotation = (((o.rotation + angle) % 360) + 360) % 360;
   }
 }
 
@@ -558,7 +630,6 @@ export function setProjectMoldRotation(p: Project, targetDeg: number) {
   p.moldRotation ??= 0;
   const delta = targetDeg - p.moldRotation;
   if (Math.abs(delta) < 1e-5) return;
-  p.moldRotation = targetDeg;
   rotateProjectMold(p, delta);
 }
 

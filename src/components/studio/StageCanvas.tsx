@@ -14,7 +14,7 @@ import {
 } from "@/lib/studio/geometry";
 import { clamp, fmtCm, uid } from "@/lib/studio/id";
 import { itemBox, sheetSize } from "@/lib/studio/layout";
-import { activeVariant, BLANK_TEMPLATE_ID, scaleProjectMold } from "@/lib/studio/project";
+import { activeVariant, BLANK_TEMPLATE_ID, rotatedPart, scaleProjectMold, type PartRotationOrigin } from "@/lib/studio/project";
 import { arrangePrint } from "@/lib/studio/print-actions";
 import { toast } from "sonner";
 import {
@@ -144,8 +144,9 @@ type Drag =
       center: [number, number];
       a0: number;
       rot0: number;
-      origParts: Map<string, { x: number; y: number; w: number; h: number }>;
+      origParts: Map<string, PartRotationOrigin>;
       origObjs: Map<string, { x: number; y: number; rotation: number }>;
+      origPaperRotations: number[];
     }
   | {
       kind: "pinch";
@@ -1043,8 +1044,9 @@ export function StageCanvas() {
           center,
           a0: Math.atan2(my - center[1], mx - center[0]),
           rot0: p.moldRotation ?? 0,
-          origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h }])),
+          origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h, d: pt.d, guideD: pt.guideD, vb: pt.vb }])),
           origObjs: new Map(p.objects.map((o) => [o.id, { x: o.x, y: o.y, rotation: o.rotation }])),
+          origPaperRotations: p.papers.map((s) => s.rotation ?? 0),
         };
         return;
       }
@@ -1395,10 +1397,11 @@ export function StageCanvas() {
         return;
       }
       case "mold-rotate": {
-        let deg = (Math.atan2(my - d.center[1], mx - d.center[0]) - d.a0) / DEG;
-        const snapTo = e.shiftKey ? 15 : 45;
-        const near = Math.round(deg / snapTo) * snapTo;
-        if (e.shiftKey || Math.abs(near - deg) < 3) deg = near;
+        // A setinha gira o molde de verdade, em passos de 90°: o desenho de
+        // cada parte gira em torno do centro dela, e a arte gira junto.
+        const rawDeg = (Math.atan2(my - d.center[1], mx - d.center[0]) - d.a0) / DEG;
+        const deg = Math.round(rawDeg / 90) * 90;
+        const steps = Math.round(deg / 90);
         const rad = (deg * Math.PI) / 180;
         const cos = Math.cos(rad);
         const sin = Math.sin(rad);
@@ -1408,13 +1411,27 @@ export function StageCanvas() {
           for (const pt of draft.template.parts) {
             const or = d.origParts.get(pt.id);
             if (!or) continue;
+            // 1) o centro da parte orbita em torno do centro do molde.
             const pcx = or.x + or.w / 2;
             const pcy = or.y + or.h / 2;
-            const nx = cx + (pcx - cx) * cos - (pcy - cy) * sin;
-            const ny = cy + (pcx - cx) * sin + (pcy - cy) * cos;
-            pt.x = nx - or.w / 2;
-            pt.y = ny - or.h / 2;
+            const ncx = cx + (pcx - cx) * cos - (pcy - cy) * sin;
+            const ncy = cy + (pcx - cx) * sin + (pcy - cy) * cos;
+            // 2) o desenho gira em torno do centro da própria parte.
+            const rot = rotatedPart(or, steps);
+            if (rot) {
+              pt.d = rot.d;
+              pt.guideD = rot.guideD;
+              pt.vb = rot.vb;
+              pt.w = rot.w;
+              pt.h = rot.h;
+            }
+            pt.x = ncx - pt.w / 2;
+            pt.y = ncy - pt.h / 2;
           }
+          // A arte gira junto com o molde.
+          draft.papers.forEach((slot, i) => {
+            slot.rotation = (((d.origPaperRotations[i] ?? 0) + deg) % 360 + 360) % 360;
+          });
           for (const o of draft.objects) {
             const or = d.origObjs.get(o.id);
             if (!or) continue;
@@ -1719,6 +1736,12 @@ export function StageCanvas() {
     }
     if (d.kind === "mold-scale") {
       const changed = useEditor.getState().project?.moldScale !== d.scale0;
+      if (changed) {
+        st.live((draft) => { if (draft.print.items.length && arrangePrint(draft).length) toast.warning("Confira o encaixe das peças na impressão."); });
+      }
+    }
+    if (d.kind === "mold-rotate") {
+      const changed = useEditor.getState().project?.moldRotation !== d.rot0;
       if (changed) {
         st.live((draft) => { if (draft.print.items.length && arrangePrint(draft).length) toast.warning("Confira o encaixe das peças na impressão."); });
       }

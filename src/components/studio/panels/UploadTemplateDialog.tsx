@@ -1,9 +1,11 @@
 // Diálogo "Enviar molde": a artesã envia as partes do molde dela (PDF ou
 // SVG, uma peça por arquivo) com o tamanho real em cm. Cada parte vira uma
 // TemplatePart EDITÁVEL — o contorno vetorial do arquivo, igual aos moldes
-// prontos — e o conjunto vira um gabarito novo na biblioteca, com o nome
-// que ela digitou e as partes dentro. Arquivo sem contorno vetorial (PDF em
-// branco, foto escaneada) não vira molde: mostra o aviso e não cria nada.
+// prontos — e cada parte vira UM gabarito próprio na biblioteca, todos na
+// categoria com o nome do molde (ex.: "Capa de Vacina"), para abrir, arrastar,
+// colocar arte por cima e girar cada parte sozinha. Com uma parte só, o
+// gabarito fica na categoria "Personalizados". Arquivo sem contorno vetorial
+// (PDF em branco, foto escaneada) não vira molde: mostra o aviso e não cria nada.
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +21,7 @@ import {
 import { templatesDb } from "@/lib/studio/db";
 import { useLibrary } from "@/lib/studio/library-store";
 import {
-  buildTemplateFromVectorParts,
+  buildTemplatesFromVectorParts,
   parseVectorMoldFile,
   type VectorOutline,
 } from "@/lib/studio/vector-import";
@@ -44,9 +46,12 @@ interface PendingFile {
 export function UploadTemplateDialog({
   open,
   onOpenChange,
+  onCreated,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Chamado com a categoria onde os gabaritos ficaram (nome do molde, ou "Personalizados"). */
+  onCreated?: (category: string) => void;
 }) {
   const refreshTemplates = useLibrary((s) => s.refreshTemplates);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -57,6 +62,11 @@ export function UploadTemplateDialog({
   const [widthCm, setWidthCm] = useState(20);
   const [heightCm, setHeightCm] = useState(15);
   const [keepRatio, setKeepRatio] = useState(true);
+  // A artesã digitou as medidas à mão? Quando as duas medidas foram
+  // digitadas, elas valem: o cadeado desliga sozinho e nada é recalculado,
+  // mesmo que a proporção do contorno seja diferente da do molde real.
+  const [widthTyped, setWidthTyped] = useState(false);
+  const [heightTyped, setHeightTyped] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +79,8 @@ export function UploadTemplateDialog({
     setWidthCm(20);
     setHeightCm(15);
     setKeepRatio(true);
+    setWidthTyped(false);
+    setHeightTyped(false);
     setParsing(false);
     setSaving(false);
     setError(null);
@@ -87,8 +99,14 @@ export function UploadTemplateDialog({
     try {
       const outline = await parseVectorMoldFile(f);
       setPending({ fileName: f.name, outline });
-      // Preenche o tamanho mantendo a proporção do contorno encontrado.
-      if (keepRatio) setHeightCm(+((widthCm / outline.aspect) * 10) / 10);
+      // Peça nova, medidas novas: o que foi digitado na peça anterior não vale aqui.
+      setWidthTyped(false);
+      setHeightTyped(false);
+      // O tamanho real vem do arquivo: o contorno já está em tamanho real
+      // (PDF em pontos, SVG em px) — nada de chutar 20 cm. A artesã confere
+      // e corrige digitando, se precisar.
+      setWidthCm(Math.round(outline.realWcm * 10) / 10);
+      setHeightCm(Math.round(outline.realHcm * 10) / 10);
       if (!partName.trim()) setPartName(`Peça ${parts.length + 1}`);
     } catch (err) {
       setPending(null);
@@ -100,12 +118,29 @@ export function UploadTemplateDialog({
 
   const changeWidth = (v: number) => {
     setWidthCm(v);
-    if (pending && keepRatio) setHeightCm(+((v / pending.outline.aspect) * 10) / 10);
+    setWidthTyped(true);
+    if (!pending || !keepRatio) return;
+    // A altura já foi digitada à mão: as duas medidas valem, o cadeado desliga.
+    if (heightTyped) setKeepRatio(false);
+    else setHeightCm(+((v / pending.outline.aspect) * 10) / 10);
   };
 
   const changeHeight = (v: number) => {
     setHeightCm(v);
-    if (pending && keepRatio) setWidthCm(+((v * pending.outline.aspect) * 10) / 10);
+    setHeightTyped(true);
+    if (!pending || !keepRatio) return;
+    // A largura já foi digitada à mão: as duas medidas valem, o cadeado desliga.
+    if (widthTyped) setKeepRatio(false);
+    else setWidthCm(+((v * pending.outline.aspect) * 10) / 10);
+  };
+
+  /** Ligar o cadeado de novo rearma o ajuste automático da outra medida. */
+  const changeKeepRatio = (v: boolean) => {
+    setKeepRatio(v);
+    if (v) {
+      setWidthTyped(false);
+      setHeightTyped(false);
+    }
   };
 
   const addPart = () => {
@@ -133,15 +168,22 @@ export function UploadTemplateDialog({
     if (!name || parts.length === 0 || saving) return;
     setSaving(true);
     try {
-      const t: Template = buildTemplateFromVectorParts(
+      // Um gabarito por parte, todos na categoria com o nome do molde —
+      // nunca todas as partes juntas numa prancheta só. Com uma parte só,
+      // fica um gabarito na categoria "Personalizados".
+      const templates: Template[] = buildTemplatesFromVectorParts(
         name,
         parts.map((p) => ({ name: p.name, outline: p.outline, wMm: p.wMm, hMm: p.hMm })),
       );
-      await templatesDb.put(t);
+      for (const t of templates) await templatesDb.put(t);
       await refreshTemplates();
+      const category = templates.length > 1 ? name : "Personalizados";
       toast.success(
-        `Gabarito “${name}” criado com ${parts.length} ${parts.length === 1 ? "peça" : "peças"}.`,
+        templates.length > 1
+          ? `Molde “${name}” criado com ${templates.length} cartões separados na categoria “${name}”.`
+          : `Gabarito “${name}” criado.`,
       );
+      onCreated?.(category);
       close(false);
     } catch (err) {
       console.error("Erro ao criar gabarito:", err);
@@ -158,7 +200,7 @@ export function UploadTemplateDialog({
           <DialogTitle className="flex items-center gap-2 text-2xl font-bold text-white tracking-tight">
             <Upload className="size-6 text-pink-400" /> Enviar molde
           </DialogTitle>
-          <DialogDescription className="text-sm text-zinc-400 mt-1 lg:text-base">
+          <DialogDescription className="text-base text-zinc-400 mt-1">
             Envie as partes do seu molde, uma por vez, em PDF ou SVG. O contorno da peça vira um
             molde editável, igual aos moldes prontos: dá para colocar papel e arte em cima, mudar
             o tamanho e imprimir.
@@ -167,20 +209,20 @@ export function UploadTemplateDialog({
 
         <div className="space-y-5">
           <div>
-            <FieldLabel>Nome do molde</FieldLabel>
+            <FieldLabel className="text-sm">Nome do molde</FieldLabel>
             <input
               value={moldName}
               onChange={(e) => setMoldName(e.target.value)}
               placeholder="Ex.: Capa de Vacina"
-              className="h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] px-3.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+              className="h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] px-3.5 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
             />
-            <p className="mt-1.5 text-xs text-zinc-400">
+            <p className="mt-1.5 text-sm text-zinc-400">
               É com este nome que o gabarito aparece na biblioteca, com as partes dentro.
             </p>
           </div>
 
           <div className="rounded-2xl border border-purple-900/50 bg-[#120726] p-4">
-            <FieldLabel>Adicionar uma parte</FieldLabel>
+            <FieldLabel className="text-sm">Adicionar uma parte</FieldLabel>
             <input
               ref={fileInput}
               type="file"
@@ -194,7 +236,7 @@ export function UploadTemplateDialog({
             />
             <Button
               variant="soft"
-              className="w-full"
+              className="w-full text-sm"
               disabled={parsing}
               onClick={() => fileInput.current?.click()}
             >
@@ -226,20 +268,23 @@ export function UploadTemplateDialog({
                     </svg>
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-bold text-white">{pending.fileName}</div>
-                    <div className="text-xs text-zinc-400">Contorno encontrado — confira o tamanho</div>
+                    <div className="truncate text-base font-bold text-white">{pending.fileName}</div>
+                    <div className="text-sm text-zinc-400">Contorno encontrado — confira o tamanho</div>
                   </div>
                 </div>
-                <FieldLabel>Nome desta parte</FieldLabel>
+                <FieldLabel className="text-sm">Nome desta parte</FieldLabel>
                 <input
                   value={partName}
                   onChange={(e) => setPartName(e.target.value)}
                   placeholder="Ex.: Frente"
-                  className="mb-3 h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] px-3.5 text-sm text-white placeholder:text-zinc-500 outline-none transition focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                  className="mb-3 h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] px-3.5 text-base text-white placeholder:text-zinc-500 outline-none transition focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <NumberField
                     label="Largura"
+                    labelClassName="text-sm"
+                    inputClassName="text-base"
+                    unitClassName="text-sm"
                     unit="cm"
                     value={widthCm}
                     min={1}
@@ -247,15 +292,24 @@ export function UploadTemplateDialog({
                   />
                   <NumberField
                     label="Altura"
+                    labelClassName="text-sm"
+                    inputClassName="text-base"
+                    unitClassName="text-sm"
                     unit="cm"
                     value={heightCm}
                     min={1}
                     onCommit={changeHeight}
                   />
                 </div>
-                <ToggleRow label="Manter proporção do contorno" checked={keepRatio} onChange={setKeepRatio} />
+                <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
+                  O tamanho veio do arquivo — confira se está certo. Se não estiver, digite o
+                  tamanho real da peça em centímetros: o gabarito vai ter exatamente esse
+                  tamanho. Com o cadeado ligado, mudar uma medida ajusta a outra; quando
+                  você digitar as duas medidas, o cadeado desliga sozinho.
+                </p>
+                <ToggleRow label="Manter proporção do contorno" checked={keepRatio} onChange={changeKeepRatio} />
                 <Button
-                  className="mt-3 w-full"
+                  className="mt-3 w-full text-base"
                   onClick={addPart}
                   disabled={widthCm <= 0 || heightCm <= 0}
                 >
@@ -264,21 +318,23 @@ export function UploadTemplateDialog({
               </div>
             )}
             {error && (
-              <p className="mt-3 rounded-xl border border-red-500/50 bg-red-950/40 p-3 text-xs leading-relaxed text-red-200">
+              <p className="mt-3 rounded-xl border border-red-500/50 bg-red-950/40 p-3 text-sm leading-relaxed text-red-200">
                 {error}
               </p>
             )}
             {!pending && !error && (
-              <p className="mt-2 text-xs leading-relaxed text-zinc-400">
-                Uma peça por arquivo. Se o PDF tiver mais de uma peça, envie cada uma separada.
-                Foto escaneada ou PDF em branco não vira molde, porque não tem o desenho da peça.
+              <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                Uma peça por arquivo. Se o molde tem várias partes, adicione todas aqui, uma por
+                vez, antes de clicar em Criar gabarito — depois de criado não dá para acrescentar
+                partes neste molde. Foto escaneada ou PDF em branco não vira molde, porque não
+                tem o desenho da peça.
               </p>
             )}
           </div>
 
           {parts.length > 0 && (
             <div>
-              <FieldLabel>
+              <FieldLabel className="text-sm">
                 Partes deste molde ({parts.length})
               </FieldLabel>
               <div className="space-y-2">
@@ -293,8 +349,8 @@ export function UploadTemplateDialog({
                       </svg>
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-semibold text-white">{p.name}</div>
-                      <div className="font-mono text-[11px] text-zinc-400">
+                      <div className="truncate text-base font-semibold text-white">{p.name}</div>
+                      <div className="font-mono text-sm text-zinc-400">
                         {fmtNum(p.wMm / 10)} × {fmtNum(p.hMm / 10)} cm · {p.fileName}
                       </div>
                     </div>
@@ -313,15 +369,25 @@ export function UploadTemplateDialog({
             </div>
           )}
 
+          {parts.length > 0 && (
+            <p className="rounded-xl border border-purple-900/50 bg-[#120726] p-3 text-sm leading-relaxed text-zinc-300">
+              {parts.length === 1
+                ? `Será criado 1 gabarito com a parte “${parts[0]!.name}” na categoria “Personalizados”.`
+                : `Serão criados ${parts.length} cartões separados — ${parts.map((p) => p.name).join(", ")} — todos dentro da pasta “${moldName.trim() || "…" }”, cada um abrindo sozinho no editor, com a sua folha (A3 ou A4, conforme o tamanho da parte). Se o molde tem mais partes, adicione todas antes de criar.`}
+            </p>
+          )}
+
           <Button
-            className="w-full"
+            className="w-full text-base"
             disabled={!moldName.trim() || parts.length === 0 || saving}
             onClick={() => void createTemplate()}
           >
             {saving ? <Loader2 className="animate-spin" /> : <Upload />}
             {saving
               ? "Criando gabarito…"
-              : `Criar gabarito${parts.length > 0 ? ` com ${parts.length} ${parts.length === 1 ? "peça" : "peças"}` : ""}`}
+              : parts.length > 1
+                ? `Criar ${parts.length} cartões separados`
+                : "Criar gabarito"}
           </Button>
         </div>
       </DialogContent>
