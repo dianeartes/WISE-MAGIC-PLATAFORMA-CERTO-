@@ -108,7 +108,7 @@ export function MixedPlotterDialog({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !busy && onOpenChange(value)}>
-      <DialogContent className="max-h-[94dvh] overflow-y-auto border border-[#361852] bg-[#0f071d] text-white sm:max-w-xl rounded-3xl shadow-2xl p-6 sm:p-7">
+      <DialogContent className="studio-moldes-portal max-h-[94dvh] overflow-y-auto border border-[#361852] bg-[#0f071d] text-white sm:max-w-xl rounded-3xl shadow-2xl p-6 sm:p-7">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="flex items-center gap-2.5 text-lg font-bold text-white tracking-tight">
             <Printer className="size-5 text-[#f43f8e]" />

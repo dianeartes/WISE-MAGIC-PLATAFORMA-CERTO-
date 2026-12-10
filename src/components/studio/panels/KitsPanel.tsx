@@ -264,7 +264,7 @@ export function KitsPanel() {
       </p>
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="studio-moldes-portal">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir o kit “{toDelete?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>

@@ -46,7 +46,7 @@ export function ExportDialog({
   useEffect(() => setTab(kind), [kind, open]);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border border-[#2e2343] bg-[#120e1e] text-white sm:max-w-md p-6 rounded-2xl shadow-2xl">
+      <DialogContent className="studio-moldes-portal max-h-[90vh] overflow-y-auto border border-[#2e2343] bg-[#120e1e] text-white sm:max-w-md p-6 rounded-2xl shadow-2xl">
         <DialogHeader className="space-y-1 text-left">
           <DialogTitle className="text-xl font-bold text-white tracking-tight">Salvar e exportar</DialogTitle>
           <DialogDescription className="text-xs text-zinc-300/80">

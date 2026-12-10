@@ -247,7 +247,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
                         <MoreVertical />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="border-border bg-popover">
+                    <DropdownMenuContent align="end" className="studio-moldes-portal max-h-[80dvh] overflow-y-auto border-border bg-popover">
                       <DropdownMenuItem
                         onClick={() => onOpenProject?.(p.id)}
                       >
@@ -302,7 +302,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
       </main>
 
       <Dialog open={picking} onOpenChange={setPicking}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto border border-pink-500/30 bg-[#10081d] text-white sm:max-w-4xl shadow-2xl rounded-3xl p-6 sm:p-8">
+        <DialogContent className="studio-moldes-portal max-h-[92vh] overflow-y-auto border border-pink-500/30 bg-[#10081d] text-white sm:max-w-4xl shadow-2xl rounded-3xl p-6 sm:p-8">
           <DialogHeader className="mb-4 text-left">
             <DialogTitle className="text-2xl font-bold text-white tracking-tight">Escolha um gabarito</DialogTitle>
             <DialogDescription className="text-sm text-zinc-400 mt-1 lg:text-base">
@@ -316,7 +316,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
       <MixedPlotterDialog open={plotterOpen} onOpenChange={setPlotterOpen} projects={projects ?? []} />
 
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
-        <AlertDialogContent className="border border-purple-800/60 bg-[#120722] text-white">
+        <AlertDialogContent className="studio-moldes-portal border border-purple-800/60 bg-[#120722] text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir “{toDelete?.name}”?</AlertDialogTitle>
             <AlertDialogDescription className="text-zinc-400">

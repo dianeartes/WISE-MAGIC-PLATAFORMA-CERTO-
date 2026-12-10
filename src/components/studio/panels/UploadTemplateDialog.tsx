@@ -215,7 +215,7 @@ export function UploadTemplateDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto border border-pink-500/30 bg-[#10081d] text-white sm:max-w-2xl shadow-2xl rounded-3xl p-6 sm:p-8">
+      <DialogContent className="studio-moldes-portal max-h-[92vh] overflow-y-auto border border-pink-500/30 bg-[#10081d] text-white sm:max-w-2xl shadow-2xl rounded-3xl p-6 sm:p-8">
         <DialogHeader className="mb-4 text-left">
           <DialogTitle className="flex items-center gap-2 text-2xl font-bold text-white tracking-tight">
             <Upload className="size-6 text-pink-400" /> Enviar molde

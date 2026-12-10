@@ -510,7 +510,7 @@ export function PrintPanel() {
       </Section>
 
       <AlertDialog open={!!scaleAsk} onOpenChange={(o) => !o && setScaleAsk(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="studio-moldes-portal">
           <AlertDialogHeader>
             <AlertDialogTitle>Autorizar mudança de tamanho?</AlertDialogTitle>
             <AlertDialogDescription>
