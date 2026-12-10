@@ -147,6 +147,9 @@ type Drag =
       origParts: Map<string, PartRotationOrigin>;
       origObjs: Map<string, { x: number; y: number; rotation: number }>;
       origPaperRotations: number[];
+      /** Último passo de 90° já aplicado: sem ele, cada movimento do mouse
+       * reinterpretava o caminho gigante do molde e o arrastar travava. */
+      lastSteps: number;
     }
   | {
       kind: "pinch";
@@ -629,10 +632,19 @@ export function StageCanvas() {
         ctx.fillRect(x - handleSize / 2, y - handleSize / 2, handleSize, handleSize);
         ctx.strokeRect(x - handleSize / 2, y - handleSize / 2, handleSize, handleSize);
       }
-      // Mold rotation handle above top center [ab.w / 2, 0]
+      ctx.restore();
+    }
+
+    // Setinha de rotação do molde: sempre visível quando há um molde na
+    // folha (não só no modo "Puxar os cantos") — é ela que gira o desenho
+    // e a arte juntos, em passos de 90°.
+    if (p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode) {
       const topCenter = toScreen(ab.w / 2, 0);
       const rotHandleOffset = 30 / zoom;
       const moldRotHandle = toScreen(ab.w / 2, -rotHandleOffset);
+      ctx.save();
+      ctx.strokeStyle = UI.sel;
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(topCenter[0], topCenter[1]);
       ctx.lineTo(moldRotHandle[0], moldRotHandle[1]);
@@ -1025,6 +1037,28 @@ export function StageCanvas() {
       return;
     }
 
+    // Setinha de rotação do molde: sempre disponível, não só no modo
+    // "Puxar os cantos" — a artesã espera a setinha em cima do molde.
+    const abRot = artboardSize(p.template);
+    const [rhx, rhy] = toScreen(abRot.w / 2, -30 / view.current.zoom);
+    const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode &&
+      Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
+    if (nearMoldRot) {
+      const center: [number, number] = [abRot.w / 2, abRot.h / 2];
+      st.beginGesture();
+      drag.current = {
+        kind: "mold-rotate",
+        center,
+        a0: Math.atan2(my - center[1], mx - center[0]),
+        rot0: p.moldRotation ?? 0,
+        origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h, d: pt.d, guideD: pt.guideD, vb: pt.vb }])),
+        origObjs: new Map(p.objects.map((o) => [o.id, { x: o.x, y: o.y, rotation: o.rotation }])),
+        origPaperRotations: p.papers.map((s) => s.rotation ?? 0),
+        lastSteps: 0,
+      };
+      return;
+    }
+
     // Corel-style corner resize of the entire physical mold. This mode is explicit
     // so a normal pinch elsewhere keeps its usual canvas-zoom behavior.
     if (st.moldResizeMode) {
@@ -1034,22 +1068,6 @@ export function StageCanvas() {
         const [px, py] = toScreen(x, y);
         return Math.hypot(px - sx, py - sy) <= (touch ? 30 : 18);
       });
-      const [rhx, rhy] = toScreen(ab.w / 2, -30 / view.current.zoom);
-      const nearMoldRot = Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
-      if (nearMoldRot) {
-        const center: [number, number] = [ab.w / 2, ab.h / 2];
-        st.beginGesture();
-        drag.current = {
-          kind: "mold-rotate",
-          center,
-          a0: Math.atan2(my - center[1], mx - center[0]),
-          rot0: p.moldRotation ?? 0,
-          origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h, d: pt.d, guideD: pt.guideD, vb: pt.vb }])),
-          origObjs: new Map(p.objects.map((o) => [o.id, { x: o.x, y: o.y, rotation: o.rotation }])),
-          origPaperRotations: p.papers.map((s) => s.rotation ?? 0),
-        };
-        return;
-      }
       if (nearCorner) {
         const center: [number, number] = [ab.w / 2, ab.h / 2];
         const [cx, cy] = toScreen(...center);
@@ -1402,6 +1420,11 @@ export function StageCanvas() {
         const rawDeg = (Math.atan2(my - d.center[1], mx - d.center[0]) - d.a0) / DEG;
         const deg = Math.round(rawDeg / 90) * 90;
         const steps = Math.round(deg / 90);
+        // O giro é em passos de 90°: a maioria dos movimentos do mouse não
+        // muda o passo. Reinterpretar o caminho gigante do molde a cada
+        // movimento travava o arrastar — só recalcula quando o passo muda.
+        if (steps === d.lastSteps) return;
+        d.lastSteps = steps;
         const rad = (deg * Math.PI) / 180;
         const cos = Math.cos(rad);
         const sin = Math.sin(rad);

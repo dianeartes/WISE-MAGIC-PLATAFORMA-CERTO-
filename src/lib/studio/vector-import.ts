@@ -760,6 +760,24 @@ function titleCasePt(words: string[]): string {
 }
 
 /**
+ * Nome da parte a partir do nome do arquivo (ex.: "CORPO CAPA DE VACINA
+ * 35X25.pdf" → "CORPO CAPA DE VACINA"): tira a extensão, troca "_" por
+ * espaço e tira a medida que vem no fim do nome — a medida já aparece no
+ * cartão. Sem nome útil no arquivo, devolve null e o diálogo usa "Peça N".
+ * É o que impede que um envio novo perca os nomes reais das partes (o
+ * diálogo antigo guardava "Peça 1..6" e os nomes dos arquivos se perdiam).
+ */
+export function partNameFromFile(fileName: string): string | null {
+  const base = fileName
+    .replace(/\.[^.]+$/, "")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const withoutSize = base.replace(/\s*\d+\s*[xX×]\s*\d+\s*$/, "").trim();
+  return withoutSize || null;
+}
+
+/**
  * Descobre o nome do molde pelas palavras em comum nos nomes das partes
  * (ex.: "CORPO CAPA DE VACINA" e "LATERAL CAPA DE VACINA" → "Capa de Vacina"):
  * é a maior sequência de palavras que aparece em todos os nomes, com pelo

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   Copy,
@@ -17,6 +17,7 @@ import { downloadBlob, safeName } from "@/lib/studio/exporter";
 import { fmtNum } from "@/lib/studio/id";
 import { useLibrary } from "@/lib/studio/library-store";
 import { useEditor } from "@/lib/studio/store";
+import { centerProjectMold } from "@/lib/studio/project";
 import { addAssetFromBlob } from "@/lib/studio/assets";
 import {
   exportTemplateJson,
@@ -53,6 +54,8 @@ export function MyTemplatesPanel() {
         d.print.sheet = t.sheet;
         d.print.orientation = ab.w > ab.h ? "landscape" : "portrait";
       }
+      // O molde abre no meio da folha, não encostado no topo.
+      centerProjectMold(d);
     });
     requestFit();
   };
@@ -62,6 +65,30 @@ export function MyTemplatesPanel() {
     await refresh();
     applyTemplate(t);
     toast.success(`Molde “${t.name}” adicionado ao catálogo`);
+  };
+
+  // Gabaritos agrupados por pasta, para renomear a pasta inteira de uma vez
+  // (ex.: a pasta "Peça" do envio antigo vira "Capa de Vacina") e renomear
+  // cada cartão com o nome real da parte.
+  const groups = useMemo(() => {
+    const map = new Map<string, Template[]>();
+    for (const t of templates) {
+      const list = map.get(t.category) ?? [];
+      list.push(t);
+      map.set(t.category, list);
+    }
+    return [...map.entries()];
+  }, [templates]);
+
+  const renameCategory = async (oldName: string) => {
+    const name = prompt("Novo nome da pasta", oldName);
+    if (!name?.trim() || name.trim() === oldName) return;
+    const next = name.trim();
+    for (const t of templates.filter((x) => x.category === oldName)) {
+      await templatesDb.put({ ...t, category: next });
+    }
+    await refresh();
+    toast.success(`Pasta “${oldName}” virou “${next}”.`);
   };
 
   return (
@@ -79,72 +106,92 @@ export function MyTemplatesPanel() {
             Se você salvar uma versão personalizada, poderá renomeá-la, duplicá-la ou excluí-la aqui.
           </p>
         )}
-        <div className="space-y-2">
-          {templates.map((t) => {
-            const ab = artboardSize(t);
-            return (
-              <div
-                key={t.id}
-                className="flex items-center gap-2.5 rounded-lg border border-border bg-background/40 p-2"
-              >
-                <button
-                  onClick={() => applyTemplate(t)}
-                  className="size-11 shrink-0 rounded-md bg-stage p-1.5"
-                  title="Usar este molde"
-                >
-                  <TemplateThumb template={t} />
-                </button>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-semibold">{t.name}</div>
-                  <div className="font-mono text-[11px] text-muted-foreground">
-                    {fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm · {t.category}
-                  </div>
-                </div>
+        <div className="space-y-4">
+          {groups.map(([category, list]) => (
+            <div key={category}>
+              <div className="mb-1.5 flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                  {category} ({list.length})
+                </span>
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Renomear"
-                  onClick={async () => {
-                    const name = prompt("Novo nome do molde", t.name);
-                    if (!name?.trim()) return;
-                    await templatesDb.put({ ...t, name: name.trim() });
-                    await refresh();
-                  }}
+                  aria-label={`Renomear pasta ${category}`}
+                  title="Renomear pasta"
+                  onClick={() => void renameCategory(category)}
                 >
                   <Pencil />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Duplicar"
-                  onClick={async () => {
-                    await templatesDb.put(cloneTemplate(t));
-                    await refresh();
-                  }}
-                >
-                  <Copy />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Excluir"
-                  className="text-destructive"
-                  onClick={async () => {
-                    if (
-                      !confirm(
-                        `Excluir o molde “${t.name}” do catálogo? Projetos que já usam este molde não são afetados.`,
-                      )
-                    )
-                      return;
-                    await templatesDb.delete(t.id);
-                    await refresh();
-                  }}
-                >
-                  <Trash2 />
-                </Button>
               </div>
-            );
-          })}
+              <div className="space-y-2">
+                {list.map((t) => {
+                  const ab = artboardSize(t);
+                  return (
+                    <div
+                      key={t.id}
+                      className="flex items-center gap-2.5 rounded-lg border border-border bg-background/40 p-2"
+                    >
+                      <button
+                        onClick={() => applyTemplate(t)}
+                        className="size-11 shrink-0 rounded-md bg-stage p-1.5"
+                        title="Usar este molde"
+                      >
+                        <TemplateThumb template={t} />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold">{t.name}</div>
+                        <div className="font-mono text-[11px] text-muted-foreground">
+                          {fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm · {t.category}
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Renomear"
+                        onClick={async () => {
+                          const name = prompt("Novo nome do molde", t.name);
+                          if (!name?.trim()) return;
+                          await templatesDb.put({ ...t, name: name.trim() });
+                          await refresh();
+                        }}
+                      >
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Duplicar"
+                        onClick={async () => {
+                          await templatesDb.put(cloneTemplate(t));
+                          await refresh();
+                        }}
+                      >
+                        <Copy />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Excluir"
+                        className="text-destructive"
+                        onClick={async () => {
+                          if (
+                            !confirm(
+                              `Excluir o molde “${t.name}” do catálogo? Projetos que já usam este molde não são afetados.`,
+                            )
+                          )
+                            return;
+                          await templatesDb.delete(t.id);
+                          await refresh();
+                        }}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
       <details className="mt-4 rounded-xl border border-border bg-surface p-3">
