@@ -60,7 +60,7 @@ export function PreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto border-border bg-popover sm:max-w-3xl">
+      <DialogContent className="studio-moldes-portal max-h-[92vh] overflow-y-auto border-border bg-popover sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="font-display">Visualização antes da impressão</DialogTitle>
           <DialogDescription>

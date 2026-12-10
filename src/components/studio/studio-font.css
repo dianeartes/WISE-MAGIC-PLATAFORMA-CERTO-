@@ -1,0 +1,189 @@
+/* ==========================================================================
+   Estúdio de Moldes — fonte maior
+   ==========================================================================
+   A dona achou a fonte do Estúdio pequena mesmo depois do PR #72 (que tinha
+   deixado tudo no padrão da plataforma, nada abaixo de 14px). Mesmo segundo
+   aumento que Precifiq e PostMagic já tiveram: no computador, corpo 20px,
+   pequeno 18px, título de seção 28px, título de tela 34px, nada abaixo de
+   18px. O celular não muda nada — estas regras só valem a partir de 1024px.
+
+   Escopo: `.studio-moldes-app` é a raiz do Estúdio (StudioMoldesApp) e
+   `.studio-moldes-portal` vai nos conteúdos que o Radix renderiza fora da
+   árvore (Dialog, AlertDialog, DropdownMenu, Popover). O Estúdio não tem
+   CSS próprio — este arquivo é importado em `src/index.css`.
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .studio-moldes-app,
+  .studio-moldes-portal {
+    font-size: 1.25rem; /* 20px — corpo */
+  }
+
+  /* Labels e títulos de campos */
+  .studio-moldes-app label,
+  .studio-moldes-portal label {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  /* Inputs, Selects e Textareas */
+  .studio-moldes-app input,
+  .studio-moldes-app select,
+  .studio-moldes-app textarea,
+  .studio-moldes-portal input,
+  .studio-moldes-portal select,
+  .studio-moldes-portal textarea {
+    font-size: 1.25rem !important;
+    min-height: 3.25rem;
+  }
+
+  /* Botões: texto maior, altura mínima maior e quebra de linha liberada
+     para caberem nos painéis estreitos sem cortar texto. */
+  .studio-moldes-app button,
+  .studio-moldes-portal button {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+    min-height: 3.25rem;
+    height: auto;
+    white-space: normal;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  .studio-moldes-app button svg,
+  .studio-moldes-portal button svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* Botões só de ícone continuam quadrados */
+  .studio-moldes-app button[class*="w-7"],
+  .studio-moldes-app button[class*="w-9"],
+  .studio-moldes-portal button[class*="w-7"],
+  .studio-moldes-portal button[class*="w-9"] {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  /* Alturas fixas (campo numérico, botões padrão): viram altura mínima */
+  .studio-moldes-app button[class*="h-9"],
+  .studio-moldes-app button[class*="h-8"],
+  .studio-moldes-app button[class*="h-7"],
+  .studio-moldes-portal button[class*="h-9"],
+  .studio-moldes-portal button[class*="h-8"],
+  .studio-moldes-portal button[class*="h-7"] {
+    height: auto;
+  }
+
+  .studio-moldes-app label [class*="h-9"],
+  .studio-moldes-portal label [class*="h-9"] {
+    height: auto;
+    min-height: 3.25rem;
+  }
+
+  /* Escalonamento proporcional de utilitários de texto (nada abaixo de 18px) */
+  .studio-moldes-app [class*="text-[10px]"],
+  .studio-moldes-app [class*="text-[10.5px]"],
+  .studio-moldes-app [class*="text-[11px]"],
+  .studio-moldes-portal [class*="text-[10px]"],
+  .studio-moldes-portal [class*="text-[10.5px]"],
+  .studio-moldes-portal [class*="text-[11px]"] {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .studio-moldes-app [class*="text-[15px]"],
+  .studio-moldes-app [class*="text-[17px]"],
+  .studio-moldes-portal [class*="text-[15px]"],
+  .studio-moldes-portal [class*="text-[17px]"] {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .studio-moldes-app .text-xs,
+  .studio-moldes-portal .text-xs {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .studio-moldes-app .text-sm,
+  .studio-moldes-app .text-base,
+  .studio-moldes-portal .text-sm,
+  .studio-moldes-portal .text-base {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .studio-moldes-app .text-lg,
+  .studio-moldes-app .text-xl,
+  .studio-moldes-portal .text-lg,
+  .studio-moldes-portal .text-xl {
+    font-size: 1.75rem !important;
+    line-height: 2.25rem !important;
+  }
+
+  .studio-moldes-app .text-2xl,
+  .studio-moldes-portal .text-2xl {
+    font-size: 2.125rem !important;
+    line-height: 2.75rem !important;
+  }
+
+  .studio-moldes-app .text-3xl,
+  .studio-moldes-portal .text-3xl {
+    font-size: 2.625rem !important;
+    line-height: 3rem !important;
+  }
+
+  .studio-moldes-app .text-4xl,
+  .studio-moldes-portal .text-4xl {
+    font-size: 3.25rem !important;
+    line-height: 3.5rem !important;
+  }
+
+  .studio-moldes-app .text-5xl,
+  .studio-moldes-portal .text-5xl {
+    font-size: 4rem !important;
+    line-height: 4rem !important;
+  }
+
+  .studio-moldes-app .text-6xl,
+  .studio-moldes-portal .text-6xl {
+    font-size: 4.5rem !important;
+    line-height: 4.5rem !important;
+  }
+
+  /* Altura mínima dos segmentos (Ajustar para cobrir / Repetir estampa) */
+  .studio-moldes-app [class*="min-h-9"],
+  .studio-moldes-portal [class*="min-h-9"] {
+    min-height: 3rem !important;
+  }
+
+  /* ========================================================================
+     Caber com a fonte maior (só no computador)
+     ======================================================================== */
+
+  /* Trilho de ferramentas: mais largo para os rótulos caberem numa linha. */
+  .studio-moldes-app .studio-nav-rail {
+    width: 124px !important;
+  }
+
+  /* Painel lateral: um pouco mais largo para os botões em duas colunas. */
+  .studio-moldes-app .studio-panel-aside {
+    width: 420px !important;
+  }
+
+  /* Cabeçalho do editor: altura livre e quebra de linha, para os botões
+     maiores não estourarem a largura em telas de 1024px. */
+  .studio-moldes-app .studio-editor-header {
+    height: auto;
+    min-height: 3.5rem;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .studio-moldes-app .studio-editor-header [class*="max-w-[320px]"] {
+    max-width: 220px;
+  }
+}

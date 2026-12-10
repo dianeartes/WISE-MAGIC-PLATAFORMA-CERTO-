@@ -252,7 +252,7 @@ export function Editor({ projectId, onBack, onBackToWiseMagic }: EditorProps) {
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* rail */}
-        <nav aria-label="Ferramentas de edição" className="order-3 flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain border-t border-purple-950/60 bg-[#0c0617] px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:order-1 md:w-[84px] md:flex-col md:overflow-y-auto md:overflow-x-hidden md:border-r md:border-purple-900/40 md:border-t-0 md:py-3 md:px-2">
+        <nav aria-label="Ferramentas de edição" className="studio-nav-rail order-3 flex shrink-0 gap-1 overflow-x-auto overscroll-x-contain border-t border-purple-950/60 bg-[#0c0617] px-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] pt-1.5 md:order-1 md:w-[84px] md:flex-col md:overflow-y-auto md:overflow-x-hidden md:border-r md:border-purple-900/40 md:border-t-0 md:py-3 md:px-2">
           {RAIL.map(({ tab: t, label, icon: Icon }) => {
             const active = tab === t && panelOpen;
             return (
@@ -283,7 +283,7 @@ export function Editor({ projectId, onBack, onBackToWiseMagic }: EditorProps) {
 
         {/* panel */}
         {panelOpen && (
-          <aside className="order-2 h-[min(38dvh,300px)] min-h-0 shrink-0 overflow-y-auto overscroll-contain border-t border-purple-950/60 bg-[#10081d] px-3.5 pb-5 pt-2 md:h-auto md:w-[380px] md:border-r md:border-purple-900/40 md:border-t-0 md:px-4 md:pt-4">
+          <aside className="studio-panel-aside order-2 h-[min(38dvh,300px)] min-h-0 shrink-0 overflow-y-auto overscroll-contain border-t border-purple-950/60 bg-[#10081d] px-3.5 pb-5 pt-2 md:h-auto md:w-[380px] md:border-r md:border-purple-900/40 md:border-t-0 md:px-4 md:pt-4">
             <div className="sticky -top-2 z-10 mb-2 flex justify-between gap-2 border-b border-purple-900/30 bg-[#10081d]/95 py-2 backdrop-blur md:static md:justify-end md:border-0 md:bg-transparent md:py-0">
               <span className="truncate text-xs font-semibold md:hidden text-white">{RAIL.find((item) => item.tab === tab)?.label}</span>
               <button
@@ -366,7 +366,7 @@ function TopBar({
   useEffect(() => setName(project.name), [project.name]);
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-1 border-b border-purple-900/40 bg-[#0f071c] px-2 sm:gap-2 sm:px-2.5 md:px-3 text-white">
+    <header className="studio-editor-header flex h-14 shrink-0 items-center gap-1 border-b border-purple-900/40 bg-[#0f071c] px-2 sm:gap-2 sm:px-2.5 md:px-3 text-white">
       {onBack && (
         <button
           type="button"
@@ -431,7 +431,7 @@ function TopBar({
               <MoreHorizontal />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-52 space-y-1 border-border bg-popover p-2 sm:hidden">
+          <PopoverContent align="end" className="studio-moldes-portal w-52 space-y-1 border-border bg-popover p-2 sm:hidden">
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={undo} disabled={!past.length}><Undo2 /> Desfazer</Button>
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={redo} disabled={!future.length}><Redo2 /> Refazer</Button>
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={onPreview}><Eye /> Visualizar</Button>
@@ -473,7 +473,7 @@ function TopBar({
           </PopoverTrigger>
           <PopoverContent
             align="end"
-            className="max-h-80 w-72 overflow-y-auto border-border bg-popover p-2"
+            className="studio-moldes-portal max-h-80 w-72 overflow-y-auto border-border bg-popover p-2"
           >
             <div className="eyebrow px-2 pb-2">Histórico</div>
             {past.length === 0 && (

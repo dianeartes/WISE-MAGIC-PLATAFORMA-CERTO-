@@ -213,7 +213,7 @@ export function TemplateGrid({
         onCreated={(c) => setCat(c)}
       />
       <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
-        <AlertDialogContent>
+        <AlertDialogContent className="studio-moldes-portal">
           <AlertDialogHeader>
             <AlertDialogTitle>Apagar este gabarito?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -507,7 +507,7 @@ export function TemplatePanel() {
         }}
       />
       <AlertDialog open={confirmRemove} onOpenChange={setConfirmRemove}>
-        <AlertDialogContent>
+        <AlertDialogContent className="studio-moldes-portal">
           <AlertDialogHeader>
             <AlertDialogTitle>Remover este gabarito da montagem?</AlertDialogTitle>
             <AlertDialogDescription>

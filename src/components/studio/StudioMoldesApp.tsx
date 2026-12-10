@@ -12,7 +12,7 @@ export function StudioMoldesApp({ onClose, initialProjectId = null }: StudioMold
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(initialProjectId);
 
   return (
-    <div className="dark relative min-h-screen w-full bg-[#0a0514] text-white font-sans selection:bg-pink-500 selection:text-white">
+    <div className="studio-moldes-app dark relative min-h-screen w-full bg-[#0a0514] text-white font-sans selection:bg-pink-500 selection:text-white">
       {currentProjectId ? (
         <Editor
           key={currentProjectId}
