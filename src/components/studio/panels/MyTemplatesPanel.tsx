@@ -47,6 +47,12 @@ export function MyTemplatesPanel() {
       d.template = structuredClone(t);
       d.moldScale = 1;
       d.print.items = [];
+      // Molde enviado: cada parte guarda a sua folha e a impressão usa a folha dela.
+      if (t.sheet) {
+        const ab = artboardSize(t);
+        d.print.sheet = t.sheet;
+        d.print.orientation = ab.w > ab.h ? "landscape" : "portrait";
+      }
     });
     requestFit();
   };

@@ -47,6 +47,8 @@ export interface Template {
   id: string;
   name: string;
   category: string;
+  /** Folha de impressão desta parte (quando o molde veio do "Enviar molde"). */
+  sheet?: SheetKind;
   builtin?: boolean;
   parts: TemplatePart[];
   createdAt?: number;

@@ -9,6 +9,7 @@
 // é criado. Não há fallback para imagem/máscara neste caminho.
 
 import { layoutParts } from "./templates";
+import { sheetForPartSize } from "./layout";
 import { uid } from "./id";
 import type { Template, TemplatePart } from "./types";
 
@@ -39,7 +40,7 @@ export interface VectorPartInput {
   hMm: number;
 }
 
-type Matrix = [number, number, number, number, number, number];
+export type Matrix = [number, number, number, number, number, number];
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
 /** Compõe duas matrizes: aplica `m2` primeiro e `m1` depois. x' = a*x + c*y + e. */
@@ -506,7 +507,7 @@ function ellipsePath(cx: number, cy: number, rx: number, ry: number): string {
 const NUM_RE = /-?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?/g;
 
 /** Aplica uma matriz afim aos dados de um path (vira tudo absoluto). */
-function transformPathData(d: string, m: Matrix): string {
+export function transformPathData(d: string, m: Matrix): string {
   const sx = Math.hypot(m[0], m[1]);
   const sy = Math.hypot(m[2], m[3]);
   const out: string[] = [];
@@ -637,7 +638,8 @@ function transformPathData(d: string, m: Matrix): string {
         for (let i = 0; i + 6 < nums.length; i += 7) {
           const rx = nums[i]! * sx;
           const ry = nums[i + 1]! * sy;
-          const rot = nums[i + 2]!;
+          // A rotação da matriz gira o eixo da elipse junto.
+          const rot = nums[i + 2]! + (Math.atan2(m[1], m[0]) * 180) / Math.PI;
           const large = nums[i + 3]!;
           const sweep = nums[i + 4]!;
           const [x, y] = abs(i + 5);
@@ -726,9 +728,17 @@ export async function parseVectorMoldFile(file: File): Promise<VectorOutline> {
   throw new Error("Envie a peça como PDF ou SVG. Outros formatos não viram molde editável.");
 }
 
-/** Monta o gabarito com as partes enviadas (cada uma vira uma TemplatePart). */
-export function buildTemplateFromVectorParts(name: string, parts: VectorPartInput[]): Template {
-  const templateParts: TemplatePart[] = parts.map((p) => {
+/**
+ * Monta os gabaritos com as partes enviadas — UM gabarito por parte, como a
+ * Bolsa Baú (Corpo, Fundo e Laterais são cartões separados na categoria
+ * "Bolsa Baú"). Cada parte vira um cartão próprio com o nome da parte +
+ * o nome do molde, na categoria com o nome do molde, e abre sozinha no
+ * editor. Nada de juntar as partes numa prancheta só.
+ * Com uma parte só, o comportamento continua como antes: um gabarito com o
+ * nome do molde na categoria "Personalizados".
+ */
+export function buildTemplatesFromVectorParts(name: string, parts: VectorPartInput[]): Template[] {
+  const toPart = (p: VectorPartInput): TemplatePart => {
     const part: TemplatePart = {
       id: uid("part"),
       name: p.name,
@@ -741,12 +751,26 @@ export function buildTemplateFromVectorParts(name: string, parts: VectorPartInpu
     };
     if (p.outline.guideD) part.guideD = p.outline.guideD;
     return part;
-  });
-  return {
-    id: uid("tpl"),
-    name,
-    category: "Personalizados",
-    createdAt: Date.now(),
-    parts: layoutParts(templateParts),
   };
+  if (parts.length <= 1) {
+    const p = parts[0]!;
+    return [
+      {
+        id: uid("tpl"),
+        name,
+        category: "Personalizados",
+        createdAt: Date.now(),
+        sheet: sheetForPartSize(p.wMm, p.hMm),
+        parts: layoutParts([toPart(p)]),
+      },
+    ];
+  }
+  return parts.map((p) => ({
+    id: uid("tpl"),
+    name: `${p.name} ${name}`,
+    category: name,
+    createdAt: Date.now(),
+    sheet: sheetForPartSize(p.wMm, p.hMm),
+    parts: layoutParts([toPart(p)]),
+  }));
 }

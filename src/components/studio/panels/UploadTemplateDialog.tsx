@@ -1,9 +1,11 @@
 // Diálogo "Enviar molde": a artesã envia as partes do molde dela (PDF ou
 // SVG, uma peça por arquivo) com o tamanho real em cm. Cada parte vira uma
 // TemplatePart EDITÁVEL — o contorno vetorial do arquivo, igual aos moldes
-// prontos — e o conjunto vira um gabarito novo na biblioteca, com o nome
-// que ela digitou e as partes dentro. Arquivo sem contorno vetorial (PDF em
-// branco, foto escaneada) não vira molde: mostra o aviso e não cria nada.
+// prontos — e cada parte vira UM gabarito próprio na biblioteca, todos na
+// categoria com o nome do molde (ex.: "Capa de Vacina"), para abrir, arrastar,
+// colocar arte por cima e girar cada parte sozinha. Com uma parte só, o
+// gabarito fica na categoria "Personalizados". Arquivo sem contorno vetorial
+// (PDF em branco, foto escaneada) não vira molde: mostra o aviso e não cria nada.
 
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -19,7 +21,7 @@ import {
 import { templatesDb } from "@/lib/studio/db";
 import { useLibrary } from "@/lib/studio/library-store";
 import {
-  buildTemplateFromVectorParts,
+  buildTemplatesFromVectorParts,
   parseVectorMoldFile,
   type VectorOutline,
 } from "@/lib/studio/vector-import";
@@ -48,8 +50,8 @@ export function UploadTemplateDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chamado com o nome do gabarito criado (para mostrar onde ele ficou). */
-  onCreated?: (name: string) => void;
+  /** Chamado com a categoria onde os gabaritos ficaram (nome do molde, ou "Personalizados"). */
+  onCreated?: (category: string) => void;
 }) {
   const refreshTemplates = useLibrary((s) => s.refreshTemplates);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -166,16 +168,22 @@ export function UploadTemplateDialog({
     if (!name || parts.length === 0 || saving) return;
     setSaving(true);
     try {
-      const t: Template = buildTemplateFromVectorParts(
+      // Um gabarito por parte, todos na categoria com o nome do molde —
+      // nunca todas as partes juntas numa prancheta só. Com uma parte só,
+      // fica um gabarito na categoria "Personalizados".
+      const templates: Template[] = buildTemplatesFromVectorParts(
         name,
         parts.map((p) => ({ name: p.name, outline: p.outline, wMm: p.wMm, hMm: p.hMm })),
       );
-      await templatesDb.put(t);
+      for (const t of templates) await templatesDb.put(t);
       await refreshTemplates();
+      const category = templates.length > 1 ? name : "Personalizados";
       toast.success(
-        `Gabarito “${name}” criado com ${parts.length} ${parts.length === 1 ? "peça" : "peças"}.`,
+        templates.length > 1
+          ? `Molde “${name}” criado com ${templates.length} cartões separados na categoria “${name}”.`
+          : `Gabarito “${name}” criado.`,
       );
-      onCreated?.(name);
+      onCreated?.(category);
       close(false);
     } catch (err) {
       console.error("Erro ao criar gabarito:", err);
@@ -363,9 +371,9 @@ export function UploadTemplateDialog({
 
           {parts.length > 0 && (
             <p className="rounded-xl border border-purple-900/50 bg-[#120726] p-3 text-sm leading-relaxed text-zinc-300">
-              O gabarito será criado com {parts.length} {parts.length === 1 ? "peça" : "peças"} —{" "}
-              {parts.map((p) => p.name).join(", ")}. Se o molde tem mais partes, adicione todas
-              antes de criar.
+              {parts.length === 1
+                ? `Será criado 1 gabarito com a parte “${parts[0]!.name}” na categoria “Personalizados”.`
+                : `Serão criados ${parts.length} cartões separados — ${parts.map((p) => p.name).join(", ")} — todos dentro da pasta “${moldName.trim() || "…" }”, cada um abrindo sozinho no editor, com a sua folha (A3 ou A4, conforme o tamanho da parte). Se o molde tem mais partes, adicione todas antes de criar.`}
             </p>
           )}
 
@@ -377,7 +385,9 @@ export function UploadTemplateDialog({
             {saving ? <Loader2 className="animate-spin" /> : <Upload />}
             {saving
               ? "Criando gabarito…"
-              : `Criar gabarito${parts.length > 0 ? ` com ${parts.length} ${parts.length === 1 ? "peça" : "peças"}` : ""}`}
+              : parts.length > 1
+                ? `Criar ${parts.length} cartões separados`
+                : "Criar gabarito"}
           </Button>
         </div>
       </DialogContent>

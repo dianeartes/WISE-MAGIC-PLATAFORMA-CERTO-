@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLibrary } from "@/lib/studio/library-store";
+import { templatesDb } from "@/lib/studio/db";
 import { builtinTemplates, isTwoSidedTemplate, TEMPLATE_CATEGORIES } from "@/lib/studio/templates";
 import { useEditor } from "@/lib/studio/store";
 import type { Template } from "@/lib/studio/types";
@@ -26,7 +27,6 @@ import {
   removeProjectTemplate,
   rotateProjectMold,
   scaleProjectMold,
-  setProjectMoldRotation,
 } from "@/lib/studio/project";
 import { arrangePrint, addPrintCopies } from "@/lib/studio/print-actions";
 import { artboardSize } from "@/lib/studio/templates";
@@ -48,6 +48,16 @@ export function TemplateGrid({
   useEffect(() => void load(), [load]);
   const [q, setQ] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Template | null>(null);
+  const refreshTemplates = useLibrary((s) => s.refreshTemplates);
+
+  const deleteTemplate = async (t: Template | null) => {
+    if (!t) return;
+    await templatesDb.delete(t.id);
+    await refreshTemplates();
+    setDeleteTarget(null);
+    toast.success(`Gabarito “${t.name}” apagado da biblioteca.`);
+  };
   const [cat, setCat] = useState<string>(
     activeId?.startsWith("builtin:tag-") || activeId?.startsWith("builtin:sacola-papel-") || activeId?.startsWith("builtin:caixa-presente-visor-") || activeId?.startsWith("builtin:caixinha-papel-") || activeId === "builtin:caixa-duas-folhas" ? "Papelaria Criativa" : "Todos",
   );
@@ -68,10 +78,16 @@ export function TemplateGrid({
     ];
   }, [custom]);
   // A Papelaria fica sempre à vista e nunca é excluída do catálogo "Todos".
+  const knownCats: Set<string> = new Set(TEMPLATE_CATEGORIES);
   const cats = [
     "Todos",
     "Papelaria Criativa",
     ...TEMPLATE_CATEGORIES.filter((c) => c !== "Papelaria Criativa" && all.some((t) => t.category === c)),
+    // Categorias criadas pelo "Enviar molde" (ex.: "Capa de Vacina"): cada
+    // molde enviado vira uma pasta com o nome dele, com as partes separadas dentro.
+    ...[...new Set(all.map((t) => t.category))].filter(
+      (c) => c !== "Papelaria Criativa" && !knownCats.has(c),
+    ),
   ];
   const list = all.filter(
     (t) =>
@@ -132,31 +148,47 @@ export function TemplateGrid({
         {list.map((t) => {
           const ab = artboardSize(t);
           const isActive = activeId === t.id;
+          const isCustom = !t.id.startsWith("builtin:");
           return (
-            <button
-              key={t.id}
-              onClick={() => onPick(t)}
-              className={cn(
-                "group relative rounded-2xl border p-2 text-left transition-all duration-200 cursor-pointer bg-[#120726] flex flex-col justify-between",
-                isActive
-                  ? "border-2 border-[#ff2a85] shadow-[0_0_22px_rgba(255,42,133,0.55)]"
-                  : "border-purple-900/40 hover:border-pink-500/70 hover:shadow-[0_0_15px_rgba(236,72,153,0.25)]",
+            <div key={t.id} className="group relative flex flex-col">
+              <button
+                onClick={() => onPick(t)}
+                className={cn(
+                  "relative rounded-2xl border p-2 text-left transition-all duration-200 cursor-pointer bg-[#120726] flex flex-1 flex-col justify-between",
+                  isActive
+                    ? "border-2 border-[#ff2a85] shadow-[0_0_22px_rgba(255,42,133,0.55)]"
+                    : "border-purple-900/40 hover:border-pink-500/70 hover:shadow-[0_0_15px_rgba(236,72,153,0.25)]",
+                )}
+              >
+                <div className="aspect-square w-full rounded-xl bg-[#06020c] p-3 flex items-center justify-center border border-white/5 group-hover:border-pink-500/20 transition">
+                  <TemplateThumb template={t} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+                </div>
+                <div className="mt-2 px-0.5">
+                  <div className="line-clamp-1 text-sm font-bold leading-tight text-white group-hover:text-pink-100 transition">
+                    {t.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-sm text-zinc-400">
+                    {t.id === "builtin:caixa-duas-folhas"
+                      ? "Tampa 20 × 19 cm · Base 22 × 17,5 cm"
+                      : <>{fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm{t.sheet === "A3" ? " · A3" : ""}{t.parts.length > 1 ? ` · ${t.parts.length} peças` : ""}</>}
+                  </div>
+                </div>
+              </button>
+              {isCustom && (
+                <button
+                  type="button"
+                  aria-label={`Apagar ${t.name}`}
+                  title="Apagar gabarito"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeleteTarget(t);
+                  }}
+                  className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full border border-red-500/50 bg-black/70 text-red-300 transition hover:bg-red-950 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                >
+                  <Trash2 className="size-4" />
+                </button>
               )}
-            >
-              <div className="aspect-square w-full rounded-xl bg-[#06020c] p-3 flex items-center justify-center border border-white/5 group-hover:border-pink-500/20 transition">
-                <TemplateThumb template={t} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
-              </div>
-              <div className="mt-2 px-0.5">
-                <div className="line-clamp-1 text-sm font-bold leading-tight text-white group-hover:text-pink-100 transition">
-                  {t.name}
-                </div>
-                <div className="mt-0.5 font-mono text-sm text-zinc-400">
-                  {t.id === "builtin:caixa-duas-folhas"
-                    ? "Tampa 20 × 19 cm · Base 22 × 17,5 cm"
-                    : <>{fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm{t.parts.length > 1 ? ` · ${t.parts.length} peças` : ""}</>}
-                </div>
-              </div>
-            </button>
+            </div>
           );
         })}
       </div>
@@ -168,8 +200,27 @@ export function TemplateGrid({
       <UploadTemplateDialog
         open={uploadOpen}
         onOpenChange={setUploadOpen}
-        onCreated={() => setCat("Personalizados")}
+        onCreated={(c) => setCat(c)}
       />
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apagar este gabarito?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O gabarito “{deleteTarget?.name}” será apagado da biblioteca. Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={() => void deleteTemplate(deleteTarget)}
+            >
+              Apagar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -214,6 +265,17 @@ export function TemplatePanel() {
     } else {
       toast.success("Molde ajustado para caber na folha A4.");
     }
+  };
+
+  const rotateMold = () => {
+    let oversize: string[] = [];
+    update("Girar molde 90°", (d) => {
+      rotateProjectMold(d, 90);
+      if (d.print.items.length) oversize = arrangePrint(d);
+    });
+    requestFit();
+    if (oversize.length) toast.warning("Confira o encaixe das peças na impressão.");
+    else toast.success("Molde girado 90°. A arte gira junto.");
   };
 
   return (
@@ -272,6 +334,15 @@ export function TemplatePanel() {
             <div className="mt-2">
               <button
                 type="button"
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                onClick={rotateMold}
+              >
+                ↻ Girar molde 90°
+              </button>
+            </div>
+            <div className="mt-2">
+              <button
+                type="button"
                 className={cn(
                   "w-full rounded-xl border px-4 py-2.5 text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5",
                   project.moldLocked
@@ -319,7 +390,10 @@ export function TemplatePanel() {
             </button>
             <p className="mt-3 mb-3.5 text-sm leading-relaxed text-zinc-400">
               Puxe os cantos com o mouse ou o dedo; também pode fazer pinça no celular.
-              O molde inteiro e as artes mudam de tamanho proporcionalmente.
+              O molde inteiro e as artes mudam de tamanho proporcionalmente. Para girar, use
+              o botão “Girar molde 90°” ou arraste a setinha ↻ que aparece em cima do molde
+              quando “Puxar os cantos” está ligado — o molde e a arte giram juntos, em passos
+              de 90°.
             </p>
             <button
               type="button"
@@ -350,6 +424,13 @@ export function TemplatePanel() {
             d.mirrorDown = false;
             d.mirrorDownSlot = 0;
             d.repeatSides = [false, false, false];
+            // Molde enviado: cada parte guarda a sua folha (corpo na A3, demais
+            // na A4) e a impressão desta parte usa a folha dela.
+            if (t.sheet) {
+              const nab = artboardSize(t);
+              d.print.sheet = t.sheet;
+              d.print.orientation = nab.w > nab.h ? "landscape" : "portrait";
+            }
             if (t.id.startsWith("builtin:caixa-presente-visor-")) {
               d.flapColorEnabled = true;
               d.flapColor ??= "#be1830";
