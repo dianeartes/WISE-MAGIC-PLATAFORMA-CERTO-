@@ -22,6 +22,7 @@ import { tutoriais_router } from './server/apps/tutoriais/routes';
 import { api_wisemagic_router } from './server/apps/api-wisemagic/routes';
 import { etiqueta_magica_router } from './server/apps/etiqueta-magica/routes';
 import { influencer_elite_premium_router } from './server/apps/influencer-elite-premium/routes';
+import { studio_moldes_router } from './server/apps/studio-moldes/routes';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -90,6 +91,7 @@ async function startServer() {
   app.use('/api/api-wisemagic', api_wisemagic_router);
   app.use('/api/etiqueta-magica', etiqueta_magica_router);
   app.use('/api/influencer-elite-premium', influencer_elite_premium_router);
+  app.use('/api/studio-moldes', studio_moldes_router);
   // Arquivos enviados pelos aplicativos (fotos, ZIPs) em data/uploads/.
   app.use('/api/files', filesRouter());
 

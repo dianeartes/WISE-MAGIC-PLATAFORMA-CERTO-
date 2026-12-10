@@ -12,7 +12,8 @@ import {
   FileUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { templatesDb } from "@/lib/studio/db";
+import { api as studioApi, toServerTemplate } from "@/lib/studio/api";
+import { useAuth } from "@/auth/AuthContext";
 import { downloadBlob, safeName } from "@/lib/studio/exporter";
 import { fmtNum } from "@/lib/studio/id";
 import { useLibrary } from "@/lib/studio/library-store";
@@ -40,6 +41,11 @@ export function MyTemplatesPanel() {
   const load = useLibrary((s) => s.load);
   const update = useEditor((s) => s.update);
   const requestFit = useEditor((s) => s.requestFit);
+  // Só a dona edita os moldes publicados por ela; a cliente edita só os
+  // dela (renomear, apagar e mudar a pasta). Duplicar continua liberado:
+  // vira uma cópia própria da cliente.
+  const { user } = useAuth();
+  const isOwner = user?.role === "owner";
 
   useEffect(() => void load(), [load]);
 
@@ -61,7 +67,12 @@ export function MyTemplatesPanel() {
   };
 
   const saveAndUse = async (t: Template) => {
-    await templatesDb.put(t);
+    try {
+      await studioApi.saveTemplate({ template: toServerTemplate(t) });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível salvar o gabarito.");
+      return;
+    }
     await refresh();
     applyTemplate(t);
     toast.success(`Molde “${t.name}” adicionado ao catálogo`);
@@ -84,8 +95,22 @@ export function MyTemplatesPanel() {
     const name = prompt("Novo nome da pasta", oldName);
     if (!name?.trim() || name.trim() === oldName) return;
     const next = name.trim();
-    for (const t of templates.filter((x) => x.category === oldName)) {
-      await templatesDb.put({ ...t, category: next });
+    // A cliente só renomeia as pastas dela; a pasta da dona (ex.: "Capa de
+    // Vacina") só a dona renomeia — o servidor também barra.
+    const targets = templates.filter(
+      (x) => x.category === oldName && (isOwner || !x.sharedByOwner),
+    );
+    if (targets.length === 0) {
+      toast.error("Só a dona pode renomear esta pasta.");
+      return;
+    }
+    try {
+      for (const t of targets) {
+        await studioApi.saveTemplate({ template: toServerTemplate({ ...t, category: next }) });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível renomear a pasta.");
+      return;
     }
     await refresh();
     toast.success(`Pasta “${oldName}” virou “${next}”.`);
@@ -144,48 +169,75 @@ export function MyTemplatesPanel() {
                           {fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm · {t.category}
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Renomear"
-                        onClick={async () => {
-                          const name = prompt("Novo nome do molde", t.name);
-                          if (!name?.trim()) return;
-                          await templatesDb.put({ ...t, name: name.trim() });
-                          await refresh();
-                        }}
-                      >
-                        <Pencil />
-                      </Button>
+                      {/** Molde da dona: a cliente vê e usa, mas não renomeia nem apaga. Duplicar continua liberado (vira cópia dela). */}
+                      {(isOwner || !t.sharedByOwner) && (
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Renomear"
+                          onClick={async () => {
+                            const name = prompt("Novo nome do molde", t.name);
+                            if (!name?.trim()) return;
+                            try {
+                              await studioApi.saveTemplate({
+                                template: toServerTemplate({ ...t, name: name.trim() }),
+                              });
+                              await refresh();
+                            } catch (err) {
+                              toast.error(
+                                err instanceof Error ? err.message : "Não foi possível renomear.",
+                              );
+                            }
+                          }}
+                        >
+                          <Pencil />
+                        </Button>
+                      )}
                       <Button
                         variant="ghost"
                         size="icon-sm"
                         aria-label="Duplicar"
                         onClick={async () => {
-                          await templatesDb.put(cloneTemplate(t));
-                          await refresh();
+                          try {
+                            await studioApi.saveTemplate({
+                              template: toServerTemplate(cloneTemplate(t)),
+                            });
+                            await refresh();
+                          } catch (err) {
+                            toast.error(
+                              err instanceof Error ? err.message : "Não foi possível duplicar.",
+                            );
+                          }
                         }}
                       >
                         <Copy />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Excluir"
-                        className="text-destructive"
-                        onClick={async () => {
-                          if (
-                            !confirm(
-                              `Excluir o molde “${t.name}” do catálogo? Projetos que já usam este molde não são afetados.`,
+                      {(isOwner || !t.sharedByOwner) && (
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Excluir"
+                          className="text-destructive"
+                          onClick={async () => {
+                            if (
+                              !confirm(
+                                `Excluir o molde “${t.name}” do catálogo? Projetos que já usam este molde não são afetados.`,
+                              )
                             )
-                          )
-                            return;
-                          await templatesDb.delete(t.id);
-                          await refresh();
-                        }}
-                      >
-                        <Trash2 />
-                      </Button>
+                              return;
+                            try {
+                              await studioApi.deleteTemplate({ id: t.id });
+                              await refresh();
+                            } catch (err) {
+                              toast.error(
+                                err instanceof Error ? err.message : "Não foi possível excluir.",
+                              );
+                            }
+                          }}
+                        >
+                          <Trash2 />
+                        </Button>
+                      )}
                     </div>
                   );
                 })}
@@ -280,7 +332,12 @@ function CurrentMold() {
             t,
             `${t.name.replace(/ \(cópia\)$/, "")} ${fmtNum(artboardSize(t).w / 10)}×${fmtNum(artboardSize(t).h / 10)}`,
           );
-          await templatesDb.put(copy);
+          try {
+            await studioApi.saveTemplate({ template: toServerTemplate(copy) });
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Não foi possível salvar o molde.");
+            return;
+          }
           await refresh();
           toast.success("Molde salvo em “Gabaritos criados”");
         }}

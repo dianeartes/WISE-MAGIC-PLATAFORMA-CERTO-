@@ -50,6 +50,11 @@ export interface Template {
   /** Folha de impressão desta parte (quando o molde veio do "Enviar molde"). */
   sheet?: SheetKind;
   builtin?: boolean;
+  /** Conta dona do gabarito (o servidor carimba na criação). */
+  ownerId?: number | undefined;
+  ownerEmail?: string | undefined;
+  /** true quando a dona publicou — aparece para todas as contas. */
+  sharedByOwner?: boolean | undefined;
   parts: TemplatePart[];
   createdAt?: number;
 }

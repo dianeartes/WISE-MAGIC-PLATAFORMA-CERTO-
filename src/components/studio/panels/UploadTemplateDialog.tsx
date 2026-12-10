@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { templatesDb } from "@/lib/studio/db";
+import { api as studioApi, toServerTemplate } from "@/lib/studio/api";
 import { useLibrary } from "@/lib/studio/library-store";
 import {
   buildTemplatesFromVectorParts,
@@ -185,12 +185,17 @@ export function UploadTemplateDialog({
     try {
       // Um gabarito por parte, todos na categoria com o nome do molde —
       // nunca todas as partes juntas numa prancheta só. Com uma parte só,
-      // fica um gabarito na categoria "Personalizados".
+      // fica um gabarito na categoria "Personalizados". O servidor guarda
+      // e carimba o dono: molde da dona vai para o compartilhado (aparece
+      // para todas as contas, em qualquer aparelho); molde da cliente fica
+      // só no arquivo dela.
       const templates: Template[] = buildTemplatesFromVectorParts(
         name,
         parts.map((p) => ({ name: p.name, outline: p.outline, wMm: p.wMm, hMm: p.hMm })),
       );
-      for (const t of templates) await templatesDb.put(t);
+      for (const t of templates) {
+        await studioApi.saveTemplate({ template: toServerTemplate(t) });
+      }
       await refreshTemplates();
       const category = templates.length > 1 ? name : "Personalizados";
       toast.success(
