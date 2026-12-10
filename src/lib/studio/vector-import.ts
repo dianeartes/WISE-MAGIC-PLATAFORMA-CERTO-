@@ -728,14 +728,73 @@ export async function parseVectorMoldFile(file: File): Promise<VectorOutline> {
   throw new Error("Envie a peça como PDF ou SVG. Outros formatos não viram molde editável.");
 }
 
+// Palavras que não carregam significado sozinhas no nome de um molde.
+const CONNECTOR_WORDS = new Set([
+  "de", "do", "da", "dos", "das", "e", "em", "com", "para", "por",
+  "ao", "aos", "o", "a", "os", "as", "um", "uma",
+]);
+
+function wordsOf(name: string): string[] {
+  return name
+    .toUpperCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function containsWordSeq(haystack: string[], seq: string[]): boolean {
+  for (let i = 0; i + seq.length <= haystack.length; i++) {
+    if (seq.every((w, j) => haystack[i + j] === w)) return true;
+  }
+  return false;
+}
+
+function titleCasePt(words: string[]): string {
+  return words
+    .map((w, i) => {
+      const lower = w.toLowerCase();
+      if (i > 0 && CONNECTOR_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+}
+
+/**
+ * Descobre o nome do molde pelas palavras em comum nos nomes das partes
+ * (ex.: "CORPO CAPA DE VACINA" e "LATERAL CAPA DE VACINA" → "Capa de Vacina"):
+ * é a maior sequência de palavras que aparece em todos os nomes, com pelo
+ * menos uma palavra que não seja conector ("de", "do", "da"...). Devolve null
+ * quando as partes não têm palavras em comum.
+ */
+export function deriveMoldName(partNames: string[]): string | null {
+  const all = partNames.map(wordsOf).filter((w) => w.length > 0);
+  if (all.length < 2) return null;
+  const first = all[0]!;
+  for (let len = first.length; len >= 1; len--) {
+    for (let start = 0; start + len <= first.length; start++) {
+      const seq = first.slice(start, start + len);
+      if (!seq.some((w) => !CONNECTOR_WORDS.has(w.toLowerCase()))) continue;
+      if (all.every((ws) => containsWordSeq(ws, seq))) return titleCasePt(seq);
+    }
+  }
+  return null;
+}
+
+/** O nome da parte já traz o nome do molde? (ex.: "CORPO CAPA DE VACINA" já tem "Capa de Vacina".) */
+function partNameHasMold(partName: string, moldName: string): boolean {
+  const moldWords = wordsOf(moldName);
+  return moldWords.length > 0 && containsWordSeq(wordsOf(partName), moldWords);
+}
+
 /**
  * Monta os gabaritos com as partes enviadas — UM gabarito por parte, como a
  * Bolsa Baú (Corpo, Fundo e Laterais são cartões separados na categoria
- * "Bolsa Baú"). Cada parte vira um cartão próprio com o nome da parte +
- * o nome do molde, na categoria com o nome do molde, e abre sozinha no
- * editor. Nada de juntar as partes numa prancheta só.
- * Com uma parte só, o comportamento continua como antes: um gabarito com o
- * nome do molde na categoria "Personalizados".
+ * "Bolsa Baú"). Cada parte vira um cartão próprio na categoria com o nome do
+ * molde, e abre sozinha no editor. Nada de juntar as partes numa prancheta só.
+ * O cartão leva o nome da parte + o nome do molde, mas sem repetir: se o nome
+ * da parte já traz o nome do molde (ex.: "CORPO CAPA DE VACINA"), o cartão é
+ * só o nome da parte. Com uma parte só, o comportamento continua como antes:
+ * um gabarito com o nome do molde na categoria "Personalizados".
  */
 export function buildTemplatesFromVectorParts(name: string, parts: VectorPartInput[]): Template[] {
   const toPart = (p: VectorPartInput): TemplatePart => {
@@ -767,7 +826,9 @@ export function buildTemplatesFromVectorParts(name: string, parts: VectorPartInp
   }
   return parts.map((p) => ({
     id: uid("tpl"),
-    name: `${p.name} ${name}`,
+    // A parte já traz o nome do molde no nome (ex.: "CORPO CAPA DE VACINA"):
+    // o cartão é só o nome da parte, sem repetir o molde no fim.
+    name: partNameHasMold(p.name, name) ? p.name : `${p.name} ${name}`,
     category: name,
     createdAt: Date.now(),
     sheet: sheetForPartSize(p.wMm, p.hMm),

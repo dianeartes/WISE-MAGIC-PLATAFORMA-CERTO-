@@ -130,21 +130,23 @@ export function TemplateGrid({
           compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
         )}
       >
-        <button
-          type="button"
-          onClick={() => setUploadOpen(true)}
-          className="group relative flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-pink-500/50 bg-[#120726] p-2 text-center transition-all duration-200 cursor-pointer hover:border-pink-500 hover:shadow-[0_0_15px_rgba(236,72,153,0.25)]"
-        >
-          <span className="flex size-11 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 shadow-[0_0_15px_rgba(236,72,153,0.45)]">
-            <Upload className="size-5 text-white" />
-          </span>
-          <span className="text-base font-bold leading-tight text-white group-hover:text-pink-100 transition">
-            Enviar molde
-          </span>
-          <span className="px-1 text-sm leading-snug text-zinc-400">
-            Seu PDF ou SVG vira um molde editável
-          </span>
-        </button>
+        {cat === "Todos" && (
+          <button
+            type="button"
+            onClick={() => setUploadOpen(true)}
+            className="group relative flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-pink-500/50 bg-[#120726] p-2 text-center transition-all duration-200 cursor-pointer hover:border-pink-500 hover:shadow-[0_0_15px_rgba(236,72,153,0.25)]"
+          >
+            <span className="flex size-11 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 shadow-[0_0_15px_rgba(236,72,153,0.45)]">
+              <Upload className="size-5 text-white" />
+            </span>
+            <span className="text-base font-bold leading-tight text-white group-hover:text-pink-100 transition">
+              Enviar molde
+            </span>
+            <span className="px-1 text-sm leading-snug text-zinc-400">
+              Seu PDF ou SVG vira um molde editável
+            </span>
+          </button>
+        )}
         {list.map((t) => {
           const ab = artboardSize(t);
           const isActive = activeId === t.id;

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { kitsDb, templatesDb } from "./db";
-import { buildTemplatesFromVectorParts } from "./vector-import";
+import { buildTemplatesFromVectorParts, deriveMoldName } from "./vector-import";
 import type { Kit, Template } from "./types";
 
 interface LibraryState {
@@ -33,28 +33,38 @@ export const useLibrary = create<LibraryState>((set, get) => ({
     // numa prancheta só (ex.: capa de vacina de 108 × 25 cm com 6 peças) se
     // dividem sozinhos em um gabarito por parte, dentro da pasta com o nome
     // do molde — sem a artesã precisar apagar nada nem enviar de novo.
-    // Só divide gabarito enviado (categoria "Personalizados", id tpl-...)
-    // com mais de uma parte e com desenho em todas as partes; moldes prontos
-    // de várias partes (ex.: caixa com tampa e fundo juntos) não são tocados.
+    // Só divide gabarito enviado (categoria "Personalizados", id "tpl_..."
+    // — o uid gera com underline, não com hífen —) com mais de uma parte e
+    // com desenho em todas as partes; moldes prontos de várias partes
+    // (ex.: caixa com tampa e fundo juntos) não são tocados. Parte sem
+    // desenho não divide: o gabarito fica como está, sem perder nada.
     const juntos = cleanStored.filter(
-      (t) => t.category === "Personalizados" && t.id.startsWith("tpl-") && t.parts.length > 1 && t.parts.every((p) => p.d),
+      (t) => t.category === "Personalizados" && t.id.startsWith("tpl") && t.parts.length > 1 && t.parts.every((p) => p.d),
     );
     for (const t of juntos) {
+      // O nome do molde vem das palavras em comum nas partes (ex.: "Capa de
+      // Vacina") — o nome do gabarito antigo pode ser o nome de uma parte só
+      // ("PARTE DO MEIO CAPA DE VACINA"). Sem palavra em comum, usa o nome
+      // do gabarito antigo como nome do molde.
+      const moldName = deriveMoldName(t.parts.map((p) => p.name)) ?? t.name;
       const split = buildTemplatesFromVectorParts(
-        t.name,
-        t.parts.map((p) => ({
-          name: p.name,
-          outline: {
-            d: p.d ?? "",
-            guideD: p.guideD,
-            vb: p.vb,
-            aspect: p.vb[3] ? p.vb[2] / p.vb[3] : 1,
-            realWcm: p.w / 10,
-            realHcm: p.h / 10,
-          },
-          wMm: p.w,
-          hMm: p.h,
-        })),
+        moldName,
+        t.parts.map((p) => {
+          const vb: [number, number, number, number] = p.vb ?? [0, 0, p.w, p.h];
+          return {
+            name: p.name,
+            outline: {
+              d: p.d ?? "",
+              guideD: p.guideD,
+              vb,
+              aspect: vb[3] ? vb[2] / vb[3] : p.w / Math.max(p.h, 1),
+              realWcm: p.w / 10,
+              realHcm: p.h / 10,
+            },
+            wMm: p.w,
+            hMm: p.h,
+          };
+        }),
       );
       for (const nt of split) await templatesDb.put(nt);
       await templatesDb.delete(t.id);
