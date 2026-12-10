@@ -46,8 +46,8 @@ export function LandingPage({
               Para artesãs de sublimação, costura criativa e papelaria
             </p>
             <h1 className="landing-hero-title mt-5 text-3xl font-extrabold leading-tight sm:text-4xl">
-              Crie, organize e venda suas artes em{" "}
-              <span className="landing-gradient-text">um só lugar</span>
+              Um só lugar pra{" "}
+              <span className="landing-gradient-text">criar, vender e crescer.</span>
             </h1>
             <p className="landing-hero-sub mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
               A WiseMagic reúne ferramentas de inteligência artificial,
