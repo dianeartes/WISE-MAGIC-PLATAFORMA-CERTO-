@@ -23,6 +23,7 @@ import { useLibrary } from "@/lib/studio/library-store";
 import {
   buildTemplatesFromVectorParts,
   deriveMoldName,
+  isGenericPecaName,
   parseVectorMoldFile,
   partNameFromFile,
   type VectorOutline,
@@ -165,10 +166,11 @@ export function UploadTemplateDialog({
     setParts(next);
     // Sugere o nome do molde pelas palavras em comum nas partes (ex.: "Capa
     // de Vacina") para a pasta já nascer certa — a artesã pode corrigir
-    // digitando no campo do nome do molde.
+    // digitando no campo do nome do molde. O genérico "Peça" nunca é
+    // sugerido: ele é o que o envio antigo deixava para trás.
     if (!moldName.trim()) {
       const derived = deriveMoldName(next.map((pp) => pp.name));
-      if (derived) setMoldName(derived);
+      if (derived && !isGenericPecaName(derived)) setMoldName(derived);
     }
     setPending(null);
     setPartName("");

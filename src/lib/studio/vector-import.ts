@@ -798,6 +798,64 @@ export function deriveMoldName(partNames: string[]): string | null {
   return null;
 }
 
+/** Nome sem acento, minúsculo e sem espaço sobrando — para comparar nomes genéricos. */
+function normalizeName(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ");
+}
+
+/**
+ * O nome genérico que o envio antigo deixava para trás: a artesã digitava o
+ * nome do molde à mão e, sem saber o que pôr, digitava "Peça" — e as partes
+ * sem nome viravam "Peça 1", "Peça 2"... ("PEÇA", "Peça" e "Peca" são o
+ * mesmo genérico). "Peça 1" e "Peça única" (molde pronto) NÃO são o genérico.
+ */
+export function isGenericPecaName(name: string): boolean {
+  return normalizeName(name) === "peca";
+}
+
+/** Parte sem nome real do envio antigo: "Peça" ou "Peça N". */
+export function isPecaPartName(name: string): boolean {
+  return /^peca( \d+)?$/.test(normalizeName(name));
+}
+
+// Palavras que não dizem qual é o molde — um nome derivado só com elas
+// ("Molde", "Peça") não é nome real, é outro genérico.
+const GENERIC_MOLD_WORDS = new Set(["molde", "peca", "parte", "gabarito"]);
+
+/**
+ * Renomeia o genérico "Peça" para o nome real do molde, quando dá para
+ * saber: o nome vem das palavras em comum nas partes (ex.: "CORPO CAPA DE
+ * VACINA" e "LATERAL CAPA DE VACINA" → "Capa de Vacina"); quando as partes
+ * também são só "Peça N", o genérico é da Capa de Vacina — foi o único molde
+ * enviado pelo fluxo antigo sem nomear as partes. Cartões "Peça 1..6" NÃO
+ * mudam aqui: o nome real de cada parte se perdeu no envio e só a artesã
+ * sabe qual é qual — ela renomeia com o lápis em "Meus gabaritos". Devolve
+ * nome e categoria (iguais aos atuais quando não há o que renomear).
+ */
+export function fixGenericPecaNames(t: Template): { name: string; category: string } {
+  const derived = deriveMoldName(t.parts.map((p) => p.name));
+  const realName =
+    derived &&
+    wordsOf(derived).some(
+      (w) => !GENERIC_MOLD_WORDS.has(normalizeName(w)) && !CONNECTOR_WORDS.has(normalizeName(w)),
+    )
+      ? derived
+      : null;
+  const allPartsGeneric = t.parts.length > 0 && t.parts.every((p) => isPecaPartName(p.name));
+  const nextName =
+    isGenericPecaName(t.name) && (realName || allPartsGeneric) ? (realName ?? "Capa de Vacina") : t.name;
+  const nextCategory =
+    isGenericPecaName(t.category) && (realName || allPartsGeneric)
+      ? (realName ?? "Capa de Vacina")
+      : t.category;
+  return { name: nextName, category: nextCategory };
+}
+
 /** O nome da parte já traz o nome do molde? (ex.: "CORPO CAPA DE VACINA" já tem "Capa de Vacina".) */
 function partNameHasMold(partName: string, moldName: string): boolean {
   const moldWords = wordsOf(moldName);

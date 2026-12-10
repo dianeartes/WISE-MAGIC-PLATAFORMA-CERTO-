@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { kitsDb, templatesDb } from "./db";
-import { buildTemplatesFromVectorParts, deriveMoldName } from "./vector-import";
+import { buildTemplatesFromVectorParts, deriveMoldName, fixGenericPecaNames } from "./vector-import";
 import type { Kit, Template } from "./types";
 
 interface LibraryState {
@@ -70,6 +70,23 @@ export const useLibrary = create<LibraryState>((set, get) => ({
       await templatesDb.delete(t.id);
     }
     if (juntos.length) cleanStored = await templatesDb.list();
+    // Renomeia o genérico "Peça" (nome do gabarito e/ou pasta) para o nome
+    // real do molde — cobre o outro envio da Capa de Vacina que ficou com
+    // o nome "PEÇA" (ex.: o corpo 35×25 enviado sozinho) e a pasta "Peça"
+    // da divisão do 108 cm. Roda a cada carregamento, mas depois da
+    // primeira vez não há mais nada genérico para renomear. Os cartões
+    // "Peça 1..6" NÃO mudam aqui: o nome real de cada parte se perdeu no
+    // envio antigo e só a artesã sabe qual é qual (lápis em "Meus
+    // gabaritos").
+    let renamed = false;
+    for (const t of cleanStored) {
+      const fixed = fixGenericPecaNames(t);
+      if (fixed.name !== t.name || fixed.category !== t.category) {
+        await templatesDb.put({ ...t, ...fixed });
+        renamed = true;
+      }
+    }
+    if (renamed) cleanStored = await templatesDb.list();
     set({ templates: cleanStored });
   },
   refreshKits: async () => {
