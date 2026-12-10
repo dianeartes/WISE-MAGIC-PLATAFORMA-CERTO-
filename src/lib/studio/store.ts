@@ -211,7 +211,10 @@ export const useEditor = create<EditorState>((set, get) => ({
       selection: on ? [] : get().selection,
       selectedSlot: on ? (get().selectedSlot ?? get().activeSlot) : null,
     }),
-  setMoldResizeMode: (on) =>
+  setMoldResizeMode: (on) => {
+    // Molde travado: não entra no modo de redimensionar o molde.
+    // Sair do modo continua liberado.
+    if (on && get().project?.moldLocked) return;
     set({
       moldResizeMode: on,
       frameResizeMode: false,
@@ -219,7 +222,8 @@ export const useEditor = create<EditorState>((set, get) => ({
       selectedSlot: on ? null : get().selectedSlot,
       powerclip: on ? false : get().powerclip,
       view: on ? "art" : get().view,
-    }),
+    });
+  },
   setFrameResizeMode: (on) =>
     set({
       frameResizeMode: on,

@@ -265,6 +265,7 @@ export interface Project {
   /** Escala uniforme deste projeto em relação ao molde original (1 = 100%). */
   moldScale?: number;
   moldRotation?: number;
+  /** Molde travado: não arrasta, não gira nem redimensiona — a arte, os papéis e os elementos continuam editáveis. Salvo no projeto. */
   moldLocked?: boolean;
   papers: [PaperSlot, PaperSlot, PaperSlot];
   /**

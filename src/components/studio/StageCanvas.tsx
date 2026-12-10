@@ -616,7 +616,7 @@ export function StageCanvas() {
       ctx.restore();
     };
 
-    if (st.moldResizeMode) {
+    if (st.moldResizeMode && !p.moldLocked) {
       // The four handles surround the *whole* template, never individual segments.
       const corners: [number, number][] = [
         [mbb.x, mbb.y], [mbb.x + mbb.w, mbb.y], [mbb.x + mbb.w, mbb.y + mbb.h], [mbb.x, mbb.y + mbb.h],
@@ -643,7 +643,28 @@ export function StageCanvas() {
     // Setinha de rotação do molde: sempre visível quando há um molde na
     // folha (não só no modo "Puxar os cantos") — é ela que gira o desenho
     // e a arte juntos, em passos de 90°. Fica em cima do molde, no meio.
-    if (p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode) {
+    // Molde travado: sem setinha — mostra o cadeado no lugar dela, para
+    // ficar óbvio que o molde não se move.
+    if (p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode && p.moldLocked) {
+      const lockAt = toScreen(mbb.x + mbb.w / 2, mbb.y - 30 / zoom);
+      ctx.save();
+      ctx.font = `700 11px "Plus Jakarta Sans"`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const label = "🔒 Molde travado";
+      const tw = ctx.measureText(label).width + 16;
+      ctx.fillStyle = "rgba(16,8,29,0.95)";
+      ctx.strokeStyle = "#ec4899";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(lockAt[0] - tw / 2, lockAt[1] - 11, tw, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fbcfe8";
+      ctx.fillText(label, lockAt[0], lockAt[1] + 0.5);
+      ctx.restore();
+    }
+    if (p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode && !p.moldLocked) {
       const topCenter = toScreen(mbb.x + mbb.w / 2, mbb.y);
       const rotHandleOffset = 30 / zoom;
       const moldRotHandle = toScreen(mbb.x + mbb.w / 2, mbb.y - rotHandleOffset);
@@ -977,7 +998,8 @@ export function StageCanvas() {
     const box = selectionBox(p, selIds);
     let target: "view" | "objects" | "paper" | "mold" = "view";
     let paper0;
-    if (st.moldResizeMode) target = "mold";
+    // Molde travado: o gesto de pinça nunca redimensiona o molde.
+    if (st.moldResizeMode && !p.moldLocked) target = "mold";
     else if (orig.size && box) target = "objects";
     else if (st.selectedSlot !== null && !p.papers[st.selectedSlot].locked) {
       target = "paper";
@@ -997,7 +1019,7 @@ export function StageCanvas() {
       center: box ? [box.cx, box.cy] : [0, 0],
       slot: st.selectedSlot,
       paper0,
-      moldScale0: st.moldResizeMode ? p.moldScale ?? 1 : undefined,
+      moldScale0: st.moldResizeMode && !p.moldLocked ? p.moldScale ?? 1 : undefined,
     };
   };
 
@@ -1044,11 +1066,12 @@ export function StageCanvas() {
 
     // Setinha de rotação do molde: sempre disponível, não só no modo
     // "Puxar os cantos" — a artesã espera a setinha em cima do molde.
+    // Molde travado: a setinha não gira nada.
     const abRot = artboardSize(p.template);
     const mbbRot0 = moldBBox(p.template);
     const mbbRot = mbbRot0.w > 0 && mbbRot0.h > 0 ? mbbRot0 : { x: 0, y: 0, w: abRot.w, h: abRot.h };
     const [rhx, rhy] = toScreen(mbbRot.x + mbbRot.w / 2, mbbRot.y - 30 / view.current.zoom);
-    const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode &&
+    const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode && !p.moldLocked &&
       Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
     if (nearMoldRot) {
       const center: [number, number] = [mbbRot.x + mbbRot.w / 2, mbbRot.y + mbbRot.h / 2];
@@ -1068,7 +1091,8 @@ export function StageCanvas() {
 
     // Corel-style corner resize of the entire physical mold. This mode is explicit
     // so a normal pinch elsewhere keeps its usual canvas-zoom behavior.
-    if (st.moldResizeMode) {
+    // Molde travado: os cantos não redimensionam nada.
+    if (st.moldResizeMode && !p.moldLocked) {
       const ab = artboardSize(p.template);
       const mbbS0 = moldBBox(p.template);
       const mbbS = mbbS0.w > 0 && mbbS0.h > 0 ? mbbS0 : { x: 0, y: 0, w: ab.w, h: ab.h };

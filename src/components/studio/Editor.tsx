@@ -726,8 +726,9 @@ function StageToolbar() {
       {!moldResizeMode && (
         <button
           type="button"
-          className="absolute bottom-14 left-2 z-10 hidden sm:flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#10081d]/95 hover:border-pink-500/60 hover:bg-[#1f0f3a] px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur sm:bottom-3 sm:left-3 cursor-pointer transition-all"
-          title="Ajustar as medidas do molde inteiro, mantendo as estampas, textos e imagens proporcionais."
+          disabled={project.moldLocked}
+          className="absolute bottom-14 left-2 z-10 hidden sm:flex items-center gap-1.5 rounded-xl border border-purple-500/40 bg-[#10081d]/95 hover:border-pink-500/60 hover:bg-[#1f0f3a] px-3 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur sm:bottom-3 sm:left-3 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          title={project.moldLocked ? "Molde travado — destrave o molde para redimensionar." : "Ajustar as medidas do molde inteiro, mantendo as estampas, textos e imagens proporcionais."}
           onClick={() => useEditor.getState().setMoldResizeMode(true)}
         >
           <Maximize className="size-3.5 text-pink-400" /> Redimensionar molde + arte

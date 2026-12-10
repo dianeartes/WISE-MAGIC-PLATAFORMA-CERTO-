@@ -12,6 +12,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getImage, useAssetsVersion } from "@/lib/studio/assets";
 import { computeRegions } from "@/lib/studio/geometry";
@@ -39,6 +40,20 @@ export function PaperControls({ slot }: { slot: SlotId }) {
   const dpi = img && region ? paperDpi(sp, region, img) : null;
   const set = (label: string, fn: (s: typeof sp) => void, key?: string) =>
     update(label, (d) => fn(d.papers[slot]), key ? `${key}-${slot}` : undefined);
+
+  // Trava do molde: o mesmo estado do botão "Travar molde" do painel do
+  // gabarito. Travar sai do modo "Puxar os cantos" para os cantos não
+  // ficarem ativos com o molde parado.
+  const toggleMoldLock = () => {
+    const locking = !project.moldLocked;
+    update(locking ? "Travar molde" : "Destravar molde", (d) => void (d.moldLocked = locking));
+    if (locking) useEditor.getState().setMoldResizeMode(false);
+    toast.success(
+      locking
+        ? "Molde travado — não sai do lugar enquanto você faz a arte."
+        : "Molde destravado — pode mover de novo.",
+    );
+  };
 
   const autoFill = () => {
     if (!img || !region) return;
@@ -98,6 +113,40 @@ export function PaperControls({ slot }: { slot: SlotId }) {
             className="shrink-0 text-white bg-purple-900/50 hover:bg-purple-800/60 border border-purple-500/40"
           >
             <Lock className="size-3.5" /> Travar estampa
+          </Button>
+        </div>
+      )}
+
+      {/* Trava do molde, junto do "Travar estampa": fixa o molde no lugar
+          enquanto a artesã mexe na arte, para ele não se mover junto e a
+          arte não sair do lugar. */}
+      {project.moldLocked ? (
+        <div className="flex items-center justify-between rounded-xl border border-amber-500/50 bg-amber-500/15 p-2.5 text-xs text-amber-200">
+          <div className="flex items-center gap-2">
+            <Lock className="size-4 text-amber-400 shrink-0" />
+            <span>
+              <strong>Molde travado:</strong> o molde não sai do lugar. Mexa à vontade nas estampas, elementos e textos.
+            </span>
+          </div>
+          <Button
+            variant="soft"
+            size="xs"
+            onClick={toggleMoldLock}
+            className="shrink-0 bg-amber-500/25 hover:bg-amber-500/40 text-amber-100 border border-amber-500/40"
+          >
+            <Unlock className="size-3.5" /> Destravar molde
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between rounded-xl border border-purple-500/30 bg-[#16092b] p-2 text-xs text-zinc-300">
+          <span className="text-[11px]">Trave o molde para ele não sair do lugar enquanto você mexe na arte:</span>
+          <Button
+            variant="soft"
+            size="xs"
+            onClick={toggleMoldLock}
+            className="shrink-0 text-white bg-purple-900/50 hover:bg-purple-800/60 border border-purple-500/40"
+          >
+            <Lock className="size-3.5" /> Travar molde
           </Button>
         </div>
       )}
