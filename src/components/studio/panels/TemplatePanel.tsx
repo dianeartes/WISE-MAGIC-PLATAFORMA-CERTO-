@@ -86,7 +86,7 @@ export function TemplateGrid({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Buscar molde…"
-          className="h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] pl-10 pr-4 text-xs text-white placeholder:text-zinc-500 shadow-sm transition focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
+          className="h-10 w-full rounded-xl border border-purple-500/50 bg-[#100622] pl-10 pr-4 text-base text-white placeholder:text-zinc-500 shadow-sm transition focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500"
         />
       </div>
       <div className="mb-4 flex flex-wrap gap-1.5">
@@ -97,7 +97,7 @@ export function TemplateGrid({
               key={c}
               onClick={() => setCat(c)}
               className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold transition-all cursor-pointer",
+                "rounded-full px-3 py-1 text-sm font-semibold transition-all cursor-pointer",
                 isActive
                   ? "border-2 border-pink-500 bg-[#250935] text-white shadow-[0_0_12px_rgba(236,72,153,0.35)]"
                   : "border border-purple-900/60 bg-[#120726] text-zinc-300 hover:border-pink-500/50 hover:text-white",
@@ -122,10 +122,10 @@ export function TemplateGrid({
           <span className="flex size-11 items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 shadow-[0_0_15px_rgba(236,72,153,0.45)]">
             <Upload className="size-5 text-white" />
           </span>
-          <span className="text-xs font-bold leading-tight text-white group-hover:text-pink-100 transition">
+          <span className="text-base font-bold leading-tight text-white group-hover:text-pink-100 transition">
             Enviar molde
           </span>
-          <span className="px-1 text-[11px] leading-snug text-zinc-400">
+          <span className="px-1 text-sm leading-snug text-zinc-400">
             Seu PDF ou SVG vira um molde editável
           </span>
         </button>
@@ -147,10 +147,10 @@ export function TemplateGrid({
                 <TemplateThumb template={t} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
               </div>
               <div className="mt-2 px-0.5">
-                <div className="line-clamp-1 text-xs font-bold leading-tight text-white group-hover:text-pink-100 transition">
+                <div className="line-clamp-1 text-sm font-bold leading-tight text-white group-hover:text-pink-100 transition">
                   {t.name}
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] text-zinc-400">
+                <div className="mt-0.5 font-mono text-sm text-zinc-400">
                   {t.id === "builtin:caixa-duas-folhas"
                     ? "Tampa 20 × 19 cm · Base 22 × 17,5 cm"
                     : <>{fmtNum(ab.w / 10)} × {fmtNum(ab.h / 10)} cm{t.parts.length > 1 ? ` · ${t.parts.length} peças` : ""}</>}
@@ -161,11 +161,15 @@ export function TemplateGrid({
         })}
       </div>
       {list.length === 0 && (
-        <p className="rounded-xl border border-zinc-800 bg-[#120a1f] p-6 text-center text-xs text-zinc-400">
+        <p className="rounded-xl border border-zinc-800 bg-[#120a1f] p-6 text-center text-sm text-zinc-400">
           Nenhum gabarito encontrado nesta categoria.
         </p>
       )}
-      <UploadTemplateDialog open={uploadOpen} onOpenChange={setUploadOpen} />
+      <UploadTemplateDialog
+        open={uploadOpen}
+        onOpenChange={setUploadOpen}
+        onCreated={() => setCat("Personalizados")}
+      />
     </div>
   );
 }
@@ -220,20 +224,20 @@ export function TemplatePanel() {
           <>
             <div className="mb-3 flex items-start justify-between gap-2">
               <div>
-                <span className="text-xs font-medium text-zinc-400">Medida real atual</span>
+                <span className="text-sm font-medium text-zinc-400">Medida real atual</span>
                 <div className="mt-0.5 font-mono text-xl sm:text-2xl font-black tracking-wide text-white">
                   {project.template.id === "builtin:caixa-duas-folhas"
                     ? `Tampa ${fmtCm(project.template.parts[0]!.w)} × ${fmtCm(project.template.parts[0]!.h)}`
                     : `${fmtCm(size.w)} × ${fmtCm(size.h)}`}
                 </div>
                 {project.template.id === "builtin:caixa-duas-folhas" && (
-                  <div className="mt-0.5 text-[11px] text-zinc-400">Base {fmtCm(project.template.parts[1]!.w)} × {fmtCm(project.template.parts[1]!.h)} · cada uma em sua A4</div>
+                  <div className="mt-0.5 text-sm text-zinc-400">Base {fmtCm(project.template.parts[1]!.w)} × {fmtCm(project.template.parts[1]!.h)} · cada uma em sua A4</div>
                 )}
               </div>
               <button
                 type="button"
                 onClick={restoreOriginal}
-                className="text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer pt-0.5"
+                className="text-sm font-semibold text-zinc-300 hover:text-white transition cursor-pointer pt-0.5"
               >
                 Tamanho original
               </button>
@@ -242,7 +246,7 @@ export function TemplatePanel() {
               <button
                 type="button"
                 className={cn(
-                  "w-full rounded-xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer flex items-center justify-center shadow-md",
+                  "w-full rounded-xl px-4 py-2.5 text-sm font-bold transition-all cursor-pointer flex items-center justify-center shadow-md",
                   moldResizeMode
                     ? "border border-pink-500/70 bg-[#250938] text-white"
                     : "bg-gradient-to-r from-purple-600 via-pink-600 to-pink-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] hover:brightness-110",
@@ -259,7 +263,7 @@ export function TemplatePanel() {
               </button>
               <button
                 type="button"
-                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center"
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center"
                 onClick={reduceToA4}
               >
                 Ajustar A4
@@ -269,7 +273,7 @@ export function TemplatePanel() {
               <button
                 type="button"
                 className={cn(
-                  "w-full rounded-xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5",
+                  "w-full rounded-xl border px-4 py-2.5 text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5",
                   project.moldLocked
                     ? "border-pink-500 bg-pink-950/40 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.3)]"
                     : "border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white",
@@ -287,7 +291,7 @@ export function TemplatePanel() {
             <div className="mt-2">
               <button
                 type="button"
-                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                className="w-full rounded-xl border border-purple-500/40 bg-[#1f0c38] hover:bg-[#2b124e] hover:border-pink-500/60 text-white font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
                 onClick={() => {
                   update("Centralizar molde na folha", (d) => centerProjectMold(d));
                   requestFit();
@@ -300,7 +304,7 @@ export function TemplatePanel() {
 
             <button
               type="button"
-              className="w-full mt-2 rounded-xl border border-pink-500/50 bg-pink-950/30 hover:bg-pink-900/40 text-pink-200 font-bold text-xs py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+              className="w-full mt-2 rounded-xl border border-pink-500/50 bg-pink-950/30 hover:bg-pink-900/40 text-pink-200 font-bold text-sm py-2.5 px-4 transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
               onClick={() => {
                 update("Duplicar gabarito com arte", (d) => {
                   const parts = d.template.parts.length > 1 ? d.template.parts.map((_, i) => i) : [-1];
@@ -313,13 +317,13 @@ export function TemplatePanel() {
             >
               📋 Duplicar gabarito com arte
             </button>
-            <p className="mt-3 mb-3.5 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-3 mb-3.5 text-sm leading-relaxed text-zinc-400">
               Puxe os cantos com o mouse ou o dedo; também pode fazer pinça no celular.
               O molde inteiro e as artes mudam de tamanho proporcionalmente.
             </p>
             <button
               type="button"
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-950/20 hover:bg-red-900/30 text-red-400 font-bold text-xs py-2.5 transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-950/20 hover:bg-red-900/30 text-red-400 font-bold text-sm py-2.5 transition-all cursor-pointer"
               onClick={() => setConfirmRemove(true)}
             >
               <Trash2 className="size-3.5" /> Remover gabarito da montagem
@@ -327,8 +331,8 @@ export function TemplatePanel() {
           </>
         ) : (
           <div className="py-2 text-center">
-            <p className="text-sm font-semibold text-white">Nenhum gabarito selecionado</p>
-            <p className="mt-1 text-xs text-zinc-400">
+            <p className="text-base font-semibold text-white">Nenhum gabarito selecionado</p>
+            <p className="mt-1 text-sm text-zinc-400">
               Sua folha está livre. Escolha outro gabarito abaixo.
             </p>
           </div>
