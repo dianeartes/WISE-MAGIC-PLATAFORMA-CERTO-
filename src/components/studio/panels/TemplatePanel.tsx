@@ -42,11 +42,13 @@ export function TemplateGrid({
   // Renomear só na aba Gabarito: o mesmo grid é usado no Costura, nos
   // projetos e em "Meus gabaritos", e lá nada muda.
   showRename,
+  onListChange,
 }: {
   onPick: (t: Template) => void;
   activeId?: string;
   compact?: boolean;
   showRename?: boolean;
+  onListChange?: (info: { cat: string; list: Template[] }) => void;
 }) {
   const custom = useLibrary((s) => s.templates);
   const load = useLibrary((s) => s.load);
@@ -141,10 +143,19 @@ export function TemplateGrid({
       (c) => c !== "Papelaria Criativa" && !knownCats.has(c),
     ),
   ];
-  const list = all.filter(
-    (t) =>
-      (cat === "Todos" || t.category === cat) && t.name.toLowerCase().includes(q.toLowerCase()),
+  const list = useMemo(
+    () =>
+      all.filter(
+        (t) =>
+          (cat === "Todos" || t.category === cat) && t.name.toLowerCase().includes(q.toLowerCase()),
+      ),
+    [all, cat, q],
   );
+  // Avisa o pai (ex.: o botão "Puxar molde" do Costura) qual categoria
+  // está escolhida e quais moldes estão visíveis — para o "Enviar todos".
+  useEffect(() => {
+    onListChange?.({ cat, list });
+  }, [cat, list, onListChange]);
   // O botão de renomear a pasta só aparece quando a pasta aberta é uma
   // pasta com gabaritos que a pessoa pode renomear (nunca em "Todos" e
   // nunca numa pasta só com moldes prontos que não são dela).
