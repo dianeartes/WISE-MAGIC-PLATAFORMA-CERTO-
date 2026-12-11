@@ -11,6 +11,17 @@ export type Part = {
   formulaW: string;
   allowRotate: boolean;
   notes: string;
+  /**
+   * Contorno de verdade do molde, vindo do Estúdio de Moldes (o `d` exato
+   * do gabarito, em mm, sem redesenho). Só existe quando a parte foi
+   * puxada de um molde; parte digitada à mão não tem — aí o plano de corte
+   * desenha o retângulo da medida, como antes. O tamanho continua sendo o
+   * exato do molde (fórmulas com o número mesmo); o Costura só calcula o
+   * corte, não mede nada.
+   */
+  outlineD?: string;
+  /** viewBox [x, y, w, h] do `outlineD`, em mm. */
+  outlineVb?: [number, number, number, number];
 };
 
 export type Param = { key: string; label: string; value: number };
@@ -239,6 +250,11 @@ export type NestPiece = {
   w: number; // ao longo da largura do tecido
   h: number; // ao longo do comprimento do tecido
   rotated: boolean;
+  /** Contorno de verdade do molde (em mm, no seu viewBox), quando a parte veio de um gabarito. */
+  outlineD?: string;
+  outlineVb?: [number, number, number, number];
+  /** Quantidade desta parte em cada peça pronta (para o selo "2×" e o resumo do plano). */
+  perUnit: number;
 };
 
 export type PlacedPiece = NestPiece & { x: number; y: number };
@@ -253,7 +269,39 @@ export type NestResult = {
   exceedsAvailable: boolean;
 };
 
-type Rect = { w: number; h: number; allowRotate: boolean; name: string; material: string; shape: string };
+type Rect = { w: number; h: number; allowRotate: boolean; name: string; material: string; shape: string; outlineD?: string; outlineVb?: [number, number, number, number]; perUnit: number };
+
+/** viewBox [x, y, w, h] de um contorno de molde, em mm. */
+export type OutlineBox = [number, number, number, number];
+
+const n4 = (v: number) => String(Math.round(v * 10000) / 10000);
+
+/**
+ * Monta o transform SVG que encaixa o contorno de verdade do molde (em mm,
+ * no seu viewBox) dentro da caixa onde a peça foi colocada no tecido (em
+ * cm). Sem girar, escala direto; girada, gira 90° no sentido horário e
+ * escala para a caixa — igual ao renderizador do Estúdio, que escala o
+ * traçado original para a caixa da parte. No caso normal o viewBox é a
+ * caixa da própria parte, então a escala é a mesma nos dois sentidos
+ * (0,1 cm por mm) e o molde não deforma. Devolve null quando não há
+ * contorno ou o viewBox é inválido.
+ */
+export function moldOutlineTransform(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  rotated: boolean,
+  vb: OutlineBox | undefined,
+): string | null {
+  if (!vb) return null;
+  const [vx, vy, vw, vh] = vb;
+  if (!(vw > 0) || !(vh > 0)) return null;
+  if (rotated) {
+    return `translate(${n4(x)} ${n4(y)}) scale(${n4(w / vh)} ${n4(h / vw)}) translate(${n4(vh)} 0) rotate(90) translate(${n4(-vx)} ${n4(-vy)})`;
+  }
+  return `translate(${n4(x)} ${n4(y)}) scale(${n4(w / vw)} ${n4(h / vh)}) translate(${n4(-vx)} ${n4(-vy)})`;
+}
 
 /**
  * Encaixe por prateleiras (shelf packing): ordena as peças da maior para a
@@ -288,7 +336,7 @@ export function nestPieces(
     for (const o of orientations) {
       if (o.w > fabricWidth) continue;
       if (cursorX + o.w <= fabricWidth && (shelfH === 0 || o.h <= shelfH + 1e-9 || cursorX === 0)) {
-        placed.push({ name: piece.name, material: piece.material, w: o.w, h: o.h, rotated: o.rotated, x: cursorX, y: shelfY });
+        placed.push({ name: piece.name, material: piece.material, w: o.w, h: o.h, rotated: o.rotated, outlineD: piece.outlineD, outlineVb: piece.outlineVb, perUnit: piece.perUnit, x: cursorX, y: shelfY });
         cursorX += o.w + gap;
         shelfH = Math.max(shelfH, o.h);
         done = true;
@@ -311,7 +359,7 @@ export function nestPieces(
       }
       const o = fitting[0] as { w: number; h: number; rotated: boolean };
       shelfY += shelfH + (shelfH > 0 ? gap : 0);
-      placed.push({ name: piece.name, material: piece.material, w: o.w, h: o.h, rotated: o.rotated, x: 0, y: shelfY });
+      placed.push({ name: piece.name, material: piece.material, w: o.w, h: o.h, rotated: o.rotated, outlineD: piece.outlineD, outlineVb: piece.outlineVb, perUnit: piece.perUnit, x: 0, y: shelfY });
       cursorX = o.w + gap;
       shelfH = o.h;
     }
@@ -342,7 +390,7 @@ export function fmt(n: number): string {
   return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(".", ",");
 }
 
-/** Expande as partes calculadas em peças individuais para o encaixe. */
+/** Expande as partes calculadas em peças individuais para o encaixe. Repete cada molde até completar a quantidade escolhida (10, 30 ou qualquer outra) — o contorno de verdade viaja junto com a parte. */
 export function expandPieces(cutParts: CutPart[], productionQty: number): Rect[] {
   const rects: Rect[] = [];
   for (const cp of cutParts) {
@@ -356,6 +404,9 @@ export function expandPieces(cutParts: CutPart[], productionQty: number): Rect[]
         h: cp.cutW,
         allowRotate: cp.part.allowRotate,
         shape: cp.part.shape,
+        outlineD: cp.part.outlineD,
+        outlineVb: cp.part.outlineVb,
+        perUnit: cp.part.qty,
       });
     }
   }

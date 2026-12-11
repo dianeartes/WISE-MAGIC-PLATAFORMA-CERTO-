@@ -16,9 +16,10 @@ import { actionFields } from "../../../lib/space-fields";
 import type { Actions } from "../../../../server/apps/costura/actions";
 import {
 buildVars, computeCutParts, computeSupplies, expandPieces, fmt,
-nestPieces, parseRecipe, round2, type CutPart, type NestResult, type Part,
-type Recipe, type Supply,
+moldOutlineTransform, nestPieces, parseRecipe, round2, type CutPart, type NestResult, type Part,
+type PlacedPiece, type Recipe, type Supply,
 } from "./engine";
+import { buildShapePath } from "../../../lib/studio/templates";
 import { downloadFichaPdf } from "./pdf";
 import { CASA_PRINCESA_PHOTO as casaPrincesaFoto } from "./seed-photo";
 
@@ -250,42 +251,139 @@ function stockCover(stock: StockRow[], name: string, unit: string): number {
 
 // ------------------------------------------------------------------ Nest SVG
 
-export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricWidth: number; unit: string }) {
+/** Divide o nome da peça em até duas linhas equilibradas para caber dentro do molde. */
+function splitLabel(name: string): string[] {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length <= 1) return words;
+  let best: [string, string] | null = null;
+  for (let i = 1; i < words.length; i += 1) {
+    const a = words.slice(0, i).join(" ");
+    const b = words.slice(i).join(" ");
+    if (!best || Math.abs(a.length - b.length) < Math.abs(best[0].length - best[1].length)) best = [a, b];
+  }
+  return best ? [best[0], best[1]] : words;
+}
+
+/** Nome e selo de quantidade dentro de um molde no plano de corte. Some quando não cabe. */
+function PieceLabel({ p }: { p: PlacedPiece }) {
+  // O texto gira junto com a peça: o espaço horizontal dele é o lado maior do molde.
+  const tw = p.rotated ? p.h : p.w;
+  const th = p.rotated ? p.w : p.h;
+  const fullLen = Math.max(p.name.length, 1);
+  let fs = Math.min(5.5, tw * 0.3, th * 0.34, (tw * 0.92) / (fullLen * 0.55));
+  let lines = [p.name];
+  if (fs < 2) {
+    const two = splitLabel(p.name);
+    if (two.length === 2) {
+      const maxLen = Math.max(two[0].length, two[1].length, 1);
+      const fs2 = Math.min(5.5, tw * 0.3, th * 0.22, (tw * 0.92) / (maxLen * 0.55));
+      if (fs2 >= 2) {
+        fs = fs2;
+        lines = two;
+      }
+    }
+  }
+  if (fs < 2) return null;
+  const lineH = fs * 1.15;
+  const nameH = lines.length * lineH;
+  const showBadge = th >= 12 && tw >= 8;
+  const badgeH = 4.6;
+  const gap = 1.6;
+  const totalH = nameH + (showBadge ? gap + badgeH : 0);
+  const nameTop = -totalH / 2;
+  const badgeY = nameTop + nameH + gap;
+  const cx = p.x + p.w / 2;
+  const cy = p.y + p.h / 2;
+  return (
+    <g transform={p.rotated ? `translate(${cx} ${cy}) rotate(90)` : `translate(${cx} ${cy})`}>
+      {lines.map((line, i) => (
+        <text
+          key={i}
+          y={nameTop + lineH * (i + 0.5)}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={fs}
+          fontWeight={700}
+          fill="#241f38"
+        >
+          {line}
+        </text>
+      ))}
+      {showBadge && (
+        <g>
+          <rect x={-4} y={badgeY} width={8} height={badgeH} rx={2.3} fill="#ff7ac3" />
+          <text y={badgeY + badgeH / 2} textAnchor="middle" dominantBaseline="central" fontSize={3} fontWeight={700} fill="#241f38">
+            {p.perUnit}×
+          </text>
+        </g>
+      )}
+    </g>
+  );
+}
+
+/**
+ * Plano de corte: os moldes com o formato de verdade, organizados no
+ * tecido, com o nome e a quantidade em cada peça, as medidas do tecido e
+ * o resumo embaixo. Sem quadrados pontilhados e sem cor por material. A
+ * parte que veio de um gabarito desenha o contorno exato do molde; a parte
+ * digitada à mão (sem contorno) desenha o retângulo da medida, como antes.
+ */
+export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: NestResult; fabricWidth: number; unit: string; pieceName?: string; qty?: number }) {
   if (!nest.ok || nest.placed.length === 0) return null;
   const height = Math.max(nest.usedLength, 1);
-  // Desenho sem cor: todas as peças juntas num só painel, só com o
-  // contorno tracejado neutro, como eram os desenhos das partes antes.
-  // A legenda identifica cada parte pelo nome, material e medida de corte.
-  const legend: { name: string; material: string; w: number; h: number; count: number }[] = [];
+  const productionQty = Math.max(1, qty ?? 1);
+  // Resumo por parte: quantas peças no plano e quantas por peça pronta.
+  const summary: { name: string; w: number; h: number; total: number; perUnit: number }[] = [];
   for (const p of nest.placed) {
-    const found = legend.find((l) => l.name === p.name && l.material === p.material && l.w === p.w && l.h === p.h);
-    if (found) found.count += 1;
-    else legend.push({ name: p.name, material: p.material, w: p.w, h: p.h, count: 1 });
+    const found = summary.find((s) => s.name === p.name && s.w === p.w && s.h === p.h);
+    if (found) found.total += 1;
+    else summary.push({ name: p.name, w: p.w, h: p.h, total: 1, perUnit: p.perUnit });
   }
   return (
     <div className="overflow-hidden rounded-[10px] border border-[var(--border)] bg-[#171423] p-2">
-      <svg viewBox={`0 0 ${fabricWidth} ${height}`} className="w-full" role="img" aria-label="Disposição das peças no tecido">
+      {pieceName && (
+        <p className="mb-2 text-center">
+          <span className="grad-bg inline-block rounded-full px-4 py-1 text-sm font-bold text-white lg:text-base">
+            Plano de Corte – {productionQty} {pieceName}
+          </span>
+        </p>
+      )}
+      <svg viewBox={`0 0 ${fabricWidth} ${height}`} className="w-full" role="img" aria-label="Plano de corte com os moldes">
         <rect x={0} y={0} width={fabricWidth} height={height} fill="#241f38" stroke="#574e7d" strokeWidth={0.4} />
-        {nest.placed.map((p, i) => (
-          <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} fill="none" stroke="#d9d4e8" strokeWidth={0.6} strokeDasharray="2 1.2" />
-        ))}
+        {nest.placed.map((p, i) => {
+          const t = p.outlineD ? moldOutlineTransform(p.x, p.y, p.w, p.h, p.rotated, p.outlineVb) : null;
+          return (
+            <g key={i}>
+              {t && p.outlineD ? (
+                <path d={p.outlineD} transform={t} fill="#efeaf7" stroke="#8f86ad" strokeWidth={0.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              ) : (
+                <rect x={p.x} y={p.y} width={p.w} height={p.h} fill="#efeaf7" stroke="#8f86ad" strokeWidth={0.5} />
+              )}
+              <PieceLabel p={p} />
+            </g>
+          );
+        })}
       </svg>
       <p className="mt-1 text-center text-xs text-[var(--dim)] lg:text-sm">
         Largura útil {fmt(fabricWidth)} {unit} × comprimento estimado {fmt(nest.usedLength)} {unit}
       </p>
-      <ul className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
-        {legend.map((l, i) => (
-          <li key={i} className="flex items-center gap-2 text-[13px]">
-            <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-dashed border-[#d9d4e8]" aria-hidden="true" />
-            <span className="min-w-0 flex-1 font-semibold break-words">
-              {l.name}
-              {l.count > 1 ? <span className="font-normal text-[var(--dim)]"> · {l.count}× no encaixe</span> : null}
-              {l.material ? <span className="block text-xs font-normal text-[var(--dim)] lg:text-sm">{l.material}</span> : null}
+      <div className="mt-2 space-y-0.5 border-t border-[var(--border)] pt-2">
+        {summary.map((s, i) => (
+          <p key={i} className="flex items-baseline justify-between gap-2 text-[13px] lg:text-sm">
+            <span className="min-w-0 font-semibold">
+              {s.name} <span className="font-normal text-[var(--dim)]">{fmt(s.w)} × {fmt(s.h)} {unit}</span>
             </span>
-            <span className="shrink-0 text-[var(--dim)]">{fmt(l.w)} × {fmt(l.h)} {unit}</span>
-          </li>
+            <span className="shrink-0">
+              {s.total} peças <span className="text-[var(--dim)]">({s.perUnit} por peça)</span>
+            </span>
+          </p>
         ))}
-      </ul>
+        {pieceName && (
+          <p className="mt-2 rounded-[10px] bg-[#b79cff14] px-3 py-2 text-center text-sm font-semibold lg:text-base">
+            Com esse plano você faz {productionQty} {pieceName} com o mínimo de desperdício.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -1021,6 +1119,17 @@ function gabaritoParaPartes(t: Template): Part[] {
       nome = `${nome} (${n})`;
     }
     usados.add(nome.trim().toLowerCase());
+    // O formato de verdade viaja junto com a parte: o contorno exato do
+    // gabarito (o `d` do Estúdio, em mm), para o plano de corte desenhar o
+    // molde com o formato real — não um retângulo. Sem `d`, reconstrói do
+    // formato paramétrico; sem nenhum dos dois, a parte fica sem contorno
+    // e o plano desenha o retângulo da medida, como antes. O tamanho é o
+    // exato do molde; o Costura não mede nada, só calcula o corte.
+    const outlineD = p.d?.trim()
+      ? p.d.trim()
+      : p.shape
+        ? buildShapePath(p.shape, p.w, p.h)
+        : undefined;
     partes.push({
       name: nome,
       material: "",
@@ -1030,6 +1139,7 @@ function gabaritoParaPartes(t: Template): Part[] {
       formulaW: String(larg),
       allowRotate: true,
       notes: "Do Estúdio de Moldes",
+      ...(outlineD ? { outlineD, outlineVb: p.vb ?? [0, 0, p.w, p.h] } : {}),
     });
   }
   return partes;
@@ -2165,7 +2275,7 @@ function GuidedFlow({
               <p className="text-sm text-[var(--dim)] lg:text-base">Sem partes calculadas para encaixar.</p>
             ) : singleNest.ok ? (
               <div>
-                <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} />
+                <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} />
                 <div className="mt-2 flex flex-wrap gap-2 text-sm lg:text-base">
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Comprimento: <strong>{fmt(singleNest.usedLength)} {pattern.unit}</strong></span>
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Aproveitamento: <strong>{fmt(singleNest.utilizationPct)}%</strong></span>
@@ -2352,7 +2462,7 @@ function Ficha({
 
         <SectionTitle>Desenho e medidas das partes</SectionTitle>
         {singleNest.ok ? (
-          <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} />
+          <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} />
         ) : (
           <p className="text-sm text-[#ff9db1] lg:text-base">{singleNest.reason}</p>
         )}
