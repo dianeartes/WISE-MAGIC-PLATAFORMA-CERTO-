@@ -1860,11 +1860,22 @@ function GuidedFlow({
   const importarMoldeCalc = (nomeMolde: string, novas: Part[]) => {
     const existentes = new Set(parts.map((p) => chaveParteMolde(p)));
     const nomesUsados = new Set(parts.map((p) => p.name.trim().toLowerCase()));
+    // Índice de cada parte no painel, para curar o contorno de partes que
+    // foram salvas sem ele (o servidor tirava o outlineD ao salvar, antes
+    // da correção): puxar o molde de novo devolve o desenho certo.
+    const indicePorChave = new Map(parts.map((p, i) => [chaveParteMolde(p), i]));
     const paraAdicionar: Part[] = [];
+    // índice -> parte com o contorno de verdade, para as partes curadas.
+    const curadas = new Map<number, Part>();
     let duplicadas = 0;
     for (const p of novas) {
       if (existentes.has(chaveParteMolde(p))) {
         duplicadas += 1;
+        const idx = indicePorChave.get(chaveParteMolde(p));
+        const antiga = idx === undefined ? undefined : parts[idx];
+        if (idx !== undefined && p.outlineD && antiga && !antiga.outlineD) {
+          curadas.set(idx, { ...antiga, outlineD: p.outlineD, outlineVb: p.outlineVb });
+        }
         continue;
       }
       let nome = p.name;
@@ -1881,6 +1892,7 @@ function GuidedFlow({
     const adicionadas = paraAdicionar.slice(0, espaco);
     const sobraram = paraAdicionar.length - adicionadas.length;
     if (adicionadas.length > 0) setParts((ps) => [...ps, ...adicionadas]);
+    if (curadas.size > 0) setParts((ps) => ps.map((antiga, i) => curadas.get(i) ?? antiga));
     const avisos: string[] = [];
     if (adicionadas.length > 0) {
       avisos.push(
@@ -1888,6 +1900,11 @@ function GuidedFlow({
       );
     } else if (duplicadas > 0) {
       avisos.push("Todas as partes desse molde já estavam no painel — nada foi duplicado.");
+    }
+    if (curadas.size > 0) {
+      avisos.push(
+        `O desenho de ${curadas.size} ${curadas.size === 1 ? "parte" : "partes"} voltou com o formato de verdade do molde — salve na peça para valer nos próximos cálculos.`,
+      );
     }
     if (duplicadas > 0 && adicionadas.length > 0) {
       avisos.push(`${duplicadas} ${duplicadas === 1 ? "parte já estava" : "partes já estavam"} no painel e não ${duplicadas === 1 ? "entrou" : "entraram"} de novo.`);
