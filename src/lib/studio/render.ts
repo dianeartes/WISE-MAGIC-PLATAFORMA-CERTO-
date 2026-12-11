@@ -643,11 +643,11 @@ export function renderDesign(
   regions.sort((a, b) => order.indexOf(a.slot) - order.indexOf(b.slot));
   const objects = variantObjects(project, opts.variant);
   const ab = artboardSize(project.template);
-  // Caixa do molde (onde ele está na folha); o espelho 180° gira em torno
+  // Caixa do molde (onde ele está na folha); o espelho gira em torno
   // do centro dela, não da prancheta.
   const mbb0 = moldBBox(project.template);
   const mbb = mbb0.w > 0 && mbb0.h > 0 ? mbb0 : { x: 0, y: 0, w: ab.w, h: ab.h };
-  // The optional 180° duplication always applies to digital paper only,
+  // The optional mirrored duplication always applies to digital paper only,
   // never to separate PNG/text objects. On independent pieces it acts only
   // inside the selected physical contour, leaving all other pieces intact.
   // Duplicação para baixo (mirrorDown) ou para cima (mirrorUp): só uma por
@@ -736,9 +736,11 @@ export function renderDesign(
         continue;
       }
       const midY = mirrorPart.y + mirrorPart.h / 2;
-      // Para baixo: metade de cima normal, metade de baixo girada 180°.
+      // Para baixo: metade de cima normal, metade de baixo ESPELHADA
+      // (reflexo na vertical, não girada 180° — girar deixava a estampa
+      // de cabeça para baixo, e a artesã achou que não tinha espelhado).
       // Para cima: o contrário — metade de baixo normal, metade de cima
-      // girada 180° em torno do centro da parte.
+      // espelhada em torno do centro da parte.
       const topNormal = !mirrorUp;
       l.save();
       l.beginPath();
@@ -749,9 +751,9 @@ export function renderDesign(
         drawClippedPapers(region.slot);
       } else {
         if (mirrorPart.d) l.clip(partPath(mirrorPart)!);
-        l.translate(mirrorPart.x * 2 + mirrorPart.w, mirrorPart.y * 2 + mirrorPart.h);
-        l.rotate(Math.PI);
-        // Destination contour was clipped before rotating; don't clip again
+        l.translate(0, mirrorPart.y * 2 + mirrorPart.h);
+        l.scale(1, -1);
+        // Destination contour was clipped before mirroring; don't clip again
         // to the original upper-half silhouette (asymmetric flaps would vanish).
         drawClippedPapers(region.slot, true);
       }
@@ -764,9 +766,9 @@ export function renderDesign(
       l.clip();
       if (topNormal) {
         if (mirrorPart.d) l.clip(partPath(mirrorPart)!);
-        l.translate(mirrorPart.x * 2 + mirrorPart.w, mirrorPart.y * 2 + mirrorPart.h);
-        l.rotate(Math.PI);
-        // Destination contour was clipped before rotating; don't clip again
+        l.translate(0, mirrorPart.y * 2 + mirrorPart.h);
+        l.scale(1, -1);
+        // Destination contour was clipped before mirroring; don't clip again
         // to the original upper-half silhouette (asymmetric flaps would vanish).
         drawClippedPapers(region.slot, true);
       } else {
@@ -775,10 +777,11 @@ export function renderDesign(
       l.restore();
     }
   } else if (mirrorBackground) {
-    // Apenas o papel escolhido é duplicado a 180°. Para baixo (mirrorDownSlot),
-    // metade de cima normal e metade de baixo girada; para cima (mirrorUpSlot),
-    // o contrário. Os outros papéis (ex.: moldura, faixa central, estampa 2)
-    // mantêm sua posição própria e independente.
+    // Apenas o papel escolhido é duplicado, ESPELHADO na vertical.
+    // Para baixo (mirrorDownSlot), metade de cima normal e metade de
+    // baixo espelhada; para cima (mirrorUpSlot), o contrário. Os outros
+    // papéis (ex.: moldura, faixa central, estampa 2) mantêm sua posição
+    // própria e independente.
     // A ordem das camadas vale aqui também: o papel espelhado é desenhado na
     // posição dele na ordem (por padrão embaixo, como base). Antes ele era
     // sempre desenhado por último, por cima dos papéis 2 e 3 — por isso as
@@ -791,17 +794,18 @@ export function renderDesign(
         drawClippedPapers(region.slot);
         continue;
       }
-      // Duplica apenas o papel selecionado, girado 180° em torno do centro
-      // do molde: para baixo, a metade de cima fica normal e a de baixo gira;
-      // para cima, a metade de baixo fica normal e a de cima gira.
+      // Duplica apenas o papel selecionado, espelhado na vertical em
+      // torno do centro do molde: para baixo, a metade de cima fica
+      // normal e a de baixo espelha; para cima, a metade de baixo fica
+      // normal e a de cima espelha.
       l.save();
       l.beginPath();
       l.rect(mbb.x - bleed - 1, mbb.y - bleed - 1, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
       l.clip();
       if (topNormal) drawClippedPapers(mirrorSlot);
       else {
-        l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
-        l.rotate(Math.PI);
+        l.translate(0, mbb.y * 2 + mbb.h);
+        l.scale(1, -1);
         drawClippedPapers(mirrorSlot);
       }
       l.restore();
@@ -811,8 +815,8 @@ export function renderDesign(
       l.rect(mbb.x - bleed - 1, mbb.y + halfH, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
       l.clip();
       if (topNormal) {
-        l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
-        l.rotate(Math.PI);
+        l.translate(0, mbb.y * 2 + mbb.h);
+        l.scale(1, -1);
         drawClippedPapers(mirrorSlot);
       } else drawClippedPapers(mirrorSlot);
       l.restore();

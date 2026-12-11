@@ -954,6 +954,26 @@ export function StageCanvas() {
     return () => document.fonts.removeEventListener("loadingdone", onFonts);
   }, [schedule]);
 
+  // Redesenha ao voltar para a página: o navegador pode descartar o
+  // conteúdo do canvas enquanto a aba fica escondida, e nada redesenhava
+  // — a artesã voltava e o molde e a arte tinham sumido.
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden) schedule();
+    };
+    const onShow = () => schedule();
+    const c = canvasRef.current;
+    const onCtxRestored = () => schedule();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", onShow);
+    c?.addEventListener("contextrestored", onCtxRestored);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", onShow);
+      c?.removeEventListener("contextrestored", onCtxRestored);
+    };
+  }, [schedule]);
+
   // wheel zoom (non-passive so the page never scrolls)
   const wheelRef = useRef<(e: WheelEvent) => void>(() => {});
   wheelRef.current = (e: WheelEvent) => {

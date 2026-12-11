@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -142,23 +142,58 @@ export function Editor({ projectId, onBack, onBackToWiseMagic }: EditorProps) {
 
   // autosave (local, includes thumbnail)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  const saveProjectNow = useCallback(async () => {
+    // Descarrega o rascunho do arraste antes de salvar: sem isto, fechar
+    // a página no meio de um arraste perdia o último movimento.
+    useEditor.getState().flushLive();
+    const p = useEditor.getState().project;
+    if (!p) return;
+    let thumbnail: string | undefined;
+    try {
+      thumbnail = makeThumbnail(p);
+    } catch {
+      thumbnail = undefined;
+    }
+    await projectsDb.put({ ...p, thumbnail });
+    if (mountedRef.current) setSaved("saved");
+  }, []);
   useEffect(() => {
     if (state !== "ready" || !project) return;
     setSaved("saving");
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
-      const p = useEditor.getState().project;
-      if (!p) return;
-      let thumbnail: string | undefined;
-      try {
-        thumbnail = makeThumbnail(p);
-      } catch {
-        thumbnail = undefined;
+    timer.current = setTimeout(() => void saveProjectNow(), 700);
+  }, [project, state, saveProjectNow]);
+
+  // Salva na hora ao esconder/fechar a página e ao sair do editor: o
+  // autosave com espera de 700ms podia não disparar a tempo e o trabalho
+  // sumia ao voltar para a página.
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.hidden) {
+        if (timer.current) clearTimeout(timer.current);
+        void saveProjectNow();
       }
-      await projectsDb.put({ ...p, thumbnail });
-      setSaved("saved");
-    }, 700);
-  }, [project, state]);
+    };
+    const onPageHide = () => {
+      if (timer.current) clearTimeout(timer.current);
+      void saveProjectNow();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", onPageHide);
+      if (timer.current) clearTimeout(timer.current);
+      void saveProjectNow();
+    };
+  }, [saveProjectNow]);
 
   // keyboard shortcuts
   useEffect(() => {
@@ -663,11 +698,11 @@ function StageToolbar() {
                 ? "border-pink-500/80 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-[0_0_14px_rgba(236,72,153,0.4)]"
                 : "border-purple-500/40 bg-[#10081d]/95 text-white hover:border-pink-500/50 hover:bg-[#1f0f3a]",
             )}
-            title="Duplica apenas o papel digital para baixo, espelhado em 180°."
+            title="Duplica apenas o papel digital para baixo, espelhado na vertical."
             aria-pressed={mirrorThisPaper}
             onClick={() =>
               update(
-                mirrorThisPaper ? "Desativar duplicação da estampa" : "Duplicar estampa para baixo a 180°",
+                mirrorThisPaper ? "Desativar duplicação da estampa" : "Duplicar estampa para baixo (espelhado)",
                 (d) => {
                   d.mirrorDown = !mirrorThisPaper;
                   d.mirrorDownSlot = mirrorSlot;
@@ -676,7 +711,7 @@ function StageToolbar() {
               )
             }
           >
-            <RotateCcw className="size-3.5" /> {mirrorThisPaper ? "Estampa embaixo ✓" : "Duplicar estampa embaixo 180°"}
+            <RotateCcw className="size-3.5" /> {mirrorThisPaper ? "Estampa embaixo ✓" : "Duplicar estampa embaixo (espelhado)"}
           </button>
           <button
             type="button"
@@ -686,11 +721,11 @@ function StageToolbar() {
                 ? "border-pink-500/80 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-[0_0_14px_rgba(236,72,153,0.4)]"
                 : "border-purple-500/40 bg-[#10081d]/95 text-white hover:border-pink-500/50 hover:bg-[#1f0f3a]",
             )}
-            title="Duplica apenas o papel digital para cima, espelhado em 180°."
+            title="Duplica apenas o papel digital para cima, espelhado na vertical."
             aria-pressed={mirrorUpThisPaper}
             onClick={() =>
               update(
-                mirrorUpThisPaper ? "Desativar duplicação da estampa" : "Duplicar estampa para cima a 180°",
+                mirrorUpThisPaper ? "Desativar duplicação da estampa" : "Duplicar estampa para cima (espelhado)",
                 (d) => {
                   d.mirrorUp = !mirrorUpThisPaper;
                   d.mirrorUpSlot = mirrorSlot;
@@ -699,7 +734,7 @@ function StageToolbar() {
               )
             }
           >
-            <RotateCw className="size-3.5" /> {mirrorUpThisPaper ? "Estampa em cima ✓" : "Duplicar estampa para cima 180°"}
+            <RotateCw className="size-3.5" /> {mirrorUpThisPaper ? "Estampa em cima ✓" : "Duplicar estampa para cima (espelhado)"}
           </button>
           <button
             type="button"

@@ -85,6 +85,10 @@ export function getImage(id: string | null | undefined): HTMLImageElement | null
 }
 
 export async function loadImages(ids: (string | null | undefined)[]) {
+  // Tenta de novo as imagens que falharam uma vez: o `failed` era para a
+  // sessão inteira, então uma falha passageira ao abrir o projeto fazia
+  // a arte nunca mais aparecer até recarregar a página toda.
+  for (const id of ids) if (id) failed.delete(id);
   await Promise.all(ids.filter(Boolean).map((id) => loadImage(id!)));
 }
 

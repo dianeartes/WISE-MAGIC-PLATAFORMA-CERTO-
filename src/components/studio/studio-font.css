@@ -70,6 +70,16 @@
     padding-right: 0.5rem !important;
   }
 
+  /* Grade de ferramentas do Papel Digital (espelhar / centralizar /
+     restaurar / travar): em 2 colunas, com menos preenchimento lateral
+     para o texto caber inteiro sem cortar — com o preenchimento padrão
+     de 1.25rem os botões não cabiam e o texto ficava cortado. */
+  .studio-moldes-app .paper-tools-grid button,
+  .studio-moldes-portal .paper-tools-grid button {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
   /* Alturas fixas (campo numérico, botões padrão): viram altura mínima */
   .studio-moldes-app button[class*="h-9"],
   .studio-moldes-app button[class*="h-8"],

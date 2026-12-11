@@ -523,7 +523,7 @@ function PapersTab({ onAddElement }: { onAddElement: () => void }) {
           <p className="text-xs text-muted-foreground">
             Papel Digital 1: {project.template.id.includes("tampa-berco") ? "tampa" : "estrutura de encaixe"}.
             Papel Digital 2: {project.template.id.includes("tampa-berco") ? "berço" : "tira lateral"}.
-            Coloque suas estampas dentro dos recortes e use “Duplicar para baixo 180°”
+            Coloque suas estampas dentro dos recortes e use “Duplicar para baixo (espelhado)”
             no papel que quiser repetir. A outra peça e a janela vazada não mudam.
           </p>
         </div>
