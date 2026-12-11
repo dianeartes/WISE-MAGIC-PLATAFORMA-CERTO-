@@ -153,7 +153,7 @@ export const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPrevie
         const destW = surface.width;
         const destH = surface.height;
         ctx.drawImage(image, 0, 0, destW, destH);
-        t.texture?.dispose();const tex=new THREE.CanvasTexture(surface);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;t.texture=tex;t.bodyMaterial.map=tex;t.bodyMaterial.needsUpdate=true;
+        t.texture?.dispose();const tex=new THREE.CanvasTexture(surface);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=t.renderer.capabilities.getMaxAnisotropy();t.texture=tex;t.bodyMaterial.map=tex;t.bodyMaterial.needsUpdate=true;
       }else fallbackRef.current?.draw();
     };
     image.src=artUrl;

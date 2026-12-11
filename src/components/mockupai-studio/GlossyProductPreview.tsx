@@ -142,6 +142,13 @@ function paintFallbackProduct(
     shade.addColorStop(1, "#19101c66");
     ctx.fillStyle = shade;
     ctx.fillRect(-110, -116, 220, 270);
+    // Brilho da porcelana: faixa de luz suave na diagonal, sem apagar a arte.
+    const gloss = ctx.createLinearGradient(-108, -116, 40, 150);
+    gloss.addColorStop(0, "#ffffff2e");
+    gloss.addColorStop(0.45, "#ffffff10");
+    gloss.addColorStop(1, "#ffffff00");
+    ctx.fillStyle = gloss;
+    ctx.fillRect(-110, -116, 220, 270);
     ctx.restore();
     if (kind === "porcelana" && Math.cos(angle) > 0) drawHandle();
     if (kind === "porcelana" || kind === "copo") {
@@ -692,7 +699,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         reflection.addColorStop(1,"#ffffff20");
         ctx.fillStyle=reflection;ctx.fillRect(0,0,canvas.width,canvas.height);
       }
-      const tex=new w.three.CanvasTexture(canvas);tex.colorSpace=w.three.SRGBColorSpace;tex.anisotropy=8;
+      const tex=new w.three.CanvasTexture(canvas);tex.colorSpace=w.three.SRGBColorSpace;tex.anisotropy=w.renderer.capabilities.getMaxAnisotropy();
       w.texture?.dispose();w.texture=tex;
       // Printed artwork must not be lit like white ceramic: direct and
       // environment lighting were washing out pale pinks and lilacs.
@@ -705,8 +712,11 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
           m.body.emissive.set("#ffffff");
           m.body.emissiveMap=tex;
           m.body.emissiveIntensity=1;
-          m.body.envMapIntensity=0.55;
-          m.body.roughness=0.24;
+          // Brilho da porcelana também na área da arte: o reflexo do
+          // ambiente e o verniz voltam a aparecer sem apagar as cores
+          // (a arte continua no canal emissivo, com as cores originais).
+          m.body.envMapIntensity=1.1;
+          m.body.roughness=0.14;
           m.body.clearcoat=1;
           m.body.clearcoatRoughness=0.035;
         }else{

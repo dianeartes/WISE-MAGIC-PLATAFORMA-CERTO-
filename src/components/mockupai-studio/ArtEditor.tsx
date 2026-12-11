@@ -79,7 +79,11 @@ export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
     timerRef.current = setTimeout(() => {
       const c = editorRef.current;
       if (!c) return;
-      try { onTextureRef.current(c.toDataURL({ format: "png", multiplier: 1.4 })); } catch { /* Browser may be restoring image data. */ }
+      // Textura nítida: o editor tem 900 px de largura e a textura 3D tem
+      // 3072 px, com a arte cobrindo ~2380 px dela — com 1.4× (1260 px) a
+      // arte era esticada quase 2× e ficava desfocada na caneca. Com 2.7×
+      // (~2430 px) ela chega 1:1 na textura e fica nítida.
+      try { onTextureRef.current(c.toDataURL({ format: "png", multiplier: 2.7 })); } catch { /* Browser may be restoring image data. */ }
     }, 75);
   };
 
