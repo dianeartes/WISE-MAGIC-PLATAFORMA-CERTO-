@@ -9,7 +9,7 @@ Eraser, FileText, ImagePlus, ListChecks, Package, Pencil, Play, Plus,
 Scissors, Search, Tag, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
-import { api as studioApi } from "../../../lib/studio/api";
+import { TemplateGrid } from "../../studio/panels/TemplatePanel";
 import type { Template, TemplatePart } from "../../../lib/studio/types";
 import { PRECIFIQ_IMPORT_KEY, type ImportacaoDoCostura } from "../../../lib/precifiq-handoff";
 import { actionFields } from "../../../lib/space-fields";
@@ -980,37 +980,14 @@ type PatternForm = {
 
 // ------------------------------------------------- Puxar molde do Estúdio
 //
-// Um molde no Estúdio de Moldes é uma pasta (categoria) com um ou mais
-// gabaritos — por exemplo, a Bolsa Baú tem todas as partes dela juntas numa
-// pasta só, igual à Capa de Vacina. Puxar o molde traz TODAS as partes
-// juntas, com as medidas certas do Estúdio (em mm) convertidas para cm, e o
-// Costura já organiza o corte e calcula tudo para o lote quando a pessoa põe
-// a quantidade — o cálculo por lote já existia, o novo aqui é só puxar.
-
-type MoldeDoEstudio = {
-  nome: string;
-  templates: Template[];
-  partes: TemplatePart[];
-};
-
-/** Agrupa os gabaritos do Estúdio por pasta: cada pasta é um molde. */
-function agruparMoldes(templates: Template[]): MoldeDoEstudio[] {
-  const porCategoria = new Map<string, Template[]>();
-  for (const t of templates) {
-    const key = (t.category || "Personalizados").trim() || "Personalizados";
-    const arr = porCategoria.get(key) ?? [];
-    arr.push(t);
-    porCategoria.set(key, arr);
-  }
-  return [...porCategoria.entries()]
-    .map(([nome, ts]) => ({
-      nome,
-      templates: ts,
-      partes: ts.flatMap((t) => (Array.isArray(t.parts) ? t.parts : [])),
-    }))
-    .filter((m) => m.partes.length > 0)
-    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-}
+// A galeria é a mesma do Estúdio de Moldes ("Escolha um gabarito"): busca,
+// botõezinhos de categoria e todos os moldes em cartões, com a miniatura e
+// a medida. A galeria é só para ver e escolher — o clique puxa SÓ aquele
+// gabarito, com todas as partes dele juntas, com as medidas certas do
+// Estúdio (em mm) convertidas para cm. Nunca puxa todos os moldes de uma
+// vez. O Costura já organiza o corte e calcula tudo para o lote quando a
+// pessoa põe a quantidade — o cálculo por lote já existia, o novo aqui é
+// só puxar.
 
 /** Formato do Costura a partir do formato paramétrico do Estúdio. */
 function formaCostura(part: TemplatePart): string {
@@ -1024,38 +1001,36 @@ function formaCostura(part: TemplatePart): string {
 }
 
 /**
- * Converte as partes do molde em partes de corte do Costura. O molde já
- * traz a medida real (mm → cm); a fórmula vira o número mesmo, para o corte
- * sair com a medida certa do molde. A pessoa só completa o material de cada
- * parte — Tactel, Nylon 600, Napa, EVA… — e salva a receita.
+ * Converte as partes de UM gabarito em partes de corte do Costura. O molde
+ * já traz a medida real (mm → cm); a fórmula vira o número mesmo, para o
+ * corte sair com a medida certa do molde. A pessoa só completa o material
+ * de cada parte — Tactel, Nylon 600, Napa, EVA… — e salva a receita.
  */
-function moldeParaPartes(molde: MoldeDoEstudio): Part[] {
+function gabaritoParaPartes(t: Template): Part[] {
+  const lista = Array.isArray(t.parts) ? t.parts : [];
   const partes: Part[] = [];
   const usados = new Set<string>();
-  for (const t of molde.templates) {
-    const lista = Array.isArray(t.parts) ? t.parts : [];
-    for (const p of lista) {
-      const comp = round2(p.w / 10);
-      const larg = round2(p.h / 10);
-      if (!(comp > 0) || !(larg > 0)) continue;
-      let nome = lista.length === 1 ? t.name : p.name;
-      if (usados.has(nome.trim().toLowerCase())) {
-        let n = 2;
-        while (usados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
-        nome = `${nome} (${n})`;
-      }
-      usados.add(nome.trim().toLowerCase());
-      partes.push({
-        name: nome,
-        material: "",
-        qty: 1,
-        shape: formaCostura(p),
-        formulaL: String(comp),
-        formulaW: String(larg),
-        allowRotate: true,
-        notes: "Do Estúdio de Moldes",
-      });
+  for (const p of lista) {
+    const comp = round2(p.w / 10);
+    const larg = round2(p.h / 10);
+    if (!(comp > 0) || !(larg > 0)) continue;
+    let nome = lista.length === 1 ? t.name : p.name;
+    if (usados.has(nome.trim().toLowerCase())) {
+      let n = 2;
+      while (usados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
+      nome = `${nome} (${n})`;
     }
+    usados.add(nome.trim().toLowerCase());
+    partes.push({
+      name: nome,
+      material: "",
+      qty: 1,
+      shape: formaCostura(p),
+      formulaL: String(comp),
+      formulaW: String(larg),
+      allowRotate: true,
+      notes: "Do Estúdio de Moldes",
+    });
   }
   return partes;
 }
@@ -1064,41 +1039,20 @@ function PuxarMoldePanel({
   onClose, onImport,
 }: {
   onClose: () => void;
-  onImport: (molde: MoldeDoEstudio, partes: Part[]) => void;
+  onImport: (nomeMolde: string, partes: Part[]) => void;
 }) {
-  const [moldes, setMoldes] = useState<MoldeDoEstudio[] | null>(null);
-  const [erro, setErro] = useState("");
-  const [selecionado, setSelecionado] = useState<string | null>(null);
-
-  useEffect(() => {
-    let vivo = true;
-    studioApi
-      .listTemplates({})
-      .then(({ templates }) => {
-        if (!vivo) return;
-        setMoldes(agruparMoldes(templates as unknown as Template[]));
-      })
-      .catch((e) => {
-        if (!vivo) return;
-        setErro(e instanceof Error ? e.message : "Não foi possível listar os moldes.");
-      });
-    return () => {
-      vivo = false;
-    };
-  }, []);
-
-  const molde = moldes?.find((m) => m.templates.some((t) => t.id === selecionado)) ?? null;
-  const partes = useMemo(() => (molde ? moldeParaPartes(molde) : []), [molde]);
+  const [selecionado, setSelecionado] = useState<Template | null>(null);
+  const partes = useMemo(() => (selecionado ? gabaritoParaPartes(selecionado) : []), [selecionado]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center">
-      <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-[16px] border border-[var(--border)] bg-[#171423] p-4">
-        <div className="mb-2 flex items-start justify-between gap-3">
+      <div className="max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-[16px] border border-[var(--border)] bg-[#171423] p-4">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h3 className="font-display text-lg text-[var(--text)]">Puxar molde do Estúdio</h3>
             <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
-              Toque no gabarito do molde que você quer — vêm todas as partes dele juntas, com as medidas
-              certas. Depois é só completar o material de cada parte e salvar a receita.
+              Escolha um gabarito — vêm todas as partes dele juntas, com as medidas certas. Depois é só
+              completar o material de cada parte e salvar a receita.
             </p>
           </div>
           <button type="button" aria-label="Fechar" onClick={onClose}
@@ -1107,58 +1061,10 @@ function PuxarMoldePanel({
           </button>
         </div>
 
-        {erro && <p className="mt-2 text-sm font-semibold text-[#ff9db1] lg:text-base">Não deu certo: {erro}</p>}
-        {moldes === null && !erro && (
-          <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">Buscando os moldes do Estúdio…</p>
-        )}
-        {moldes !== null && moldes.length === 0 && (
-          <p className="mt-2 text-sm text-[var(--dim)] lg:text-base">
-            Nenhum molde no Estúdio ainda. Cadastre o molde lá primeiro, no Estúdio de Moldes.
-          </p>
-        )}
-        {moldes !== null && moldes.length > 0 && (
-          <div className="mt-2 space-y-3">
-            {moldes.map((m) => (
-              <div key={m.nome} className="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
-                <p className="mb-2 text-sm font-semibold text-[var(--text)] lg:text-base">
-                  {m.nome}
-                  <span className="ml-2 text-xs font-normal text-[var(--dim)] lg:text-sm">
-                    {m.partes.length} {m.partes.length === 1 ? "parte" : "partes"}
-                  </span>
-                </p>
-                <div className="space-y-1.5">
-                  {m.templates.map((t) => {
-                    const lista = Array.isArray(t.parts) ? t.parts : [];
-                    const unica = lista.length === 1 ? lista[0] : undefined;
-                    return (
-                      <button key={t.id} type="button" onClick={() => setSelecionado(t.id)}
-                        className={`flex w-full items-center justify-between gap-2 rounded-[10px] border p-2.5 text-left transition active:scale-[0.99] ${
-                          selecionado === t.id
-                            ? "border-[var(--accent)] bg-[#b79cff14]"
-                            : "border-[var(--border)] bg-[#171423]"
-                        }`}>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-[var(--text)] lg:text-base">
-                            {t.name}
-                          </span>
-                          <span className="block text-xs text-[var(--dim)] lg:text-sm">
-                            {unica
-                              ? `${fmt(round2(unica.w / 10))} × ${fmt(round2(unica.h / 10))} cm`
-                              : `${lista.length} partes`}
-                          </span>
-                        </span>
-                        {selecionado === t.id && <Check size={18} className="shrink-0 text-[var(--accent)]" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        <TemplateGrid onPick={(t) => setSelecionado(t)} activeId={selecionado?.id} />
 
-        {molde && (
-          <div className="mt-3 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
+        {selecionado && (
+          <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
             <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
               Vêm estas partes — {partes.length} {partes.length === 1 ? "parte" : "partes"}
             </p>
@@ -1179,8 +1085,8 @@ function PuxarMoldePanel({
         )}
 
         <div className="mt-4 flex gap-2">
-          <PrimaryBtn className="flex-1" disabled={!molde || partes.length === 0}
-            onClick={() => molde && onImport(molde, partes)}>
+          <PrimaryBtn className="flex-1" disabled={!selecionado || partes.length === 0}
+            onClick={() => selecionado && onImport(selecionado.name, partes)}>
             <Scissors size={17} /> Puxar as peças
           </PrimaryBtn>
           <GhostBtn onClick={onClose}>Cancelar</GhostBtn>
@@ -1317,7 +1223,7 @@ function Editor({
   // do molde. Parte que já estiver na ficha não entra de novo (sem duplicar)
   // e o limite do servidor é 60 partes por peça. Se a peça ainda não tiver
   // nome, ganha o nome do molde. Só grava quando ela salvar a receita.
-  const importarMolde = (molde: MoldeDoEstudio, novas: Part[]) => {
+  const importarMolde = (nomeMolde: string, novas: Part[]) => {
     const existentes = new Set(form.recipe.parts.map((p) => p.name.trim().toLowerCase()));
     const paraAdicionar = novas.filter((p) => !existentes.has(p.name.trim().toLowerCase()));
     const duplicadas = novas.length - paraAdicionar.length;
@@ -1326,13 +1232,13 @@ function Editor({
     const sobraram = paraAdicionar.length - adicionadas.length;
     setForm((f) => ({
       ...f,
-      name: f.name.trim() ? f.name : molde.nome,
+      name: f.name.trim() ? f.name : nomeMolde,
       recipe: { ...f.recipe, parts: [...f.recipe.parts, ...adicionadas] },
     }));
     const avisos: string[] = [];
     if (adicionadas.length > 0) {
       avisos.push(
-        `O molde "${molde.nome}" entrou: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve a receita.`,
+        `O molde "${nomeMolde}" entrou: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve a receita.`,
       );
     } else if (duplicadas > 0) {
       avisos.push("Todas as partes desse molde já estavam na ficha — nada foi duplicado.");
