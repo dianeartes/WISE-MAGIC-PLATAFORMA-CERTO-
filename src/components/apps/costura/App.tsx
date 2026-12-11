@@ -1,12 +1,12 @@
 import "./theme.css";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "../../../lib/space-client";
 import { SafeAreaTopScrim, fileToBase64, setFailureNoticeText } from "../../../lib/space-client";
 import {
 ArrowLeft, ArrowRight, BookOpen, Calculator, Camera, Check, ChevronRight, Copy,
-Eraser, FileText, ImagePlus, ListChecks, Package, Pencil, Play, Plus,
-Scissors, Search, Tag, Trash2, TriangleAlert, X,
+Eraser, FileText, ImagePlus, ListChecks, Minus, Package, Pencil, Play, Plus,
+Scissors, Search, Send, Tag, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
 import { TemplateGrid } from "../../studio/panels/TemplatePanel";
@@ -1145,6 +1145,30 @@ function gabaritoParaPartes(t: Template): Part[] {
   return partes;
 }
 
+/**
+ * Converte as partes de VÁRIOS gabaritos (o "Enviar todos" de uma pasta,
+ * ex.: todas as peças da Bolsa Baú) em partes de corte, com o nome sem
+ * repetir entre gabaritos: se dois gabaritos têm parte com o mesmo nome,
+ * o segundo vira "Nome (2)".
+ */
+function templatesParaPartes(templates: Template[]): Part[] {
+  const partes: Part[] = [];
+  const usados = new Set<string>();
+  for (const t of templates) {
+    for (const p of gabaritoParaPartes(t)) {
+      let nome = p.name;
+      if (usados.has(nome.trim().toLowerCase())) {
+        let n = 2;
+        while (usados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
+        nome = `${nome} (${n})`;
+      }
+      usados.add(nome.trim().toLowerCase());
+      partes.push({ ...p, name: nome });
+    }
+  }
+  return partes;
+}
+
 function PuxarMoldePanel({
   onClose, onImport,
 }: {
@@ -1152,7 +1176,31 @@ function PuxarMoldePanel({
   onImport: (nomeMolde: string, partes: Part[]) => void;
 }) {
   const [selecionado, setSelecionado] = useState<Template | null>(null);
-  const partes = useMemo(() => (selecionado ? gabaritoParaPartes(selecionado) : []), [selecionado]);
+  const [modoTodos, setModoTodos] = useState(false);
+  const [todosInfo, setTodosInfo] = useState<{ cat: string; list: Template[] } | null>(null);
+  const [qtys, setQtys] = useState<number[]>([]);
+
+  // A galeria avisa qual pasta está aberta e quais moldes estão visíveis —
+  // só atualiza quando a pasta ou a lista muda, para não entrar em loop.
+  const handleListChange = useCallback((info: { cat: string; list: Template[] }) => {
+    setTodosInfo((prev) => {
+      const mesmoIds = prev !== null && prev.cat === info.cat && prev.list.length === info.list.length &&
+        prev.list.every((t, i) => t.id === info.list[i].id);
+      return mesmoIds ? prev : info;
+    });
+  }, []);
+
+  const previewBase = useMemo(() => {
+    if (modoTodos && todosInfo && todosInfo.list.length > 0) return templatesParaPartes(todosInfo.list);
+    if (selecionado) return gabaritoParaPartes(selecionado);
+    return [];
+  }, [modoTodos, todosInfo, selecionado]);
+  useEffect(() => setQtys(previewBase.map(() => 1)), [previewBase]);
+  const preview = useMemo(
+    () => previewBase.map((p, i) => ({ ...p, qty: qtys[i] ?? 1 })),
+    [previewBase, qtys],
+  );
+  const nomeMolde = modoTodos && todosInfo ? todosInfo.cat : (selecionado?.name ?? "");
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center">
@@ -1171,32 +1219,64 @@ function PuxarMoldePanel({
           </button>
         </div>
 
-        <TemplateGrid onPick={(t) => setSelecionado(t)} activeId={selecionado?.id} />
+        {todosInfo && todosInfo.cat !== "Todos" && todosInfo.list.length > 0 && (
+          <button type="button"
+            onClick={() => { setModoTodos(true); setSelecionado(null); }}
+            className={`mb-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold lg:text-base ${modoTodos ? "grad-bg text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>
+            <Send size={17} /> Enviar todos de {todosInfo.cat} ({todosInfo.list.length} {todosInfo.list.length === 1 ? "molde" : "moldes"})
+          </button>
+        )}
 
-        {selecionado && (
+        <TemplateGrid
+          onPick={(t) => { setModoTodos(false); setSelecionado(t); }}
+          activeId={modoTodos ? undefined : selecionado?.id}
+          onListChange={handleListChange}
+        />
+
+        {previewBase.length > 0 && (
           <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
             <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
-              Vêm estas partes — {partes.length} {partes.length === 1 ? "parte" : "partes"}
+              {modoTodos && todosInfo
+                ? `Enviar todos de ${todosInfo.cat} — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`
+                : `Vêm estas partes — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`}
             </p>
             <ul className="space-y-1">
-              {partes.map((p) => (
+              {preview.map((p, i) => (
                 <li key={p.name} className="flex items-center justify-between gap-2 text-sm text-[var(--text)] lg:text-base">
                   <span className="min-w-0 truncate">{p.name}</span>
-                  <span className="shrink-0 font-semibold text-[var(--accent)]">
-                    {fmt(Number(p.formulaL))} × {fmt(Number(p.formulaW))} cm
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="font-semibold text-[var(--accent)]">
+                      {fmt(Number(p.formulaL))} × {fmt(Number(p.formulaW))} cm
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <button type="button" aria-label={`Menos repetições de ${p.name}`}
+                        disabled={(qtys[i] ?? 1) <= 1}
+                        onClick={() => setQtys((q) => q.map((v, j) => (j === i ? Math.max(1, v - 1) : v)))}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] disabled:opacity-40">
+                        <Minus size={15} />
+                      </button>
+                      <span className="w-7 text-center font-semibold">{qtys[i] ?? 1}×</span>
+                      <button type="button" aria-label={`Mais repetições de ${p.name}`}
+                        disabled={(qtys[i] ?? 1) >= 10}
+                        onClick={() => setQtys((q) => q.map((v, j) => (j === i ? Math.min(10, v + 1) : v)))}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] disabled:opacity-40">
+                        <Plus size={15} />
+                      </button>
+                    </span>
                   </span>
                 </li>
               ))}
             </ul>
             <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
-              As partes que já estiverem no painel não entram de novo.
+              Ajuste quantas vezes cada parte repete em cada peça (ex.: frente 2×, lateral 2×, telhado 1×,
+              fundo 1×). As partes que já estiverem no painel não entram de novo.
             </p>
           </div>
         )}
 
         <div className="mt-4 flex gap-2">
-          <PrimaryBtn className="flex-1" disabled={!selecionado || partes.length === 0}
-            onClick={() => selecionado && onImport(selecionado.name, partes)}>
+          <PrimaryBtn className="flex-1" disabled={preview.length === 0}
+            onClick={() => nomeMolde && onImport(nomeMolde, preview)}>
             <Scissors size={17} /> Puxar as peças
           </PrimaryBtn>
           <GhostBtn onClick={onClose}>Cancelar</GhostBtn>
@@ -1638,6 +1718,20 @@ function groupNests(cutParts: CutPart[], qty: number, fabricWidth: number, gap: 
   return result;
 }
 
+/**
+ * Partes que entram no desenho do plano de corte: só os moldes de verdade
+ * (partes puxadas do Estúdio, com o contorno). As partes digitadas à mão
+ * (ex.: "Painel em Tactel") não entram no desenho — o plano mostra só os
+ * moldes. Quando a peça não tem nenhum molde puxado, desenha tudo como
+ * antes (retângulos), para a receita digitada à mão não ficar sem desenho.
+ * O gasto de cada material continua calculado separado (lista de compras /
+ * consumo) — só o desenho muda.
+ */
+function moldCutParts(cutParts: CutPart[]): CutPart[] {
+  const comMolde = cutParts.filter((cp) => cp.part.outlineD);
+  return comMolde.length > 0 ? comMolde : cutParts;
+}
+
 function GuidedFlow({
   pattern, stock, go, back, userEmail,
 }: {
@@ -1796,7 +1890,7 @@ function GuidedFlow({
   // e junta todas as partes num único painel. O gasto de cada material
   // continua calculado separado (lista de compras / consumo).
   const singleNest = useMemo(
-    () => nestPieces(expandPieces(activeCutParts, qty), fabricWidth, gap, availableNum),
+    () => nestPieces(expandPieces(moldCutParts(activeCutParts), qty), fabricWidth, gap, availableNum),
     [activeCutParts, qty, fabricWidth, gap, availableNum],
   );
   const hasErrors = cutParts.some((cp) => cp.cutL === null || cp.cutW === null);
@@ -2408,7 +2502,7 @@ function Ficha({
   const nests = useMemo(() => groupNests(cutParts, qty, fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
   // Um só desenho com todos os moldes juntos (o gasto de cada material
   // continua calculado separado em "Consumo de tecido").
-  const singleNest = useMemo(() => nestPieces(expandPieces(cutParts, qty), fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
+  const singleNest = useMemo(() => nestPieces(expandPieces(moldCutParts(cutParts), qty), fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
 
   const fichaData = {
     patternName: pattern.name,
