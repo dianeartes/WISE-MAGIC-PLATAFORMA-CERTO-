@@ -65,7 +65,7 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /** Estatísticas do recorte depois do refinamento, usadas para validar o resultado. */
-interface RefineStats {
+export interface RefineStats {
   /** Fração de pixels transparentes (alfa < 128) no resultado final. */
   transparentFraction: number;
   /** Fração do primeiro plano que pertence ao maior componente (a peça). */
@@ -92,7 +92,7 @@ interface RefineStats {
  *
  * Edita `data` no lugar e devolve as estatísticas do resultado.
  */
-function refineCutout(data: Uint8ClampedArray, width: number, height: number): RefineStats {
+export function refineCutout(data: Uint8ClampedArray, width: number, height: number): RefineStats {
   const total = width * height;
   const index = (x: number, y: number): number => y * width + x;
 
@@ -295,12 +295,264 @@ function refineCutout(data: Uint8ClampedArray, width: number, height: number): R
 }
 
 /** Um resultado refinado é válido quando tirou fundo de verdade sem comer a peça. */
-function isValidCutout(stats: RefineStats): boolean {
+export function isValidCutout(stats: RefineStats): boolean {
   return (
     stats.transparentFraction >= MIN_TRANSPARENT_FRACTION &&
     stats.transparentFraction <= MAX_TRANSPARENT_FRACTION &&
     stats.foregroundShare >= 0.5
   );
+}
+
+/** Limiar mínimo do branco-suave para resgatar um pixel (abaixo disso é ruído do fundo). */
+const RESCUE_MIN_ALPHA = 50;
+/** O fundo tem que ser claro e uniforme para o resgate valer a pena. */
+const RESCUE_MIN_BG_LUM = 200;
+const RESCUE_BORDER_MAX_DIST = 40;
+const RESCUE_BORDER_MIN_FRAC = 0.9;
+
+export interface RescueStats {
+  /** Fração de pixels transparentes depois do resgate. */
+  transparentFraction: number;
+  /** Quantos pixels o resgate trouxe de volta. */
+  rescuedPixels: number;
+}
+
+/** Dilata uma máscara binária por `radius` px (passadas 3x3). */
+function dilateMask(mask: Uint8Array, width: number, height: number, radius: number): Uint8Array {
+  let cur = mask;
+  for (let pass = 0; pass < radius; pass++) {
+    const next = new Uint8Array(cur.length);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const p = y * width + x;
+        if (cur[p]) {
+          next[p] = 1;
+          continue;
+        }
+        let hit = 0;
+        for (let dy = -1; dy <= 1 && !hit; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx >= 0 && nx < width && ny >= 0 && ny < height && cur[ny * width + nx]) {
+              hit = 1;
+              break;
+            }
+          }
+        }
+        next[p] = hit;
+      }
+    }
+    cur = next;
+  }
+  return cur;
+}
+
+/**
+ * Resgate de detalhes claros — "tirar só o branco do fundo e deixar as
+ * sombras". A IA (ISNet) classifica como fundo as partes claras da peça e
+ * o recorte sai roído: sombrinha de renda some, balde prateado some,
+ * flores brancas são comidas, cestinha fica cortada. Medido no modelo
+ * real: sombrinha e balde com alfa médio 2-3 (100% abaixo do limiar),
+ * vestido e cabelo com alfa 235-250 (intactos). O algoritmo de estúdio
+ * (flood fill por cor) não tem esse defeito — ele mantém a peça inteira
+ * num fundo branco — então o resgate usa ele como segundo sinal:
+ *
+ * 1. Partes sólidas da peça (máscara do algoritmo de estúdio, com alfa
+ *    255 e a cor original): sombrinha, balde, cestinha e flores voltam
+ *    inteiras, com a cor original — sem descontaminação, para o lilás
+ *    claro continuar lilás claro e não virar roxo escuro.
+ * 2. Branco-suave (color-to-alpha contra a cor de fundo): sombras e
+ *    aguadas voltam com transparência parcial e a cor original.
+ *
+ * Só vale para foto com fundo claro e uniforme (bordas quase todas da
+ * mesma cor clara); com fundo complexo o resgate é pulado e vale só a IA.
+ * Só entram componentes que encostam na máscara atual, para não trazer
+ * de volta resto do fundo. Nunca remove nada: só soma alfa.
+ *
+ * Edita `data` no lugar (só o canal alfa) e devolve as estatísticas do
+ * resultado, ou null quando o resgate não se aplica.
+ */
+export function rescuePaleDetails(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+): RescueStats | null {
+  const total = width * height;
+  const index = (x: number, y: number): number => y * width + x;
+
+  // 0. Guarda: fundo claro e uniforme, senão o resgate não é confiável.
+  const border: Rgb[] = [];
+  for (let x = 0; x < width; x += 4) {
+    border.push({
+      r: data[index(x, 0) * 4],
+      g: data[index(x, 0) * 4 + 1],
+      b: data[index(x, 0) * 4 + 2],
+    });
+    border.push({
+      r: data[index(x, height - 1) * 4],
+      g: data[index(x, height - 1) * 4 + 1],
+      b: data[index(x, height - 1) * 4 + 2],
+    });
+  }
+  for (let y = 0; y < height; y += 4) {
+    border.push({
+      r: data[index(0, y) * 4],
+      g: data[index(0, y) * 4 + 1],
+      b: data[index(0, y) * 4 + 2],
+    });
+    border.push({
+      r: data[index(width - 1, y) * 4],
+      g: data[index(width - 1, y) * 4 + 1],
+      b: data[index(width - 1, y) * 4 + 2],
+    });
+  }
+  if (border.length === 0) return null;
+  const bg: Rgb = {
+    r: median(border.map((p) => p.r)),
+    g: median(border.map((p) => p.g)),
+    b: median(border.map((p) => p.b)),
+  };
+  const bgLum = 0.299 * bg.r + 0.587 * bg.g + 0.114 * bg.b;
+  if (bgLum < RESCUE_MIN_BG_LUM) return null;
+  let near = 0;
+  for (const p of border) {
+    const dr = p.r - bg.r;
+    const dg = p.g - bg.g;
+    const db = p.b - bg.b;
+    if (Math.sqrt(dr * dr + dg * dg + db * db) <= RESCUE_BORDER_MAX_DIST) near++;
+  }
+  if (near / border.length < RESCUE_BORDER_MIN_FRAC) return null;
+
+  // 1. Máscara do algoritmo de estúdio + branco-suave (color-to-alpha).
+  const studio = studioForegroundMask(data, width, height);
+  const rescue = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const r = data[i * 4];
+    const g = data[i * 4 + 1];
+    const b = data[i * 4 + 2];
+    // Color-to-alpha contra a cor de fundo: o canal mais escuro manda.
+    let w = 0;
+    if (r < bg.r && bg.r > 0) w = Math.max(w, ((bg.r - r) / bg.r) * 255);
+    if (g < bg.g && bg.g > 0) w = Math.max(w, ((bg.g - g) / bg.g) * 255);
+    if (b < bg.b && bg.b > 0) w = Math.max(w, ((bg.b - b) / bg.b) * 255);
+    if (w >= RESCUE_MIN_ALPHA) {
+      rescue[i] = studio[i] ? 255 : Math.round(w);
+    }
+  }
+
+  // 2. Só entram componentes que encostam na máscara atual (dilatada 2 px).
+  const mask = new Uint8Array(total);
+  for (let i = 0; i < total; i++) mask[i] = data[i * 4 + 3] >= 30 ? 1 : 0;
+  const dilated = dilateMask(mask, width, height, 2);
+  const labels = new Int32Array(total).fill(-1);
+  const sizes: number[] = [];
+  let componentId = 0;
+  const stack: number[] = [];
+  for (let start = 0; start < total; start++) {
+    if (!rescue[start] || labels[start] >= 0) continue;
+    let size = 0;
+    stack.length = 0;
+    stack.push(start);
+    labels[start] = componentId;
+    while (stack.length > 0) {
+      const p = stack.pop() as number;
+      size++;
+      const x = p % width;
+      const y = Math.floor(p / width);
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+          const np = index(nx, ny);
+          if (rescue[np] && labels[np] < 0) {
+            labels[np] = componentId;
+            stack.push(np);
+          }
+        }
+      }
+    }
+    sizes.push(size);
+    componentId++;
+  }
+  const keep = new Set<number>();
+  const touched = new Uint8Array(componentId);
+  for (let i = 0; i < total; i++) {
+    if (labels[i] >= 0 && dilated[i]) touched[labels[i]] = 1;
+  }
+  for (let id = 0; id < componentId; id++) {
+    if (touched[id]) keep.add(id);
+  }
+
+  // 3. Soma o resgate no alfa e suaviza a borda 3x3 (mesma regra do refineCutout).
+  const alpha = new Uint8Array(total);
+  let rescuedPixels = 0;
+  for (let i = 0; i < total; i++) {
+    const add = keep.has(labels[i]) ? rescue[i] : 0;
+    const a = Math.max(data[i * 4 + 3], add);
+    alpha[i] = a;
+    if (a > data[i * 4 + 3]) rescuedPixels++;
+  }
+  if (rescuedPixels === 0) return null;
+  const feathered = new Uint8Array(alpha);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = index(x, y);
+      const a = alpha[p];
+      const left = x > 0 ? alpha[p - 1] : a;
+      const right = x < width - 1 ? alpha[p + 1] : a;
+      const up = y > 0 ? alpha[p - width] : a;
+      const down = y < height - 1 ? alpha[p + width] : a;
+      if (left === a && right === a && up === a && down === a) continue;
+      let sum = 0;
+      let count = 0;
+      for (let yy = -1; yy <= 1; yy++) {
+        for (let xx = -1; xx <= 1; xx++) {
+          const nx = x + xx;
+          const ny = y + yy;
+          if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
+            sum += alpha[index(nx, ny)];
+            count++;
+          }
+        }
+      }
+      feathered[p] = Math.round(sum / count);
+    }
+  }
+
+  let transparent = 0;
+  for (let i = 0; i < total; i++) {
+    data[i * 4 + 3] = feathered[i];
+    if (feathered[i] < 128) transparent++;
+  }
+  return {
+    transparentFraction: total === 0 ? 0 : transparent / total,
+    rescuedPixels,
+  };
+}
+
+/**
+ * Aplica o resgate de detalhes claros num recorte já validado. Se o
+ * resgate deixar o resultado inválido, desfaz e mantém o recorte da IA.
+ */
+export function applyPaleRescue(imgData: ImageData, width: number, height: number, stats: RefineStats): void {
+  const totalPx = width * height;
+  const savedAlpha = new Uint8Array(totalPx);
+  for (let i = 0; i < totalPx; i++) savedAlpha[i] = imgData.data[i * 4 + 3];
+  const rescue = rescuePaleDetails(imgData.data, width, height);
+  if (!rescue) return;
+  if (
+    !isValidCutout({
+      transparentFraction: rescue.transparentFraction,
+      foregroundShare: stats.foregroundShare,
+    })
+  ) {
+    for (let i = 0; i < totalPx; i++) imgData.data[i * 4 + 3] = savedAlpha[i];
+    return;
+  }
+  console.info(`Resgate de detalhes claros: ${rescue.rescuedPixels} px trazidos de volta.`);
 }
 
 /** Transforma um ImageData refinado em dataUrl + blob para entregar ao app. */
@@ -384,6 +636,9 @@ export async function removeBackground(
 
       // Confere o recorte refinado antes de dizer que deu certo.
       if (isValidCutout(stats)) {
+        // Traz de volta as partes claras que a IA comeu (sombrinha, balde,
+        // flores): só soma alfa, nunca tira; se invalidar, desfaz sozinho.
+        applyPaleRescue(imgData, width, height, stats);
         return imageDataToResult(imgData, width, height);
       }
       console.warn(
@@ -411,6 +666,8 @@ export async function removeBackground(
       'Não consegui remover o fundo desta foto. Tente outra foto, com a peça bem no centro e o fundo mais liso e claro.'
     );
   }
+  // Mesmo resgate do caminho da IA: traz de volta sombras e partes claras.
+  applyPaleRescue(fallbackStats.imgData, fallbackStats.width, fallbackStats.height, fallbackStats.stats);
   return imageDataToResult(fallbackStats.imgData, fallbackStats.width, fallbackStats.height);
 }
 
@@ -423,43 +680,19 @@ function median(values: number[]): number {
 }
 
 /**
- * Algoritmo Fallback de Estúdio com Detecção de Bordas (Sobel de verdade).
- * Último recurso, só quando a IA não roda: remove fundo liso por cor, com
- * barreira de gradiente para o preenchimento não atravessar a borda da peça
- * e comer o topo dela. Não serve para fundo complexo (sofá, parede com
- * objetos, plantas) — esse é trabalho da IA.
+ * Máscara de primeiro plano do algoritmo de estúdio (cor de borda + Sobel):
+ * flood fill a partir das 4 bordas, sem atravessar contorno forte nem o
+ * núcleo do produto. Devolve 1 para pixel da peça e 0 para fundo. É a
+ * mesma máscara que o fallback usava; extraída para o resgate de detalhes
+ * claros reutilizar como segundo sinal (ela mantém a peça inteira num
+ * fundo branco, onde a IA come as partes claras).
  */
-async function fallbackStudioRemoveBackground(
-  imageSource: string | Blob | File,
-  onProgress?: RemoveBgProgressCallback
-): Promise<RemoveBgResult> {
-  let srcUrl: string;
-  if (typeof imageSource === 'string') {
-    srcUrl = imageSource;
-  } else {
-    srcUrl = await new Promise<string>((res) => {
-      const reader = new FileReader();
-      reader.onload = (e) => res(e.target?.result as string);
-      reader.readAsDataURL(imageSource);
-    });
-  }
-
-  const img = await loadImage(srcUrl);
-  const width = img.naturalWidth || img.width;
-  const height = img.naturalHeight || img.height;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) throw new Error('Falha ao inicializar canvas.');
-
-  ctx.drawImage(img, 0, 0, width, height);
-  const imgData = ctx.getImageData(0, 0, width, height);
-  const data = imgData.data;
+export function studioForegroundMask(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+): Uint8Array {
   const totalPixels = width * height;
-
-  onProgress?.('Detectando contornos e fundo de estúdio...', 60);
 
   // 1. Cor de fundo de referência: mediana dos pixels das 4 bordas.
   //    Antes só olhava a faixa de cima — foto com parede clara em cima e
@@ -625,6 +858,52 @@ async function fallbackStudioRemoveBackground(
     }
   }
 
+  const fg = new Uint8Array(totalPixels);
+  for (let i = 0; i < totalPixels; i++) fg[i] = isBackground[i] ? 0 : 1;
+  return fg;
+}
+
+/**
+ * Algoritmo Fallback de Estúdio com Detecção de Bordas (Sobel de verdade).
+ * Último recurso, só quando a IA não roda: remove fundo liso por cor, com
+ * barreira de gradiente para o preenchimento não atravessar a borda da peça
+ * e comer o topo dela. Não serve para fundo complexo (sofá, parede com
+ * objetos, plantas) — esse é trabalho da IA.
+ */
+async function fallbackStudioRemoveBackground(
+  imageSource: string | Blob | File,
+  onProgress?: RemoveBgProgressCallback
+): Promise<RemoveBgResult> {
+  let srcUrl: string;
+  if (typeof imageSource === 'string') {
+    srcUrl = imageSource;
+  } else {
+    srcUrl = await new Promise<string>((res) => {
+      const reader = new FileReader();
+      reader.onload = (e) => res(e.target?.result as string);
+      reader.readAsDataURL(imageSource);
+    });
+  }
+
+  const img = await loadImage(srcUrl);
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('Falha ao inicializar canvas.');
+
+  ctx.drawImage(img, 0, 0, width, height);
+  const imgData = ctx.getImageData(0, 0, width, height);
+  const data = imgData.data;
+  const totalPixels = width * height;
+
+  onProgress?.('Detectando contornos e fundo de estúdio...', 60);
+
+  const fgMask = studioForegroundMask(data, width, height);
+
   onProgress?.('Aplicando transparência nas áreas externas...', 85);
 
   // Aplica transparência APENAS nos pixels confirmados como fundo
@@ -634,7 +913,7 @@ async function fallbackStudioRemoveBackground(
   // `refineCutout` do caminho da IA — o desfoque 3x3 antigo foi removido,
   // porque ele deixava a borda com halo escuro.
   for (let i = 0; i < totalPixels; i++) {
-    data[i * 4 + 3] = isBackground[i] ? 0 : 255;
+    data[i * 4 + 3] = fgMask[i] ? 255 : 0;
   }
 
   ctx.putImageData(imgData, 0, 0);
