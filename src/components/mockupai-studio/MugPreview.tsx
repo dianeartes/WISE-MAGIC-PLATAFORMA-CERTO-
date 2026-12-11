@@ -134,7 +134,7 @@ export const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPrevie
       const tick=()=>{if(stopped)return;frame=requestAnimationFrame(tick);if(latestRef.current.spinning){fb.angle+=.008;fb.draw();}};tick();fb.draw();
     };
     void init();
-    return () => {stopped=true;cancelAnimationFrame(frame);observer?.disconnect();const t=threeRef.current;threeRef.current=null;fallbackRef.current=null;canvasRef.current=null;if(t){t.controls.dispose();t.texture?.dispose();t.renderer.dispose();t.renderer.domElement.remove();}else host.replaceChildren();};
+    return () => {stopped=true;cancelAnimationFrame(frame);observer?.disconnect();const t=threeRef.current;threeRef.current=null;fallbackRef.current=null;canvasRef.current=null;if(t){t.controls.dispose();t.texture?.dispose();t.renderer.dispose();t.renderer.forceContextLoss();t.renderer.domElement.remove();}else host.replaceChildren();};
   }, []);
 
   const artImageRef = useRef<HTMLImageElement | null>(null);
@@ -153,7 +153,7 @@ export const MugPreview = forwardRef<MugPreviewHandle, Props>(function MugPrevie
         const destW = surface.width;
         const destH = surface.height;
         ctx.drawImage(image, 0, 0, destW, destH);
-        t.texture?.dispose();const tex=new THREE.CanvasTexture(surface);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;t.texture=tex;t.bodyMaterial.map=tex;t.bodyMaterial.needsUpdate=true;
+        t.texture?.dispose();const tex=new THREE.CanvasTexture(surface);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=t.renderer.capabilities.getMaxAnisotropy();t.texture=tex;t.bodyMaterial.map=tex;t.bodyMaterial.needsUpdate=true;
       }else fallbackRef.current?.draw();
     };
     image.src=artUrl;

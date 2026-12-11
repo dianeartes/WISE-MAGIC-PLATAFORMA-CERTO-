@@ -49,6 +49,11 @@ const W = 900;
 const pxHeight = (w: number, h: number) => Math.round((W * h) / w);
 const STORAGE_KEY = "wise-magic-studio-canecas-draft-v2";
 
+// Rascunho da sessão, só na memória: sobrevive a sair e voltar no aplicativo
+// (a arte e a posição ficam guardadas), mas o F5 recarrega a página e o
+// editor começa limpo — a imagem não fica mais presa no aplicativo.
+let sessionDraft: string | null = null;
+
 export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
   { widthCm, heightCm, onTexture, onSelection, onHistory },
   ref,
@@ -74,7 +79,11 @@ export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
     timerRef.current = setTimeout(() => {
       const c = editorRef.current;
       if (!c) return;
-      try { onTextureRef.current(c.toDataURL({ format: "png", multiplier: 1.4 })); } catch { /* Browser may be restoring image data. */ }
+      // Textura nítida: o editor tem 900 px de largura e a textura 3D tem
+      // 3072 px, com a arte cobrindo ~2380 px dela — com 1.4× (1260 px) a
+      // arte era esticada quase 2× e ficava desfocada na caneca. Com 2.7×
+      // (~2430 px) ela chega 1:1 na textura e fica nítida.
+      try { onTextureRef.current(c.toDataURL({ format: "png", multiplier: 2.7 })); } catch { /* Browser may be restoring image data. */ }
     }, 75);
   };
 
@@ -100,7 +109,9 @@ export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
       if (historyRef.current.length > 35) historyRef.current.shift();
       cursorRef.current = historyRef.current.length - 1;
       onHistoryRef.current(cursorRef.current > 0, false);
-      try { window.localStorage.setItem(STORAGE_KEY, shot); } catch { /* quota exceeded for large images */ }
+      // Rascunho só da sessão (na memória): mantém a arte e a posição ao
+      // sair e voltar no aplicativo, e o F5 começa com o editor limpo.
+      sessionDraft = shot;
     }
     updateTexture();
   };
@@ -150,7 +161,10 @@ export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
       canvas.on("object:rotating", updateTexture);
       canvas.on("text:changed", save);
 
-      const draft = window.localStorage.getItem(STORAGE_KEY);
+      // O rascunho antigo ficava preso no navegador e nem o F5 tirava:
+      // apaga a cópia guardada de uma vez e usa só o rascunho da sessão.
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* sem acesso ao armazenamento */ }
+      const draft = sessionDraft;
       if (draft) {
         try { await load(draft); } catch { canvas.backgroundColor = "#fffafd"; }
       }
@@ -328,7 +342,7 @@ export const ArtEditor = forwardRef<ArtEditorHandle, Props>(function ArtEditor(
     reorder(toFront) {const c=editorRef.current,o=c?.getActiveObject();if(!c||!o)return;if(toFront)c.bringObjectToFront(o);else c.sendObjectToBack(o);c.requestRenderAll();save();},
     undo() {if(cursorRef.current<=0)return;cursorRef.current--;void load(historyRef.current[cursorRef.current]!);onHistoryRef.current(cursorRef.current>0,true);},
     redo() {if(cursorRef.current>=historyRef.current.length-1)return;cursorRef.current++;void load(historyRef.current[cursorRef.current]!);onHistoryRef.current(true,cursorRef.current<historyRef.current.length-1);},
-    clear() {const c=editorRef.current;if(!c)return;restoringRef.current=true;c.clear();c.backgroundColor="#fffafd";restoringRef.current=false;c.requestRenderAll();updateSelection();save();},
+    clear() {const c=editorRef.current;if(!c)return;restoringRef.current=true;c.clear();c.backgroundColor="#fffafd";restoringRef.current=false;c.requestRenderAll();updateSelection();save();sessionDraft=null;},
     exportDataUrl(dpi=300,format="png",mirror=false) {
       const c=editorRef.current;if(!c)return "";
       const multiplier=(dimensionsRef.current.widthCm/2.54*dpi)/W;

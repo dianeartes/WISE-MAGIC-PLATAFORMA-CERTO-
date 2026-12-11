@@ -42,6 +42,146 @@ type ThreeWorld = {
   disposeEnv?: () => void;
 };
 
+// A arte fica de frente para a câmera: no cilindro do Three.js a alça (+X)
+// está em UV u=0.25 e o centro da arte em u=0.75 (-X); girar o grupo em
+// +90° põe a arte de frente (+Z) e a alça atrás, sem passar por cima da arte.
+const FRONT_ROTATION = Math.PI / 2;
+
+type FallbackWorld = {
+  canvas: HTMLCanvasElement;
+  angle: number;
+  zoom: number;
+  draw: () => void;
+  drawInto: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+};
+
+// Retângulo com cantos arredondados sem depender de ctx.roundRect
+// (navegador antigo também abre a reserva 2D).
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+// Desenho 2D da caneca/produto com a arte, usado quando o WebGL não está
+// disponível neste dispositivo (a visualização 3D não abre e o painel
+// ficava em branco). A arte fica de frente; a alça fica na lateral e nunca
+// cobre o centro da arte. Arraste para girar, como na versão 3D.
+function paintFallbackProduct(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  opts: { kind: ProductKind; colors: MugColors; art: HTMLImageElement | null; angle: number; zoom: number; two: boolean },
+) {
+  const { kind, colors, art, two } = opts;
+  const tall = kind !== "porcelana";
+  const count = two ? 2 : 1;
+  for (let i = 0; i < count; i++) {
+    const angle = opts.angle + (two && i === 1 ? Math.PI : 0);
+    const cx = two ? w * (i === 0 ? 0.27 : 0.73) : w * 0.5;
+    const cy = h * 0.5;
+    const base = Math.min(w / 440, h / 390) * opts.zoom * (two ? 0.58 : 1);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(base, base * (tall ? 1.32 : 1));
+    // Sombra de contato no chão.
+    ctx.fillStyle = "#3d304528";
+    ctx.beginPath();
+    ctx.ellipse(0, 157, 140, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const drawHandle = () => {
+      ctx.save();
+      ctx.scale(Math.cos(angle), 1);
+      ctx.beginPath();
+      ctx.moveTo(102, -95);
+      ctx.bezierCurveTo(220, -103, 219, -10, 207, 37);
+      ctx.bezierCurveTo(194, 123, 131, 109, 98, 88);
+      ctx.lineWidth = 31;
+      ctx.strokeStyle = colors.handle;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#ffffff69";
+      ctx.stroke();
+      ctx.restore();
+    };
+    // Alça atrás do corpo quando virada para o fundo; na frente quando está do lado de cá.
+    if (kind === "porcelana" && Math.cos(angle) <= 0) drawHandle();
+    // Corpo com a arte enrolada (a arte fica de frente quando angle = 0).
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-108, -113);
+    ctx.lineTo(108, -113);
+    ctx.lineTo(103, 113);
+    ctx.bezierCurveTo(101, 150, -102, 150, -103, 113);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = colors.body;
+    ctx.fillRect(-110, -117, 220, 275);
+    if (art?.complete && art.naturalWidth) {
+      for (let x = -105; x < 106; x += 1.4) {
+        const theta = Math.asin(Math.max(-1, Math.min(1, x / 106)));
+        const u = ((0.5 + (theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
+        const sx = Math.min(art.naturalWidth - 2, Math.floor(u * (art.naturalWidth - 2)));
+        ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x, -116, 1.4, 261);
+      }
+    }
+    const shade = ctx.createLinearGradient(-108, 0, 108, 0);
+    shade.addColorStop(0, "#16101b55");
+    shade.addColorStop(0.23, "#ffffff08");
+    shade.addColorStop(0.5, "#ffffff40");
+    shade.addColorStop(0.8, "#ffffff00");
+    shade.addColorStop(1, "#19101c66");
+    ctx.fillStyle = shade;
+    ctx.fillRect(-110, -116, 220, 270);
+    // Brilho da porcelana: faixa de luz suave na diagonal, sem apagar a arte.
+    const gloss = ctx.createLinearGradient(-108, -116, 40, 150);
+    gloss.addColorStop(0, "#ffffff2e");
+    gloss.addColorStop(0.45, "#ffffff10");
+    gloss.addColorStop(1, "#ffffff00");
+    ctx.fillStyle = gloss;
+    ctx.fillRect(-110, -116, 220, 270);
+    ctx.restore();
+    if (kind === "porcelana" && Math.cos(angle) > 0) drawHandle();
+    if (kind === "porcelana" || kind === "copo") {
+      ctx.fillStyle = colors.rim;
+      ctx.beginPath();
+      ctx.ellipse(0, -114, 108, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = colors.interior;
+      ctx.beginPath();
+      ctx.ellipse(0, -116, 95, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff9a";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.ellipse(0, -115, 105, 21, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (kind === "garrafa") {
+      ctx.fillStyle = colors.handle;
+      rr(ctx, -52, -142, 104, 34, 10);
+      ctx.fill();
+      ctx.fillRect(-30, -112, 60, 8);
+    } else {
+      // Squeeze: tampa colorida com bico.
+      ctx.fillStyle = colors.handle;
+      rr(ctx, -92, -142, 184, 34, 12);
+      ctx.fill();
+      rr(ctx, 28, -152, 34, 16, 6);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
 function createMug(THREE: ThreeLib, kind: ProductKind, colors: MugColors) {
   const group = new THREE.Group();
   // Glazed porcelain finish: neutral white ceramic with a tighter, cleaner
@@ -189,6 +329,8 @@ function streamMime() {
 export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function GlossyProductPreview(props, ref) {
   const hostRef=useRef<HTMLDivElement>(null);
   const worldRef=useRef<ThreeWorld|null>(null);
+  const fallbackRef=useRef<FallbackWorld|null>(null);
+  const artImageRef=useRef<HTMLImageElement|null>(null);
   const propsRef=useRef(props);propsRef.current=props;
   const backgroundImageRef=useRef<HTMLImageElement|null>(null);
   const recordingRef=useRef(false);
@@ -214,7 +356,15 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
 
   useImperativeHandle(ref,()=>({
     capture(format) {
-      const world=worldRef.current;if(!world)return "";
+      const world=worldRef.current;
+      if(!world){
+        // Sem WebGL, a foto sai do desenho 2D de reserva.
+        const fb=fallbackRef.current;
+        if(!fb)return "";
+        if(propsRef.current.backgroundUrl&&!backgroundImageRef.current)throw Error("Aguarde o cenário terminar de carregar.");
+        const poster=withPoster(format,2400,(ctx,w,h)=>fb.drawInto(ctx,w,h));
+        return poster.toDataURL("image/png");
+      }
       if(propsRef.current.backgroundUrl&&!backgroundImageRef.current)throw Error("Aguarde o cenário terminar de carregar.");
       // Export a real high-resolution render instead of enlarging the small
       // interactive preview. Fixed pixel ratio prevents huge DPR*size buffers.
@@ -232,13 +382,13 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         if(!two) {
           world.mugs.forEach((mug)=>{
             mug.position.set(0,0,0);
-            mug.rotation.y=0; // Alinhamento frontal reto ("para frente que é o certo")
+            mug.rotation.y=FRONT_ROTATION; // Alinhamento frontal reto ("para frente que é o certo")
           });
           world.camera.position.set(0, tall?0.95:0.38, tall?7.0:5.6);
         } else {
           world.mugs.forEach((mug,i)=>{
             mug.position.set(i===0?-1.45:1.45, 0, i===0?0.15:-0.15);
-            mug.rotation.y=i===0?0:Math.PI; // Caneca 1 de frente reta; caneca 2 mostrando o verso
+            mug.rotation.y=i===0?FRONT_ROTATION:FRONT_ROTATION+Math.PI; // Caneca 1 de frente reta; caneca 2 mostrando o verso
           });
           world.camera.position.set(0, tall?1.05:0.45, tall?9.0:7.6);
         }
@@ -266,16 +416,22 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         w.controls.target.set(0,0,0);
         w.mugs.forEach((g,i)=>{
           g.position.set(propsRef.current.two?(i===0?-1.75:1.75):0, 0, 0);
-          g.rotation.y=propsRef.current.two?(i===0?0:Math.PI):0;
+          g.rotation.y=FRONT_ROTATION+(propsRef.current.two?(i===0?0:Math.PI):0);
         });
         const tall=propsRef.current.kind!=="porcelana";
         w.camera.position.set(0, tall?1.05:0.38, propsRef.current.two?7.6:(tall?7.0:5.6));
         w.controls.update();
+        return;
       }
+      const fb=fallbackRef.current;
+      if(fb){fb.angle=0;fb.draw();}
     },
     async record({format,soundtrack,narration,onProgress}) {
       const world=worldRef.current;
-      if(!world)throw Error("Aguarde a caneca carregar.");
+      if(!world){
+        if(fallbackRef.current)throw Error("O vídeo 360° precisa da visualização 3D. Ative a aceleração de hardware do navegador e abra o mockup de novo.");
+        throw Error("Aguarde a caneca carregar.");
+      }
       if(propsRef.current.backgroundUrl&&!backgroundImageRef.current)throw Error("Aguarde o cenário terminar de carregar.");
       if(recordingRef.current)throw Error("Já existe uma gravação em andamento.");
       const mime=streamMime();if(!mime)throw Error("Este navegador não permite gravar vídeo. Tente abrir no Chrome ou Edge.");
@@ -361,17 +517,63 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   useEffect(()=>{
     const host=hostRef.current;if(!host)return;
     let stopped=false,frame=0,observer:ResizeObserver|null=null;
+    // Reserva 2D quando o WebGL não abre neste dispositivo: desenha a
+    // caneca com a arte no canvas 2D em vez de deixar o painel em branco.
+    const startFallback=()=>{
+      if(stopped)return;
+      const canvas=document.createElement("canvas");
+      host.appendChild(canvas);
+      const ctx=canvas.getContext("2d");
+      if(!ctx){
+        // Nem o 2D abriu: avisa com texto escuro, legível no fundo claro.
+        const note=document.createElement("p");
+        note.textContent="A visualização da caneca não abriu neste dispositivo. Tente abrir no Chrome ou Edge.";
+        note.style.cssText="color:#4b3358;padding:24px 18px;font:700 14px Manrope,sans-serif;text-align:center";
+        host.appendChild(note);
+        return;
+      }
+      const fb:FallbackWorld={
+        canvas,
+        angle:0,
+        zoom:1.125,
+        draw:()=>{},
+        drawInto:(c,w,h)=>paintFallbackProduct(c,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:0,zoom:fb.zoom,two:propsRef.current.two}),
+      };
+      fb.draw=()=>{
+        const dpr=Math.min(2,window.devicePixelRatio||1),w=host.clientWidth,h=host.clientHeight;
+        if(!w||!h)return;
+        if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";}
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.clearRect(0,0,w,h);
+        paintFallbackProduct(ctx,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:fb.angle,zoom:fb.zoom,two:propsRef.current.two});
+      };
+      fallbackRef.current=fb;
+      observer=new ResizeObserver(fb.draw);observer.observe(host);
+      let oldX:number|null=null;
+      canvas.addEventListener("pointerdown",e=>{oldX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+      canvas.addEventListener("pointermove",e=>{if(oldX===null)return;fb.angle+=(e.clientX-oldX)*.015;oldX=e.clientX;fb.draw()});
+      canvas.addEventListener("pointerup",()=>oldX=null);
+      canvas.addEventListener("pointercancel",()=>oldX=null);
+      canvas.addEventListener("wheel",e=>{e.preventDefault();fb.zoom=Math.max(.6,Math.min(2.2,fb.zoom*(e.deltaY<0?1.1:.9)));fb.draw()},{passive:false});
+      const tick=()=>{if(stopped)return;frame=requestAnimationFrame(tick);if(propsRef.current.spinning){fb.angle+=.008;fb.draw();}};tick();fb.draw();
+    };
     const init=async()=>{
-      const THREE=await import("three");
-      const [{OrbitControls},{RoomEnvironment},{RectAreaLightUniformsLib}]=await Promise.all([
-        import("three/addons/controls/OrbitControls.js"),
-        import("three/addons/environments/RoomEnvironment.js"),
-        import("three/addons/lights/RectAreaLightUniformsLib.js"),
-      ]);
+      let THREE:ThreeLib;
+      let OrbitControls:typeof import("three/addons/controls/OrbitControls.js").OrbitControls;
+      let RoomEnvironment:typeof import("three/addons/environments/RoomEnvironment.js").RoomEnvironment;
+      let RectAreaLightUniformsLib:typeof import("three/addons/lights/RectAreaLightUniformsLib.js").RectAreaLightUniformsLib;
+      try{
+        THREE=await import("three");
+        [{OrbitControls},{RoomEnvironment},{RectAreaLightUniformsLib}]=await Promise.all([
+          import("three/addons/controls/OrbitControls.js"),
+          import("three/addons/environments/RoomEnvironment.js"),
+          import("three/addons/lights/RectAreaLightUniformsLib.js"),
+        ]);
+      }catch{startFallback();return;}
       if(stopped)return;
       let renderer:import("three").WebGLRenderer;
       try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});}
-      catch{host.textContent="A visualização 3D não está disponível neste dispositivo. Abra no Chrome ou Edge.";return;}
+      catch{startFallback();return;}
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
       // Keep uploaded artwork in its original sRGB color values. Tone mapping
       // was compressing highlights and making pale prints look almost white.
@@ -408,7 +610,9 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
     };
     void init();
     return()=>{stopped=true;cancelAnimationFrame(frame);observer?.disconnect();const w=worldRef.current;worldRef.current=null;
-      if(w){w.controls.dispose();w.texture?.dispose();w.disposeEnv?.();w.mugs.forEach(group=>{group.traverse(obj=>{if(obj instanceof w.three.Mesh)obj.geometry.dispose();});(group.userData["shadowMap"] as import("three").Texture|undefined)?.dispose();(group.userData["shadowMaterial"] as import("three").Material|undefined)?.dispose();});w.renderer.dispose();w.renderer.domElement.remove();}
+      fallbackRef.current=null;
+      if(w){w.controls.dispose();w.texture?.dispose();w.disposeEnv?.();w.mugs.forEach(group=>{group.traverse(obj=>{if(obj instanceof w.three.Mesh)obj.geometry.dispose();});(group.userData["shadowMap"] as import("three").Texture|undefined)?.dispose();(group.userData["shadowMaterial"] as import("three").Material|undefined)?.dispose();});w.renderer.dispose();w.renderer.forceContextLoss();w.renderer.domElement.remove();}
+      host.replaceChildren();
     };
   },[]);
 
@@ -421,8 +625,8 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
     for(let i=0;i<(two?2:1);i++){
       const {group,materials}=createMug(w.three,kind,colors);
       group.position.x=two?(i===0?-1.75:1.75):0;
-      // Two products reveal opposite sides of the same real, continuous wrap.
-      group.rotation.y=two&&i===1?Math.PI:0;
+      // A arte fica de frente; com dois produtos o segundo mostra o verso.
+      group.rotation.y=FRONT_ROTATION+(two&&i===1?Math.PI:0);
       if(two)group.scale.setScalar(.90);
       w.scene.add(group);w.mugs.push(group);w.ceramic.push(materials);
     }
@@ -495,7 +699,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         reflection.addColorStop(1,"#ffffff20");
         ctx.fillStyle=reflection;ctx.fillRect(0,0,canvas.width,canvas.height);
       }
-      const tex=new w.three.CanvasTexture(canvas);tex.colorSpace=w.three.SRGBColorSpace;tex.anisotropy=8;
+      const tex=new w.three.CanvasTexture(canvas);tex.colorSpace=w.three.SRGBColorSpace;tex.anisotropy=w.renderer.capabilities.getMaxAnisotropy();
       w.texture?.dispose();w.texture=tex;
       // Printed artwork must not be lit like white ceramic: direct and
       // environment lighting were washing out pale pinks and lilacs.
@@ -508,8 +712,11 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
           m.body.emissive.set("#ffffff");
           m.body.emissiveMap=tex;
           m.body.emissiveIntensity=1;
-          m.body.envMapIntensity=0.55;
-          m.body.roughness=0.24;
+          // Brilho da porcelana também na área da arte: o reflexo do
+          // ambiente e o verniz voltam a aparecer sem apagar as cores
+          // (a arte continua no canal emissivo, com as cores originais).
+          m.body.envMapIntensity=1.1;
+          m.body.roughness=0.14;
           m.body.clearcoat=1;
           m.body.clearcoatRoughness=0.035;
         }else{
@@ -530,9 +737,19 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
     const image=new Image();image.onload=()=>paint(image);image.onerror=()=>paint();image.src=artUrl;
   };
 
-  useEffect(()=>{rebuild();},[props.kind,props.two]);
-  useEffect(()=>{updateTexture();},[props.artUrl,props.colors.body,props.printWidthCm,props.diameterCm]);
-  useEffect(()=>{updateColors();},[props.colors]);
+  // A arte da reserva 2D: carrega a mesma imagem do mockup 3D.
+  useEffect(()=>{
+    const url=props.artUrl;
+    if(!url){artImageRef.current=null;fallbackRef.current?.draw();return;}
+    const img=new Image();
+    img.onload=()=>{artImageRef.current=img;fallbackRef.current?.draw();};
+    img.onerror=()=>{artImageRef.current=null;fallbackRef.current?.draw();};
+    img.src=url;
+  },[props.artUrl]);
+
+  useEffect(()=>{rebuild();fallbackRef.current?.draw();},[props.kind,props.two]);
+  useEffect(()=>{updateTexture();fallbackRef.current?.draw();},[props.artUrl,props.colors.body,props.printWidthCm,props.diameterCm]);
+  useEffect(()=>{updateColors();fallbackRef.current?.draw();},[props.colors]);
 
   return <div ref={hostRef} className="wm2-product-canvas" role="img" aria-label="Mockup giratório de produto brilhante com a arte aplicada"/>;
 });
