@@ -1504,6 +1504,13 @@ function GuidedFlow({
     }
     return groupNests(activeCutParts, qty, fabricWidth, gap, availableNum);
   }, [activeCutParts, repeatMaterials, qty, fabricWidth, gap, availableNum]);
+  // Um só desenho com todos os moldes juntos: o encaixe ignora o material
+  // e junta todas as partes num único painel. O gasto de cada material
+  // continua calculado separado (lista de compras / consumo).
+  const singleNest = useMemo(
+    () => nestPieces(expandPieces(activeCutParts, qty), fabricWidth, gap, availableNum),
+    [activeCutParts, qty, fabricWidth, gap, availableNum],
+  );
   const hasErrors = cutParts.some((cp) => cp.cutL === null || cp.cutW === null);
 
   const shopping = useMemo(() => {
@@ -1952,36 +1959,32 @@ function GuidedFlow({
             </div>
           </div>
           <div className="mt-4 space-y-5">
-            {nests.map((fn) => (
-              <div key={fn.material}>
-                <h4 className="mb-2 font-bold">{fn.material}</h4>
-                {fn.nest.ok ? (
-                  <>
-                    <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-                    <div className="mt-2 flex flex-wrap gap-2 text-sm lg:text-base">
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Comprimento: <strong>{fmt(fn.nest.usedLength)} {pattern.unit}</strong></span>
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Aproveitamento: <strong>{fmt(fn.nest.utilizationPct)}%</strong></span>
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Peças: <strong>{fn.nest.placed.length}</strong></span>
-                    </div>
-                    {fn.nest.isEstimate && (
-                      <p className="mt-2 flex gap-1.5 text-sm text-[#ffd479] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> Estimativa: há partes com recortes, curvas ou formato não retangular — o comprimento real pode variar.</p>
-                    )}
-                    {fn.nest.exceedsAvailable && (
-                      <p className="mt-2 flex gap-1.5 text-sm text-[#ff9db1] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> O comprimento necessário ({fmt(fn.nest.usedLength)} {pattern.unit}) passa do disponível ({available}).</p>
-                    )}
-                  </>
-                ) : (
-                  <p className="flex gap-1.5 rounded-[12px] border border-[#ff9db155] bg-[#ff9db114] p-3 text-sm text-[#ff9db1] lg:text-base">
-                    <TriangleAlert size={16} className="shrink-0" /> {fn.nest.reason ?? "Não foi possível encaixar."}
-                  </p>
+            {activeCutParts.length === 0 ? (
+              <p className="text-sm text-[var(--dim)] lg:text-base">Sem partes calculadas para encaixar.</p>
+            ) : singleNest.ok ? (
+              <div>
+                <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} />
+                <div className="mt-2 flex flex-wrap gap-2 text-sm lg:text-base">
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Comprimento: <strong>{fmt(singleNest.usedLength)} {pattern.unit}</strong></span>
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Aproveitamento: <strong>{fmt(singleNest.utilizationPct)}%</strong></span>
+                  <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Peças: <strong>{singleNest.placed.length}</strong></span>
+                </div>
+                {singleNest.isEstimate && (
+                  <p className="mt-2 flex gap-1.5 text-sm text-[#ffd479] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> Estimativa: há partes com recortes, curvas ou formato não retangular — o comprimento real pode variar.</p>
+                )}
+                {singleNest.exceedsAvailable && (
+                  <p className="mt-2 flex gap-1.5 text-sm text-[#ff9db1] lg:text-base"><TriangleAlert size={16} className="shrink-0" /> O comprimento necessário ({fmt(singleNest.usedLength)} {pattern.unit}) passa do disponível ({available}).</p>
                 )}
               </div>
-            ))}
-            {nests.length === 0 && <p className="text-sm text-[var(--dim)] lg:text-base">Sem partes calculadas para encaixar.</p>}
+            ) : (
+              <p className="flex gap-1.5 rounded-[12px] border border-[#ff9db155] bg-[#ff9db114] p-3 text-sm text-[#ff9db1] lg:text-base">
+                <TriangleAlert size={16} className="shrink-0" /> {singleNest.reason ?? "Não foi possível encaixar."}
+              </p>
+            )}
           </div>
           <p className="mt-3 text-xs text-[var(--dim)] lg:text-sm">
-            Encaixe bidimensional por faixas: respeita o sentido do fio e só gira as peças que a receita permite girar.
-            Com materiais marcados acima, o mesmo conjunto de partes é encaixado uma vez em cada material, e o comprimento de cada um já sai multiplicado pela quantidade de peças — sem conta na mão.
+            Encaixe bidimensional por faixas: todas as peças juntas num só desenho, respeita o sentido do fio e só gira as peças que a receita permite girar.
+            Com materiais marcados acima, o mesmo conjunto de partes é cortado em cada um deles — o gasto de cada material continua calculado separado, por peça e pelo lote, sem conta na mão.
           </p>
         </div>
       )}
@@ -2091,6 +2094,9 @@ function Ficha({
   const cutParts = useMemo(() => computeCutParts(recipe.parts, vars), [recipe, vars]);
   const suppliesCalc = useMemo(() => computeSupplies(recipe.supplies, qty), [recipe.supplies, qty]);
   const nests = useMemo(() => groupNests(cutParts, qty, fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
+  // Um só desenho com todos os moldes juntos (o gasto de cada material
+  // continua calculado separado em "Consumo de tecido").
+  const singleNest = useMemo(() => nestPieces(expandPieces(cutParts, qty), fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
 
   const fichaData = {
     patternName: pattern.name,
@@ -2143,16 +2149,11 @@ function Ficha({
         </div>
 
         <SectionTitle>Desenho e medidas das partes</SectionTitle>
-        {nests.map((fn) => (
-          <div key={fn.material} className="mb-3">
-            <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
-            {fn.nest.ok ? (
-              <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-            ) : (
-              <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
-            )}
-          </div>
-        ))}
+        {singleNest.ok ? (
+          <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} />
+        ) : (
+          <p className="text-sm text-[#ff9db1] lg:text-base">{singleNest.reason}</p>
+        )}
 
         <SectionTitle>Consumo de tecido</SectionTitle>
         {nests.map((fn) => (
