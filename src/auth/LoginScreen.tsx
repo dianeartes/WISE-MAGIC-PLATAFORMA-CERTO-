@@ -790,7 +790,11 @@ export function AccountScreen({
         </div>
       </div>
 
-      {user.role === "owner" && <OwnerPanel token={token} />}
+      {user.role === "owner" && (
+        <div className="lg:relative lg:left-1/2 lg:w-[calc(100vw-2rem)] lg:max-w-[1600px] lg:-translate-x-1/2">
+          <OwnerPanel token={token} />
+        </div>
+      )}
     </div>
   );
 }

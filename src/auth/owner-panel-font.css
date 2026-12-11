@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Área do dono (Contas e assinaturas) — painel largo e fonte maior
+   ==========================================================================
+   A dona achou o painel "Contas e assinaturas" pequeno e só no meio da
+   tela no computador: ele ficava dentro de um container `max-w-xl`
+   (576px) em `src/App.tsx`. A largura foi aberta com um breakout em
+   `src/auth/LoginScreen.tsx` (o `<OwnerPanel>` sai do container estreito
+   e ocupa até 1600px); este arquivo cuida só da fonte, no mesmo segundo
+   aumento que Precifiq, PostMagic e o Estúdio de Moldes já tiveram: no
+   computador, corpo 20px, pequeno 18px, título de seção 28px, nada
+   abaixo de 18px. O celular não muda nada — estas regras só valem a
+   partir de 1024px.
+
+   Escopo: `.owner-panel` é a raiz do `OwnerPanel` (OwnerSettings.tsx).
+   O painel não tem CSS próprio — este arquivo é importado em
+   `src/index.css`.
+
+   Lição do PR #89: NENHUMA regra genérica de `button svg` aqui. O
+   botão de olho da senha (PasswordField) é um `button.absolute` com o
+   ícone lucide Eye de 20px e fica como está — a exceção abaixo devolve
+   a altura e o preenchimento dele.
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .owner-panel {
+    font-size: 1.25rem; /* 20px — corpo */
+  }
+
+  /* Labels e títulos de campos */
+  .owner-panel label {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  /* Inputs, Selects e Textareas */
+  .owner-panel input,
+  .owner-panel select,
+  .owner-panel textarea {
+    font-size: 1.25rem !important;
+    min-height: 3.25rem;
+  }
+
+  /* Botões: texto maior, altura mínima maior e quebra de linha liberada. */
+  .owner-panel button {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+    min-height: 3.25rem;
+    height: auto;
+    white-space: normal;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  /* Botão de olho da senha: continua quadrado e pequeno, como está. */
+  .owner-panel button.absolute {
+    min-height: 0 !important;
+    height: 2.5rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Escalonamento proporcional de utilitários de texto (nada abaixo de 18px) */
+  .owner-panel .text-xs {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .owner-panel .text-sm,
+  .owner-panel .text-base {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .owner-panel .text-lg,
+  .owner-panel .text-xl {
+    font-size: 1.75rem !important;
+    line-height: 2.25rem !important;
+  }
+
+  .owner-panel .text-2xl {
+    font-size: 2.125rem !important;
+    line-height: 2.75rem !important;
+  }
+}
