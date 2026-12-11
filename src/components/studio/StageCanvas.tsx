@@ -363,19 +363,22 @@ export function StageCanvas() {
         ctx.restore();
       }
     } else {
-      // drop shadow under the mold
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.55)";
-      ctx.shadowBlur = 24 * dpr;
-      ctx.shadowOffsetY = 8 * dpr;
-      ctx.fillStyle = "#fff";
-      for (const [i, part] of p.template.parts.entries()) {
-        if (boxPages && i !== boxPageRef.current) continue;
-        const path = partPath(part);
-        if (path) ctx.fill(path);
-        else ctx.fillRect(part.x, part.y, part.w, part.h);
+      // drop shadow under the mold — fora do arraste: preencher o caminho
+      // gigante do molde com sombra a cada quadro travava o arraste.
+      if (!drag.current) {
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.55)";
+        ctx.shadowBlur = 24 * dpr;
+        ctx.shadowOffsetY = 8 * dpr;
+        ctx.fillStyle = "#fff";
+        for (const [i, part] of p.template.parts.entries()) {
+          if (boxPages && i !== boxPageRef.current) continue;
+          const path = partPath(part);
+          if (path) ctx.fill(path);
+          else ctx.fillRect(part.x, part.y, part.w, part.h);
+        }
+        ctx.restore();
       }
-      ctx.restore();
 
       renderDesign(ctx, p, {
         variant,
@@ -1079,31 +1082,6 @@ export function StageCanvas() {
       return;
     }
 
-    // Setinha de rotação do molde: sempre disponível, não só no modo
-    // "Puxar os cantos" — a artesã espera a setinha em cima do molde.
-    // Molde travado: a setinha não gira nada.
-    const abRot = artboardSize(p.template);
-    const mbbRot0 = moldBBox(p.template);
-    const mbbRot = mbbRot0.w > 0 && mbbRot0.h > 0 ? mbbRot0 : { x: 0, y: 0, w: abRot.w, h: abRot.h };
-    const [rhx, rhy] = toScreen(mbbRot.x + mbbRot.w / 2, mbbRot.y - 30 / view.current.zoom);
-    const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode && !p.moldLocked &&
-      Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
-    if (nearMoldRot) {
-      const center: [number, number] = [mbbRot.x + mbbRot.w / 2, mbbRot.y + mbbRot.h / 2];
-      st.beginGesture();
-      drag.current = {
-        kind: "mold-rotate",
-        center,
-        a0: Math.atan2(my - center[1], mx - center[0]),
-        rot0: p.moldRotation ?? 0,
-        origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h, d: pt.d, guideD: pt.guideD, vb: pt.vb }])),
-        origObjs: new Map(p.objects.map((o) => [o.id, { x: o.x, y: o.y, rotation: o.rotation }])),
-        origPaperRotations: p.papers.map((s) => s.rotation ?? 0),
-        lastSteps: 0,
-      };
-      return;
-    }
-
     // Corel-style corner resize of the entire physical mold. This mode is explicit
     // so a normal pinch elsewhere keeps its usual canvas-zoom behavior.
     // Molde travado: os cantos não redimensionam nada.
@@ -1219,6 +1197,31 @@ export function StageCanvas() {
           return;
         }
       }
+    }
+
+    // Setinha de rotação do molde: sempre disponível, não só no modo
+    // "Puxar os cantos" — a artesã espera a setinha em cima do molde.
+    // Molde travado: a setinha não gira nada.
+    const abRot = artboardSize(p.template);
+    const mbbRot0 = moldBBox(p.template);
+    const mbbRot = mbbRot0.w > 0 && mbbRot0.h > 0 ? mbbRot0 : { x: 0, y: 0, w: abRot.w, h: abRot.h };
+    const [rhx, rhy] = toScreen(mbbRot.x + mbbRot.w / 2, mbbRot.y - 30 / view.current.zoom);
+    const nearMoldRot = p.template.id !== BLANK_TEMPLATE_ID && !st.frameResizeMode && !p.moldLocked &&
+      Math.hypot(rhx - sx, rhy - sy) <= (touch ? 40 : 22);
+    if (nearMoldRot) {
+      const center: [number, number] = [mbbRot.x + mbbRot.w / 2, mbbRot.y + mbbRot.h / 2];
+      st.beginGesture();
+      drag.current = {
+        kind: "mold-rotate",
+        center,
+        a0: Math.atan2(my - center[1], mx - center[0]),
+        rot0: p.moldRotation ?? 0,
+        origParts: new Map(p.template.parts.map((pt) => [pt.id, { x: pt.x, y: pt.y, w: pt.w, h: pt.h, d: pt.d, guideD: pt.guideD, vb: pt.vb }])),
+        origObjs: new Map(p.objects.map((o) => [o.id, { x: o.x, y: o.y, rotation: o.rotation }])),
+        origPaperRotations: p.papers.map((s) => s.rotation ?? 0),
+        lastSteps: 0,
+      };
+      return;
     }
 
     // dividers

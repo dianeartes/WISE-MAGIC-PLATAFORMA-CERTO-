@@ -8,6 +8,7 @@ import {
   Lock,
   Maximize,
   RotateCcw,
+  RotateCw,
   Unlock,
   ZoomIn,
   ZoomOut,
@@ -33,6 +34,8 @@ export function PaperControls({ slot }: { slot: SlotId }) {
   const region = computeRegions(project).find((r) => r.slot === slot);
   const mirrorThisPaper = !!project.mirrorDown &&
     (project.split.mode !== "parts" || (project.mirrorDownSlot ?? 0) === slot);
+  const mirrorUpThisPaper = !!project.mirrorUp &&
+    (project.split.mode !== "parts" || (project.mirrorUpSlot ?? 0) === slot);
   const repeatThisPaper = !!project.repeatSides?.[slot];
 
   if (!variant.papers[slot]) return null;
@@ -199,11 +202,28 @@ export function PaperControls({ slot }: { slot: SlotId }) {
             (d) => {
               d.mirrorDown = !mirrorThisPaper;
               d.mirrorDownSlot = slot;
+              if (d.mirrorDown) d.mirrorUp = false;
             },
           )}
           title="Repete este papel digital embaixo, girado 180°, sem duplicar as outras estampas ou elementos."
         >
           <RotateCcw /> {mirrorThisPaper ? "Duplicação embaixo ✓" : "Duplicar para baixo 180°"}
+        </Button>
+        <Button
+          variant={mirrorUpThisPaper ? "brand" : "soft"}
+          size="sm"
+          aria-pressed={mirrorUpThisPaper}
+          onClick={() => update(
+            mirrorUpThisPaper ? "Desativar duplicação do papel" : `Duplicar Papel ${slot + 1} para cima`,
+            (d) => {
+              d.mirrorUp = !mirrorUpThisPaper;
+              d.mirrorUpSlot = slot;
+              if (d.mirrorUp) d.mirrorDown = false;
+            },
+          )}
+          title="Repete este papel digital em cima, girado 180°, sem duplicar as outras estampas ou elementos."
+        >
+          <RotateCw /> {mirrorUpThisPaper ? "Duplicação em cima ✓" : "Duplicar para cima 180°"}
         </Button>
         <Button
           variant={repeatThisPaper ? "brand" : "soft"}

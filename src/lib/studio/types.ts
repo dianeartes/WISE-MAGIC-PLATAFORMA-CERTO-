@@ -286,6 +286,10 @@ export interface Project {
   mirrorDown?: boolean;
   /** On independent parts, which digital paper to repeat (defaults to Papel 1 in older projects). */
   mirrorDownSlot?: SlotId;
+  /** Repeat only the digital-paper background from the lower to the upper half at 180°. */
+  mirrorUp?: boolean;
+  /** On independent parts, which digital paper to repeat upward (defaults to Papel 1 in older projects). */
+  mirrorUpSlot?: SlotId;
   /** Repete o papel digital lado a lado, sem alterar a escala; cada papel pode ter sua própria opção. */
   repeatSides?: [boolean, boolean, boolean];
   /** Caixas com visor: abas de montagem com preenchimento liso independente do papel digital. */

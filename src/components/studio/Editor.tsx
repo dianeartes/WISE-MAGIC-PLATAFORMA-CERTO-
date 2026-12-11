@@ -24,6 +24,7 @@ import {
   Redo2,
   Ruler,
   RotateCcw,
+  RotateCw,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -574,6 +575,8 @@ function StageToolbar() {
     : 0;
   const mirrorThisPaper = !!project.mirrorDown &&
     (project.split.mode !== "parts" || (project.mirrorDownSlot ?? 0) === mirrorSlot);
+  const mirrorUpThisPaper = !!project.mirrorUp &&
+    (project.split.mode !== "parts" || (project.mirrorUpSlot ?? 0) === mirrorSlot);
   const sideSlot = (selectedSlot ?? activeSlot) as SlotId;
   const repeatThisPaper = !!project.repeatSides?.[sideSlot];
   const centeredImage = selection.length === 1
@@ -668,11 +671,35 @@ function StageToolbar() {
                 (d) => {
                   d.mirrorDown = !mirrorThisPaper;
                   d.mirrorDownSlot = mirrorSlot;
+                  if (d.mirrorDown) d.mirrorUp = false;
                 },
               )
             }
           >
             <RotateCcw className="size-3.5" /> {mirrorThisPaper ? "Estampa embaixo ✓" : "Duplicar estampa embaixo 180°"}
+          </button>
+          <button
+            type="button"
+            className={cn(
+              "flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition-all cursor-pointer",
+              mirrorUpThisPaper
+                ? "border-pink-500/80 bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-[0_0_14px_rgba(236,72,153,0.4)]"
+                : "border-purple-500/40 bg-[#10081d]/95 text-white hover:border-pink-500/50 hover:bg-[#1f0f3a]",
+            )}
+            title="Duplica apenas o papel digital para cima, espelhado em 180°."
+            aria-pressed={mirrorUpThisPaper}
+            onClick={() =>
+              update(
+                mirrorUpThisPaper ? "Desativar duplicação da estampa" : "Duplicar estampa para cima a 180°",
+                (d) => {
+                  d.mirrorUp = !mirrorUpThisPaper;
+                  d.mirrorUpSlot = mirrorSlot;
+                  if (d.mirrorUp) d.mirrorDown = false;
+                },
+              )
+            }
+          >
+            <RotateCw className="size-3.5" /> {mirrorUpThisPaper ? "Estampa em cima ✓" : "Duplicar estampa para cima 180°"}
           </button>
           <button
             type="button"

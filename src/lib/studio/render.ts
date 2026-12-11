@@ -650,11 +650,22 @@ export function renderDesign(
   // The optional 180° duplication always applies to digital paper only,
   // never to separate PNG/text objects. On independent pieces it acts only
   // inside the selected physical contour, leaving all other pieces intact.
-  const mirrorPartSlot = project.mirrorDownSlot ?? 0;
-  const mirrorPart = project.mirrorDown && project.split.mode === "parts"
-    ? project.template.parts[mirrorPartSlot]
+  // Duplicação para baixo (mirrorDown) ou para cima (mirrorUp): só uma por
+  // vez — os botões desligam a outra ao ligar.
+  const mirrorDownPartSlot = project.mirrorDownSlot ?? 0;
+  const mirrorDownPart = project.mirrorDown && project.split.mode === "parts"
+    ? project.template.parts[mirrorDownPartSlot]
     : null;
-  const mirrorBackground = !!project.mirrorDown && project.split.mode !== "parts";
+  const mirrorDownBackground = !!project.mirrorDown && project.split.mode !== "parts";
+  const mirrorUpPartSlot = project.mirrorUpSlot ?? 0;
+  const mirrorUpPart = project.mirrorUp && project.split.mode === "parts"
+    ? project.template.parts[mirrorUpPartSlot]
+    : null;
+  const mirrorUpBackground = !!project.mirrorUp && project.split.mode !== "parts";
+  const mirrorPart = mirrorDownPart ?? mirrorUpPart;
+  const mirrorPartSlot = mirrorDownPart ? mirrorDownPartSlot : mirrorUpPartSlot;
+  const mirrorBackground = mirrorDownBackground || mirrorUpBackground;
+  const mirrorUp = !!mirrorUpPart || mirrorUpBackground;
 
   // Ghost of the paper being edited (outside the mold, faint)
   if (opts.ghostSlot !== undefined && opts.ghostSlot !== null) {
@@ -725,12 +736,25 @@ export function renderDesign(
         continue;
       }
       const midY = mirrorPart.y + mirrorPart.h / 2;
+      // Para baixo: metade de cima normal, metade de baixo girada 180°.
+      // Para cima: o contrário — metade de baixo normal, metade de cima
+      // girada 180° em torno do centro da parte.
+      const topNormal = !mirrorUp;
       l.save();
       l.beginPath();
       l.rect(mirrorPart.x - bleed - 1, mirrorPart.y - bleed - 1,
         mirrorPart.w + bleed * 2 + 2, mirrorPart.h / 2 + bleed + 1);
       l.clip();
-      drawClippedPapers(region.slot);
+      if (topNormal) {
+        drawClippedPapers(region.slot);
+      } else {
+        if (mirrorPart.d) l.clip(partPath(mirrorPart)!);
+        l.translate(mirrorPart.x * 2 + mirrorPart.w, mirrorPart.y * 2 + mirrorPart.h);
+        l.rotate(Math.PI);
+        // Destination contour was clipped before rotating; don't clip again
+        // to the original upper-half silhouette (asymmetric flaps would vanish).
+        drawClippedPapers(region.slot, true);
+      }
       l.restore();
 
       l.save();
@@ -738,44 +762,59 @@ export function renderDesign(
       l.rect(mirrorPart.x - bleed - 1, midY,
         mirrorPart.w + bleed * 2 + 2, mirrorPart.h / 2 + bleed + 1);
       l.clip();
-      if (mirrorPart.d) l.clip(partPath(mirrorPart)!);
-      l.translate(mirrorPart.x * 2 + mirrorPart.w, mirrorPart.y * 2 + mirrorPart.h);
-      l.rotate(Math.PI);
-      // Destination contour was clipped before rotating; don't clip again
-      // to the original upper-half silhouette (asymmetric flaps would vanish).
-      drawClippedPapers(region.slot, true);
+      if (topNormal) {
+        if (mirrorPart.d) l.clip(partPath(mirrorPart)!);
+        l.translate(mirrorPart.x * 2 + mirrorPart.w, mirrorPart.y * 2 + mirrorPart.h);
+        l.rotate(Math.PI);
+        // Destination contour was clipped before rotating; don't clip again
+        // to the original upper-half silhouette (asymmetric flaps would vanish).
+        drawClippedPapers(region.slot, true);
+      } else {
+        drawClippedPapers(region.slot);
+      }
       l.restore();
     }
   } else if (mirrorBackground) {
-    // Apenas o papel escolhido (mirrorDownSlot) é duplicado para baixo a 180°.
-    // Os outros papéis (ex.: moldura, faixa central, estampa 2) mantêm sua posição própria e independente.
+    // Apenas o papel escolhido é duplicado a 180°. Para baixo (mirrorDownSlot),
+    // metade de cima normal e metade de baixo girada; para cima (mirrorUpSlot),
+    // o contrário. Os outros papéis (ex.: moldura, faixa central, estampa 2)
+    // mantêm sua posição própria e independente.
     // A ordem das camadas vale aqui também: o papel espelhado é desenhado na
     // posição dele na ordem (por padrão embaixo, como base). Antes ele era
     // sempre desenhado por último, por cima dos papéis 2 e 3 — por isso as
     // estampas de cima "não vinham para frente".
-    const mirrorSlot = (project.mirrorDownSlot ?? 0) as SlotId;
+    const mirrorSlot = (mirrorUp ? mirrorUpPartSlot : mirrorDownPartSlot) as SlotId;
     const halfH = mbb.h / 2;
+    const topNormal = !mirrorUp;
     for (const region of regions) {
       if (region.slot !== mirrorSlot) {
         drawClippedPapers(region.slot);
         continue;
       }
-      // Duplica apenas o papel selecionado: metade de cima normal, metade de
-      // baixo girada 180° em torno do centro do molde.
+      // Duplica apenas o papel selecionado, girado 180° em torno do centro
+      // do molde: para baixo, a metade de cima fica normal e a de baixo gira;
+      // para cima, a metade de baixo fica normal e a de cima gira.
       l.save();
       l.beginPath();
       l.rect(mbb.x - bleed - 1, mbb.y - bleed - 1, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
       l.clip();
-      drawClippedPapers(mirrorSlot);
+      if (topNormal) drawClippedPapers(mirrorSlot);
+      else {
+        l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
+        l.rotate(Math.PI);
+        drawClippedPapers(mirrorSlot);
+      }
       l.restore();
 
       l.save();
       l.beginPath();
       l.rect(mbb.x - bleed - 1, mbb.y + halfH, mbb.w + bleed * 2 + 2, halfH + bleed + 1);
       l.clip();
-      l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
-      l.rotate(Math.PI);
-      drawClippedPapers(mirrorSlot);
+      if (topNormal) {
+        l.translate(mbb.x * 2 + mbb.w, mbb.y * 2 + mbb.h);
+        l.rotate(Math.PI);
+        drawClippedPapers(mirrorSlot);
+      } else drawClippedPapers(mirrorSlot);
       l.restore();
     }
   } else {
