@@ -431,7 +431,7 @@ function TopBar({
               <MoreHorizontal />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="studio-moldes-portal w-52 space-y-1 border-border bg-popover p-2 sm:hidden">
+          <PopoverContent align="end" className="studio-moldes-portal w-52 space-y-1 border-border bg-[#120e1e] p-2 text-white shadow-2xl sm:hidden">
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={undo} disabled={!past.length}><Undo2 /> Desfazer</Button>
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={redo} disabled={!future.length}><Redo2 /> Refazer</Button>
             <Button variant="ghost" size="sm" className="w-full justify-start" onClick={onPreview}><Eye /> Visualizar</Button>
@@ -473,7 +473,7 @@ function TopBar({
           </PopoverTrigger>
           <PopoverContent
             align="end"
-            className="studio-moldes-portal max-h-80 w-72 overflow-y-auto border-border bg-popover p-2"
+            className="studio-moldes-portal max-h-80 w-72 overflow-y-auto border-border bg-[#120e1e] p-2 text-white shadow-2xl"
           >
             <div className="eyebrow px-2 pb-2">Histórico</div>
             {past.length === 0 && (
