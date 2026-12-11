@@ -87,7 +87,11 @@ function AppShell() {
   const [isMoldesBoxOpen, setIsMoldesBoxOpen] = useState(false);
   const [isPrecifiqueArtesOpen, setIsPrecifiqueArtesOpen] = useState(false);
   const [isPrecifiqueBordadoOpen, setIsPrecifiqueBordadoOpen] = useState(false);
-  const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(false);
+  // O F5 voltava para o início da plataforma: guarda o Mockup de Caneca
+  // aberto na sessão do navegador e volta para ele depois do F5.
+  const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(() => {
+    try { return sessionStorage.getItem("wisemagic_open_app") === "mockupai-studio"; } catch { return false; }
+  });
   const [isMockupNecessaireOpen, setIsMockupNecessaireOpen] = useState(false);
   const [isMockupProOpen, setIsMockupProOpen] = useState(false);
   const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(false);
@@ -412,6 +416,16 @@ function AppShell() {
       window.removeEventListener('wisemagic_open_account', handleOpenAccount);
     };
   }, []);
+
+  // Guarda o Mockup de Caneca aberto na sessão: o F5 volta para ele em vez
+  // do início da plataforma. A sessão morre ao fechar a aba; ao sair do
+  // aplicativo pelo botão Voltar, a marca é apagada.
+  React.useEffect(() => {
+    try {
+      if (isMockupAiStudioOpen) sessionStorage.setItem("wisemagic_open_app", "mockupai-studio");
+      else if (sessionStorage.getItem("wisemagic_open_app") === "mockupai-studio") sessionStorage.removeItem("wisemagic_open_app");
+    } catch { /* sessão indisponível */ }
+  }, [isMockupAiStudioOpen]);
 
   // No celular, ao trocar de tela, voltar para o topo da página: sem isso
   // a tela nova abre na posição de rolagem da tela anterior, com a parte
