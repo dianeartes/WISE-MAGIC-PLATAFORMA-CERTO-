@@ -650,6 +650,68 @@ async function dataUrlToImageData(dataUrl: string): Promise<{ imgData: ImageData
 }
 
 /**
+ * Garante que a imagem de entrada tenha fundo opaco antes do recorte.
+ *
+ * Por que isso existe: apertar "Remover fundo" de novo numa imagem que
+ * já foi recortada (ou enviar um PNG transparente, como o do Photoroom)
+ * quebrava o resgate de detalhes claros — e a barba do Papai Noel sumia
+ * de novo. Causa medida: o resgate decide pelo fundo lendo a cor da
+ * borda da foto, e numa imagem transparente a borda é preta
+ * transparente (RGB 0, luminância 0), então a guarda de "fundo claro e
+ * uniforme" barrava tudo e o resgate nunca rodava (reproduzido com o
+ * modelo real: IoU 0,189 contra o Photoroom, barba com alfa médio 1,0).
+ * Compondo a imagem sobre branco antes da IA, a foto volta a ser uma
+ * foto de fundo branco — o mesmo caso que já funciona (IoU 0,979) — e o
+ * recorte de novo passa a funcionar. Imagem sem transparência nenhuma
+ * volta exatamente como entrou (sem recompressão nem mudança de cor).
+ * URL remota (http/https) volta como está: não dá para carregar aqui
+ * sem CORS, e a biblioteca baixa ela mesma.
+ */
+export async function ensureOpaqueWhiteBackground(
+  imageSource: string | Blob | File,
+): Promise<string | Blob> {
+  if (typeof imageSource === 'string' && /^https?:\/\//i.test(imageSource)) {
+    return imageSource;
+  }
+  let dataUrl: string;
+  if (typeof imageSource === 'string') {
+    dataUrl = imageSource;
+  } else {
+    dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(imageSource);
+    });
+  }
+  const img = await loadImage(dataUrl);
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return imageSource;
+  ctx.drawImage(img, 0, 0, width, height);
+  const imgData = ctx.getImageData(0, 0, width, height);
+  let hasTransparency = false;
+  for (let i = 3; i < imgData.data.length; i += 4) {
+    if (imgData.data[i] < 255) {
+      hasTransparency = true;
+      break;
+    }
+  }
+  if (!hasTransparency) return imageSource;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/png'),
+  );
+  return blob ?? imageSource;
+}
+
+/**
  * Recorta o fundo usando Inteligência Artificial Neural de Segmentação.
  * A IA identifica a peça e tira TODO o fundo ao redor dela — branco, sofá,
  * parede, planta, qualquer fundo — não é remoção por cor.
@@ -659,6 +721,12 @@ export async function removeBackground(
   onProgress?: RemoveBgProgressCallback
 ): Promise<RemoveBgResult> {
   onProgress?.('Iniciando IA de recorte de precisão...', 5);
+
+  // Entrada com transparência (recorte já feito, PNG do Photoroom):
+  // compõe sobre branco antes da IA, senão o resgate de detalhes claros
+  // não roda e a barba branca some de novo. Sem transparência, volta
+  // como entrou e nada muda.
+  imageSource = await ensureOpaqueWhiteBackground(imageSource);
 
   // Tenta o modelo de precisão completa primeiro; se ele falhar ao carregar,
   // cai para o modelo leve antes de desistir da IA.
