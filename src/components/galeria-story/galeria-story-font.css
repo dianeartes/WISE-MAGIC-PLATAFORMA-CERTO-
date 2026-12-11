@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Galeria Story + Admin Galeria Story — fonte maior no computador
+   ==========================================================================
+   A dona achou a Galeria Story e o Admin Galeria Story com a fonte pequena,
+   mesmo estando espalhados. Mesmo padrão do Financeiro (PR #91): no
+   computador, corpo 20px, pequeno 18px, título de seção 28px, título de
+   tela 34px, nada abaixo de 18px. O celular não muda nada — estas regras
+   só valem a partir de 1024px.
+
+   Escopo: `.galeria-story-app` é a raiz da Galeria Story (GaleriaStoryApp),
+   a raiz do painel admin antigo (AdminPanel) e a raiz do Admin Galeria
+   Story (AppInner em `src/components/admin/galeria-story/App.tsx`) e a
+   barra "Voltar" do App. Não há portais aqui, então um só escopo cobre
+   tudo, inclusive os formulários do admin. Este arquivo é importado em
+   `src/index.css`, como o `financeiro-font.css` e o `studio-font.css`.
+
+   Só mexe em tamanho de fonte — nenhum tamanho de ícone ou de SVG é
+   alterado, e nenhuma altura ou preenchimento de botão é mudado (os
+   botões só de ícone continuam iguais). Não há regra genérica de
+   `button svg` (lição do PR #89).
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .galeria-story-app {
+    font-size: 1.25rem; /* 20px — corpo */
+  }
+
+  /* Labels e títulos de campos */
+  .galeria-story-app label {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  /* Inputs, Selects e Textareas */
+  .galeria-story-app input,
+  .galeria-story-app select,
+  .galeria-story-app textarea {
+    font-size: 1.25rem !important;
+  }
+
+  /* Botões: só o texto cresce; altura e preenchimento não mudam. */
+  .galeria-story-app button {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Escalonamento dos utilitários de texto (nada abaixo de 18px) */
+  .galeria-story-app [class*="text-[9px]"],
+  .galeria-story-app [class*="text-[10px]"],
+  .galeria-story-app [class*="text-[11px]"] {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .galeria-story-app .text-xs {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .galeria-story-app .text-sm,
+  .galeria-story-app .text-base,
+  .galeria-story-app [class*="text-[15px]"],
+  .galeria-story-app [class*="text-[17px]"] {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .galeria-story-app .text-lg,
+  .galeria-story-app .text-xl,
+  .galeria-story-app .text-2xl {
+    font-size: 1.75rem !important; /* 28px — título de seção */
+    line-height: 2.25rem !important;
+  }
+
+  .galeria-story-app .text-3xl,
+  .galeria-story-app .text-4xl {
+    font-size: 2.125rem !important; /* 34px — título de tela */
+    line-height: 2.75rem !important;
+  }
+
+  /* Variantes responsivas que aparecem nestas telas: no computador elas
+     mandam sobre a classe base, então precisam do mesmo escalonamento. */
+  .galeria-story-app .sm\:text-xs,
+  .galeria-story-app .md\:text-xs,
+  .galeria-story-app .sm\:text-\[10px\],
+  .galeria-story-app .sm\:text-\[11px\] {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .galeria-story-app .sm\:text-sm,
+  .galeria-story-app .sm\:text-base {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .galeria-story-app .sm\:text-2xl,
+  .galeria-story-app .md\:text-2xl {
+    font-size: 1.75rem !important; /* 28px — título de seção */
+    line-height: 2.25rem !important;
+  }
+
+  .galeria-story-app .sm\:text-3xl,
+  .galeria-story-app .sm\:text-4xl {
+    font-size: 2.125rem !important; /* 34px — título de tela */
+    line-height: 2.75rem !important;
+  }
+}

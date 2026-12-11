@@ -4,6 +4,7 @@
 @import "./components/studio/studio-font.css";
 @import "./components/admin/financeiro/financeiro-font.css";
 @import "./auth/owner-panel-font.css";
+@import "./components/galeria-story/galeria-story-font.css";
 
 @theme {
   --color-border: rgba(147, 51, 234, 0.25);

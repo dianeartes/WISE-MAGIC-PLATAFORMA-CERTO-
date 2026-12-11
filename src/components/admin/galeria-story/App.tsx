@@ -1136,7 +1136,7 @@ function AppInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="galeria-story-app min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Sidebar — desktop */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-[var(--border)] bg-[var(--bg)] px-4 pb-5 pt-safe lg:flex">
         <div className="pt-5">{brand}</div>
@@ -1190,7 +1190,7 @@ export function App({ onClose }: { onClose?: () => void }) {
   return (
     <QueryClientProvider client={queryClient}>
       {onClose ? (
-        <div className="sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
+        <div className="galeria-story-app sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
           <button
             type="button"
             onClick={onClose}

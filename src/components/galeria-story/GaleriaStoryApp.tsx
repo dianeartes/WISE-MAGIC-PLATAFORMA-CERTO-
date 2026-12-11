@@ -119,7 +119,7 @@ export const GaleriaStoryApp: React.FC<GaleriaStoryAppProps> = ({ onClose }) => 
   };
 
   return (
-    <div className="story-criativo-root min-h-[100dvh] w-full overflow-x-hidden pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-28">
+    <div className="galeria-story-app story-criativo-root min-h-[100dvh] w-full overflow-x-hidden pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-28">
       <Toaster theme="dark" position="top-center" richColors />
 
       {/* Top App Bar */}

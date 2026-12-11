@@ -74,7 +74,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [section, setSection] = useState<AdminSection>('dashboard');
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-x-hidden sc-bg-main text-white md:grid md:grid-cols-[260px_1fr]">
+    <div className="galeria-story-app min-h-[100dvh] w-full overflow-x-hidden sc-bg-main text-white md:grid md:grid-cols-[260px_1fr]">
       {/* Desktop Sidebar */}
       <aside className="hidden border-r sc-border-subtle sc-bg-card/60 p-5 md:flex md:flex-col">
         <StoryLogo />
