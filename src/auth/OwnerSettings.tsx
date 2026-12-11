@@ -117,7 +117,7 @@ export function OwnerPanel({
   });
 
   return (
-    <section aria-label="Área do dono" className="mt-8 space-y-6">
+    <section aria-label="Área do dono" className="owner-panel mt-8 space-y-6">
       <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6">
         <h2 className="font-display text-lg font-bold lg:text-xl">Senha do admin</h2>
         <p className="mt-1 text-sm lg:text-base text-[var(--dim)]">
