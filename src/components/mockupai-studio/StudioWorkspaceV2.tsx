@@ -11,6 +11,7 @@ import { GlossyProductPreview, type PreviewHandle, type PosterFormat, type Poste
 import { DriveAssetPickerModal } from "./DriveAssetPickerModal";
 import type { DriveItem } from "@/lib/drive/driveStorage";
 import { generateNarration } from "@/lib/ai/narration.functions";
+import { generateSalesNarrationText } from "@/lib/ai/narration-text.functions";
 import { generateSceneBackground } from "@/lib/ai/scene.functions";
 import { selectPortugueseVoice } from "@/lib/ai/browser-voices";
 import { layoutArtworksA4, maxSameSizeArtworksA4 } from "@/lib/export/a4-layout";
@@ -116,6 +117,7 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
   const [audioBlob,setAudioBlob]=useState<Blob|null>(null);
   const [audioUrl,setAudioUrl]=useState("");
   const [generating,setGenerating]=useState(false);
+  const [generatingText,setGeneratingText]=useState(false);
   const [soundtrack,setSoundtrack]=useState(true);
   const [useVoice,setUseVoice]=useState(true);
   const [recording,setRecording]=useState(false);
@@ -334,6 +336,17 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
     }catch{setNotice("Não foi possível gerar a narração. Confira a conexão ou a configuração da IA.");}
     finally{setGenerating(false);}
   };
+  const createNarrationText=async()=>{
+    if(!texture){setNotice("Crie ou envie a arte da caneca primeiro, para a IA escrever a narração olhando para ela.");return;}
+    setGeneratingText(true);
+    try{
+      const result=await generateSalesNarrationText({data:{imageDataUrl:texture,productLabel:product.label,tone}});
+      if(!result.ok){setNotice(result.message);return;}
+      setNarrationText(result.text);setAudioBlob(null);
+      setNotice("Texto de venda criado pela IA olhando a sua arte! Você pode editar antes de gerar o áudio.");
+    }catch{setNotice("Não foi possível criar o texto de venda. Confira a conexão ou a configuração da IA.");}
+    finally{setGeneratingText(false);}
+  };
   const browserPreview=()=>{
     if(!narrationText.trim()){setNotice("Digite o texto da narração primeiro.");return;}
     if(!("speechSynthesis" in window)){setNotice("Seu navegador não possui leitura de texto.");return;}
@@ -413,6 +426,8 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
         {tab==="audio"&&<>
           <div className="wm2-sidebar-heading"><small>GERADOR DE ÁUDIO</small><h2>Narração de venda</h2><p>Escreva a fala do seu comercial e escolha a voz.</p></div>
           <label className="wm2-field"><span>TEXTO DA NARRAÇÃO</span><textarea rows={6} maxLength={600} value={narrationText} onChange={e=>{setNarrationText(e.target.value);setAudioBlob(null);}}/><small>{narrationText.length}/600 caracteres</small></label>
+          <button className="wm2-secondary wm2-block" onClick={()=>void createNarrationText()} disabled={generatingText}>{generatingText?<><Sparkles size={16}/> Criando texto de venda...</>:<><Sparkles size={16}/> Gerar texto de venda com IA</>}</button>
+          <p className="wm2-hint">A IA olha a sua arte e escreve a ideia de venda a partir dela. Depois você pode editar o texto.</p>
           <label className="wm2-field"><span>VOZ</span><select value={voice} disabled={generating} onChange={e=>{setVoice(e.target.value as "Kore"|"Puck");setAudioBlob(null);setAudioUrl("");if("speechSynthesis" in window)speechSynthesis.cancel();}}><option value="Kore">Feminina — Kore</option><option value="Puck">Masculina — Puck</option></select></label>
           <label className="wm2-field"><span>JEITO DE FALAR</span><select value={tone} disabled={generating} onChange={e=>{setTone(e.target.value as typeof tone);setAudioBlob(null);setAudioUrl("");}}><option value="comercial">Comercial animado</option><option value="alegre">Alegre e espontâneo</option><option value="suave">Suave e carinhoso</option></select></label>
           <button className="wm2-primary wm2-block" onClick={()=>void createAudio()} disabled={generating}>{generating?<><Sparkles size={16}/> Gerando narração...</>:<><WandSparkles size={16}/> Gerar áudio com IA</>}</button>
