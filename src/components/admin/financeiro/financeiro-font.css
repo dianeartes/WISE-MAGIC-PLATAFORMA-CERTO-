@@ -1,0 +1,72 @@
+/* ==========================================================================
+   Admin Financeiro — mais largo e fonte maior no computador
+   ==========================================================================
+   A dona achou o Financeiro muito no meio da tela e com a fonte pequena.
+   Mesmo segundo aumento que Precifiq, PostMagic e Estúdio já tiveram: no
+   computador, corpo 20px, pequeno 18px, título de seção 28px, título de
+   tela 34px, nada abaixo de 18px. O celular não muda nada — estas regras
+   só valem a partir de 1024px.
+
+   Escopo: `.financeiro-app` é a raiz do Financeiro (AppInner) e a barra
+   "Voltar" do App. Não há portais aqui (o Modal renderiza dentro da
+   árvore), então um só escopo cobre tudo, inclusive os formulários. Este
+   arquivo é importado em `src/index.css`, como o `studio-font.css`.
+
+   Só mexe em tamanho de fonte — nenhum tamanho de ícone ou de SVG é
+   alterado, e nenhuma altura ou preenchimento de botão é mudado (os
+   botões só de ícone, como editar/excluir da lista, continuam iguais).
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .financeiro-app {
+    font-size: 1.25rem; /* 20px — corpo */
+  }
+
+  /* Labels e títulos de campos */
+  .financeiro-app label {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  /* Inputs, Selects e Textareas (inclui .field, que nasce com 14px) */
+  .financeiro-app input,
+  .financeiro-app select,
+  .financeiro-app textarea,
+  .financeiro-app .field {
+    font-size: 1.25rem !important;
+  }
+
+  /* Botões: só o texto cresce; altura e preenchimento não mudam. */
+  .financeiro-app button {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Escalonamento dos utilitários de texto (nada abaixo de 18px) */
+  .financeiro-app [class*="text-[11px]"] {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .financeiro-app .text-xs {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .financeiro-app .text-sm,
+  .financeiro-app .text-base {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .financeiro-app .text-lg,
+  .financeiro-app .text-2xl {
+    font-size: 1.75rem !important; /* 28px — título de seção */
+    line-height: 2.25rem !important;
+  }
+
+  .financeiro-app .text-3xl {
+    font-size: 2.125rem !important; /* 34px — título de tela e números do Dashboard */
+    line-height: 2.75rem !important;
+  }
+}

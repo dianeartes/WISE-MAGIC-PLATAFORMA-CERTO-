@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
 @import "./components/precifique/index.css";
 @import "./components/studio/studio-font.css";
+@import "./components/admin/financeiro/financeiro-font.css";
 
 @theme {
   --color-border: rgba(147, 51, 234, 0.25);

@@ -1682,9 +1682,9 @@ function AppInner() {
   const header = TITLES[section];
 
   return (
-    <div className="min-h-screen">
+    <div className="financeiro-app min-h-screen">
       <SafeAreaTopScrim backgroundColor="#150826" />
-      <div className="mx-auto flex w-full max-w-7xl flex-col lg:max-w-[1600px] lg:flex-row">
+      <div className="mx-auto flex w-full flex-col lg:max-w-none lg:flex-row">
         {/* Menu lateral (desktop) / topo (celular) */}
         <aside className="shrink-0 lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:border-r lg:border-[var(--border)] lg:p-4">
           <div className="px-4 pt-5 pb-3 lg:px-2 lg:pt-2">
@@ -1779,7 +1779,7 @@ export function App({ onClose }: { onClose?: () => void }) {
   return (
     <QueryClientProvider client={queryClient}>
       {onClose ? (
-        <div className="sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
+        <div className="financeiro-app sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
           <button
             type="button"
             onClick={onClose}
