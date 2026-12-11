@@ -309,6 +309,18 @@ const RESCUE_MIN_ALPHA = 50;
 const RESCUE_MIN_BG_LUM = 200;
 const RESCUE_BORDER_MAX_DIST = 40;
 const RESCUE_BORDER_MIN_FRAC = 0.9;
+/**
+ * Branco fechado por contorno (sinal 3) só volta quando o total de branco
+ * fechado na foto tem pelo menos metade da área da máscara da IA: o vão
+ * da alça de uma bolsa é branco fechado por contorno também, mas é fundo
+ * (buraco na silhueta), não desenho — a barba e o cabelo do Papai Noel
+ * são desenho. Medido: barba+cabelo 2,4x a máscara, vão da alça 0,09x,
+ * pétalas brancas da menina 0,06x. O limiar 0,5x fica 5x acima do vão e
+ * 5x abaixo da barba. Não é por componente: o branco da barba é
+ * fragmentado (bigode, boca e rosto cortam o branco em 15 pedaços),
+ * então componente pequeno não quer dizer buraco.
+ */
+const RESCUE_MIN_RATIO = 0.5;
 
 export interface RescueStats {
   /** Fração de pixels transparentes depois do resgate. */
@@ -364,6 +376,16 @@ function dilateMask(mask: Uint8Array, width: number, height: number, radius: num
  *    claro continuar lilás claro e não virar roxo escuro.
  * 2. Branco-suave (color-to-alpha contra a cor de fundo): sombras e
  *    aguadas voltam com transparência parcial e a cor original.
+ * 3. Branco fechado por contorno: pixel da cor do fundo que o
+ *    preenchimento a partir da borda não alcançou porque o contorno
+ *    escuro barrou — é desenho, não fundo. É o que faltava para a barba
+ *    e o cabelo brancos do Papai Noel: branco puro tem color-to-alpha
+ *    zero, então os sinais 1 e 2 nunca o traziam de volta. Usa a máscara
+ *    de estúdio SEM o núcleo artificial (o núcleo marcaria fundo do meio
+ *    da foto como peça). Mas o vão da alça de uma bolsa é branco fechado
+ *    por contorno também, e é fundo (buraco), não desenho — então o
+ *    sinal 3 só vale para componente grande em relação à peça (pelo
+ *    menos metade da área da máscara da IA; ver RESCUE_MIN_RATIO).
  *
  * Só vale para foto com fundo claro e uniforme (bordas quase todas da
  * mesma cor clara); com fundo complexo o resgate é pulado e vale só a IA.
@@ -424,9 +446,14 @@ export function rescuePaleDetails(
   }
   if (near / border.length < RESCUE_BORDER_MIN_FRAC) return null;
 
-  // 1. Máscara do algoritmo de estúdio + branco-suave (color-to-alpha).
+  // 1. Máscara do algoritmo de estúdio + branco-suave (color-to-alpha)
+  //    + branco fechado por contorno (sinal 3).
   const studio = studioForegroundMask(data, width, height);
+  const enclosed = studioForegroundMask(data, width, height, { useCore: false });
   const rescue = new Uint8Array(total);
+  // Pixel resgatado só pelo sinal 3 (branco fechado por contorno), para a
+  // regra de tamanho do passo 2b não tocar nos sinais 1 e 2.
+  const signal3 = new Uint8Array(total);
   for (let i = 0; i < total; i++) {
     const r = data[i * 4];
     const g = data[i * 4 + 1];
@@ -438,6 +465,18 @@ export function rescuePaleDetails(
     if (b < bg.b && bg.b > 0) w = Math.max(w, ((bg.b - b) / bg.b) * 255);
     if (w >= RESCUE_MIN_ALPHA) {
       rescue[i] = studio[i] ? 255 : Math.round(w);
+    } else if (enclosed[i]) {
+      // Branco fechado por contorno (barba/cabelo do Papai Noel): da cor
+      // do fundo, mas o preenchimento a partir da borda não chegou aqui
+      // porque o contorno escuro barrou — é desenho, não fundo. O
+      // color-to-alpha dá zero para branco puro, por isso o sinal 3 existe.
+      const dr = r - bg.r;
+      const dg = g - bg.g;
+      const db = b - bg.b;
+      if (Math.sqrt(dr * dr + dg * dg + db * db) <= RESCUE_BORDER_MAX_DIST) {
+        rescue[i] = 255;
+        signal3[i] = 1;
+      }
     }
   }
 
@@ -486,11 +525,33 @@ export function rescuePaleDetails(
     if (touched[id]) keep.add(id);
   }
 
+  // 2b. Branco fechado por contorno (sinal 3) só volta quando é um
+  // traço grande do desenho: o vão da alça de uma bolsa é branco fechado
+  // por contorno também, mas é fundo (buraco), não desenho. Não dá para
+  // decidir por componente: o branco da barba do Papai Noel é
+  // fragmentado em vários pedaços (bigode, boca e rosto cortam o branco
+  // em 15 componentes de 2,5 mil a 25 mil px), então componente pequeno
+  // não quer dizer buraco. A decisão é pelo total: o branco fechado da
+  // barba+cabelo soma 2,4x a área da máscara da IA; o do vão da alça
+  // soma 0,09x; o das pétalas brancas da menina, 0,06x. Com o limiar em
+  // 0,5x, a barba volta e o vão continua transparente; as pétalas
+  // voltam ao comportamento do PR #85 (suaves), que é a base.
+  let aiArea = 0;
+  let totalS3 = 0;
+  for (let i = 0; i < total; i++) {
+    aiArea += mask[i];
+    totalS3 += signal3[i];
+  }
+  const dropS3 = new Uint8Array(total);
+  if (totalS3 < RESCUE_MIN_RATIO * aiArea) {
+    for (let i = 0; i < total; i++) dropS3[i] = signal3[i];
+  }
+
   // 3. Soma o resgate no alfa e suaviza a borda 3x3 (mesma regra do refineCutout).
   const alpha = new Uint8Array(total);
   let rescuedPixels = 0;
   for (let i = 0; i < total; i++) {
-    const add = keep.has(labels[i]) ? rescue[i] : 0;
+    const add = keep.has(labels[i]) && !dropS3[i] ? rescue[i] : 0;
     const a = Math.max(data[i * 4 + 3], add);
     alpha[i] = a;
     if (a > data[i * 4 + 3]) rescuedPixels++;
@@ -686,11 +747,17 @@ function median(values: number[]): number {
  * mesma máscara que o fallback usava; extraída para o resgate de detalhes
  * claros reutilizar como segundo sinal (ela mantém a peça inteira num
  * fundo branco, onde a IA come as partes claras).
+ *
+ * Com `options.useCore === false` o núcleo artificial do centro é
+ * ignorado: aí a máscara diz só o que o contorno fechou de verdade — é o
+ * que o resgate de branco fechado usa (barba do Papai Noel), porque o
+ * núcleo marcaria fundo do meio da foto como peça.
  */
 export function studioForegroundMask(
   data: Uint8ClampedArray,
   width: number,
   height: number,
+  options?: { useCore?: boolean },
 ): Uint8Array {
   const totalPixels = width * height;
 
@@ -784,14 +851,18 @@ export function studioForegroundMask(
   const centerRadiusX = width * 0.3;
   const centerRadiusY = height * 0.32;
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const p = y * width + x;
-      const dx = (x - cx) / centerRadiusX;
-      const dy = (y - cy) / centerRadiusY;
-      if (dx * dx + dy * dy <= 1.0) {
-        // Núcleo do produto: NUNCA remover nem escurecer!
-        isForeground[p] = 1;
+  // Sem o núcleo (useCore === false) o centro não é barreira: só o
+  // contorno de verdade segura o preenchimento.
+  if (options?.useCore !== false) {
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const p = y * width + x;
+        const dx = (x - cx) / centerRadiusX;
+        const dy = (y - cy) / centerRadiusY;
+        if (dx * dx + dy * dy <= 1.0) {
+          // Núcleo do produto: NUNCA remover nem escurecer!
+          isForeground[p] = 1;
+        }
       }
     }
   }
