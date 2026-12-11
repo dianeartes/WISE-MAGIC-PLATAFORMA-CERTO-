@@ -108,7 +108,17 @@ type Drag =
   | { kind: "move"; start: [number, number]; orig: Map<string, Orig>; box: Box }
   | { kind: "scale"; center: [number, number]; d0: number; orig: Map<string, Orig> }
   | { kind: "rotate"; center: [number, number]; a0: number; orig: Map<string, Orig> }
-  | { kind: "paper-move"; slot: SlotId; start: [number, number]; ox: number; oy: number }
+  | {
+      kind: "paper-move";
+      slot: SlotId;
+      start: [number, number];
+      ox: number;
+      oy: number;
+      /** Papéis acertados no ponto do clique (de cima para baixo). */
+      hits: SlotId[];
+      /** O papel do clique já estava selecionado antes dele. */
+      wasSelected: boolean;
+    }
   | {
       kind: "paper-scale";
       slot: SlotId;
@@ -251,6 +261,11 @@ export function StageCanvas() {
   const snapLines = useRef<{ x?: number; y?: number }>({});
   const raf = useRef(0);
   const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  // Marca do último ciclo entre papéis empilhados: depois que um clique
+  // puro passa para o próximo papel da pilha, o clique seguinte no mesmo
+  // ponto mantém esse papel (em vez de voltar para o de cima) para a
+  // artesã poder arrastá-lo. Vale 5 s e some ao arrastar.
+  const paperCycleMark = useRef<{ x: number; y: number; t: number } | null>(null);
   const fitted = useRef(false);
   // A caixa é editada página por página. Um seletor alterna entre as
   // planificações sem exibi-las artificialmente coladas numa folha maior.
@@ -1378,10 +1393,33 @@ export function StageCanvas() {
     // trocar de papel clicando: clicava no outro e o primeiro é que se mexia.
     const order = [...paperOrderOf(p)].reverse().filter((s) => s < n);
     let hitSlot: SlotId | null = null;
+    // Papéis acertados no ponto, de cima para baixo — o ciclo do pointerup
+    // precisa da pilha inteira, não só do primeiro.
+    let hitSlots: SlotId[] = [];
     if (dentroPainelCaixa && paperHit(1)) hitSlot = 1;
-    else if (inShape) hitSlot = order.find((s) => paperHit(s)) ?? null;
+    else if (inShape) {
+      hitSlots = order.filter((s) => paperHit(s));
+      hitSlot = hitSlots[0] ?? null;
+      // Manter o papel ciclado: depois que um clique puro passou para o
+      // próximo papel da pilha, o clique seguinte no mesmo ponto mantém
+      // esse papel (em vez de voltar para o de cima) para a artesã poder
+      // arrastá-lo. Sem isso o papel de baixo nunca seria arrastado: o
+      // clique seguinte sempre voltaria a pegar o papel de cima.
+      const mark = paperCycleMark.current;
+      if (
+        hitSlot !== null &&
+        st.selectedSlot !== null &&
+        hitSlots.includes(st.selectedSlot) &&
+        mark !== null &&
+        now - mark.t <= 5000 &&
+        Math.hypot(sx - mark.x, sy - mark.y) <= 40
+      ) {
+        hitSlot = st.selectedSlot;
+      }
+    }
     if (hitSlot !== null) {
       const sp = p.papers[hitSlot];
+      const wasSelected = st.selectedSlot === hitSlot;
       st.selectSlot(hitSlot);
       st.setTab("imagem");
       if (sp.locked) {
@@ -1395,6 +1433,8 @@ export function StageCanvas() {
         start: [mx, my],
         ox: sp.offsetX,
         oy: sp.offsetY,
+        hits: hitSlots,
+        wasSelected,
       };
       return;
     }
@@ -1833,6 +1873,25 @@ export function StageCanvas() {
       const changed = useEditor.getState().project?.moldRotation !== d.rot0;
       if (changed) {
         st.live((draft) => { if (draft.print.items.length && arrangePrint(draft).length) toast.warning("Confira o encaixe das peças na impressão."); });
+      }
+    }
+    // Ciclar entre os papéis empilhados no mesmo ponto: um clique puro
+    // (sem arrastar) no papel já selecionado passa para o próximo papel
+    // abaixo dele na pilha — é o único jeito de pegar o papel de baixo
+    // quando a caixa dele está toda coberta pelas caixas dos de cima.
+    // Arrastar não cicla e apaga a marca, para clicar de novo no mesmo
+    // lugar e mexer no mesmo papel continuar nele.
+    if (d.kind === "paper-move" && e.type === "pointerup") {
+      const [ux, uy] = local(e);
+      const [dsx, dsy] = toScreen(d.start[0], d.start[1]);
+      const dragged = Math.hypot(ux - dsx, uy - dsy) > 12;
+      if (!dragged && d.wasSelected && d.hits.length > 1) {
+        const i = d.hits.indexOf(d.slot);
+        const next = d.hits[(i + 1) % d.hits.length]!;
+        st.selectSlot(next);
+        paperCycleMark.current = { x: ux, y: uy, t: performance.now() };
+      } else {
+        paperCycleMark.current = null;
       }
     }
     if (d.kind !== "pan") st.endGesture(labels[d.kind] ?? "Editar");
