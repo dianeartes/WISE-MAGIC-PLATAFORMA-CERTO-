@@ -3,12 +3,14 @@ import { toast } from "sonner";
 import {
   ArrowDown,
   ArrowUp,
+  Eraser,
   FlipHorizontal2,
   FlipVertical2,
   FolderArchive,
   ImagePlus,
   Layers,
   Link2,
+  Loader2,
   MessageSquareText,
   Plus,
   ShieldCheck,
@@ -34,6 +36,7 @@ import { importImageFiles, importImageUrl } from "@/lib/studio/importers";
 import { fmtCm } from "@/lib/studio/id";
 import { BEGINNER_TIPS, PHRASES } from "@/lib/studio/library";
 import { activeVariant, newImageObject, newTextObject, placeNewPaper, preservePaperWidth } from "@/lib/studio/project";
+import { removeBackgroundFromAsset, shortBgStage } from "@/lib/studio/remove-bg";
 import { coverScale, paperBox } from "@/lib/studio/render";
 import { useEditor } from "@/lib/studio/store";
 import { builtinTemplates, isTwoSidedTemplate } from "@/lib/studio/templates";
@@ -96,12 +99,62 @@ function SelectedPngTools() {
   const project = useEditor((s) => s.project)!;
   const selection = useEditor((s) => s.selection);
   const update = useEditor((s) => s.update);
+  const [removingBg, setRemovingBg] = useState(false);
+  const [bgStage, setBgStage] = useState("");
   const selectedImages = project.objects.filter(
     (o): o is ImageObject => o.type === "image" && !o.locked && selection.includes(o.id),
   );
   const ids = selectedImages.map((o) => o.id);
+  // A única imagem selecionada, travada ou não — o botão só aparece para ela.
+  const selectedImageObjs = project.objects.filter(
+    (o): o is ImageObject => o.type === "image" && selection.includes(o.id),
+  );
+  const single = selectedImageObjs.length === 1 ? selectedImageObjs[0]! : null;
 
-  if (!ids.length) return null;
+  /** Tira o fundo da imagem selecionada ali mesmo, sem abrir o app separado. */
+  const handleRemoveBg = async () => {
+    if (!single || single.type !== "image" || removingBg) return;
+    const objectId = single.id;
+    const assetId = single.assetId;
+    const name = single.name;
+    setRemovingBg(true);
+    setBgStage("Carregando modelo…");
+    try {
+      const rec = await removeBackgroundFromAsset(assetId, name, (stage) =>
+        setBgStage(shortBgStage(stage)),
+      );
+      // Troca só o asset: o resultado tem as mesmas dimensões, então a
+      // imagem sem fundo cai no mesmo lugar e tamanho. O update registra
+      // no histórico, então o Desfazer volta a original.
+      update("Remover fundo", (d) => {
+        const o = d.objects.find((x) => x.id === objectId);
+        if (o && o.type === "image") o.assetId = rec.id;
+      });
+      toast.success("Fundo removido!");
+    } catch (e) {
+      // Se falhar, nada muda: a original continua intacta.
+      toast.error(e instanceof Error ? e.message : "Não foi possível remover o fundo.");
+    } finally {
+      setRemovingBg(false);
+      setBgStage("");
+    }
+  };
+
+  // Só uma imagem travada selecionada: mostra só o botão, desativado.
+  if (!ids.length) {
+    if (!single?.locked) return null;
+    return (
+      <div className="mb-4 rounded-xl border border-primary/40 bg-muted/30 p-3">
+        <p className="mb-1 text-sm font-bold text-foreground">Ajustar PNG selecionado</p>
+        <p className="mb-3 text-xs text-muted-foreground">
+          A imagem está travada — destrave para remover o fundo.
+        </p>
+        <Button variant="brand" size="sm" className="w-full" disabled>
+          <Eraser /> Remover fundo
+        </Button>
+      </div>
+    );
+  }
 
   const mirror = (axis: "flipX" | "flipY") => {
     update(axis === "flipX" ? "Espelhar PNG na horizontal" : "Espelhar PNG na vertical", (draft) => {
@@ -197,6 +250,18 @@ function SelectedPngTools() {
               O contorno acompanha o desenho do PNG, sem formar um quadrado em volta.
             </p>
           </div>
+        )}
+        {single && (
+          <Button
+            variant="brand"
+            size="sm"
+            className="mt-3 w-full"
+            disabled={removingBg || single.locked}
+            onClick={handleRemoveBg}
+          >
+            {removingBg ? <Loader2 className="animate-spin" /> : <Eraser />}
+            {removingBg ? bgStage : "Remover fundo"}
+          </Button>
         )}
       </div>
     </div>
