@@ -23,6 +23,15 @@ const partSchema = z.object({
   outlineD: z.string().trim().max(1000000).optional(),
   /** viewBox [x, y, w, h] do `outlineD`, em mm. */
   outlineVb: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
+  /**
+   * Id do gabarito do Estúdio de onde a parte foi puxada (e id da parte
+   * dentro do gabarito). Marca a parte como molde mesmo sem o contorno
+   * salvo — ao abrir o cálculo, o contorno de verdade é buscado de novo na
+   * biblioteca do Estúdio por este id. O zod tira as chaves que não estão
+   * no esquema, por isso a marca tem que estar aqui para sobreviver ao salvar.
+   */
+  templateId: z.string().trim().max(120).optional(),
+  templatePartId: z.string().trim().max(120).optional(),
 });
 
 const paramSchema = z.object({

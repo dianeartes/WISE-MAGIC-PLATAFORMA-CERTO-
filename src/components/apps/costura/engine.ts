@@ -22,6 +22,14 @@ export type Part = {
   outlineD?: string;
   /** viewBox [x, y, w, h] do `outlineD`, em mm. */
   outlineVb?: [number, number, number, number];
+  /**
+   * Id do gabarito do Estúdio de onde a parte foi puxada (e id da parte
+   * dentro do gabarito). Marca a parte como molde mesmo sem o contorno
+   * salvo — ao abrir o cálculo, o contorno de verdade é buscado de novo na
+   * biblioteca do Estúdio por este id. Parte digitada à mão não tem.
+   */
+  templateId?: string;
+  templatePartId?: string;
 };
 
 export type Param = { key: string; label: string; value: number };
