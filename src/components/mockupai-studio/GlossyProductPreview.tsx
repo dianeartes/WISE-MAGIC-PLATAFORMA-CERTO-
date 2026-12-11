@@ -42,16 +42,29 @@ type ThreeWorld = {
   disposeEnv?: () => void;
 };
 
-// A arte fica de frente para a câmera: no cilindro do Three.js a alça (+X)
-// está em UV u=0.25 e o centro da arte em u=0.75 (-X); girar o grupo em
-// +90° põe a arte de frente (+Z) e a alça atrás, sem passar por cima da arte.
+// A arte fica de frente para a câmera nos outros produtos: no cilindro
+// do Three.js o centro da arte está em UV u=0.75 (-X); girar o grupo
+// em +90° põe a arte de frente (+Z) e a alça atrás.
 const FRONT_ROTATION = Math.PI / 2;
 
-// Vista de três quartos, como na foto de referência: a caneca vira um
-// pouco para o lado e a alça aparece na lateral, sem cobrir a arte. Com
-// duas canecas, as alças ficam para fora (esquerda na primeira, direita
-// na segunda), como na foto das duas canecas.
-const MUG_TILT = 0.8;
+// Posição de descanso da caneca de porcelana: a arte é centrada na
+// frente (+Z, costura u=0/1) e a alça (+X) fica do lado, à direita,
+// visível — como na foto de referência da Artes. Nada de giro: com
+// a caneca parada a alça não pode sumir atrás do corpo, e a foto
+// salva (capture) usa a mesma posição. Com duas canecas, a da
+// esquerda mostra o verso (alça à esquerda) e a da direita mostra
+// a frente com a arte (alça à direita) — as alças ficam para fora,
+// como na foto das duas canecas.
+const REST_ROTATION_SINGLE = 0;
+const REST_ROTATION_TWO = [Math.PI, 0] as const;
+
+// Posição de descanso de cada caneca no mockup (ao abrir, ao reiniciar
+// e na foto salva): a de porcelana fica de frente com a alça do lado,
+// visível; os outros produtos mantêm o giro de antes.
+function restRotation(kind: ProductKind, two: boolean, i: number) {
+  if (kind !== "porcelana") return two ? (i === 0 ? FRONT_ROTATION : FRONT_ROTATION + Math.PI) : FRONT_ROTATION;
+  return two ? REST_ROTATION_TWO[i]! : REST_ROTATION_SINGLE;
+}
 
 type FallbackWorld = {
   canvas: HTMLCanvasElement;
@@ -60,6 +73,119 @@ type FallbackWorld = {
   draw: () => void;
   drawInto: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
 };
+
+// Fotos reais da caneca de porcelana da Artes, sem marca d'água,
+// usadas como base da reserva 2D no lugar do desenho: a caneca
+// aparece como foto de verdade, com a arte aplicada só na frente.
+// Os retângulos da arte são frações da foto, medidos na foto original.
+import { MUG_PHOTO_SINGLE_DATA_URL, MUG_PHOTO_TWO_DATA_URL } from "./mug-photos";
+const MUG_PHOTO_SINGLE = MUG_PHOTO_SINGLE_DATA_URL;
+const MUG_PHOTO_TWO = MUG_PHOTO_TWO_DATA_URL;
+// Frente do corpo na foto de uma caneca só (alça à direita).
+const PHOTO_SINGLE_ART = { x: 0.074, y: 0.13, w: 0.586, h: 0.76 };
+// Frente do corpo da caneca da direita na foto das duas canecas
+// (a da direita mostra a frente com a arte; a da esquerda, o verso).
+const PHOTO_TWO_ART = { x: 0.615, y: 0.17, w: 0.24, h: 0.43 };
+
+// Desenha a arte só na frente do corpo da caneca, com o mapeamento
+// cilíndrico: cada coluna da tela é um ângulo do cilindro e só é
+// pintada quando cai dentro da área da arte na textura. Fora dela
+// aparece a porcelana branca da foto — quando a caneca gira e mostra
+// o verso, a arte some em vez de enrolar tudo.
+function drawArtOnFront(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  art: HTMLImageElement | null,
+  angle: number,
+  printWidthCm: number,
+  diameterCm: number,
+) {
+  if (!art?.complete || !art.naturalWidth) return;
+  const wrap = porcelainWrapLayout(printWidthCm, diameterCm);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  for (let px = 0; px < w; px += 1.4) {
+    const nx = Math.max(-1, Math.min(1, ((px + 0.7) / w) * 2 - 1));
+    const theta = Math.asin(nx);
+    // A arte é centrada na frente (+Z, costura u=0/1): o meio da tela
+    // é o meio da arte, e girando a caneca a arte some quando o verso
+    // vem para a frente — nunca enrola tudo.
+    const uTex = (((theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
+    // A arte é centrada na costura (u=0/1), então a faixa dela cruza
+    // o fim da textura: normaliza para o intervalo [startU, startU+1)
+    // antes de comparar, senão a metade direita da arte some.
+    const uWrapped = uTex < wrap.startU ? uTex + 1 : uTex;
+    if (uWrapped > wrap.startU + wrap.coverage) continue;
+    const sx = Math.min(art.naturalWidth - 2, Math.floor(((uWrapped - wrap.startU) / wrap.coverage) * (art.naturalWidth - 2)));
+    ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x + px, y, 1.4, h);
+  }
+  ctx.restore();
+  // Volume do cilindro por cima da arte: escurece um pouco as bordas
+  // para a arte parecer impressa na porcelana, não colada por cima.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  const volume = ctx.createLinearGradient(x, 0, x + w, 0);
+  volume.addColorStop(0, "#140a1940");
+  volume.addColorStop(0.12, "#ffffff08");
+  volume.addColorStop(0.5, "#ffffff10");
+  volume.addColorStop(0.88, "#140a1908");
+  volume.addColorStop(1, "#140a194d");
+  ctx.fillStyle = volume;
+  ctx.fillRect(x, y, w, h);
+  ctx.restore();
+}
+
+// Caneca de porcelana com a foto real de base: desenha a foto e aplica
+// a arte só na frente do corpo. A alça já vem na foto, branca e sólida.
+function paintPhotoMug(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  opts: { art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; printWidthCm: number; diameterCm: number },
+  photo: HTMLImageElement,
+) {
+  const { art, angle, zoom, two, printWidthCm, diameterCm } = opts;
+  const aspect = photo.naturalWidth / photo.naturalHeight;
+  let pw: number, ph: number;
+  if (two) {
+    pw = Math.min(w * 0.96, h * 1.5) * zoom;
+    ph = pw / aspect;
+    if (ph > h * 0.92) { ph = h * 0.92; pw = ph * aspect; }
+  } else {
+    ph = Math.min(h * 0.86, w * 0.86) * zoom;
+    pw = ph * aspect;
+    if (pw > w * 0.96) { pw = w * 0.96; ph = pw / aspect; }
+  }
+  const px = (w - pw) / 2, py = (h - ph) / 2;
+  // Sombra de contato suave embaixo da caneca (o recorte tirou a sombra do chão).
+  const shadows = two
+    ? [{ cx: 0.29, cy: 0.745, rx: 0.15, ry: 0.02 }, { cx: 0.735, cy: 0.635, rx: 0.15, ry: 0.02 }]
+    : [{ cx: 0.357, cy: 0.925, rx: 0.33, ry: 0.028 }];
+  for (const s of shadows) {
+    ctx.save();
+    ctx.translate(px + s.cx * pw, py + s.cy * ph);
+    ctx.scale(1, s.ry / s.rx);
+    const contact = ctx.createRadialGradient(0, 0, 4, 0, 0, s.rx * pw);
+    contact.addColorStop(0, "#2c1f332e");
+    contact.addColorStop(0.6, "#2c1f3314");
+    contact.addColorStop(1, "#2c1f3300");
+    ctx.fillStyle = contact;
+    ctx.beginPath();
+    ctx.arc(0, 0, s.rx * pw, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.drawImage(photo, px, py, pw, ph);
+  const rect = two ? PHOTO_TWO_ART : PHOTO_SINGLE_ART;
+  drawArtOnFront(ctx, px + rect.x * pw, py + rect.y * ph, rect.w * pw, rect.h * ph, art, angle, printWidthCm, diameterCm);
+}
 
 // Retângulo com cantos arredondados sem depender de ctx.roundRect
 // (navegador antigo também abre a reserva 2D).
@@ -81,13 +207,23 @@ function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
 // disponível neste dispositivo (a visualização 3D não abre e o painel
 // ficava em branco). A arte fica de frente; a alça fica na lateral e nunca
 // cobre o centro da arte. Arraste para girar, como na versão 3D.
-function paintFallbackProduct(
+// (Exportada para o teste de render em node-canvas.)
+export function paintFallbackProduct(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  opts: { kind: ProductKind; colors: MugColors; art: HTMLImageElement | null; angle: number; zoom: number; two: boolean },
+  opts: { kind: ProductKind; colors: MugColors; art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; photo: HTMLImageElement | null; photoTwo: HTMLImageElement | null; printWidthCm: number; diameterCm: number },
 ) {
   const { kind, colors, art, two } = opts;
+  // Caneca de porcelana: a foto real é a base. Se a foto ainda não
+  // carregou, cai no desenho de antes (nunca deixa o painel em branco).
+  if (kind === "porcelana") {
+    const photo = two ? opts.photoTwo : opts.photo;
+    if (photo?.complete && photo.naturalWidth) {
+      paintPhotoMug(ctx, w, h, { art, angle: opts.angle, zoom: opts.zoom, two, printWidthCm: opts.printWidthCm, diameterCm: opts.diameterCm }, photo);
+      return;
+    }
+  }
   const tall = kind !== "porcelana";
   const count = two ? 2 : 1;
   for (let i = 0; i < count; i++) {
@@ -314,8 +450,23 @@ function createMug(THREE: ThreeLib, kind: ProductKind, colors: MugColors) {
     side: THREE.DoubleSide,
   });
   const gloss = (color: string) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 1.7, ior: 1.5, side: THREE.DoubleSide });
+  // A alça da porcelana é o mesmo material do corpo, mas com menos
+  // reflexo do ambiente e um pouco mais de rugosidade: com o brilho
+  // cheio ela estourava para branco puro no fundo claro e virava um
+  // fantasma sem contorno. Assim ela aparece branca e sólida, com
+  // sombra cinza — o corpo continua bem brilhoso.
+  const porcelainHandle = (color: string) => new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.12,
+    metalness: 0,
+    clearcoat: 1,
+    clearcoatRoughness: 0.03,
+    envMapIntensity: 1.2,
+    ior: 1.52,
+    side: THREE.DoubleSide,
+  });
   const materials = kind === "porcelana"
-    ? { body: porcelain("#ffffff"), handle: porcelain(colors.handle), interior: porcelain(colors.interior), rim: porcelain(colors.rim) }
+    ? { body: porcelain("#ffffff"), handle: porcelainHandle(colors.handle), interior: porcelain(colors.interior), rim: porcelain(colors.rim) }
     : { body: gloss("#ffffff"), handle: gloss(colors.handle), interior: gloss(colors.interior), rim: gloss(colors.rim) };
   const mesh = (geometry: import("three").BufferGeometry, material: import("three").Material, y=0) => { const m = new THREE.Mesh(geometry, material);m.position.y=y;group.add(m);return m; };
   if (kind === "porcelana") {
@@ -446,6 +597,10 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   const worldRef=useRef<ThreeWorld|null>(null);
   const fallbackRef=useRef<FallbackWorld|null>(null);
   const artImageRef=useRef<HTMLImageElement|null>(null);
+  // Fotos reais da caneca de porcelana para a reserva 2D (o WebGL não
+  // abre no aparelho da Artes, então é a foto que ela vê no mockup).
+  const photoImageRef=useRef<HTMLImageElement|null>(null);
+  const photoTwoImageRef=useRef<HTMLImageElement|null>(null);
   const propsRef=useRef(props);propsRef.current=props;
   const backgroundImageRef=useRef<HTMLImageElement|null>(null);
   const recordingRef=useRef(false);
@@ -497,13 +652,13 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         if(!two) {
           world.mugs.forEach((mug)=>{
             mug.position.set(0,0,0);
-            mug.rotation.y=FRONT_ROTATION-MUG_TILT; // Arte de frente, caneca um pouco virada para a alça aparecer na lateral, como na foto
+            mug.rotation.y=restRotation(kind,false,0); // Posição de descanso: alça do lado, visível, como quando para
           });
           world.camera.position.set(0, tall?0.95:0.38, tall?7.0:5.6);
         } else {
           world.mugs.forEach((mug,i)=>{
             mug.position.set(i===0?-1.45:1.45, 0, i===0?0.15:-0.15);
-            mug.rotation.y=i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT; // Caneca 1 de frente, alça à esquerda; caneca 2 mostrando o verso, alça à direita
+            mug.rotation.y=restRotation(kind,true,i); // Foto salva na mesma posição de descanso: alças para fora, como quando para
           });
           world.camera.position.set(0, tall?1.05:0.45, tall?9.0:7.6);
         }
@@ -531,7 +686,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         w.controls.target.set(0,0,0);
         w.mugs.forEach((g,i)=>{
           g.position.set(propsRef.current.two?(i===0?-1.75:1.75):0, 0, propsRef.current.two?(i===0?0.15:-0.15):0);
-          g.rotation.y=propsRef.current.two?(i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT):FRONT_ROTATION-MUG_TILT;
+          g.rotation.y=restRotation(propsRef.current.kind,propsRef.current.two,i);
         });
         const tall=propsRef.current.kind!=="porcelana";
         w.camera.position.set(0, tall?1.05:0.38, propsRef.current.two?7.6:(tall?7.0:5.6));
@@ -652,7 +807,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         angle:0,
         zoom:1.125,
         draw:()=>{},
-        drawInto:(c,w,h)=>paintFallbackProduct(c,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:0,zoom:fb.zoom,two:propsRef.current.two}),
+        drawInto:(c,w,h)=>paintFallbackProduct(c,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:0,zoom:fb.zoom,two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm}),
       };
       fb.draw=()=>{
         const dpr=Math.min(2,window.devicePixelRatio||1),w=host.clientWidth,h=host.clientHeight;
@@ -660,7 +815,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";}
         ctx.setTransform(dpr,0,0,dpr,0,0);
         ctx.clearRect(0,0,w,h);
-        paintFallbackProduct(ctx,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:fb.angle,zoom:fb.zoom,two:propsRef.current.two});
+        paintFallbackProduct(ctx,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:fb.angle,zoom:fb.zoom,two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm});
       };
       fallbackRef.current=fb;
       observer=new ResizeObserver(fb.draw);observer.observe(host);
@@ -741,10 +896,8 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       const {group,materials}=createMug(w.three,kind,colors);
       group.position.x=two?(i===0?-1.75:1.75):0;
       group.position.z=two?(i===0?0.15:-0.15):0;
-      // A arte fica de frente, com a caneca um pouco virada para o lado
-      // para a alça aparecer na lateral; com dois produtos o segundo
-      // mostra o verso, com a alça para fora do outro lado.
-      group.rotation.y=two?(i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT):FRONT_ROTATION-MUG_TILT;
+      // Posição de descanso: alça do lado, visível, como quando para.
+      group.rotation.y=restRotation(kind,two,i);
       if(two)group.scale.setScalar(.90);
       w.scene.add(group);w.mugs.push(group);w.ceramic.push(materials);
     }
@@ -864,6 +1017,21 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
     img.onerror=()=>{artImageRef.current=null;fallbackRef.current?.draw();};
     img.src=url;
   },[props.artUrl]);
+
+  // As fotos reais da caneca de porcelana para a reserva 2D: quando
+  // carregam, a reserva redesenha com a foto no lugar do desenho.
+  useEffect(()=>{
+    let cancelled=false;
+    const load=(src:string,set:(img:HTMLImageElement|null)=>void)=>{
+      const img=new Image();
+      img.onload=()=>{if(!cancelled){set(img);fallbackRef.current?.draw();}};
+      img.onerror=()=>{if(!cancelled)set(null);};
+      img.src=src;
+    };
+    load(MUG_PHOTO_SINGLE,(img)=>{photoImageRef.current=img;});
+    load(MUG_PHOTO_TWO,(img)=>{photoTwoImageRef.current=img;});
+    return()=>{cancelled=true;};
+  },[]);
 
   useEffect(()=>{rebuild();fallbackRef.current?.draw();},[props.kind,props.two]);
   useEffect(()=>{updateTexture();fallbackRef.current?.draw();},[props.artUrl,props.colors.body,props.printWidthCm,props.diameterCm]);
