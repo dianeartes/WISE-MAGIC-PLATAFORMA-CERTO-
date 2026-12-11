@@ -1051,8 +1051,8 @@ function PuxarMoldePanel({
           <div>
             <h3 className="font-display text-lg text-[var(--text)]">Puxar molde do Estúdio</h3>
             <p className="mt-1 text-xs text-[var(--dim)] lg:text-sm">
-              Escolha um gabarito — vêm todas as partes dele juntas, com as medidas certas. Depois é só
-              completar o material de cada parte e salvar a receita.
+              Escolha um gabarito — vêm todas as partes dele juntas, com as medidas certas, direto para o
+              painel. Depois é só completar o material de cada parte e salvar na peça.
             </p>
           </div>
           <button type="button" aria-label="Fechar" onClick={onClose}
@@ -1079,7 +1079,7 @@ function PuxarMoldePanel({
               ))}
             </ul>
             <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
-              As partes que já estiverem na ficha não entram de novo.
+              As partes que já estiverem no painel não entram de novo.
             </p>
           </div>
         )}
@@ -1166,8 +1166,6 @@ function Editor({
   const [note, setNote] = useState("");
   const [nameError, setNameError] = useState("");
   const [saveError, setSaveError] = useState("");
-  const [puxarAberto, setPuxarAberto] = useState(false);
-  const [msgMolde, setMsgMolde] = useState("");
   const set = <K extends keyof PatternForm>(key: K, value: PatternForm[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
   const setRecipe = (recipe: Recipe) => setForm((f) => ({ ...f, recipe }));
@@ -1217,40 +1215,6 @@ function Editor({
     }
     setNameError("");
     saveMut.mutate();
-  };
-
-  // Puxar molde do Estúdio: as partes entram na ficha com as medidas certas
-  // do molde. Parte que já estiver na ficha não entra de novo (sem duplicar)
-  // e o limite do servidor é 60 partes por peça. Se a peça ainda não tiver
-  // nome, ganha o nome do molde. Só grava quando ela salvar a receita.
-  const importarMolde = (nomeMolde: string, novas: Part[]) => {
-    const existentes = new Set(form.recipe.parts.map((p) => p.name.trim().toLowerCase()));
-    const paraAdicionar = novas.filter((p) => !existentes.has(p.name.trim().toLowerCase()));
-    const duplicadas = novas.length - paraAdicionar.length;
-    const espaco = Math.max(0, 60 - form.recipe.parts.length);
-    const adicionadas = paraAdicionar.slice(0, espaco);
-    const sobraram = paraAdicionar.length - adicionadas.length;
-    setForm((f) => ({
-      ...f,
-      name: f.name.trim() ? f.name : nomeMolde,
-      recipe: { ...f.recipe, parts: [...f.recipe.parts, ...adicionadas] },
-    }));
-    const avisos: string[] = [];
-    if (adicionadas.length > 0) {
-      avisos.push(
-        `O molde "${nomeMolde}" entrou: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve a receita.`,
-      );
-    } else if (duplicadas > 0) {
-      avisos.push("Todas as partes desse molde já estavam na ficha — nada foi duplicado.");
-    }
-    if (duplicadas > 0 && adicionadas.length > 0) {
-      avisos.push(`${duplicadas} ${duplicadas === 1 ? "parte já estava" : "partes já estavam"} na ficha e não ${duplicadas === 1 ? "entrou" : "entraram"} de novo.`);
-    }
-    if (sobraram > 0) {
-      avisos.push(`Só couberam ${adicionadas.length} de ${paraAdicionar.length} partes (limite de 60 partes por peça).`);
-    }
-    setMsgMolde(avisos.join(" "));
-    setPuxarAberto(false);
   };
 
   return (
@@ -1368,18 +1332,10 @@ function Editor({
       <SectionTitle>Partes de corte</SectionTitle>
       <p className="mb-2 text-xs text-[var(--dim)] lg:text-sm">
         Cada parte tem fórmulas próprias de comprimento e largura. Exemplo da spec: largura + margemCostura * 2.
-        Formatos com recortes ou curvas entram no encaixe como estimativa. Ou puxe as partes prontas de um
-        molde do Estúdio de Moldes, com as medidas certas — um clique no gabarito e vêm todas as partes juntas.
+        Formatos com recortes ou curvas entram no encaixe como estimativa. Para puxar as partes prontas de um
+        molde do Estúdio de Moldes, com as medidas certas, use o botão "Puxar molde do Estúdio" na etapa de
+        Aproveitamento do cálculo.
       </p>
-      <PrimaryBtn className="mb-2" onClick={() => { setMsgMolde(""); setPuxarAberto(true); }}>
-        <Scissors size={17} /> Puxar molde do Estúdio
-      </PrimaryBtn>
-      {msgMolde && (
-        <p className="mb-2 rounded-[10px] border border-[var(--accent)] bg-[#b79cff14] p-3 text-sm text-[var(--text)] lg:text-base">
-          {msgMolde}
-        </p>
-      )}
-      {puxarAberto && <PuxarMoldePanel onClose={() => setPuxarAberto(false)} onImport={importarMolde} />}
       <div className="space-y-3">
         {form.recipe.parts.map((part, i) => {
           const preview = previewParts[i];
@@ -1608,6 +1564,9 @@ function GuidedFlow({
   const [available, setAvailable] = useState("");
   const [repeatMaterials, setRepeatMaterials] = useState<string[]>([]);
   const [excludedParts, setExcludedParts] = useState<Set<number>>(new Set());
+  const [puxarAberto, setPuxarAberto] = useState(false);
+  const [msgMolde, setMsgMolde] = useState("");
+  const [partsError, setPartsError] = useState("");
 
   const params = useMemo(
     () => recipe.params.map((p) => ({ ...p, value: paramValues[p.key] ?? p.value })),
@@ -1644,6 +1603,66 @@ function GuidedFlow({
     },
     onError: (e) => setSuppliesError(e instanceof Error ? e.message : "Não deu certo. Tente de novo."),
   });
+  const partsDirty = JSON.stringify(parts) !== JSON.stringify(recipe.parts);
+  const savePartsMut = useMutation({
+    mutationFn: async () => await api.updatePattern({
+      id: pattern.id,
+      note: "Partes puxadas do Estúdio de Moldes na etapa de aproveitamento do cálculo.",
+      name: pattern.name,
+      category: pattern.category,
+      description: pattern.description,
+      constructionType: pattern.constructionType,
+      unit: pattern.unit,
+      status: (["rascunho", "testado", "validado"].includes(pattern.status)
+        ? pattern.status
+        : "rascunho") as "rascunho" | "testado" | "validado",
+      fabricType: pattern.fabricType,
+      printDirection: pattern.printDirection,
+      reinforcements: pattern.reinforcements,
+      instructions: pattern.instructions,
+      seamMargin: pattern.seamMargin,
+      finishMargin: pattern.finishMargin,
+      minutesPerUnit: pattern.minutesPerUnit,
+      recipe: { params: recipe.params, parts, supplies: flowSupplies, history: recipe.history },
+    }),
+    onSuccess: () => {
+      setPartsError("");
+      setMsgMolde("Partes salvas na peça — já valem para os próximos cálculos.");
+      queryClient.invalidateQueries({ queryKey: ["patterns"] });
+    },
+    onError: (e) => setPartsError(e instanceof Error ? e.message : "Não deu certo. Tente de novo."),
+  });
+
+  // Puxar molde do Estúdio no cálculo: as partes entram no painel com as
+  // medidas certas do molde. Parte que já estiver no painel não entra de
+  // novo (sem duplicar) e o limite do servidor é 60 partes por peça. Só
+  // grava na peça quando ela apertar "Salvar estas partes na peça".
+  const importarMoldeCalc = (nomeMolde: string, novas: Part[]) => {
+    const existentes = new Set(parts.map((p) => p.name.trim().toLowerCase()));
+    const paraAdicionar = novas.filter((p) => !existentes.has(p.name.trim().toLowerCase()));
+    const duplicadas = novas.length - paraAdicionar.length;
+    const espaco = Math.max(0, 60 - parts.length);
+    const adicionadas = paraAdicionar.slice(0, espaco);
+    const sobraram = paraAdicionar.length - adicionadas.length;
+    if (adicionadas.length > 0) setParts((ps) => [...ps, ...adicionadas]);
+    const avisos: string[] = [];
+    if (adicionadas.length > 0) {
+      avisos.push(
+        `O molde "${nomeMolde}" entrou no painel: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve na peça.`,
+      );
+    } else if (duplicadas > 0) {
+      avisos.push("Todas as partes desse molde já estavam no painel — nada foi duplicado.");
+    }
+    if (duplicadas > 0 && adicionadas.length > 0) {
+      avisos.push(`${duplicadas} ${duplicadas === 1 ? "parte já estava" : "partes já estavam"} no painel e não ${duplicadas === 1 ? "entrou" : "entraram"} de novo.`);
+    }
+    if (sobraram > 0) {
+      avisos.push(`Só couberam ${adicionadas.length} de ${paraAdicionar.length} partes (limite de 60 partes por peça).`);
+    }
+    setMsgMolde(avisos.join(" "));
+    setPuxarAberto(false);
+  };
+
   const availableNum = available.trim() === "" ? null : Number(available);
   const activeCutParts = useMemo(
     () => cutParts.filter((_, i) => !excludedParts.has(i)),
@@ -2095,6 +2114,30 @@ function GuidedFlow({
 
           <div className="mt-4">
             <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">Partes que entram no painel</p>
+            <PrimaryBtn className="mb-2" onClick={() => { setMsgMolde(""); setPuxarAberto(true); }}>
+              <Scissors size={17} /> Puxar molde do Estúdio
+            </PrimaryBtn>
+            <p className="mb-2 text-xs text-[var(--dim)] lg:text-sm">
+              Puxe um molde do Estúdio de Moldes para o painel: escolha um gabarito e vêm todas as partes dele
+              juntas, com as medidas certas. As partes entram no cálculo na hora.
+            </p>
+            {msgMolde && (
+              <p className="mb-2 rounded-[10px] border border-[var(--accent)] bg-[#b79cff14] p-3 text-sm text-[var(--text)] lg:text-base">
+                {msgMolde}
+              </p>
+            )}
+            {partsDirty && (
+              <div className="mb-2">
+                <PrimaryBtn onClick={() => savePartsMut.mutate()} disabled={savePartsMut.isPending}>
+                  <Check size={17} /> {savePartsMut.isPending ? "Salvando…" : "Salvar estas partes na peça"}
+                </PrimaryBtn>
+                <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
+                  Salvando, a peça guarda estas partes para os próximos cálculos.
+                </p>
+              </div>
+            )}
+            {partsError && <p className="mb-2 text-sm font-semibold text-[#ff9db1] lg:text-base">{partsError}</p>}
+            {puxarAberto && <PuxarMoldePanel onClose={() => setPuxarAberto(false)} onImport={importarMoldeCalc} />}
             <div className="space-y-1.5">
               {cutParts.map((cp, i) => (
                 <label key={i} className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm lg:text-base">
