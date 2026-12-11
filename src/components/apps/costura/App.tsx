@@ -1,11 +1,11 @@
 import "./theme.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "../../../lib/space-client";
 import { SafeAreaTopScrim, fileToBase64, setFailureNoticeText } from "../../../lib/space-client";
 import {
 ArrowLeft, ArrowRight, BookOpen, Calculator, Camera, Check, ChevronRight, Copy,
-Eraser, FileText, ImagePlus, ListChecks, Minus, Package, Pencil, Play, Plus,
+Eraser, FileText, ImagePlus, ListChecks, Package, Pencil, Play, Plus,
 Scissors, Search, Send, Tag, Trash2, TriangleAlert, X,
 } from "lucide-react";
 import { api, type ApiResponse } from "./api";
@@ -265,26 +265,52 @@ function splitLabel(name: string): string[] {
   return best ? [best[0], best[1]] : words;
 }
 
+/** Divide o nome da peça em até n linhas equilibradas para caber dentro do molde. */
+function splitLabelN(name: string, n: number): string[] {
+  const words = name.split(/\s+/).filter(Boolean);
+  if (words.length < n) return words;
+  const total = words.reduce((a, w) => a + w.length, 0) + (words.length - 1);
+  const alvo = total / n;
+  const linhas: string[] = [];
+  let atual = "";
+  for (const w of words) {
+    const tentativa = atual ? `${atual} ${w}` : w;
+    if (atual && tentativa.length > alvo && linhas.length < n - 1) {
+      linhas.push(atual);
+      atual = w;
+    } else {
+      atual = tentativa;
+    }
+  }
+  linhas.push(atual);
+  return linhas;
+}
+
 /** Nome e selo de quantidade dentro de um molde no plano de corte. Some quando não cabe. */
 function PieceLabel({ p }: { p: PlacedPiece }) {
   // O texto gira junto com a peça: o espaço horizontal dele é o lado maior do molde.
   const tw = p.rotated ? p.h : p.w;
   const th = p.rotated ? p.w : p.h;
-  const fullLen = Math.max(p.name.length, 1);
-  let fs = Math.min(5.5, tw * 0.3, th * 0.34, (tw * 0.92) / (fullLen * 0.55));
-  let lines = [p.name];
-  if (fs < 2) {
-    const two = splitLabel(p.name);
-    if (two.length === 2) {
-      const maxLen = Math.max(two[0].length, two[1].length, 1);
-      const fs2 = Math.min(5.5, tw * 0.3, th * 0.22, (tw * 0.92) / (maxLen * 0.55));
-      if (fs2 >= 2) {
-        fs = fs2;
-        lines = two;
-      }
+  // Letra em negrito é mais larga que a conta antiga (0,55): com 0,68 o
+  // nome cabe de verdade dentro do molde e não gruda no desenho do lado.
+  const larguraLetra = 0.68;
+  // Altura máxima por linha, por número de linhas (o selo de quantidade
+  // também precisa caber na altura do molde).
+  const tetoAltura = [0.34, 0.22, 0.16];
+  let lines: string[] | null = null;
+  let fs = 0;
+  for (let n = 1; n <= 3; n += 1) {
+    const tentativa = n === 1 ? [p.name] : n === 2 ? splitLabel(p.name) : splitLabelN(p.name, 3);
+    if (tentativa.length !== n) continue;
+    const maxLen = Math.max(...tentativa.map((l) => l.length), 1);
+    const f = Math.min(5.5, tw * 0.3, th * tetoAltura[n - 1], (tw * 0.92) / (maxLen * larguraLetra));
+    if (f >= 2) {
+      lines = tentativa;
+      fs = f;
+      break;
     }
   }
-  if (fs < 2) return null;
+  if (!lines) return null;
   const lineH = fs * 1.15;
   const nameH = lines.length * lineH;
   const showBadge = th >= 12 && tw >= 8;
@@ -328,8 +354,14 @@ function PieceLabel({ p }: { p: PlacedPiece }) {
  * o resumo embaixo. Sem quadrados pontilhados e sem cor por material. A
  * parte que veio de um gabarito desenha o contorno exato do molde; a parte
  * digitada à mão (sem contorno) desenha o retângulo da medida, como antes.
+ * `medidasFora` são as medidas das partes que não entram no desenho (ex.:
+ * o painel 125 × 38 cm): aparecem só escritas no resumo, sem quadrado.
  */
-export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: NestResult; fabricWidth: number; unit: string; pieceName?: string; qty?: number }) {
+export function NestSvg({ nest, fabricWidth, unit, pieceName, qty, medidasFora }: {
+  nest: NestResult; fabricWidth: number; unit: string; pieceName?: string; qty?: number;
+  medidasFora?: { name: string; w: number; h: number; perUnit: number }[];
+}) {
+  const idPrefix = useId().replace(/:/g, "");
   if (!nest.ok || nest.placed.length === 0) return null;
   const height = Math.max(nest.usedLength, 1);
   const productionQty = Math.max(1, qty ?? 1);
@@ -339,6 +371,14 @@ export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: Nes
     const found = summary.find((s) => s.name === p.name && s.w === p.w && s.h === p.h);
     if (found) found.total += 1;
     else summary.push({ name: p.name, w: p.w, h: p.h, total: 1, perUnit: p.perUnit });
+  }
+  // Resumo das medidas que não entram no desenho (ex.: o painel), com o
+  // total do lote: a quantidade por peça vezes a quantidade de peças.
+  const resumoFora: { name: string; w: number; h: number; total: number; perUnit: number }[] = [];
+  for (const m of medidasFora ?? []) {
+    const found = resumoFora.find((s) => s.name === m.name && s.w === m.w && s.h === m.h);
+    if (found) found.total += m.perUnit * productionQty;
+    else resumoFora.push({ name: m.name, w: m.w, h: m.h, total: m.perUnit * productionQty, perUnit: m.perUnit });
   }
   return (
     <div className="overflow-hidden rounded-[10px] border border-[var(--border)] bg-[#171423] p-2">
@@ -350,6 +390,13 @@ export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: Nes
         </p>
       )}
       <svg viewBox={`0 0 ${fabricWidth} ${height}`} className="w-full" role="img" aria-label="Plano de corte com os moldes">
+        <defs>
+          {nest.placed.map((p, i) => (
+            <clipPath key={i} id={`${idPrefix}-corte-${i}`}>
+              <rect x={p.x} y={p.y} width={p.w} height={p.h} />
+            </clipPath>
+          ))}
+        </defs>
         <rect x={0} y={0} width={fabricWidth} height={height} fill="#241f38" stroke="#574e7d" strokeWidth={0.4} />
         {nest.placed.map((p, i) => {
           const t = p.outlineD ? moldOutlineTransform(p.x, p.y, p.w, p.h, p.rotated, p.outlineVb) : null;
@@ -360,14 +407,17 @@ export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: Nes
               ) : (
                 <rect x={p.x} y={p.y} width={p.w} height={p.h} fill="#efeaf7" stroke="#8f86ad" strokeWidth={0.5} />
               )}
-              <PieceLabel p={p} />
+              <g clipPath={`url(#${idPrefix}-corte-${i})`}>
+                <PieceLabel p={p} />
+              </g>
             </g>
           );
         })}
       </svg>
-      <p className="mt-1 text-center text-xs text-[var(--dim)] lg:text-sm">
-        Largura útil {fmt(fabricWidth)} {unit} × comprimento estimado {fmt(nest.usedLength)} {unit}
+      <p className="mt-1 text-center text-sm font-bold text-[var(--text)] lg:text-base">
+        Corte organizado: {fmt(fabricWidth)} × {fmt(nest.usedLength)} {unit} para {productionQty} {productionQty === 1 ? "peça" : "peças"}
       </p>
+      <p className="text-center text-xs text-[var(--dim)] lg:text-sm">Essa é a medida que vale para comprar o tecido.</p>
       <div className="mt-2 space-y-0.5 border-t border-[var(--border)] pt-2">
         {summary.map((s, i) => (
           <p key={i} className="flex items-baseline justify-between gap-2 text-[13px] lg:text-sm">
@@ -379,6 +429,21 @@ export function NestSvg({ nest, fabricWidth, unit, pieceName, qty }: { nest: Nes
             </span>
           </p>
         ))}
+        {resumoFora.length > 0 && (
+          <>
+            <p className="pt-1 text-[13px] font-bold lg:text-sm">Painel — só a medida (não entra no desenho):</p>
+            {resumoFora.map((s, i) => (
+              <p key={i} className="flex items-baseline justify-between gap-2 text-[13px] lg:text-sm">
+                <span className="min-w-0 font-semibold">
+                  {s.name} <span className="font-normal text-[var(--dim)]">{fmt(s.w)} × {fmt(s.h)} {unit}</span>
+                </span>
+                <span className="shrink-0">
+                  {s.total} peças <span className="text-[var(--dim)]">({s.perUnit} por peça)</span>
+                </span>
+              </p>
+            ))}
+          </>
+        )}
         {pieceName && (
           <p className="mt-2 rounded-[10px] bg-[#b79cff14] px-3 py-2 text-center text-sm font-semibold lg:text-base">
             Com esse plano você faz {productionQty} {pieceName} com o mínimo de desperdício.
@@ -1187,6 +1252,150 @@ function chaveParteMolde(p: Part): string {
   return `${p.name.trim().toLowerCase()}|${p.formulaL}|${p.formulaW}`;
 }
 
+/**
+ * Mesma parte do molde no painel? Acha a parte que o puxar está trazendo
+ * de novo, para ajustar a quantidade dela em vez de ignorar ou duplicar
+ * a linha:
+ * 1) mesma origem no Estúdio (marca do gabarito e da parte dentro dele);
+ * 2) mesmo nome e mesma medida — a definição de duplicado;
+ * 3) partes salvas antes da marca: o nome pode ter ganho "(2)" no puxar
+ * da pasta — mesmo nome base, mesma medida e mesma nota de molde.
+ */
+function mesmaParteMolde(existente: Part, nova: Part): boolean {
+  if (nova.templateId && nova.templatePartId && existente.templateId && existente.templatePartId) {
+    return existente.templateId === nova.templateId && existente.templatePartId === nova.templatePartId;
+  }
+  if (chaveParteMolde(existente) === chaveParteMolde(nova)) return true;
+  return existente.notes.trim() === NOTA_MOLDE && nova.notes.trim() === NOTA_MOLDE
+    && nomeBaseMolde(existente.name) === nomeBaseMolde(nova.name)
+    && existente.formulaL === nova.formulaL && existente.formulaW === nova.formulaW;
+}
+
+export type ResultadoPuxar = {
+  /** Linhas novas que entram no painel. */
+  adicionadas: Part[];
+  /** Índice no painel original -> parte com a quantidade ajustada e/ou o contorno curado. */
+  atualizadas: Map<number, Part>;
+  /** Partes que já estavam no painel com a mesma quantidade — nada mudou. */
+  duplicadas: number;
+  /** Partes que tiveram a quantidade ajustada: nome e a quantidade nova. */
+  ajustadas: { nome: string; qty: number }[];
+  /** Partes que ganharam o contorno de verdade de volta. */
+  curadas: number;
+  /** Partes novas que não couberam no limite de 60 por peça. */
+  sobraram: number;
+  /** Avisos para mostrar para a artesã. */
+  avisos: string[];
+};
+
+/**
+ * Puxar um molde para o painel, sem estado: decide o que entra, o que
+ * ajusta e o que já estava lá. A quantidade da prévia é a quantidade por
+ * peça que a parte tem que ter no painel:
+ * - parte que ainda não está no painel entra com essa quantidade;
+ * - parte que já está no painel fica com essa quantidade (é assim que a
+ *   artesã duplica uma parte puxando de novo e marcando "Duplicar esta
+ *   peça": 1× vira 2×). Puxar de novo com a mesma quantidade não muda
+ *   nada e avisa — o "Enviar todos" sem querer não duplica tudo.
+ * O limite do servidor é 60 partes por peça. Só grava na peça quando ela
+ * apertar "Salvar estas partes na peça".
+ */
+function aplicarPuxarMolde(atual: Part[], novas: Part[], nomeMolde: string): ResultadoPuxar {
+  const nomesUsados = new Set(atual.map((p) => p.name.trim().toLowerCase()));
+  // Espelho do painel para achar as partes que já estão lá. As partes
+  // novas deste puxar NÃO entram aqui: dois gabaritos iguais na mesma
+  // pasta continuam entrando como duas linhas ("Nome" e "Nome (2)").
+  const lista: Part[] = [...atual];
+  const paraAdicionar: Part[] = [];
+  const atualizadas = new Map<number, Part>();
+  const ajustadas: { nome: string; qty: number }[] = [];
+  let duplicadas = 0;
+  let curadas = 0;
+  for (const p of novas) {
+    const idx = lista.findIndex((ex) => mesmaParteMolde(ex, p));
+    if (idx >= 0) {
+      const antiga = lista[idx];
+      // Cura o contorno de partes que foram salvas sem ele (o servidor
+      // tirava o outlineD ao salvar, antes da correção): puxar o molde de
+      // novo devolve o desenho certo.
+      let base = antiga;
+      if (p.outlineD && !antiga.outlineD) {
+        base = { ...antiga, outlineD: p.outlineD, outlineVb: p.outlineVb, templateId: p.templateId, templatePartId: p.templatePartId };
+        curadas += 1;
+      }
+      if (base.qty !== p.qty) {
+        const novaParte = { ...base, qty: p.qty };
+        atualizadas.set(idx, novaParte);
+        lista[idx] = novaParte;
+        ajustadas.push({ nome: antiga.name, qty: p.qty });
+      } else {
+        duplicadas += 1;
+        if (base !== antiga) atualizadas.set(idx, base);
+        lista[idx] = base;
+      }
+      continue;
+    }
+    let nome = p.name;
+    if (nomesUsados.has(nome.trim().toLowerCase())) {
+      let n = 2;
+      while (nomesUsados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
+      nome = `${nome} (${n})`;
+    }
+    nomesUsados.add(nome.trim().toLowerCase());
+    paraAdicionar.push({ ...p, name: nome });
+  }
+  const espaco = Math.max(0, 60 - atual.length);
+  const adicionadas = paraAdicionar.slice(0, espaco);
+  const sobraram = paraAdicionar.length - adicionadas.length;
+  const avisos: string[] = [];
+  if (adicionadas.length > 0) {
+    avisos.push(
+      `O molde "${nomeMolde}" entrou no painel: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve na peça.`,
+    );
+  }
+  if (ajustadas.length > 0) {
+    avisos.push(
+      `Quantidade ajustada no painel: ${ajustadas.map((a) => `${a.nome} agora ${a.qty}× por peça`).join("; ")}. Salve na peça para valer nos próximos cálculos.`,
+    );
+  }
+  if (curadas > 0) {
+    avisos.push(
+      `O desenho de ${curadas} ${curadas === 1 ? "parte" : "partes"} voltou com o formato de verdade do molde — salve na peça para valer nos próximos cálculos.`,
+    );
+  }
+  if (duplicadas > 0 && adicionadas.length === 0 && ajustadas.length === 0) {
+    avisos.push("Todas as partes desse molde já estavam no painel — nada foi duplicado.");
+  } else if (duplicadas > 0) {
+    avisos.push(`${duplicadas} ${duplicadas === 1 ? "parte já estava" : "partes já estavam"} no painel e não ${duplicadas === 1 ? "entrou" : "entraram"} de novo.`);
+  }
+  if (sobraram > 0) {
+    avisos.push(`Só couberam ${adicionadas.length} de ${paraAdicionar.length} partes (limite de 60 partes por peça).`);
+  }
+  return { adicionadas, atualizadas, duplicadas, ajustadas, curadas, sobraram, avisos };
+}
+
+/** Quantidade por peça que a artesã marcou para cada parte de molde, guardada por molde e por parte no navegador: é o padrão do puxar — a casinha inteira já vem com cada parede 2×, o telhado 1× e o fundo 1×, sem regra só para a casinha. */
+const CHAVE_QTD_MOLDE = "wisemagic:costura:qtdMolde:v1";
+function lerQtdMolde(): Record<string, number> {
+  try {
+    const raw = localStorage.getItem(CHAVE_QTD_MOLDE);
+    const obj = raw ? (JSON.parse(raw) as unknown) : {};
+    return obj && typeof obj === "object" ? (obj as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+function guardarQtdMolde(qtys: Record<string, number>): void {
+  try {
+    localStorage.setItem(CHAVE_QTD_MOLDE, JSON.stringify(qtys));
+  } catch {
+    // Sem armazenamento no navegador, o puxar segue com 1×.
+  }
+}
+function chaveQtdMolde(p: Part): string | null {
+  return p.templateId && p.templatePartId ? `${p.templateId}:${p.templatePartId}` : null;
+}
+
 function PuxarMoldePanel({
   onClose, onImport,
 }: {
@@ -1216,7 +1425,19 @@ function PuxarMoldePanel({
     if (selecionado) return gabaritoParaPartes(selecionado);
     return [];
   }, [modoTodos, todosInfo, selecionado]);
-  useEffect(() => setQtys(previewBase.map(() => 1)), [previewBase]);
+  // O padrão do puxar já é a bolsa inteira: a quantidade que a artesã
+  // marcou para cada parte deste molde fica guardada (por molde e por
+  // parte) e já vem marcada na prévia — cada parede da casinha 2×, o
+  // telhado 1× e o fundo 1×, sem regra só para a casinha. Sem nada
+  // guardado ainda, começa com 1× e ela marca uma vez.
+  const qtysPadrao = useMemo(() => {
+    const mem = lerQtdMolde();
+    return previewBase.map((p) => {
+      const k = chaveQtdMolde(p);
+      return k && (mem[k] ?? 1) > 1 ? 2 : 1;
+    });
+  }, [previewBase]);
+  useEffect(() => setQtys(qtysPadrao), [qtysPadrao]);
   const preview = useMemo(
     () => previewBase.map((p, i) => ({ ...p, qty: qtys[i] ?? 1 })),
     [previewBase, qtys],
@@ -1274,41 +1495,50 @@ function PuxarMoldePanel({
             </p>
             <ul className="space-y-1">
               {preview.map((p, i) => (
-                <li key={p.name} className="flex items-center justify-between gap-2 text-sm text-[var(--text)] lg:text-base">
-                  <span className="min-w-0 truncate">{p.name}</span>
-                  <span className="flex shrink-0 items-center gap-2">
-                    <span className="font-semibold text-[var(--accent)]">
+                <li key={p.name} className="space-y-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface2)] px-3 py-2">
+                  <span className="flex items-baseline justify-between gap-2 text-sm text-[var(--text)] lg:text-base">
+                    <span className="min-w-0 truncate font-semibold">{p.name}</span>
+                    <span className="shrink-0 font-semibold text-[var(--accent)]">
                       {fmt(Number(p.formulaL))} × {fmt(Number(p.formulaW))} cm
                     </span>
-                    <span className="flex items-center gap-1">
-                      <button type="button" aria-label={`Menos repetições de ${p.name}`}
-                        disabled={(qtys[i] ?? 1) <= 1}
-                        onClick={() => setQtys((q) => q.map((v, j) => (j === i ? Math.max(1, v - 1) : v)))}
-                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] disabled:opacity-40">
-                        <Minus size={15} />
-                      </button>
-                      <span className="w-7 text-center font-semibold">{qtys[i] ?? 1}×</span>
-                      <button type="button" aria-label={`Mais repetições de ${p.name}`}
-                        disabled={(qtys[i] ?? 1) >= 10}
-                        onClick={() => setQtys((q) => q.map((v, j) => (j === i ? Math.min(10, v + 1) : v)))}
-                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text)] disabled:opacity-40">
-                        <Plus size={15} />
-                      </button>
-                    </span>
                   </span>
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={(qtys[i] ?? 1) > 1}
+                    aria-label={`Duplicar ${p.name}`}
+                    onClick={() => setQtys((q) => q.map((v, j) => (j === i ? ((v ?? 1) > 1 ? 1 : 2) : v)))}
+                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3 text-sm font-semibold transition active:scale-[0.97] lg:text-base ${(qtys[i] ?? 1) > 1 ? "grad-bg border-transparent text-white" : "border-[var(--border)] text-[var(--text)]"}`}
+                  >
+                    {(qtys[i] ?? 1) > 1 ? <Check size={16} /> : <span aria-hidden className="h-4 w-4 shrink-0 rounded-[4px] border-2 border-current opacity-60" />}
+                    Duplicar esta peça {(qtys[i] ?? 1) > 1 ? "· 2×" : ""}
+                  </button>
                 </li>
               ))}
             </ul>
             <p className="mt-2 text-xs text-[var(--dim)] lg:text-sm">
-              Ajuste quantas vezes cada parte repete em cada peça (ex.: frente 2×, lateral 2×, telhado 1×,
-              fundo 1×). As partes que já estiverem no painel não entram de novo.
+              Marque "Duplicar esta peça" nas partes que a bolsa precisa em dobro. O que você marcar fica
+              guardado para este molde e já vem marcado da próxima vez — dá para desmarcar quando quiser.
+              Se a parte já estiver no painel, puxar de novo ajusta a quantidade dela.
             </p>
           </div>
         )}
 
         <div className="mt-4 flex gap-2">
           <PrimaryBtn className="flex-1" disabled={preview.length === 0}
-            onClick={() => nomeMolde && onImport(nomeMolde, preview)}>
+            onClick={() => {
+              if (!nomeMolde) return;
+              // Guarda o que ela marcou para este molde: da próxima vez o
+              // puxar já vem com a bolsa inteira (cada parede 2×, telhado
+              // 1×, fundo 1×), sem ela precisar marcar de novo.
+              const mem = lerQtdMolde();
+              for (const p of preview) {
+                const k = chaveQtdMolde(p);
+                if (k) mem[k] = p.qty;
+              }
+              guardarQtdMolde(mem);
+              onImport(nomeMolde, preview);
+            }}>
             <Scissors size={17} /> Puxar as peças
           </PrimaryBtn>
           <GhostBtn onClick={onClose}>Cancelar</GhostBtn>
@@ -1853,6 +2083,24 @@ function moldCutParts(cutParts: CutPart[]): CutPart[] {
   return comMolde.length > 0 ? comMolde : cutParts;
 }
 
+/**
+ * Medidas das partes que ficam FORA do desenho do plano (ex.: os painéis
+ * 125 × 38 cm), para aparecerem só escritas no resumo — sem quadrado.
+ * Quando a peça não tem nenhum molde puxado, o desenho mostra tudo e
+ * não há nada fora: devolve vazio.
+ */
+function partesForaDoPlano(cutParts: CutPart[]): { name: string; w: number; h: number; perUnit: number }[] {
+  const comMolde = cutParts.filter((cp) => cp.part.outlineD || cp.part.notes.trim() === NOTA_MOLDE);
+  if (comMolde.length === 0) return [];
+  const fora: { name: string; w: number; h: number; perUnit: number }[] = [];
+  for (const cp of cutParts) {
+    if (cp.part.outlineD || cp.part.notes.trim() === NOTA_MOLDE) continue;
+    if (cp.cutL === null || cp.cutW === null) continue;
+    fora.push({ name: cp.part.name, w: cp.cutL, h: cp.cutW, perUnit: cp.part.qty });
+  }
+  return fora;
+}
+
 function GuidedFlow({
   pattern, stock, go, back, userEmail,
 }: {
@@ -1966,70 +2214,20 @@ function GuidedFlow({
     onError: (e) => setPartsError(e instanceof Error ? e.message : "Não deu certo. Tente de novo."),
   });
 
-  // Puxar molde do Estúdio no cálculo: as partes entram no painel com as
-  // medidas certas do molde. Parte que já estiver no painel não entra de
-  // novo (sem duplicar) e o limite do servidor é 60 partes por peça. Só
-  // grava na peça quando ela apertar "Salvar estas partes na peça".
-  // Duplicado de verdade é só a parte com o MESMO nome E a MESMA medida:
-  // dois gabaritos com o mesmo nome e medidas diferentes (ex.: as duas
-  // PAREDE da casinha, 18,8×26,8 e 26,8×18,1) são partes diferentes — a
-  // segunda entra com "(2)" no nome, em vez de ser descartada.
+  // Puxar um molde do Estúdio para o cálculo: vêm todas as partes dele
+  // juntas, com as medidas certas do molde. A quantidade da prévia é a
+  // quantidade por peça que a parte tem que ter no painel — é assim que a
+  // casinha inteira vem (cada parede 2×, telhado 1×, fundo 1×) e o lote
+  // multiplica a casinha inteira. Parte que já estiver no painel fica com
+  // a quantidade da prévia; puxar de novo com a mesma quantidade não muda
+  // nada e avisa — o "Enviar todos" sem querer não duplica tudo. O limite
+  // do servidor é 60 partes por peça. Só grava na peça quando ela apertar
+  // "Salvar estas partes na peça".
   const importarMoldeCalc = (nomeMolde: string, novas: Part[]) => {
-    const existentes = new Set(parts.map((p) => chaveParteMolde(p)));
-    const nomesUsados = new Set(parts.map((p) => p.name.trim().toLowerCase()));
-    // Índice de cada parte no painel, para curar o contorno de partes que
-    // foram salvas sem ele (o servidor tirava o outlineD ao salvar, antes
-    // da correção): puxar o molde de novo devolve o desenho certo.
-    const indicePorChave = new Map(parts.map((p, i) => [chaveParteMolde(p), i]));
-    const paraAdicionar: Part[] = [];
-    // índice -> parte com o contorno de verdade, para as partes curadas.
-    const curadas = new Map<number, Part>();
-    let duplicadas = 0;
-    for (const p of novas) {
-      if (existentes.has(chaveParteMolde(p))) {
-        duplicadas += 1;
-        const idx = indicePorChave.get(chaveParteMolde(p));
-        const antiga = idx === undefined ? undefined : parts[idx];
-        if (idx !== undefined && p.outlineD && antiga && !antiga.outlineD) {
-          curadas.set(idx, { ...antiga, outlineD: p.outlineD, outlineVb: p.outlineVb, templateId: p.templateId, templatePartId: p.templatePartId });
-        }
-        continue;
-      }
-      let nome = p.name;
-      if (nomesUsados.has(nome.trim().toLowerCase())) {
-        let n = 2;
-        while (nomesUsados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
-        nome = `${nome} (${n})`;
-      }
-      nomesUsados.add(nome.trim().toLowerCase());
-      existentes.add(chaveParteMolde({ ...p, name: nome }));
-      paraAdicionar.push({ ...p, name: nome });
-    }
-    const espaco = Math.max(0, 60 - parts.length);
-    const adicionadas = paraAdicionar.slice(0, espaco);
-    const sobraram = paraAdicionar.length - adicionadas.length;
-    if (adicionadas.length > 0) setParts((ps) => [...ps, ...adicionadas]);
-    if (curadas.size > 0) setParts((ps) => ps.map((antiga, i) => curadas.get(i) ?? antiga));
-    const avisos: string[] = [];
-    if (adicionadas.length > 0) {
-      avisos.push(
-        `O molde "${nomeMolde}" entrou no painel: ${adicionadas.length} ${adicionadas.length === 1 ? "parte" : "partes"} com as medidas certas. Confira o material de cada parte e salve na peça.`,
-      );
-    } else if (duplicadas > 0) {
-      avisos.push("Todas as partes desse molde já estavam no painel — nada foi duplicado.");
-    }
-    if (curadas.size > 0) {
-      avisos.push(
-        `O desenho de ${curadas.size} ${curadas.size === 1 ? "parte" : "partes"} voltou com o formato de verdade do molde — salve na peça para valer nos próximos cálculos.`,
-      );
-    }
-    if (duplicadas > 0 && adicionadas.length > 0) {
-      avisos.push(`${duplicadas} ${duplicadas === 1 ? "parte já estava" : "partes já estavam"} no painel e não ${duplicadas === 1 ? "entrou" : "entraram"} de novo.`);
-    }
-    if (sobraram > 0) {
-      avisos.push(`Só couberam ${adicionadas.length} de ${paraAdicionar.length} partes (limite de 60 partes por peça).`);
-    }
-    setMsgMolde(avisos.join(" "));
+    const r = aplicarPuxarMolde(parts, novas, nomeMolde);
+    if (r.adicionadas.length > 0) setParts((ps) => [...ps, ...r.adicionadas]);
+    if (r.atualizadas.size > 0) setParts((ps) => ps.map((antiga, i) => r.atualizadas.get(i) ?? antiga));
+    setMsgMolde(r.avisos.join(" "));
     setPuxarAberto(false);
   };
 
@@ -2059,6 +2257,9 @@ function GuidedFlow({
     () => nestPieces(expandPieces(moldCutParts(activeCutParts), qty), fabricWidth, gap, availableNum),
     [activeCutParts, qty, fabricWidth, gap, availableNum],
   );
+  // Medidas das partes que ficam fora do desenho (ex.: o painel 125 × 38
+  // cm): aparecem só escritas no resumo do plano, sem quadrado.
+  const medidasForaPlano = useMemo(() => partesForaDoPlano(activeCutParts), [activeCutParts]);
   const hasErrors = cutParts.some((cp) => cp.cutL === null || cp.cutW === null);
 
   const shopping = useMemo(() => {
@@ -2535,7 +2736,7 @@ function GuidedFlow({
               <p className="text-sm text-[var(--dim)] lg:text-base">Sem partes calculadas para encaixar.</p>
             ) : singleNest.ok ? (
               <div>
-                <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} />
+                <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} medidasFora={medidasForaPlano} />
                 <div className="mt-2 flex flex-wrap gap-2 text-sm lg:text-base">
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Comprimento: <strong>{fmt(singleNest.usedLength)} {pattern.unit}</strong></span>
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1">Aproveitamento: <strong>{fmt(singleNest.utilizationPct)}%</strong></span>
@@ -2674,6 +2875,9 @@ function Ficha({
   // Um só desenho com todos os moldes juntos (o gasto de cada material
   // continua calculado separado em "Consumo de tecido").
   const singleNest = useMemo(() => nestPieces(expandPieces(moldCutParts(cutParts), qty), fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
+  // Medidas das partes que ficam fora do desenho (ex.: o painel 125 × 38
+  // cm): aparecem só escritas no resumo do plano, sem quadrado.
+  const medidasForaPlano = useMemo(() => partesForaDoPlano(cutParts), [cutParts]);
 
   const fichaData = {
     patternName: pattern.name,
@@ -2727,7 +2931,7 @@ function Ficha({
 
         <SectionTitle>Desenho e medidas das partes</SectionTitle>
         {singleNest.ok ? (
-          <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} />
+          <NestSvg nest={singleNest} fabricWidth={fabricWidth} unit={pattern.unit} pieceName={pattern.name} qty={qty} medidasFora={medidasForaPlano} />
         ) : (
           <p className="text-sm text-[#ff9db1] lg:text-base">{singleNest.reason}</p>
         )}
