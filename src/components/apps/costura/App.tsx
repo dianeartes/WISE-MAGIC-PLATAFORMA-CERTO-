@@ -95,8 +95,6 @@ function SupplyQuickAdd({
     </div>
   );
 }
-const MATERIAL_COLORS = ["#b79cff", "#ff7ac3", "#7be0a3", "#ffd479", "#8ecbff", "#f49ac1", "#c3f584", "#ffb37b"];
-
 type PatternRow = ApiResponse<typeof api, "listPatterns">["patterns"][number];
 type StockRow = ApiResponse<typeof api, "listStock">["items"][number];
 type PlanRow = ApiResponse<typeof api, "listPlans">["plans"][number];
@@ -255,14 +253,9 @@ function stockCover(stock: StockRow[], name: string, unit: string): number {
 export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricWidth: number; unit: string }) {
   if (!nest.ok || nest.placed.length === 0) return null;
   const height = Math.max(nest.usedLength, 1);
-  const colorOf = (material: string) => {
-    let h = 0;
-    for (let i = 0; i < material.length; i += 1) h = (h * 31 + material.charCodeAt(i)) % 997;
-    return MATERIAL_COLORS[h % MATERIAL_COLORS.length] ?? "#b79cff";
-  };
-  // Legenda abaixo do desenho: no celular o nome dentro do SVG ficava
-  // pequeno demais para ler, então cada parte entra na lista com a cor,
-  // o material e as medidas de corte.
+  // Desenho sem cor: todas as peças juntas num só painel, só com o
+  // contorno tracejado neutro, como eram os desenhos das partes antes.
+  // A legenda identifica cada parte pelo nome, material e medida de corte.
   const legend: { name: string; material: string; w: number; h: number; count: number }[] = [];
   for (const p of nest.placed) {
     const found = legend.find((l) => l.name === p.name && l.material === p.material && l.w === p.w && l.h === p.h);
@@ -274,7 +267,7 @@ export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricW
       <svg viewBox={`0 0 ${fabricWidth} ${height}`} className="w-full" role="img" aria-label="Disposição das peças no tecido">
         <rect x={0} y={0} width={fabricWidth} height={height} fill="#241f38" stroke="#574e7d" strokeWidth={0.4} />
         {nest.placed.map((p, i) => (
-          <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} fill={colorOf(p.material)} fillOpacity={0.75} stroke="#12101a" strokeWidth={0.3} />
+          <rect key={i} x={p.x} y={p.y} width={p.w} height={p.h} fill="none" stroke="#d9d4e8" strokeWidth={0.6} strokeDasharray="2 1.2" />
         ))}
       </svg>
       <p className="mt-1 text-center text-xs text-[var(--dim)] lg:text-sm">
@@ -283,7 +276,7 @@ export function NestSvg({ nest, fabricWidth, unit }: { nest: NestResult; fabricW
       <ul className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
         {legend.map((l, i) => (
           <li key={i} className="flex items-center gap-2 text-[13px]">
-            <span className="h-3.5 w-3.5 shrink-0 rounded-[4px]" style={{ backgroundColor: colorOf(l.material) }} aria-hidden="true" />
+            <span className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-dashed border-[#d9d4e8]" aria-hidden="true" />
             <span className="min-w-0 flex-1 font-semibold break-words">
               {l.name}
               {l.count > 1 ? <span className="font-normal text-[var(--dim)]"> · {l.count}× no encaixe</span> : null}
