@@ -1347,15 +1347,29 @@ export function StageCanvas() {
         const square = computeRegions(p).find((r) => r.slot === 1);
         if (!square || !pointInPoly(mx, my, square.poly)) return false;
       }
-      // O papel só é clicável onde ele aparece de verdade: a REGIÃO dele
-      // no molde. A caixa da imagem (paperSelBox) pode ser bem maior que
-      // a parte visível — a imagem é cortada pelo molde e pode ter sido
-      // arrastada para fora dele — e clicar nessa caixa invisível, fora
-      // do molde, selecionava o papel em vez de tirar a seleção. Vale
-      // para "repeat" e para "cover": a parte visível do papel está
-      // sempre dentro da região dele.
+      // O papel só é clicável onde ele aparece de verdade: dentro da
+      // REGIÃO dele no molde. A caixa da imagem (paperSelBox) pode ser
+      // bem maior que a parte visível — a imagem é cortada pelo molde e
+      // pode ter sido arrastada para fora dele — e clicar nessa caixa
+      // invisível, fora do molde, selecionava o papel em vez de tirar a
+      // seleção (o conserto do #84: o inShape abaixo garante que clicar
+      // fora do molde desseleciona).
       const region = computeRegions(p).find((r) => r.slot === slot);
-      return !!region && inShape && pointInPoly(mx, my, region.poly);
+      if (!region || !inShape || !pointInPoly(mx, my, region.poly)) return false;
+      if (sp.fit === "repeat") return true;
+      // No modo de camadas livres ("layers") todos os papéis cobrem o
+      // molde inteiro, então a região é IGUAL para os três e não
+      // distingue um papel do outro: o clique caía sempre no papel de
+      // cima e a artesã não conseguia mais trocar de papel clicando
+      // (regressão do #84). O que distingue cada papel ali é a caixa da
+      // imagem dele — cada um foi arrastado para um lugar — então nesse
+      // modo o clique testa também a caixa. Nos outros modos cada papel
+      // tem a sua faixa/parte e a região basta.
+      if (p.split.mode === "layers") {
+        const pb = paperSelBox(p, slot);
+        return !!pb && pointInBox(mx, my, pb.cx, pb.cy, pb.w, pb.h, pb.rotation);
+      }
+      return true;
     };
     const n = regionCount(p.split, p.template);
     // O clique pega primeiro o papel que está por cima na ordem das camadas.
