@@ -247,7 +247,7 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
                         <MoreVertical />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="studio-moldes-portal max-h-[80dvh] overflow-y-auto border-border bg-popover">
+                    <DropdownMenuContent align="end" className="studio-moldes-portal max-h-[80dvh] overflow-y-auto border-border bg-[#120e1e] text-white shadow-2xl">
                       <DropdownMenuItem
                         onClick={() => onOpenProject?.(p.id)}
                       >
@@ -282,9 +282,9 @@ export function ProjectsLibrary({ onOpenProject, onBackToWiseMagic }: ProjectsLi
                       >
                         <Download /> Exportar pacote
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
+                      <DropdownMenuSeparator className="bg-white/10" />
                       <DropdownMenuItem
-                        className="text-destructive focus:bg-destructive/15 focus:text-destructive cursor-pointer"
+                        className="cursor-pointer text-red-400 focus:bg-red-500/15 focus:text-red-400"
                         onSelect={(e) => {
                           e.preventDefault();
                           setToDelete(p);

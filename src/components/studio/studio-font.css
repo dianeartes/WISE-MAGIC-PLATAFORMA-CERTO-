@@ -187,3 +187,20 @@
     max-width: 220px;
   }
 }
+
+/* ==========================================================================
+   Menus do Estúdio (fora da árvore, no portal): fundo e destaque
+   ==========================================================================
+   Os componentes shadcn usam os tokens `popover` / `accent`, que NÃO
+   existem no tema global (`src/index.css` não define `--color-popover`,
+   `--color-accent` etc.) — por isso o menu do cartão de projeto abria sem
+   fundo nenhum e o texto branco ficava por cima da miniatura. Os fundos
+   sólidos foram colocados direto nas classes dos componentes; esta regra
+   (fora do `@media` acima, então vale também no celular) devolve só o
+   destaque do item ao passar o dedo/mouse, que também estava sem fundo.
+   ========================================================================== */
+.studio-moldes-portal [role="menuitem"]:hover,
+.studio-moldes-portal [role="menuitem"]:focus-visible,
+.studio-moldes-portal [role="menuitem"][data-highlighted] {
+  background-color: rgba(147, 51, 234, 0.25);
+}
