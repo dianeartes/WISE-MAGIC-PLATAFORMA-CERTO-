@@ -1314,10 +1314,12 @@ export function StageCanvas() {
     // the lid, so hit-testing only its rectangle selected/moved the wrong art.
     const hitContext = canvasRef.current!.getContext("2d")!;
     const hitPart = (part: (typeof p.template.parts)[number]) => {
+      // Rejeitar pela caixa primeiro: testar o ponto no caminho gigante
+      // do molde (isPointInPath) para cada clique fora dele é o que
+      // deixava o clique lento — a caixa custa quase nada.
+      if (mx < part.x || mx > part.x + part.w || my < part.y || my > part.y + part.h) return false;
       const path = partPath(part);
-      return path
-        ? hitContext.isPointInPath(path, mx, my)
-        : mx >= part.x && mx <= part.x + part.w && my >= part.y && my <= part.y + part.h;
+      return path ? hitContext.isPointInPath(path, mx, my) : true;
     };
     const inShape = p.template.parts.some(hitPart);
     const caixaPainel = p.split.mode === "caixa-duas-folhas" || p.split.mode === "caixa-tampa"
@@ -1345,15 +1347,15 @@ export function StageCanvas() {
         const square = computeRegions(p).find((r) => r.slot === 1);
         if (!square || !pointInPoly(mx, my, square.poly)) return false;
       }
-      if (sp.fit === "repeat") {
-        // O papel "repeat" (estampa que repete) cobre a REGIÃO dele — a faixa,
-        // o retângulo central etc. — não o molde inteiro. Testar a região faz
-        // o clique acertar a faixa que a artesã clicou, e não qualquer papel.
-        const region = computeRegions(p).find((r) => r.slot === slot);
-        return !!region && inShape && pointInPoly(mx, my, region.poly);
-      }
-      const pb = paperSelBox(p, slot);
-      return !!pb && pointInBox(mx, my, pb.cx, pb.cy, pb.w, pb.h, pb.rotation);
+      // O papel só é clicável onde ele aparece de verdade: a REGIÃO dele
+      // no molde. A caixa da imagem (paperSelBox) pode ser bem maior que
+      // a parte visível — a imagem é cortada pelo molde e pode ter sido
+      // arrastada para fora dele — e clicar nessa caixa invisível, fora
+      // do molde, selecionava o papel em vez de tirar a seleção. Vale
+      // para "repeat" e para "cover": a parte visível do papel está
+      // sempre dentro da região dele.
+      const region = computeRegions(p).find((r) => r.slot === slot);
+      return !!region && inShape && pointInPoly(mx, my, region.poly);
     };
     const n = regionCount(p.split, p.template);
     // O clique pega primeiro o papel que está por cima na ordem das camadas.
@@ -1414,11 +1416,12 @@ export function StageCanvas() {
       return;
     }
     st.select([]);
-    // Do not deselect the active paper slot if we are currently on the "imagem" tab,
-    // so clicking the canvas never closes the controls or drops the selection.
-    if (st.tab !== "imagem" && st.tab !== "kits") {
-      st.selectSlot(null);
-    }
+    // Clicar fora de tudo (fora do molde e da arte) tira também a seleção
+    // do papel. Antes o slot ficava selecionado quando a aba era "imagem"
+    // — que é justamente a aba que abre ao selecionar um papel — e a caixa
+    // tracejada nunca sumia. A aba continua aberta; só a seleção sai, e
+    // clicar no papel de novo seleciona ele outra vez.
+    st.selectSlot(null);
     if (spacePressed.current) {
       drag.current = { kind: "pan", sx, sy, panX: view.current.panX, panY: view.current.panY };
     } else {

@@ -149,8 +149,16 @@ export const useEditor = create<EditorState>((set, get) => ({
     const start = get().gestureStart;
     const cur = get().project;
     set({ gestureStart: null });
-    if (!start || !cur || start === cur) return;
-    if (JSON.stringify(start) === JSON.stringify({ ...cur, updatedAt: start.updatedAt })) return;
+    if (!start || !cur) return;
+    // Comparar por referência basta: `live`/`update` sempre criam um
+    // projeto NOVO (structuredClone), então se a referência não mudou,
+    // nada mudou. Antes isto era `JSON.stringify` dos dois projetos
+    // inteiros — com o caminho gigante do molde em PDF, cada clique
+    // travava a tela por um tempo ao soltar o botão.
+    // (Um gesto que chamou `live` sem mudar nenhum valor — ex. arrastar
+    // e voltar ao mesmo lugar — registra um passo de desfazer vazio;
+    // inofensivo.)
+    if (start === cur) return;
     set((s) => ({
       past: [...s.past, { label, project: start, at: Date.now() }].slice(-MAX_HISTORY),
       future: [],
