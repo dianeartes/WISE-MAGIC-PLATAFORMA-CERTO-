@@ -106,6 +106,8 @@ export function newProject(template: Template, name?: string): Project {
     objects: [],
     mirrorDown: false,
     mirrorDownSlot: 0,
+    mirrorUp: false,
+    mirrorUpSlot: 0,
     repeatSides: [false, false, false],
     flapColorEnabled: caixaPresente,
     flapColor: "#be1830",
@@ -320,6 +322,8 @@ export function changeTemplate(p: Project, t: Template): Project {
     moldScale: 1,
     mirrorDown: false,
     mirrorDownSlot: 0,
+    mirrorUp: false,
+    mirrorUpSlot: 0,
     repeatSides: [false, false, false],
     split: { ...p.split, mode: t.id === "builtin:caixa-duas-folhas" ? "caixa-duas-folhas" : caixaTampa ? "caixa-tampa" : caixaBase ? "single" : independentParts ? "parts" : p.split.mode === "parts" || p.split.mode === "caixa-duas-folhas" || p.split.mode === "caixa-tampa" ? "single" : p.split.mode },
     print: { ...p.print, sheet: t.sheet ?? (caixaSeparada ? "A4" : p.print.sheet), orientation: t.sheet ? (ab.w > ab.h ? "landscape" : "portrait") : t.id === "builtin:caixa-duas-folhas" || caixaSeparada || ab.w > ab.h ? "landscape" : p.print.orientation, marginMm: caixaSeparada ? 2 : p.print.marginMm, items: [] },
@@ -586,6 +590,8 @@ export function migrateProject(raw: Project): Project {
     // it before the slot selector was introduced repeat Papel 1 by default.
     mirrorDown: !!raw.mirrorDown,
     mirrorDownSlot: raw.mirrorDownSlot ?? 0,
+    mirrorUp: !!raw.mirrorUp,
+    mirrorUpSlot: raw.mirrorUpSlot ?? 0,
     repeatSides: [...(raw.repeatSides ?? [false, false, false])] as [boolean, boolean, boolean],
     variants: raw.variants?.length
       ? raw.variants.map((v) => ({ ...v, hiddenObjects: v.hiddenObjects ?? [] }))

@@ -265,19 +265,29 @@ export function buildHorizontalA4Pages(
       drawPrintItem(ctx, project, item, { cutLines: opts.cutLines });
       ctx.restore();
 
-      // Draw dashed join / seam line only if cut lines are enabled, without any letters or names
-      if (opts.cutLines) {
-        ctx.save();
-        ctx.strokeStyle = "#888888";
-        ctx.lineWidth = 0.35;
-        ctx.setLineDash([3, 2]);
-        const seamY = index === 0 ? y + halfH : y;
-        ctx.beginPath();
-        ctx.moveTo(Math.max(5, x - 10), seamY);
-        ctx.lineTo(Math.min(pageW - 5, x + box.w + 10), seamY);
-        ctx.stroke();
-        ctx.restore();
-      }
+      // Linha de emenda no meio, na horizontal: onde juntar as duas folhas
+      // A4. Desenha sempre — não só com as linhas de corte ligadas — para a
+      // cliente com impressora A4 saber onde colar as metades.
+      ctx.save();
+      ctx.strokeStyle = "#e11d74";
+      ctx.lineWidth = 0.5;
+      ctx.setLineDash([4, 3]);
+      const seamY = index === 0 ? y + halfH : y;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(5, x - 10), seamY);
+      ctx.lineTo(Math.min(pageW - 5, x + box.w + 10), seamY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = `700 8px "Plus Jakarta Sans", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const label = "EMENDA — junte aqui";
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(pageW / 2 - tw / 2, seamY - 6, tw, 12);
+      ctx.fillStyle = "#e11d74";
+      ctx.fillText(label, pageW / 2, seamY + 0.5);
+      ctx.restore();
 
       ctx.restore();
     },

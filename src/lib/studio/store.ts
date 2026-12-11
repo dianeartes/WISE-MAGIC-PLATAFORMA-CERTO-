@@ -77,7 +77,22 @@ interface EditorState {
 
 const clone = (p: Project) => structuredClone(p);
 
-export const useEditor = create<EditorState>((set, get) => ({
+export const useEditor = create<EditorState>((set, get) => {
+  /** Rascunho do arraste: as mutações de `live` se acumulam aqui e só viram
+   *  um projeto novo 1× por quadro — antes cada movimento do mouse clonava
+   *  o projeto inteiro (structuredClone dos `d` gigantes do molde) e
+   *  re-renderizava o editor inteiro, e o arraste travava. */
+  let pendingLive: Project | null = null;
+  let pendingLiveRaf = 0;
+  const flushLive = () => {
+    if (pendingLiveRaf) { cancelAnimationFrame(pendingLiveRaf); pendingLiveRaf = 0; }
+    if (pendingLive) { set({ project: pendingLive }); pendingLive = null; }
+  };
+  const discardLive = () => {
+    if (pendingLiveRaf) { cancelAnimationFrame(pendingLiveRaf); pendingLiveRaf = 0; }
+    pendingLive = null;
+  };
+  return {
   project: null,
   past: [],
   future: [],
@@ -102,7 +117,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   zoomCmd: { tick: 0, factor: 1 },
   zoomPct: 100,
 
-  load: (p) =>
+  load: (p) => {
+    flushLive();
     set({
       project: p,
       past: [],
@@ -114,9 +130,11 @@ export const useEditor = create<EditorState>((set, get) => ({
       frameResizeMode: false,
       lastMergeKey: null,
       fitTick: get().fitTick + 1,
-    }),
+    });
+  },
 
   update: (label, fn, mergeKey) => {
+    flushLive();
     const cur = get().project;
     if (!cur) return;
     const next = clone(cur);
@@ -137,15 +155,21 @@ export const useEditor = create<EditorState>((set, get) => ({
   live: (fn) => {
     const cur = get().project;
     if (!cur) return;
-    const next = clone(cur);
-    fn(next);
-    next.updatedAt = Date.now();
-    set({ project: next });
+    if (!pendingLive) pendingLive = clone(cur);
+    fn(pendingLive);
+    pendingLive.updatedAt = Date.now();
+    if (!pendingLiveRaf) {
+      pendingLiveRaf = requestAnimationFrame(() => {
+        pendingLiveRaf = 0;
+        if (pendingLive) { set({ project: pendingLive }); pendingLive = null; }
+      });
+    }
   },
 
   beginGesture: () => set({ gestureStart: get().project }),
 
   endGesture: (label) => {
+    flushLive();
     const start = get().gestureStart;
     const cur = get().project;
     set({ gestureStart: null });
@@ -167,6 +191,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   undo: () => {
+    discardLive();
     const { past, project } = get();
     if (!past.length || !project) return;
     const prev = past[past.length - 1]!;
@@ -179,6 +204,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   },
 
   redo: () => {
+    discardLive();
     const { future, project } = get();
     if (!future.length || !project) return;
     const nxt = future[0]!;
@@ -192,6 +218,7 @@ export const useEditor = create<EditorState>((set, get) => ({
 
   /** Jump so that the project equals the state *before* past[index] was applied. */
   jumpTo: (index) => {
+    discardLive();
     const { past } = get();
     const steps = past.length - index;
     for (let i = 0; i < steps; i++) get().undo();
@@ -262,4 +289,5 @@ export const useEditor = create<EditorState>((set, get) => ({
   requestZoom: (factor) => set({ zoomCmd: { tick: get().zoomCmd.tick + 1, factor } }),
   setZoomPct: (z) => set({ zoomPct: z }),
   selectPrintItem: (id) => set({ selectedPrintItem: id }),
-}));
+};
+});

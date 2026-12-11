@@ -538,6 +538,8 @@ export function TemplatePanel() {
             // Whole-design mirroring never carries over to a different mold.
             d.mirrorDown = false;
             d.mirrorDownSlot = 0;
+            d.mirrorUp = false;
+            d.mirrorUpSlot = 0;
             d.repeatSides = [false, false, false];
             // Molde enviado: cada parte guarda a sua folha (corpo na A3, demais
             // na A4) e a impressão desta parte usa a folha dela.

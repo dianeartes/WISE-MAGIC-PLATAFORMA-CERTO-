@@ -552,6 +552,7 @@ function PapersTab({ onAddElement }: { onAddElement: () => void }) {
                 s.flipX = false;
                 s.flipY = false;
                 d.mirrorDown = false;
+                d.mirrorUp = false;
               });
               selectSlot(1);
             }}
