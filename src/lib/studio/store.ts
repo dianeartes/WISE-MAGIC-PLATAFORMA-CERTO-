@@ -53,6 +53,9 @@ interface EditorState {
   update: (label: string, fn: (draft: Project) => void, mergeKey?: string) => void;
   /** Change without history (used while dragging). */
   live: (fn: (draft: Project) => void) => void;
+  /** Descarrega o rascunho do arraste no projeto (usado antes de salvar
+   *  ao fechar/esconder a página, para o último arraste não se perder). */
+  flushLive: () => void;
   beginGesture: () => void;
   endGesture: (label: string) => void;
   undo: () => void;
@@ -165,6 +168,8 @@ export const useEditor = create<EditorState>((set, get) => {
       });
     }
   },
+
+  flushLive: () => flushLive(),
 
   beginGesture: () => set({ gestureStart: get().project }),
 

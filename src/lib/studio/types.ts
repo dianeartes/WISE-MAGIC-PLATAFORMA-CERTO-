@@ -282,11 +282,11 @@ export interface Project {
   paperAnchorV2?: boolean;
   split: Split;
   objects: SceneObject[];
-  /** Repeat only the digital-paper background from the upper to the lower half at 180°. */
+  /** Repeat only the digital-paper background from the upper to the lower half, mirrored vertically. */
   mirrorDown?: boolean;
   /** On independent parts, which digital paper to repeat (defaults to Papel 1 in older projects). */
   mirrorDownSlot?: SlotId;
-  /** Repeat only the digital-paper background from the lower to the upper half at 180°. */
+  /** Repeat only the digital-paper background from the lower to the upper half, mirrored vertically. */
   mirrorUp?: boolean;
   /** On independent parts, which digital paper to repeat upward (defaults to Papel 1 in older projects). */
   mirrorUpSlot?: SlotId;

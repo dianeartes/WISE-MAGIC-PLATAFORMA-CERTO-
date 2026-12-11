@@ -205,9 +205,9 @@ export function PaperControls({ slot }: { slot: SlotId }) {
               if (d.mirrorDown) d.mirrorUp = false;
             },
           )}
-          title="Repete este papel digital embaixo, girado 180°, sem duplicar as outras estampas ou elementos."
+          title="Repete este papel digital embaixo, espelhado na vertical, sem duplicar as outras estampas ou elementos."
         >
-          <RotateCcw /> {mirrorThisPaper ? "Duplicação embaixo ✓" : "Duplicar para baixo 180°"}
+          <RotateCcw /> {mirrorThisPaper ? "Duplicação embaixo ✓" : "Duplicar para baixo (espelhado)"}
         </Button>
         <Button
           variant={mirrorUpThisPaper ? "brand" : "soft"}
@@ -221,9 +221,9 @@ export function PaperControls({ slot }: { slot: SlotId }) {
               if (d.mirrorUp) d.mirrorDown = false;
             },
           )}
-          title="Repete este papel digital em cima, girado 180°, sem duplicar as outras estampas ou elementos."
+          title="Repete este papel digital em cima, espelhado na vertical, sem duplicar as outras estampas ou elementos."
         >
-          <RotateCw /> {mirrorUpThisPaper ? "Duplicação em cima ✓" : "Duplicar para cima 180°"}
+          <RotateCw /> {mirrorUpThisPaper ? "Duplicação em cima ✓" : "Duplicar para cima (espelhado)"}
         </Button>
         <Button
           variant={repeatThisPaper ? "brand" : "soft"}
@@ -285,20 +285,27 @@ export function PaperControls({ slot }: { slot: SlotId }) {
         onChange={(v) => set("Girar estampa", (p) => void (p.rotation = v), "prot")}
       />
 
-      <div className="grid grid-cols-3 gap-1.5">
+      {/* Espelhar / centralizar / restaurar / travar: em 2 colunas para o
+          texto de 20px do computador caber inteiro sem cortar — em 3
+          colunas os botões ficavam amontoados e o texto cortado. Os dois
+          primeiros são os botões de ESPELHAR a arte (antes só diziam
+          "Horizontal"/"Vertical" e a dona não achava o espelhar). */}
+      <div className="paper-tools-grid grid grid-cols-2 gap-2">
         <Button
-          variant="soft"
+          variant={sp.flipX ? "brand" : "soft"}
           size="xs"
+          aria-pressed={sp.flipX}
           onClick={() => set("Espelhar estampa", (p) => void (p.flipX = !p.flipX))}
         >
-          <FlipHorizontal2 /> Horizontal
+          <FlipHorizontal2 /> Espelhar ↔
         </Button>
         <Button
-          variant="soft"
+          variant={sp.flipY ? "brand" : "soft"}
           size="xs"
+          aria-pressed={sp.flipY}
           onClick={() => set("Espelhar estampa", (p) => void (p.flipY = !p.flipY))}
         >
-          <FlipVertical2 /> Vertical
+          <FlipVertical2 /> Espelhar ↕
         </Button>
         <Button
           variant="soft"
@@ -327,6 +334,7 @@ export function PaperControls({ slot }: { slot: SlotId }) {
         <Button
           variant="soft"
           size="xs"
+          className="col-span-2"
           onClick={() =>
             set(
               sp.locked ? "Desbloquear papel" : "Bloquear papel",
