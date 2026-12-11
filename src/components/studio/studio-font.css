@@ -50,8 +50,13 @@
     padding-right: 1.25rem !important;
   }
 
-  .studio-moldes-app button svg,
-  .studio-moldes-portal button svg {
+  /* Ícones dos botões: só os ícones lucide. A miniatura do gabarito
+     (TemplateThumb) também é um <svg> dentro de um <button> (o cartão da
+     biblioteca) e tem h-full w-full — sem o `.lucide` aqui, esta regra
+     esmagava a miniatura para 1.25rem e o molde virava um pontinho branco
+     no meio do cartão preto (só no computador, por causa do @media). */
+  .studio-moldes-app button svg.lucide,
+  .studio-moldes-portal button svg.lucide {
     width: 1.25rem;
     height: 1.25rem;
   }
