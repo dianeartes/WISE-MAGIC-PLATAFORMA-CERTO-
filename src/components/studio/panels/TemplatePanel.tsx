@@ -48,7 +48,7 @@ export function TemplateGrid({
   activeId?: string;
   compact?: boolean;
   showRename?: boolean;
-  onListChange?: (info: { cat: string; list: Template[] }) => void;
+  onListChange?: (info: { cat: string; list: Template[]; allInCat: Template[] }) => void;
 }) {
   const custom = useLibrary((s) => s.templates);
   const load = useLibrary((s) => s.load);
@@ -153,9 +153,16 @@ export function TemplateGrid({
   );
   // Avisa o pai (ex.: o botão "Puxar molde" do Costura) qual categoria
   // está escolhida e quais moldes estão visíveis — para o "Enviar todos".
+  // O `allInCat` é a pasta inteira, sem o filtro da busca: o "Enviar todos"
+  // puxa todos os gabaritos da pasta, mesmo que a busca esteja mostrando
+  // só um deles na grade.
+  const allInCat = useMemo(
+    () => all.filter((t) => cat === "Todos" || t.category === cat),
+    [all, cat],
+  );
   useEffect(() => {
-    onListChange?.({ cat, list });
-  }, [cat, list, onListChange]);
+    onListChange?.({ cat, list, allInCat });
+  }, [cat, list, allInCat, onListChange]);
   // O botão de renomear a pasta só aparece quando a pasta aberta é uma
   // pasta com gabaritos que a pessoa pode renomear (nunca em "Todos" e
   // nunca numa pasta só com moldes prontos que não são dela).

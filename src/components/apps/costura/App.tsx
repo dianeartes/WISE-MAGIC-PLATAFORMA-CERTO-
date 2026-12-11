@@ -1169,6 +1169,15 @@ function templatesParaPartes(templates: Template[]): Part[] {
   return partes;
 }
 
+/**
+ * Identidade de uma parte puxada do molde: nome + medidas. Dois gabaritos
+ * com o mesmo nome (ex.: as duas PAREDE da casinha) são partes diferentes
+ * quando a medida difere — só o nome igual não é duplicado.
+ */
+function chaveParteMolde(p: Part): string {
+  return `${p.name.trim().toLowerCase()}|${p.formulaL}|${p.formulaW}`;
+}
+
 function PuxarMoldePanel({
   onClose, onImport,
 }: {
@@ -1177,21 +1186,24 @@ function PuxarMoldePanel({
 }) {
   const [selecionado, setSelecionado] = useState<Template | null>(null);
   const [modoTodos, setModoTodos] = useState(false);
-  const [todosInfo, setTodosInfo] = useState<{ cat: string; list: Template[] } | null>(null);
+  const [todosInfo, setTodosInfo] = useState<{ cat: string; list: Template[]; allInCat: Template[] } | null>(null);
   const [qtys, setQtys] = useState<number[]>([]);
 
-  // A galeria avisa qual pasta está aberta e quais moldes estão visíveis —
-  // só atualiza quando a pasta ou a lista muda, para não entrar em loop.
-  const handleListChange = useCallback((info: { cat: string; list: Template[] }) => {
+  // A galeria avisa qual pasta está aberta e quais moldes ela tem — só
+  // atualiza quando a pasta ou a lista muda, para não entrar em loop.
+  // O "Enviar todos" usa a pasta inteira (allInCat), não só o que a busca
+  // está mostrando: se a pessoa digitou algo no "Buscar molde…", o botão
+  // continua puxando todos os gabaritos da pasta.
+  const handleListChange = useCallback((info: { cat: string; list: Template[]; allInCat: Template[] }) => {
     setTodosInfo((prev) => {
-      const mesmoIds = prev !== null && prev.cat === info.cat && prev.list.length === info.list.length &&
-        prev.list.every((t, i) => t.id === info.list[i].id);
+      const mesmoIds = prev !== null && prev.cat === info.cat && prev.allInCat.length === info.allInCat.length &&
+        prev.allInCat.every((t, i) => t.id === info.allInCat[i].id);
       return mesmoIds ? prev : info;
     });
   }, []);
 
   const previewBase = useMemo(() => {
-    if (modoTodos && todosInfo && todosInfo.list.length > 0) return templatesParaPartes(todosInfo.list);
+    if (modoTodos && todosInfo && todosInfo.allInCat.length > 0) return templatesParaPartes(todosInfo.allInCat);
     if (selecionado) return gabaritoParaPartes(selecionado);
     return [];
   }, [modoTodos, todosInfo, selecionado]);
@@ -1219,11 +1231,11 @@ function PuxarMoldePanel({
           </button>
         </div>
 
-        {todosInfo && todosInfo.cat !== "Todos" && todosInfo.list.length > 0 && (
+        {todosInfo && todosInfo.cat !== "Todos" && todosInfo.allInCat.length > 0 && (
           <button type="button"
             onClick={() => { setModoTodos(true); setSelecionado(null); }}
             className={`mb-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold lg:text-base ${modoTodos ? "grad-bg text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>
-            <Send size={17} /> Enviar todos de {todosInfo.cat} ({todosInfo.list.length} {todosInfo.list.length === 1 ? "molde" : "moldes"})
+            <Send size={17} /> Enviar todos de {todosInfo.cat} ({todosInfo.allInCat.length} {todosInfo.allInCat.length === 1 ? "molde" : "moldes"})
           </button>
         )}
 
@@ -1841,10 +1853,30 @@ function GuidedFlow({
   // medidas certas do molde. Parte que já estiver no painel não entra de
   // novo (sem duplicar) e o limite do servidor é 60 partes por peça. Só
   // grava na peça quando ela apertar "Salvar estas partes na peça".
+  // Duplicado de verdade é só a parte com o MESMO nome E a MESMA medida:
+  // dois gabaritos com o mesmo nome e medidas diferentes (ex.: as duas
+  // PAREDE da casinha, 18,8×26,8 e 26,8×18,1) são partes diferentes — a
+  // segunda entra com "(2)" no nome, em vez de ser descartada.
   const importarMoldeCalc = (nomeMolde: string, novas: Part[]) => {
-    const existentes = new Set(parts.map((p) => p.name.trim().toLowerCase()));
-    const paraAdicionar = novas.filter((p) => !existentes.has(p.name.trim().toLowerCase()));
-    const duplicadas = novas.length - paraAdicionar.length;
+    const existentes = new Set(parts.map((p) => chaveParteMolde(p)));
+    const nomesUsados = new Set(parts.map((p) => p.name.trim().toLowerCase()));
+    const paraAdicionar: Part[] = [];
+    let duplicadas = 0;
+    for (const p of novas) {
+      if (existentes.has(chaveParteMolde(p))) {
+        duplicadas += 1;
+        continue;
+      }
+      let nome = p.name;
+      if (nomesUsados.has(nome.trim().toLowerCase())) {
+        let n = 2;
+        while (nomesUsados.has(`${nome} (${n})`.trim().toLowerCase())) n += 1;
+        nome = `${nome} (${n})`;
+      }
+      nomesUsados.add(nome.trim().toLowerCase());
+      existentes.add(chaveParteMolde({ ...p, name: nome }));
+      paraAdicionar.push({ ...p, name: nome });
+    }
     const espaco = Math.max(0, 60 - parts.length);
     const adicionadas = paraAdicionar.slice(0, espaco);
     const sobraram = paraAdicionar.length - adicionadas.length;
