@@ -1232,11 +1232,20 @@ function PuxarMoldePanel({
         </div>
 
         {todosInfo && todosInfo.cat !== "Todos" && todosInfo.allInCat.length > 0 && (
-          <button type="button"
-            onClick={() => { setModoTodos(true); setSelecionado(null); }}
-            className={`mb-3 flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold lg:text-base ${modoTodos ? "grad-bg text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>
-            <Send size={17} /> Enviar todos de {todosInfo.cat} ({todosInfo.allInCat.length} {todosInfo.allInCat.length === 1 ? "molde" : "moldes"})
-          </button>
+          <div className="mb-3">
+            <button type="button"
+              onClick={() => { setModoTodos(true); setSelecionado(null); }}
+              className={`flex w-full items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-semibold lg:text-base ${modoTodos ? "grad-bg text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>
+              <Send size={17} /> {todosInfo.allInCat.length === 1
+                ? "Enviar este molde"
+                : `Enviar todos de ${todosInfo.cat} (${todosInfo.allInCat.length} moldes)`}
+            </button>
+            <p className="mt-1.5 text-xs text-[var(--dim)] lg:text-sm">
+              {todosInfo.allInCat.length === 1
+                ? `Vai puxar só este molde: ${todosInfo.allInCat[0].name}.`
+                : `Vai puxar: ${todosInfo.allInCat.map((t) => t.name).join(" · ")}.`}
+            </p>
+          </div>
         )}
 
         <TemplateGrid
@@ -1249,7 +1258,9 @@ function PuxarMoldePanel({
           <div className="mt-4 rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-3">
             <p className="mb-2 text-xs font-semibold tracking-wide text-[var(--dim)] uppercase lg:text-sm">
               {modoTodos && todosInfo
-                ? `Enviar todos de ${todosInfo.cat} — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`
+                ? (todosInfo.allInCat.length === 1
+                  ? `Enviar este molde — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`
+                  : `Enviar todos de ${todosInfo.cat} — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`)
                 : `Vêm estas partes — ${preview.length} ${preview.length === 1 ? "parte" : "partes"}`}
             </p>
             <ul className="space-y-1">
