@@ -20,6 +20,7 @@ moldOutlineTransform, nestPieces, parseRecipe, round2, type CutPart, type NestRe
 type PlacedPiece, type Recipe, type Supply,
 } from "./engine";
 import { buildShapePath } from "../../../lib/studio/templates";
+import { useLibrary } from "../../../lib/studio/library-store";
 import { downloadFichaPdf } from "./pdf";
 import { CASA_PRINCESA_PHOTO as casaPrincesaFoto } from "./seed-photo";
 
@@ -1087,6 +1088,9 @@ type PatternForm = {
 // pessoa põe a quantidade — o cálculo por lote já existia, o novo aqui é
 // só puxar.
 
+/** Nota que o puxar do Estúdio grava nas partes: marca as partes que vieram de um molde. */
+const NOTA_MOLDE = "Do Estúdio de Moldes";
+
 /** Formato do Costura a partir do formato paramétrico do Estúdio. */
 function formaCostura(part: TemplatePart): string {
   const base = (part.shape as { base?: string } | undefined)?.base;
@@ -1138,7 +1142,12 @@ function gabaritoParaPartes(t: Template): Part[] {
       formulaL: String(comp),
       formulaW: String(larg),
       allowRotate: true,
-      notes: "Do Estúdio de Moldes",
+      notes: NOTA_MOLDE,
+      // A marca do gabarito viaja junto com a parte: mesmo que o contorno
+      // se perca ao salvar, dá para buscar o desenho de verdade de novo na
+      // biblioteca do Estúdio ao abrir o cálculo, pelo id.
+      templateId: t.id,
+      templatePartId: p.id,
       ...(outlineD ? { outlineD, outlineVb: p.vb ?? [0, 0, p.w, p.h] } : {}),
     });
   }
@@ -1742,16 +1751,105 @@ function groupNests(cutParts: CutPart[], qty: number, fabricWidth: number, gap: 
 }
 
 /**
+ * Nome sem o sufixo " (2)", " (3)"... que o puxar põe quando o nome repete
+ * (ex.: as duas PAREDE da casinha). Serve para achar o gabarito da parte
+ * salva, mesmo com o sufixo.
+ */
+function nomeBaseMolde(nome: string): string {
+  return nome.trim().toLowerCase().replace(/\s*\(\d+\)\s*$/, "");
+}
+
+/**
+ * Contorno de verdade de uma parte do gabarito (o `d` exato, em mm). Sem
+ * `d`, reconstrói do formato paramétrico — a mesma regra do puxar.
+ */
+function contornoDeGabarito(p: TemplatePart): { outlineD: string; outlineVb: [number, number, number, number] } | undefined {
+  const d = p.d?.trim() ? p.d.trim() : p.shape ? buildShapePath(p.shape, p.w, p.h) : undefined;
+  if (!d) return undefined;
+  return { outlineD: d, outlineVb: p.vb ?? [0, 0, p.w, p.h] };
+}
+
+/**
+ * Acha o contorno de verdade de uma parte do molde dentro dos gabaritos,
+ * pelo nome e pelas medidas (fórmulas com o número mesmo, em cm). O nome
+ * pode ser o nome do gabarito ou o nome da parte dentro dele.
+ */
+function acharPorNomeMedida(parte: Part, templates: Template[]): { outlineD: string; outlineVb: [number, number, number, number] } | undefined {
+  const comp = Number(parte.formulaL);
+  const larg = Number(parte.formulaW);
+  if (!(comp > 0) || !(larg > 0)) return undefined;
+  const nome = nomeBaseMolde(parte.name);
+  for (const t of templates) {
+    const nomeTemplate = nomeBaseMolde(t.name);
+    for (const p of Array.isArray(t.parts) ? t.parts : []) {
+      if (nomeBaseMolde(p.name) !== nome && nomeTemplate !== nome) continue;
+      if (Math.abs(p.w / 10 - comp) > 0.1 || Math.abs(p.h / 10 - larg) > 0.1) continue;
+      const c = contornoDeGabarito(p);
+      if (c) return c;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Devolve o contorno de verdade de uma parte puxada do Estúdio que foi
+ * salva sem ele — sem a artesã precisar puxar de novo:
+ * 1) pelo id do gabarito marcado na hora de puxar (partes puxadas depois
+ *    desta correção) — acha o gabarito e a parte exata dentro dele;
+ * 2) partes salvas antes da marca: só as que vieram do Estúdio (nota
+ *    "Do Estúdio de Moldes") procuram na biblioteca, pelo nome e pelas
+ *    medidas — as duas PAREDE da casinha têm o mesmo nome, mas medidas
+ *    diferentes, então cada uma acha o seu desenho.
+ * Parte digitada à mão não tem contorno — fica como está, sem inventar nada.
+ */
+function resolverContornoMolde(parte: Part, templates: Template[]): { outlineD: string; outlineVb: [number, number, number, number] } | undefined {
+  if (parte.outlineD || templates.length === 0) return undefined;
+  if (parte.templateId) {
+    const t = templates.find((x) => x.id === parte.templateId);
+    if (t) {
+      const p = parte.templatePartId
+        ? (Array.isArray(t.parts) ? t.parts : []).find((x) => x.id === parte.templatePartId)
+        : undefined;
+      if (p) return contornoDeGabarito(p);
+      return acharPorNomeMedida(parte, [t]);
+    }
+    return undefined;
+  }
+  if (parte.notes.trim() !== NOTA_MOLDE) return undefined;
+  return acharPorNomeMedida(parte, templates);
+}
+
+/**
+ * Devolve as partes com o contorno de verdade resolvido na abertura do
+ * cálculo — só para o desenho; a receita salva não muda sozinha. Parte
+ * que já tem contorno não é tocada.
+ */
+function partesComContorno(parts: Part[], templates: Template[]): Part[] {
+  if (templates.length === 0) return parts;
+  let mudou = false;
+  const out = parts.map((p) => {
+    if (p.outlineD) return p;
+    const c = resolverContornoMolde(p, templates);
+    if (!c) return p;
+    mudou = true;
+    return { ...p, outlineD: c.outlineD, outlineVb: c.outlineVb };
+  });
+  return mudou ? out : parts;
+}
+
+/**
  * Partes que entram no desenho do plano de corte: só os moldes de verdade
- * (partes puxadas do Estúdio, com o contorno). As partes digitadas à mão
- * (ex.: "Painel em Tactel") não entram no desenho — o plano mostra só os
- * moldes. Quando a peça não tem nenhum molde puxado, desenha tudo como
- * antes (retângulos), para a receita digitada à mão não ficar sem desenho.
+ * (partes puxadas do Estúdio, com o contorno — ou marcadas como molde pela
+ * nota, quando o desenho do gabarito não foi achado na biblioteca). As
+ * partes digitadas à mão (ex.: "Painel em Tactel") não entram no desenho
+ * — o plano mostra só os moldes. Quando a peça não tem nenhum molde
+ * puxado, desenha tudo como antes (retângulos), para a receita digitada à
+ * mão não ficar sem desenho.
  * O gasto de cada material continua calculado separado (lista de compras /
  * consumo) — só o desenho muda.
  */
 function moldCutParts(cutParts: CutPart[]): CutPart[] {
-  const comMolde = cutParts.filter((cp) => cp.part.outlineD);
+  const comMolde = cutParts.filter((cp) => cp.part.outlineD || cp.part.notes.trim() === NOTA_MOLDE);
   return comMolde.length > 0 ? comMolde : cutParts;
 }
 
@@ -1795,12 +1893,20 @@ function GuidedFlow({
   const [msgMolde, setMsgMolde] = useState("");
   const [partsError, setPartsError] = useState("");
 
+  // A biblioteca do Estúdio carrega junto com o cálculo: as partes do molde
+  // salvas sem o contorno buscam o desenho de verdade no gabarito, sem a
+  // artesã precisar puxar de novo. Sem servidor, a lista vem vazia e o
+  // plano desenha como antes.
+  const templates = useLibrary((s) => s.templates);
+  const carregarBiblioteca = useLibrary((s) => s.load);
+  useEffect(() => { void carregarBiblioteca(); }, [carregarBiblioteca]);
+
   const params = useMemo(
     () => recipe.params.map((p) => ({ ...p, value: paramValues[p.key] ?? p.value })),
     [recipe.params, paramValues],
   );
   const vars = useMemo(() => buildVars(params, seam, finish), [params, seam, finish]);
-  const cutParts = useMemo(() => computeCutParts(parts, vars), [parts, vars]);
+  const cutParts = useMemo(() => computeCutParts(partesComContorno(parts, templates), vars), [parts, templates, vars]);
   const suppliesCalc = useMemo(() => computeSupplies(flowSupplies, qty), [flowSupplies, qty]);
   const suppliesDirty = JSON.stringify(flowSupplies) !== JSON.stringify(recipe.supplies);
   const saveSuppliesMut = useMutation({
@@ -1885,7 +1991,7 @@ function GuidedFlow({
         const idx = indicePorChave.get(chaveParteMolde(p));
         const antiga = idx === undefined ? undefined : parts[idx];
         if (idx !== undefined && p.outlineD && antiga && !antiga.outlineD) {
-          curadas.set(idx, { ...antiga, outlineD: p.outlineD, outlineVb: p.outlineVb });
+          curadas.set(idx, { ...antiga, outlineD: p.outlineD, outlineVb: p.outlineVb, templateId: p.templateId, templatePartId: p.templatePartId });
         }
         continue;
       }
@@ -2557,7 +2663,12 @@ function Ficha({
   const [qty, setQty] = useState(1);
   const [fabricWidth, setFabricWidth] = useState(140);
   const vars = useMemo(() => buildVars(recipe.params, pattern.seamMargin, pattern.finishMargin), [recipe, pattern]);
-  const cutParts = useMemo(() => computeCutParts(recipe.parts, vars), [recipe, vars]);
+  // A biblioteca do Estúdio carrega junto com a ficha, pelo mesmo motivo
+  // do cálculo: o desenho de verdade do molde volta sem puxar de novo.
+  const templates = useLibrary((s) => s.templates);
+  const carregarBiblioteca = useLibrary((s) => s.load);
+  useEffect(() => { void carregarBiblioteca(); }, [carregarBiblioteca]);
+  const cutParts = useMemo(() => computeCutParts(partesComContorno(recipe.parts, templates), vars), [recipe, templates, vars]);
   const suppliesCalc = useMemo(() => computeSupplies(recipe.supplies, qty), [recipe.supplies, qty]);
   const nests = useMemo(() => groupNests(cutParts, qty, fabricWidth, 0, null), [cutParts, qty, fabricWidth]);
   // Um só desenho com todos os moldes juntos (o gasto de cada material
