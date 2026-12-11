@@ -13,6 +13,16 @@ const partSchema = z.object({
   formulaW: z.string().trim().max(200).default(""),
   allowRotate: z.boolean().default(false),
   notes: z.string().max(500).default(""),
+  /**
+   * Contorno de verdade do molde, vindo do Estúdio de Moldes (o `d` exato
+   * do gabarito, em mm). Sem ele o plano de corte desenha a parte como
+   * retângulo e o filtro de moldes não a reconhece — por isso ele tem que
+   * sobreviver ao salvar a receita (o zod tira as chaves que não estão no
+   * esquema). O `d` de um molde vindo de PDF pode ter centenas de KB.
+   */
+  outlineD: z.string().trim().max(1000000).optional(),
+  /** viewBox [x, y, w, h] do `outlineD`, em mm. */
+  outlineVb: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(),
 });
 
 const paramSchema = z.object({
