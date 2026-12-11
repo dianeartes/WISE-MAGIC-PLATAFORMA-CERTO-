@@ -51,6 +51,7 @@ function getScratch(i: number, w: number, h: number): HTMLCanvasElement {
 /* ------------------------------------------------------------------ */
 
 const basePathCache = new Map<string, Path2D>();
+const translatedPathCache = new Map<string, Path2D>();
 
 /**
  * Caminho já interpretado, SEM a posição na folha: o `d` (que nos moldes
@@ -80,8 +81,18 @@ export function partPath(part: TemplatePart): Path2D | null {
   const base = basePartPath(part);
   if (!base) return null;
   if (part.x === 0 && part.y === 0) return base;
-  const p = new Path2D();
-  p.addPath(base, new DOMMatrix().translateSelf(part.x, part.y));
+  // O caminho DESLOCADO também é guardado: sem isso, cada clique e cada
+  // quadro do redesenho copiavam o caminho gigante do molde do zero
+  // (new Path2D + addPath) e o clique na arte demorava para responder.
+  // A chave inclui a posição, então mover o molde gera outra entrada.
+  const key = `${part.d}|${part.vb.join(",")}|${part.w}|${part.h}|${part.x}|${part.y}`;
+  let p = translatedPathCache.get(key);
+  if (!p) {
+    p = new Path2D();
+    p.addPath(base, new DOMMatrix().translateSelf(part.x, part.y));
+    if (translatedPathCache.size > 300) translatedPathCache.clear();
+    translatedPathCache.set(key, p);
+  }
   return p;
 }
 
