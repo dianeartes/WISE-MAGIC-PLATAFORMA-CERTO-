@@ -2142,22 +2142,31 @@ function Ficha({
           </span>
         </div>
 
+        <SectionTitle>Desenho e medidas das partes</SectionTitle>
+        {nests.map((fn) => (
+          <div key={fn.material} className="mb-3">
+            <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
+            {fn.nest.ok ? (
+              <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
+            ) : (
+              <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
+            )}
+          </div>
+        ))}
+
         <SectionTitle>Consumo de tecido</SectionTitle>
         {nests.map((fn) => (
           <div key={fn.material} className="mb-3">
             <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
             {fn.nest.ok ? (
-              <>
-                <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-                <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
-                  Comprimento estimado {fmt(fn.nest.usedLength)} {pattern.unit} · aproveitamento {fmt(fn.nest.utilizationPct)}%
-                  {fn.nest.isEstimate ? " · estimativa (partes com recortes/curvas)" : ""}
-                  {(() => {
-                    const have = stockCover(stock, fn.material, pattern.unit);
-                    return have > 0 ? ` · estoque: ${fmt(have)} ${pattern.unit}` : "";
-                  })()}
-                </p>
-              </>
+              <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
+                Comprimento estimado {fmt(fn.nest.usedLength)} {pattern.unit} · aproveitamento {fmt(fn.nest.utilizationPct)}%
+                {fn.nest.isEstimate ? " · estimativa (partes com recortes/curvas)" : ""}
+                {(() => {
+                  const have = stockCover(stock, fn.material, pattern.unit);
+                  return have > 0 ? ` · estoque: ${fmt(have)} ${pattern.unit}` : "";
+                })()}
+              </p>
             ) : (
               <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
             )}
