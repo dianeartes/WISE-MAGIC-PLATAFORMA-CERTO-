@@ -1,7 +1,9 @@
+import fs from "fs";
+import path from "path";
 import { defineAction, z, type ActionsModule, type Ctx } from "../../space-compat";
 import { privileged } from "../../space-compat";
-import { and, desc, eq, isNull } from "../../space-compat";
-import { getEffectiveSettings } from "../../db";
+import { and, desc, eq, isNull, sanitizeUserKey } from "../../space-compat";
+import { getEffectiveSettings, sanitizeId } from "../../db";
 import { checkMercadoPagoPayment } from "../../mercadopago";
 import {
   recordSubscriptionPayment,
@@ -227,6 +229,14 @@ async function userFromToken(db: Db, token: string) {
 const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
 const ADMIN_UNLOCK_MAX_FAILS = 5;
 const ADMIN_UNLOCK_WINDOW_MS = 10 * 60 * 1000;
+
+// Pasta de dados da plataforma (mesma regra do server/db.ts e do
+// server/space-compat.ts): é de onde saem os arquivos por conta.
+const DATA_DIR = path.resolve(process.cwd(), "data");
+
+// Módulos com dados separados por conta (perUser): cada cliente usa o seu
+// próprio arquivo e a sua própria pasta de uploads.
+const PER_USER_MODULES = ["costura", "grafts", "studio-moldes"] as const;
 // Tentativas erradas da senha do admin, por conta, só em memória —
 // reiniciar o servidor zera a contagem. O limite geral de /api/auth (30
 // tentativas por IP a cada 10 minutos) continua valendo por cima.
@@ -1017,6 +1027,64 @@ export const Actions = {
         });
       }
       return { accounts };
+    },
+  }),
+
+  deleteAccount: defineAction({
+    description:
+      "Owner-only: exclui uma conta (nunca a da dona). Apaga a conta, a assinatura, as sessões, os códigos de recuperação e os arquivos por conta dela (ateliê, costura, grafts e moldes). O histórico do Financeiro não é apagado.",
+    request: z.object({
+      token: z.string().min(10).max(200),
+      adminToken: z.string().min(10).max(200).optional(),
+      accountId: z.number().int().positive(),
+    }),
+    response: okResponse,
+    async handler(ctx, args): Promise<z.infer<typeof okResponse>> {
+      const db = ctx.db<typeof schema>();
+      const owner = await userFromToken(db, args.token);
+      if (owner.role !== "owner") throw new Error("Só o dono da plataforma exclui contas.");
+      await requireAdminUnlock(db, owner.id, args.adminToken);
+      const rows = await db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.id, args.accountId));
+      const target = rows[0];
+      if (!target) throw new Error("Conta não encontrada.");
+      if (target.id === owner.id) throw new Error("Você não pode excluir a sua própria conta.");
+      if (target.role === "owner") throw new Error("A conta da dona não pode ser excluída.");
+      const userId = target.id;
+      const email = target.email;
+      await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+      await db.delete(schema.recoveryCodes).where(eq(schema.recoveryCodes.userId, userId));
+      await db.delete(schema.adminSessions).where(eq(schema.adminSessions.userId, userId));
+      await db.delete(schema.subscriptions).where(eq(schema.subscriptions.userId, userId));
+      await db.delete(schema.users).where(eq(schema.users.id, userId));
+      // Arquivos por conta: sem apagar, os dados voltariam se o mesmo
+      // e-mail criasse outra conta depois.
+      const key = sanitizeUserKey(email);
+      const files = [path.join(DATA_DIR, `artisan_${sanitizeId(email)}.json`)];
+      for (const mod of PER_USER_MODULES) {
+        files.push(path.join(DATA_DIR, "apps", `${mod}_${key}.json`));
+      }
+      for (const f of files) {
+        try {
+          fs.unlinkSync(f);
+        } catch {
+          // já não existe
+        }
+      }
+      for (const mod of PER_USER_MODULES) {
+        try {
+          fs.rmSync(path.join(DATA_DIR, "uploads", `${mod}_${key}`), {
+            recursive: true,
+            force: true,
+          });
+        } catch {
+          // já não existe
+        }
+      }
+      ctx.invalidateQueries();
+      return { ok: true };
     },
   }),
 

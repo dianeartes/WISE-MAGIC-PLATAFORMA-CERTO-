@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
 import { api } from "./api";
 import {
   FIELDS,
@@ -39,6 +40,23 @@ export function OwnerPanel({
   const [emailFrom, setEmailFrom] = useState("");
   const [settingsMsg, setSettingsMsg] = useState("");
   const [settingsErr, setSettingsErr] = useState("");
+
+  // Excluir conta de teste: só a dona vê esse painel, e a conta da dona
+  // nunca tem lixeira. A exclusão pede confirmação e apaga a conta, a
+  // assinatura, as sessões e os arquivos por conta dela; o histórico do
+  // Financeiro não é apagado.
+  const [deleteMsg, setDeleteMsg] = useState("");
+  const [deleteErr, setDeleteErr] = useState("");
+  const deleteAccount = useMutation({
+    mutationFn: async (accountId: number) =>
+      await api.deleteAccount({ token, adminToken, accountId }),
+    onSuccess: () => {
+      setDeleteErr("");
+      setDeleteMsg("Conta excluída.");
+      queryClient.invalidateQueries({ queryKey: ["accounts"] });
+    },
+    onError: (e) => setDeleteErr(errMsg(e)),
+  });
 
   useEffect(() => {
     if (settings.data) {
@@ -202,14 +220,38 @@ export function OwnerPanel({
               key={a.id}
               className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4"
             >
-              <p className="font-semibold">
-                {a.name}
-                {a.role === "owner" && (
-                  <span className="ml-2 rounded-full bg-[var(--accent)]/20 px-2 py-0.5 text-xs lg:text-sm font-bold text-[var(--accent)]">
-                    DONO
-                  </span>
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-semibold">
+                  {a.name}
+                  {a.role === "owner" && (
+                    <span className="ml-2 rounded-full bg-[var(--accent)]/20 px-2 py-0.5 text-xs lg:text-sm font-bold text-[var(--accent)]">
+                      DONO
+                    </span>
+                  )}
+                </p>
+                {a.role !== "owner" && (
+                  <button
+                    type="button"
+                    title="Excluir conta"
+                    aria-label={`Excluir conta de ${a.name}`}
+                    disabled={deleteAccount.isPending}
+                    onClick={() => {
+                      setDeleteMsg("");
+                      setDeleteErr("");
+                      if (
+                        !window.confirm(
+                          `Excluir a conta de ${a.name} (${a.email})? Esta ação não pode ser desfeita.`,
+                        )
+                      )
+                        return;
+                      deleteAccount.mutate(a.id);
+                    }}
+                    className="shrink-0 rounded-lg p-2 text-[var(--bad)] hover:bg-[var(--bad)]/10 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-5 w-5" aria-hidden />
+                  </button>
                 )}
-              </p>
+              </div>
               <p className="text-sm lg:text-base text-[var(--dim)]">
                 {a.email}
                 {a.hasGoogle ? " · Google ligado" : ""}
@@ -224,6 +266,16 @@ export function OwnerPanel({
           ))}
           {accounts.data && accounts.data.accounts.length === 0 && (
             <p className="text-sm lg:text-base text-[var(--dim)]">Nenhuma conta ainda.</p>
+          )}
+          {deleteErr && (
+            <p role="alert" className="rounded-xl bg-[var(--bad)]/15 px-3 py-2 text-sm lg:text-base text-[var(--bad)]">
+              {deleteErr}
+            </p>
+          )}
+          {deleteMsg && (
+            <p className="rounded-xl bg-[var(--good)]/15 px-3 py-2 text-sm lg:text-base text-[var(--good)]">
+              {deleteMsg}
+            </p>
           )}
         </div>
       </div>

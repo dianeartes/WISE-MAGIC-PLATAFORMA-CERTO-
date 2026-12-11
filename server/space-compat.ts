@@ -1227,7 +1227,7 @@ export interface Ctx {
 
 /** Chave segura para usar o e-mail da conta no nome de um arquivo ou
  * pasta (mesma regra do server/db.ts): só letras, números, _ e -. */
-function sanitizeUserKey(email: string): string {
+export function sanitizeUserKey(email: string): string {
   return (email || "sem-email")
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, "_");
