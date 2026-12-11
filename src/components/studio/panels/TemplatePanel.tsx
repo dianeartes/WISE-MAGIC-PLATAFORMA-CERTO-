@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, Trash2, Upload } from "lucide-react";
+import { Search, Pencil, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useLibrary } from "@/lib/studio/library-store";
-import { api as studioApi } from "@/lib/studio/api";
+import { api as studioApi, toServerTemplate } from "@/lib/studio/api";
 import { useAuth } from "@/auth/AuthContext";
 import { builtinTemplates, isTwoSidedTemplate, TEMPLATE_CATEGORIES } from "@/lib/studio/templates";
 import { useEditor } from "@/lib/studio/store";
@@ -39,10 +39,14 @@ export function TemplateGrid({
   onPick,
   activeId,
   compact,
+  // Renomear só na aba Gabarito: o mesmo grid é usado no Costura, nos
+  // projetos e em "Meus gabaritos", e lá nada muda.
+  showRename,
 }: {
   onPick: (t: Template) => void;
   activeId?: string;
   compact?: boolean;
+  showRename?: boolean;
 }) {
   const custom = useLibrary((s) => s.templates);
   const load = useLibrary((s) => s.load);
@@ -65,6 +69,46 @@ export function TemplateGrid({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível apagar o gabarito.");
     }
+  };
+  // Renomear o cartão: só o nome muda, o molde continua igual. Mesma regra
+  // do apagar — molde da dona só a dona renomeia.
+  const renameTemplate = async (t: Template) => {
+    const name = prompt("Novo nome do molde", t.name);
+    if (!name?.trim() || name.trim() === t.name) return;
+    try {
+      await studioApi.saveTemplate({ template: toServerTemplate({ ...t, name: name.trim() }) });
+      await refreshTemplates();
+      toast.success(`Molde renomeado para “${name.trim()}”.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível renomear.");
+    }
+  };
+  // Renomear a pasta: só o nome da pasta muda, os moldes dentro dela
+  // continuam iguais e nenhum outro molde é tocado.
+  const renameCategory = async (oldName: string) => {
+    const name = prompt("Novo nome da pasta", oldName);
+    if (!name?.trim() || name.trim() === oldName) return;
+    const next = name.trim();
+    // A cliente só renomeia as pastas dela; a pasta da dona só a dona
+    // renomeia — o servidor também barra.
+    const targets = custom.filter(
+      (x) => (x.category || "Personalizados") === oldName && (isOwner || !x.sharedByOwner),
+    );
+    if (targets.length === 0) {
+      toast.error("Só a dona pode renomear esta pasta.");
+      return;
+    }
+    try {
+      for (const t of targets) {
+        await studioApi.saveTemplate({ template: toServerTemplate({ ...t, category: next }) });
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível renomear a pasta.");
+      return;
+    }
+    await refreshTemplates();
+    setCat(next);
+    toast.success(`Pasta “${oldName}” virou “${next}”.`);
   };
   const [cat, setCat] = useState<string>(
     activeId?.startsWith("builtin:tag-") || activeId?.startsWith("builtin:sacola-papel-") || activeId?.startsWith("builtin:caixa-presente-visor-") || activeId?.startsWith("builtin:caixinha-papel-") || activeId === "builtin:caixa-duas-folhas" ? "Papelaria Criativa" : "Todos",
@@ -101,6 +145,13 @@ export function TemplateGrid({
     (t) =>
       (cat === "Todos" || t.category === cat) && t.name.toLowerCase().includes(q.toLowerCase()),
   );
+  // O botão de renomear a pasta só aparece quando a pasta aberta é uma
+  // pasta com gabaritos que a pessoa pode renomear (nunca em "Todos" e
+  // nunca numa pasta só com moldes prontos que não são dela).
+  const canRenameCategory =
+    showRename &&
+    cat !== "Todos" &&
+    custom.some((t) => (t.category || "Personalizados") === cat && (isOwner || !t.sharedByOwner));
 
   return (
     <div>
@@ -131,6 +182,16 @@ export function TemplateGrid({
             </button>
           );
         })}
+        {canRenameCategory && (
+          <button
+            type="button"
+            onClick={() => void renameCategory(cat)}
+            title="Renomear esta pasta"
+            className="flex items-center gap-1.5 rounded-full border border-purple-900/60 bg-[#120726] px-3 py-1 text-sm font-semibold text-zinc-300 transition-all cursor-pointer hover:border-pink-500/50 hover:text-white"
+          >
+            <Pencil className="size-3.5" /> Renomear pasta
+          </button>
+        )}
       </div>
       <div
         className={cn(
@@ -184,6 +245,20 @@ export function TemplateGrid({
                   </div>
                 </div>
               </button>
+              {showRename && isCustom && (isOwner || !t.sharedByOwner) && (
+                <button
+                  type="button"
+                  aria-label={`Renomear ${t.name}`}
+                  title="Renomear gabarito"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    void renameTemplate(t);
+                  }}
+                  className="absolute left-2 top-2 z-10 flex size-8 items-center justify-center rounded-full border border-purple-500/50 bg-black/70 text-zinc-200 transition hover:bg-purple-950 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                >
+                  <Pencil className="size-4" />
+                </button>
+              )}
               {isCustom && (isOwner || !t.sharedByOwner) && (
                 <button
                   type="button"
@@ -453,6 +528,7 @@ export function TemplatePanel() {
       </div>
       <TemplateGrid
         compact
+        showRename
         activeId={project.template.id}
         onPick={(t) => {
           update("Trocar molde para " + t.name, (d) => {
