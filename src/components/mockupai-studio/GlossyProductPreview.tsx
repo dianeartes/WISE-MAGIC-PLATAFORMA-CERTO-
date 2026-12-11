@@ -47,6 +47,12 @@ type ThreeWorld = {
 // +90° põe a arte de frente (+Z) e a alça atrás, sem passar por cima da arte.
 const FRONT_ROTATION = Math.PI / 2;
 
+// Vista de três quartos, como na foto de referência: a caneca vira um
+// pouco para o lado e a alça aparece na lateral, sem cobrir a arte. Com
+// duas canecas, as alças ficam para fora (esquerda na primeira, direita
+// na segunda), como na foto das duas canecas.
+const MUG_TILT = 0.8;
+
 type FallbackWorld = {
   canvas: HTMLCanvasElement;
   angle: number;
@@ -86,35 +92,64 @@ function paintFallbackProduct(
   const count = two ? 2 : 1;
   for (let i = 0; i < count; i++) {
     const angle = opts.angle + (two && i === 1 ? Math.PI : 0);
+    // Alça para fora, como na foto de referência: uma caneca só, alça à
+    // direita; duas canecas, alças para fora (esquerda na primeira, direita
+    // na segunda). A alça nunca cobre a arte: é desenhada atrás do corpo,
+    // presa na borda, com o arco para fora — igual à caneca de porcelana
+    // da foto, nunca por cima da frente da caneca.
+    const handleSide = two ? (i === 0 ? -1 : 1) : 1;
     const cx = two ? w * (i === 0 ? 0.27 : 0.73) : w * 0.5;
     const cy = h * 0.5;
     const base = Math.min(w / 440, h / 390) * opts.zoom * (two ? 0.58 : 1);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(base, base * (tall ? 1.32 : 1));
-    // Sombra de contato no chão.
-    ctx.fillStyle = "#3d304528";
+    // Sombra de contato no chão, suave nas bordas.
+    ctx.save();
+    ctx.translate(0, 157);
+    ctx.scale(1, 21 / 140);
+    const contact = ctx.createRadialGradient(0, 0, 8, 0, 0, 140);
+    contact.addColorStop(0, "#2c1f3338");
+    contact.addColorStop(0.6, "#2c1f331c");
+    contact.addColorStop(1, "#2c1f3300");
+    ctx.fillStyle = contact;
     ctx.beginPath();
-    ctx.ellipse(0, 157, 140, 21, 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, 140, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
     const drawHandle = () => {
       ctx.save();
-      ctx.scale(Math.cos(angle), 1);
+      ctx.scale(handleSide * Math.cos(opts.angle), 1);
       ctx.beginPath();
-      ctx.moveTo(102, -95);
-      ctx.bezierCurveTo(220, -103, 219, -10, 207, 37);
-      ctx.bezierCurveTo(194, 123, 131, 109, 98, 88);
-      ctx.lineWidth = 31;
-      ctx.strokeStyle = colors.handle;
+      ctx.moveTo(101, -95);
+      ctx.bezierCurveTo(174, -103, 174, -10, 166, 37);
+      ctx.bezierCurveTo(158, 123, 119, 109, 99, 88);
+      // Contorno suave para a alça se destacar do fundo claro.
+      ctx.lineWidth = 35;
+      ctx.strokeStyle = "#3c32441f";
       ctx.lineCap = "round";
       ctx.stroke();
-      ctx.lineWidth = 6;
-      ctx.strokeStyle = "#ffffff69";
+      const handleShade = ctx.createLinearGradient(100, -110, 175, 120);
+      handleShade.addColorStop(0, "#ffffff");
+      handleShade.addColorStop(0.5, "#e9e9e9");
+      handleShade.addColorStop(1, "#b0b0b0");
+      ctx.lineWidth = 31;
+      ctx.strokeStyle = handleShade;
       ctx.stroke();
+      // Brilho da porcelana na alça: só onde já tem tinta, sem vazar.
+      ctx.globalCompositeOperation = "source-atop";
+      const handleGloss = ctx.createLinearGradient(100, -110, 175, 120);
+      handleGloss.addColorStop(0, "#ffffff99");
+      handleGloss.addColorStop(0.35, "#ffffff26");
+      handleGloss.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = handleGloss;
+      ctx.fillRect(90, -120, 100, 260);
+      ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     };
-    // Alça atrás do corpo quando virada para o fundo; na frente quando está do lado de cá.
-    if (kind === "porcelana" && Math.cos(angle) <= 0) drawHandle();
+    // A alça é sempre desenhada atrás do corpo: a frente da caneca (e a
+    // arte) nunca fica embaixo dela.
+    if (kind === "porcelana") drawHandle();
     // Corpo com a arte enrolada (a arte fica de frente quando angle = 0).
     ctx.save();
     ctx.beginPath();
@@ -124,7 +159,21 @@ function paintFallbackProduct(
     ctx.bezierCurveTo(101, 150, -102, 150, -103, 113);
     ctx.closePath();
     ctx.clip();
-    ctx.fillStyle = colors.body;
+    if (kind === "porcelana") {
+      // Porcelana branca com o volume do cilindro: clara no meio, sombra
+      // suave nas bordas — igual à caneca da foto de referência.
+      const bodyShade = ctx.createLinearGradient(-108, 0, 108, 0);
+      bodyShade.addColorStop(0, "#c6c6c6");
+      bodyShade.addColorStop(0.07, "#f4f4f4");
+      bodyShade.addColorStop(0.22, "#ffffff");
+      bodyShade.addColorStop(0.45, "#fdfdfd");
+      bodyShade.addColorStop(0.68, "#f1f1f1");
+      bodyShade.addColorStop(0.88, "#d8d8d8");
+      bodyShade.addColorStop(1, "#bcbcbc");
+      ctx.fillStyle = bodyShade;
+    } else {
+      ctx.fillStyle = colors.body;
+    }
     ctx.fillRect(-110, -117, 220, 275);
     if (art?.complete && art.naturalWidth) {
       for (let x = -105; x < 106; x += 1.4) {
@@ -134,24 +183,90 @@ function paintFallbackProduct(
         ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x, -116, 1.4, 261);
       }
     }
-    const shade = ctx.createLinearGradient(-108, 0, 108, 0);
-    shade.addColorStop(0, "#16101b55");
-    shade.addColorStop(0.23, "#ffffff08");
-    shade.addColorStop(0.5, "#ffffff40");
-    shade.addColorStop(0.8, "#ffffff00");
-    shade.addColorStop(1, "#19101c66");
-    ctx.fillStyle = shade;
-    ctx.fillRect(-110, -116, 220, 270);
-    // Brilho da porcelana: faixa de luz suave na diagonal, sem apagar a arte.
-    const gloss = ctx.createLinearGradient(-108, -116, 40, 150);
-    gloss.addColorStop(0, "#ffffff2e");
-    gloss.addColorStop(0.45, "#ffffff10");
-    gloss.addColorStop(1, "#ffffff00");
-    ctx.fillStyle = gloss;
-    ctx.fillRect(-110, -116, 220, 270);
+    if (kind === "porcelana") {
+      // Volume do cilindro por cima da arte: bordas escurecem, meio clareia.
+      const volume = ctx.createLinearGradient(-108, 0, 108, 0);
+      volume.addColorStop(0, "#140a1947");
+      volume.addColorStop(0.1, "#ffffff0d");
+      volume.addColorStop(0.3, "#ffffff14");
+      volume.addColorStop(0.55, "#ffffff05");
+      volume.addColorStop(0.8, "#140a190a");
+      volume.addColorStop(1, "#140a1957");
+      ctx.fillStyle = volume;
+      ctx.fillRect(-110, -116, 220, 270);
+      // Sombra suave no pé da caneca.
+      const baseShade = ctx.createLinearGradient(0, 90, 0, 152);
+      baseShade.addColorStop(0, "#00000000");
+      baseShade.addColorStop(1, "#1c10200f");
+      ctx.fillStyle = baseShade;
+      ctx.fillRect(-110, 90, 220, 62);
+      // Brilho da porcelana de verdade: faixa de luz larga e suave à
+      // esquerda do meio, como na foto de referência, sem apagar a arte.
+      const gloss = ctx.createLinearGradient(-78, 0, 18, 0);
+      gloss.addColorStop(0, "#ffffff00");
+      gloss.addColorStop(0.5, "#ffffff73");
+      gloss.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = gloss;
+      ctx.fillRect(-78, -116, 96, 270);
+      // Núcleo do brilho: faixa fina e forte no meio da luz.
+      const core = ctx.createLinearGradient(-46, 0, -18, 0);
+      core.addColorStop(0, "#ffffff00");
+      core.addColorStop(0.5, "#ffffffa6");
+      core.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = core;
+      ctx.fillRect(-46, -116, 28, 270);
+      // Luz suave na borda direita.
+      const edge = ctx.createLinearGradient(78, 0, 108, 0);
+      edge.addColorStop(0, "#ffffff00");
+      edge.addColorStop(1, "#ffffff2e");
+      ctx.fillStyle = edge;
+      ctx.fillRect(78, -116, 30, 270);
+    } else {
+      const shade = ctx.createLinearGradient(-108, 0, 108, 0);
+      shade.addColorStop(0, "#16101b55");
+      shade.addColorStop(0.23, "#ffffff08");
+      shade.addColorStop(0.5, "#ffffff40");
+      shade.addColorStop(0.8, "#ffffff00");
+      shade.addColorStop(1, "#19101c66");
+      ctx.fillStyle = shade;
+      ctx.fillRect(-110, -116, 220, 270);
+      // Brilho da porcelana: faixa de luz suave na diagonal, sem apagar a arte.
+      const gloss = ctx.createLinearGradient(-108, -116, 40, 150);
+      gloss.addColorStop(0, "#ffffff2e");
+      gloss.addColorStop(0.45, "#ffffff10");
+      gloss.addColorStop(1, "#ffffff00");
+      ctx.fillStyle = gloss;
+      ctx.fillRect(-110, -116, 220, 270);
+    }
     ctx.restore();
-    if (kind === "porcelana" && Math.cos(angle) > 0) drawHandle();
-    if (kind === "porcelana" || kind === "copo") {
+    if (kind === "porcelana") {
+      // Boca da caneca: borda clara com o interior em degradê — a parede
+      // interna de trás na sombra, o fundo claro na frente, como na foto.
+      const rimGrad = ctx.createLinearGradient(0, -138, 0, -90);
+      rimGrad.addColorStop(0, "#ffffff");
+      rimGrad.addColorStop(1, "#e9e9e9");
+      ctx.fillStyle = rimGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -114, 108, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const inGrad = ctx.createLinearGradient(0, -130, 0, -102);
+      inGrad.addColorStop(0, "#b3b3b3");
+      inGrad.addColorStop(1, "#e4e4e4");
+      ctx.fillStyle = inGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -116, 95, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffffb3";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(0, -115, 105, 21, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#00000014";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -112, 106, 23, 0, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (kind === "copo") {
       ctx.fillStyle = colors.rim;
       ctx.beginPath();
       ctx.ellipse(0, -114, 108, 24, 0, 0, Math.PI * 2);
@@ -382,13 +497,13 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         if(!two) {
           world.mugs.forEach((mug)=>{
             mug.position.set(0,0,0);
-            mug.rotation.y=FRONT_ROTATION; // Alinhamento frontal reto ("para frente que é o certo")
+            mug.rotation.y=FRONT_ROTATION-MUG_TILT; // Arte de frente, caneca um pouco virada para a alça aparecer na lateral, como na foto
           });
           world.camera.position.set(0, tall?0.95:0.38, tall?7.0:5.6);
         } else {
           world.mugs.forEach((mug,i)=>{
             mug.position.set(i===0?-1.45:1.45, 0, i===0?0.15:-0.15);
-            mug.rotation.y=i===0?FRONT_ROTATION:FRONT_ROTATION+Math.PI; // Caneca 1 de frente reta; caneca 2 mostrando o verso
+            mug.rotation.y=i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT; // Caneca 1 de frente, alça à esquerda; caneca 2 mostrando o verso, alça à direita
           });
           world.camera.position.set(0, tall?1.05:0.45, tall?9.0:7.6);
         }
@@ -415,8 +530,8 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       if(w){
         w.controls.target.set(0,0,0);
         w.mugs.forEach((g,i)=>{
-          g.position.set(propsRef.current.two?(i===0?-1.75:1.75):0, 0, 0);
-          g.rotation.y=FRONT_ROTATION+(propsRef.current.two?(i===0?0:Math.PI):0);
+          g.position.set(propsRef.current.two?(i===0?-1.75:1.75):0, 0, propsRef.current.two?(i===0?0.15:-0.15):0);
+          g.rotation.y=propsRef.current.two?(i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT):FRONT_ROTATION-MUG_TILT;
         });
         const tall=propsRef.current.kind!=="porcelana";
         w.camera.position.set(0, tall?1.05:0.38, propsRef.current.two?7.6:(tall?7.0:5.6));
@@ -625,8 +740,11 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
     for(let i=0;i<(two?2:1);i++){
       const {group,materials}=createMug(w.three,kind,colors);
       group.position.x=two?(i===0?-1.75:1.75):0;
-      // A arte fica de frente; com dois produtos o segundo mostra o verso.
-      group.rotation.y=FRONT_ROTATION+(two&&i===1?Math.PI:0);
+      group.position.z=two?(i===0?0.15:-0.15):0;
+      // A arte fica de frente, com a caneca um pouco virada para o lado
+      // para a alça aparecer na lateral; com dois produtos o segundo
+      // mostra o verso, com a alça para fora do outro lado.
+      group.rotation.y=two?(i===0?FRONT_ROTATION+MUG_TILT:FRONT_ROTATION+Math.PI+MUG_TILT):FRONT_ROTATION-MUG_TILT;
       if(two)group.scale.setScalar(.90);
       w.scene.add(group);w.mugs.push(group);w.ceramic.push(materials);
     }
