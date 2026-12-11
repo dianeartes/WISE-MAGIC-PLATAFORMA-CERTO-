@@ -2143,46 +2143,30 @@ function Ficha({
         </div>
 
         <SectionTitle>Desenho e medidas das partes</SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {cutParts.map((cp, i) => (
-            <div key={i} className="rounded-[12px] border border-[var(--border)] bg-[#171423] p-3">
-              <svg viewBox="0 0 100 70" className="w-full" role="img" aria-label={`Desenho da parte ${cp.part.name}`}>
-                {cp.part.shape === "trapezoidal" ? (
-                  <polygon points="18,8 82,8 94,62 6,62" fill="#b79cff33" stroke="#b79cff" strokeWidth="1.6" strokeDasharray="4 3" />
-                ) : cp.part.shape === "personalizado" ? (
-                  <path d="M14 10 H86 V34 Q70 62 50 62 Q30 62 14 34 Z" fill="#ff7ac333" stroke="#ff7ac3" strokeWidth="1.6" strokeDasharray="4 3" />
-                ) : (
-                  <rect x="10" y="8" width="80" height="54" rx={cp.part.shape === "quadrada" ? 2 : 4} fill="#b79cff33" stroke="#b79cff" strokeWidth="1.6" strokeDasharray="4 3" />
-                )}
-                <text x="50" y="38" textAnchor="middle" fontSize="8.5" fill="#f4f0fa" fontWeight="700">
-                  {cp.cutL !== null ? `${fmt(cp.cutL)} × ${fmt(cp.cutW ?? 0)}` : "erro"}
-                </text>
-              </svg>
-              <p className="mt-1 text-sm font-bold lg:text-base">{cp.part.name}</p>
-              <p className="text-xs text-[var(--dim)] lg:text-sm">
-                {cp.part.material || "—"} · {cp.part.qty} por peça · {cp.part.qty * qty} no total
-                {cp.cutL !== null ? "" : ` · ${cp.errorL ?? cp.errorW ?? ""}`}
-              </p>
-            </div>
-          ))}
-        </div>
+        {nests.map((fn) => (
+          <div key={fn.material} className="mb-3">
+            <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
+            {fn.nest.ok ? (
+              <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
+            ) : (
+              <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
+            )}
+          </div>
+        ))}
 
         <SectionTitle>Consumo de tecido</SectionTitle>
         {nests.map((fn) => (
           <div key={fn.material} className="mb-3">
             <p className="mb-1.5 text-sm font-bold lg:text-base">{fn.material}</p>
             {fn.nest.ok ? (
-              <>
-                <NestSvg nest={fn.nest} fabricWidth={fabricWidth} unit={pattern.unit} />
-                <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
-                  Comprimento estimado {fmt(fn.nest.usedLength)} {pattern.unit} · aproveitamento {fmt(fn.nest.utilizationPct)}%
-                  {fn.nest.isEstimate ? " · estimativa (partes com recortes/curvas)" : ""}
-                  {(() => {
-                    const have = stockCover(stock, fn.material, pattern.unit);
-                    return have > 0 ? ` · estoque: ${fmt(have)} ${pattern.unit}` : "";
-                  })()}
-                </p>
-              </>
+              <p className="mt-1 text-sm text-[var(--dim)] lg:text-base">
+                Comprimento estimado {fmt(fn.nest.usedLength)} {pattern.unit} · aproveitamento {fmt(fn.nest.utilizationPct)}%
+                {fn.nest.isEstimate ? " · estimativa (partes com recortes/curvas)" : ""}
+                {(() => {
+                  const have = stockCover(stock, fn.material, pattern.unit);
+                  return have > 0 ? ` · estoque: ${fmt(have)} ${pattern.unit}` : "";
+                })()}
+              </p>
             ) : (
               <p className="text-sm text-[#ff9db1] lg:text-base">{fn.nest.reason}</p>
             )}
@@ -2733,7 +2717,7 @@ function AppInner({ userEmail }: { userEmail?: string }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="costura-app min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
       {/* No computador o app usa a tela toda (até 1600 px); no celular continua
           igual, ocupando a largura cheia e empilhado. */}
@@ -2836,7 +2820,7 @@ export function App({ onClose, userEmail }: { onClose?: () => void; userEmail?: 
   return (
     <QueryClientProvider client={queryClient}>
       {onClose ? (
-        <div className="sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
+        <div className="costura-app sticky top-0 z-50 flex items-center gap-3 border-b border-white/10 bg-black/95 px-3 py-2">
           <button
             type="button"
             onClick={onClose}

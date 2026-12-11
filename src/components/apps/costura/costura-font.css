@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Magic Costura — fonte maior no computador
+   ==========================================================================
+   A dona achou o Magic Costura com a fonte pequena. Mesmo padrão do
+   Financeiro (PR #91), do Contas e assinaturas (PR #93) e da Galeria
+   Story (PR #94): no computador, corpo 20px, pequeno 18px, título de
+   seção 28px, título de tela 34px, nada abaixo de 18px. O celular não
+   muda nada — estas regras só valem a partir de 1024px.
+
+   Escopo: `.costura-app` é a raiz do AppInner e a barra "Voltar" do App
+   (`src/components/apps/costura/App.tsx`). Não há portais aqui, então um
+   só escopo cobre tudo, inclusive a ficha técnica e os formulários.
+   Este arquivo é importado em `src/index.css`, como o
+   `financeiro-font.css` e o `galeria-story-font.css`.
+
+   Só mexe em tamanho de fonte — nenhum tamanho de ícone ou de SVG é
+   alterado, e nenhuma altura ou preenchimento de botão é mudado (os
+   botões só de ícone continuam iguais). Não há regra genérica de
+   `button svg` (lição do PR #89).
+   ========================================================================== */
+
+@media (min-width: 1024px) {
+  .costura-app {
+    font-size: 1.25rem; /* 20px — corpo */
+  }
+
+  /* Labels e títulos de campos */
+  .costura-app label {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  /* Inputs, Selects e Textareas */
+  .costura-app input,
+  .costura-app select,
+  .costura-app textarea {
+    font-size: 1.25rem !important;
+  }
+
+  /* Botões: só o texto cresce; altura e preenchimento não mudam. */
+  .costura-app button {
+    font-size: 1.25rem !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Escalonamento dos utilitários de texto (nada abaixo de 18px) */
+  .costura-app [class*="text-[10px]"],
+  .costura-app [class*="text-[11px]"],
+  .costura-app [class*="text-[12px]"],
+  .costura-app .text-xs {
+    font-size: 1.125rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .costura-app [class*="text-[13px]"],
+  .costura-app .text-sm,
+  .costura-app .text-base,
+  .costura-app [class*="text-[15px]"],
+  .costura-app [class*="text-[16px]"],
+  .costura-app [class*="text-[17px]"] {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+
+  .costura-app .text-lg,
+  .costura-app .text-xl,
+  .costura-app .text-2xl,
+  .costura-app [class*="text-[22px]"],
+  .costura-app [class*="text-[26px]"] {
+    font-size: 1.75rem !important; /* 28px — título de seção */
+    line-height: 2.25rem !important;
+  }
+
+  .costura-app [class*="text-[30px]"] {
+    font-size: 2.125rem !important; /* 34px — título de tela */
+    line-height: 2.75rem !important;
+  }
+
+  /* Variantes responsivas que aparecem nestas telas: no computador elas
+     mandam sobre a classe base, então precisam do mesmo escalonamento. */
+  .costura-app .lg\:text-sm,
+  .costura-app .lg\:text-base {
+    font-size: 1.25rem !important;
+    line-height: 1.75rem !important;
+  }
+}
