@@ -23,7 +23,7 @@ type Tab = "arte" | "mockup" | "audio" | "video";
 type FileAsset = { id:string; name:string; src:string };
 type SheetArt = { id:string; label:string; dataUrl:string; editorJson:string; widthCm:number; heightCm:number; createdAt:number; sourceDpi?:number|null };
 const PRODUCT_OPTIONS: Record<ProductKind,{label:string;description:string;body:MugBody;print:PrintSpec}> = {
-  porcelana: {label:"Caneca de porcelana",description:"Cerâmica brilhosa • 325 ml",body:{diameterCm:8.2,heightCm:9.5,handleGapCm:4.5},print:{widthCm:11.5,heightCm:9,safetyCm:.3,bleedCm:0}},
+  porcelana: {label:"Caneca de porcelana",description:"Cerâmica brilhosa • 325 ml",body:{diameterCm:8.2,heightCm:9.5,handleGapCm:4.5},print:{widthCm:23.8,heightCm:9,safetyCm:.3,bleedCm:0}},
   garrafa: {label:"Garrafa com alça",description:"Garrafa de sublimação com tampa",body:{diameterCm:7.5,heightCm:19,handleGapCm:.6},print:{widthCm:19,heightCm:15,safetyCm:.3,bleedCm:0}},
   squeeze: {label:"Squeeze com tampa rosa",description:"Squeeze branco com tampa colorida",body:{diameterCm:8.2,heightCm:16,handleGapCm:.6},print:{widthCm:20,heightCm:13,safetyCm:.3,bleedCm:0}},
   copo: {label:"Copo grande",description:"Copo alto personalizado",body:{diameterCm:8.6,heightCm:15,handleGapCm:.6},print:{widthCm:21,heightCm:13,safetyCm:.3,bleedCm:0}},

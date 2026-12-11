@@ -47,14 +47,13 @@ type ThreeWorld = {
 // em +90° põe a arte de frente (+Z) e a alça atrás.
 const FRONT_ROTATION = Math.PI / 2;
 
-// Posição de descanso da caneca de porcelana: a arte é centrada na
-// frente (+Z, costura u=0/1) e a alça (+X) fica do lado, à direita,
-// visível — como na foto de referência da Artes. Nada de giro: com
-// a caneca parada a alça não pode sumir atrás do corpo, e a foto
-// salva (capture) usa a mesma posição. Com duas canecas, a da
-// esquerda mostra o verso (alça à esquerda) e a da direita mostra
-// a frente com a arte (alça à direita) — as alças ficam para fora,
-// como na foto das duas canecas.
+// Posição de descanso da caneca de porcelana: a arte dá a volta
+// inteira e a alça (+X) fica do lado, à direita, visível — como na
+// foto de referência da Artes. Nada de giro: com a caneca parada a
+// alça não pode sumir atrás do corpo, e a foto salva (capture) usa
+// a mesma posição. Com duas canecas, a da esquerda mostra o verso
+// (alça à esquerda) e a da direita mostra a frente com a arte (alça
+// à direita) — as alças ficam para fora, como na foto das duas canecas.
 const REST_ROTATION_SINGLE = 0;
 const REST_ROTATION_TWO = [Math.PI, 0] as const;
 
@@ -76,7 +75,7 @@ type FallbackWorld = {
 
 // Fotos reais da caneca de porcelana da Artes, sem marca d'água,
 // usadas como base da reserva 2D no lugar do desenho: a caneca
-// aparece como foto de verdade, com a arte aplicada só na frente.
+// aparece como foto de verdade, com a arte dando a volta inteira.
 // Os retângulos da arte são frações da foto, medidos na foto original.
 import { MUG_PHOTO_SINGLE_DATA_URL, MUG_PHOTO_TWO_DATA_URL } from "./mug-photos";
 const MUG_PHOTO_SINGLE = MUG_PHOTO_SINGLE_DATA_URL;
@@ -85,13 +84,18 @@ const MUG_PHOTO_TWO = MUG_PHOTO_TWO_DATA_URL;
 const PHOTO_SINGLE_ART = { x: 0.074, y: 0.13, w: 0.586, h: 0.76 };
 // Frente do corpo da caneca da direita na foto das duas canecas
 // (a da direita mostra a frente com a arte; a da esquerda, o verso).
-const PHOTO_TWO_ART = { x: 0.615, y: 0.17, w: 0.24, h: 0.43 };
+const PHOTO_TWO_ART = { x: 0.541, y: 0.17, w: 0.265, h: 0.43 };
+// Verso do corpo da caneca da esquerda na foto das duas canecas
+// (a da esquerda mostra o verso, com a alça à esquerda): com a arte
+// dando a volta inteira, o verso também tem arte.
+const PHOTO_TWO_ART_LEFT = { x: 0.18, y: 0.23, w: 0.294, h: 0.52 };
 
-// Desenha a arte só na frente do corpo da caneca, com o mapeamento
+// Desenha a arte dando a volta no corpo da caneca, com o mapeamento
 // cilíndrico: cada coluna da tela é um ângulo do cilindro e só é
-// pintada quando cai dentro da área da arte na textura. Fora dela
-// aparece a porcelana branca da foto — quando a caneca gira e mostra
-// o verso, a arte some em vez de enrolar tudo.
+// pintada quando cai dentro da área da arte na textura. A arte cobre
+// a volta inteira — frente e verso — e só fica branca a folguinha da
+// alça, onde a arte passa atrás dela. Quando a caneca gira, tem arte
+// dos dois lados, nunca um lado branco vazio.
 function drawArtOnFront(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -112,13 +116,14 @@ function drawArtOnFront(
   for (let px = 0; px < w; px += 1.4) {
     const nx = Math.max(-1, Math.min(1, ((px + 0.7) / w) * 2 - 1));
     const theta = Math.asin(nx);
-    // A arte é centrada na frente (+Z, costura u=0/1): o meio da tela
-    // é o meio da arte, e girando a caneca a arte some quando o verso
-    // vem para a frente — nunca enrola tudo.
+    // A arte dá a volta inteira, com a emenda atrás da alça (u=0.25):
+    // o meio da tela mostra o meio da faixa da arte, e girando a
+    // caneca a arte continua dos dois lados — só a folguinha da alça
+    // fica branca, onde a arte passa atrás dela.
     const uTex = (((theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
-    // A arte é centrada na costura (u=0/1), então a faixa dela cruza
-    // o fim da textura: normaliza para o intervalo [startU, startU+1)
-    // antes de comparar, senão a metade direita da arte some.
+    // A faixa da arte cruza a costura da textura: normaliza para o
+    // intervalo [startU, startU+1) antes de comparar, senão uma parte
+    // da arte some.
     const uWrapped = uTex < wrap.startU ? uTex + 1 : uTex;
     if (uWrapped > wrap.startU + wrap.coverage) continue;
     const sx = Math.min(art.naturalWidth - 2, Math.floor(((uWrapped - wrap.startU) / wrap.coverage) * (art.naturalWidth - 2)));
@@ -143,7 +148,7 @@ function drawArtOnFront(
 }
 
 // Caneca de porcelana com a foto real de base: desenha a foto e aplica
-// a arte só na frente do corpo. A alça já vem na foto, branca e sólida.
+// a arte dando a volta no corpo. A alça já vem na foto, branca e sólida.
 function paintPhotoMug(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -183,6 +188,12 @@ function paintPhotoMug(
     ctx.restore();
   }
   ctx.drawImage(photo, px, py, pw, ph);
+  if (two) {
+    // A caneca da esquerda mostra o verso: com a arte dando a volta
+    // inteira, o verso também tem arte — desenha com o ângulo do verso
+    // (angle + π), e a da direita mostra a frente com a arte.
+    drawArtOnFront(ctx, px + PHOTO_TWO_ART_LEFT.x * pw, py + PHOTO_TWO_ART_LEFT.y * ph, PHOTO_TWO_ART_LEFT.w * pw, PHOTO_TWO_ART_LEFT.h * ph, art, angle + Math.PI, printWidthCm, diameterCm);
+  }
   const rect = two ? PHOTO_TWO_ART : PHOTO_SINGLE_ART;
   drawArtOnFront(ctx, px + rect.x * pw, py + rect.y * ph, rect.w * pw, rect.h * ph, art, angle, printWidthCm, diameterCm);
 }
@@ -932,9 +943,10 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       ctx.fillStyle=colors.body.toLowerCase()==="#ffffff"?(kind==="porcelana"?"#ffffff":"#f7f4f6"):colors.body;
       ctx.fillRect(0,0,canvas.width,canvas.height);
       if(image){
-        // The artwork reaches the porcelain's top/bottom but leaves the
-        // physical print-free area around the handle (+X / UV u=.25).
-        // Keep the true art width relative to the mug's circumference.
+        // A faixa da arte dá a volta inteira: começa logo depois da
+        // folga da alça (+X / UV u=.25) e cruza a costura U=0/1 (a
+        // frente). Mantém a largura verdadeira da arte em relação à
+        // circunferência da caneca.
         const wrap=kind==="porcelana"?porcelainWrapLayout(printWidthCm,diameterCm):null;
         const coverage=wrap?.coverage??(kind==="squeeze"?1:kind==="copo"?.82:kind==="garrafa"?Math.min(1,printWidthCm/(Math.PI*diameterCm)):.77);
         const artWidth=canvas.width*coverage;
@@ -943,7 +955,6 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         // On the bottle, artwork now reaches both edges of its printable barrel.
         const artHeight=kind==="copo"?canvas.height*(760/1024):canvas.height;
         const y=(canvas.height-artHeight)/2;
-        // The wrap crosses the UV seam at U=0/1, opposite the white handle gap.
         const left=wrap?wrap.startU*canvas.width:canvas.width*.75-artWidth/2;
         ctx.save();
         // Preserve the original colors of portraits, skin and digital papers.
