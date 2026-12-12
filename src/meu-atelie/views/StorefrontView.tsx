@@ -1084,7 +1084,7 @@ export const StorefrontView: React.FC<StorefrontViewProps> = ({
                           className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition shrink-0 cursor-pointer ${
                             isActive
                               ? 'ring-2 ring-offset-2 border-transparent'
-                              : 'border-[#E8DEC8] opacity-75 hover:opacity-100'
+                              : 'border-[#E8DEC8]'
                           }`}
                           style={{
                             boxShadow: isActive ? `0 0 0 2px ${theme.buttonColor}` : undefined,

@@ -15,8 +15,10 @@ import {
   Trash2,
   Save,
   User,
+  BookOpen,
+  ArrowLeft,
 } from 'lucide-react';
-import { ArtisanProfile, SavedBannerFoto, StoreBanner, StoreTheme } from '../types';
+import { ArtisanProfile, Product, SavedBannerFoto, StoreBanner, StoreTheme } from '../types';
 import { sessionTokenHeaders } from '../../lib/space-client';
 
 // ---------------------------------------------------------------------------
@@ -32,6 +34,12 @@ import { sessionTokenHeaders } from '../../lib/space-client';
 // /api/gemini/generate-content), com a chave do Gemini salva no Admin API —
 // nunca no navegador — e os mesmos limites diários dos outros aplicativos
 // de IA. Erro real da IA aparece em português, sem imagem falsa.
+//
+// A foto de produto gerada também vai para o CATÁLOGO: botão "Usar no
+// catálogo" coloca a foto no produto que ela escolher (como foto principal
+// ou junto das outras fotos). Aí a foto aparece na vitrine e sai no PDF do
+// catálogo, viva e nítida (1200×1200 em JPEG de alta qualidade, sem filtro
+// que mude a cor real da peça).
 // ---------------------------------------------------------------------------
 
 interface CriarBannerFotosModalProps {
@@ -39,6 +47,8 @@ interface CriarBannerFotosModalProps {
   onClose: () => void;
   profile: ArtisanProfile | null;
   onUpdateProfile: (profile: Partial<ArtisanProfile>) => Promise<void>;
+  products: Product[];
+  onUpdateProduct: (id: string, product: Partial<Product>) => Promise<void>;
 }
 
 interface Tema {
@@ -151,7 +161,13 @@ const photoToJpegBase64 = (dataUrl: string): Promise<string> =>
 
 // Recorta/redimensiona a imagem gerada para o tamanho exato pedido
 // (1920×600, 750×900 ou 1200×1200), cobrindo o quadro sem distorcer.
-const fitExactSize = (dataUrl: string, width: number, height: number, type: 'image/png' | 'image/jpeg'): Promise<string> =>
+const fitExactSize = (
+  dataUrl: string,
+  width: number,
+  height: number,
+  type: 'image/png' | 'image/jpeg',
+  jpegQuality = 0.85
+): Promise<string> =>
   new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -168,8 +184,10 @@ const fitExactSize = (dataUrl: string, width: number, height: number, type: 'ima
       const drawH = img.height * scale;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
-      resolve(type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85));
+      resolve(type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', jpegQuality));
     };
     img.onerror = () => reject(new Error('Não foi possível ler a imagem gerada.'));
     img.src = dataUrl;
@@ -203,6 +221,8 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   onClose,
   profile,
   onUpdateProfile,
+  products,
+  onUpdateProduct,
 }) => {
   const [mode, setMode] = useState<'banner' | 'produto'>('banner');
   const [temaId, setTemaId] = useState('promocao');
@@ -222,13 +242,30 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const [salvas, setSalvas] = useState<SavedBannerFoto[]>([]);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [savingId, setSavingId] = useState('');
+  // Foto escolhida para ir ao catálogo (resultado novo ou imagem salva) e
+  // produto escolhido para receber a foto.
+  const [catalogoFoto, setCatalogoFoto] = useState<{ image: string; precisaConverter: boolean } | null>(null);
+  const [catalogoProduto, setCatalogoProduto] = useState<Product | null>(null);
+  const [aplicandoCatalogo, setAplicandoCatalogo] = useState(false);
+  const [catalogoOk, setCatalogoOk] = useState('');
 
   // Galeria salva na conta dela (separada por cliente, no perfil do ateliê).
   useEffect(() => {
-    if (isOpen) setSalvas(profile?.savedBannerFotos || []);
+    if (isOpen) {
+      setSalvas(profile?.savedBannerFotos || []);
+      setCatalogoFoto(null);
+      setCatalogoProduto(null);
+      setCatalogoOk('');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
   const fileRef = useRef<HTMLInputElement>(null);
+  const catalogoRef = useRef<HTMLDivElement>(null);
+
+  // Quando ela aperta "Usar no catálogo", rola até a escolha do produto.
+  useEffect(() => {
+    if (catalogoFoto) catalogoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [catalogoFoto]);
 
   if (!isOpen) return null;
 
@@ -320,7 +357,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     if (!itens.length) return true;
     const novas: SavedBannerFoto[] = [];
     for (const r of itens) {
-      const jpeg = await fitExactSize(r.png, r.width, r.height, 'image/jpeg');
+      // Foto de produto salva em qualidade alta (0.92) para ficar viva e
+      // nítida no catálogo e no PDF, sem apagar a cor da peça.
+      const jpeg = await fitExactSize(r.png, r.width, r.height, 'image/jpeg', r.kind === 'produto' ? 0.92 : 0.85);
       novas.push({
         id: r.id,
         kind: r.kind,
@@ -509,6 +548,55 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     }
   };
 
+  // Coloca a foto gerada no produto do catálogo: como foto principal
+  // (capa) ou junto das outras fotos. A foto entra em 1200×1200 JPEG de
+  // alta qualidade (viva, sem filtro), aparece na vitrine e sai no PDF do
+  // catálogo. Respeita o limite de 5 fotos por produto que já existe.
+  const aplicarNoCatalogo = async (comoCapa: boolean) => {
+    if (!catalogoFoto || !catalogoProduto) return;
+    setError('');
+    setCatalogoOk('');
+    const atuais =
+      catalogoProduto.photos && catalogoProduto.photos.length > 0
+        ? [...catalogoProduto.photos]
+        : catalogoProduto.photo
+          ? [catalogoProduto.photo]
+          : [];
+    if (!comoCapa && atuais.length >= 5) {
+      setError(
+        `O produto "${catalogoProduto.name}" já tem 5 fotos, que é o limite. Coloque como foto principal ou apague uma foto dele em Loja e Catálogo.`
+      );
+      return;
+    }
+    setAplicandoCatalogo(true);
+    try {
+      const fotoCatalogo = catalogoFoto.precisaConverter
+        ? await fitExactSize(catalogoFoto.image, 1200, 1200, 'image/jpeg', 0.92)
+        : catalogoFoto.image;
+      if (atuais.includes(fotoCatalogo)) {
+        setError('Essa foto já está nesse produto do catálogo.');
+        return;
+      }
+      const novasFotos = comoCapa
+        ? atuais.length >= 5
+          ? [fotoCatalogo, ...atuais.slice(1)]
+          : [fotoCatalogo, ...atuais]
+        : [...atuais, fotoCatalogo];
+      await onUpdateProduct(catalogoProduto.id, { photo: novasFotos[0], photos: novasFotos });
+      setCatalogoOk(
+        comoCapa
+          ? `Pronto! A foto virou a foto principal de "${catalogoProduto.name}" no catálogo. Ela já aparece na vitrine e sai no PDF do catálogo.`
+          : `Pronto! A foto entrou nas fotos de "${catalogoProduto.name}" no catálogo. Ela já aparece na vitrine e sai no PDF do catálogo.`
+      );
+      setCatalogoFoto(null);
+      setCatalogoProduto(null);
+    } catch {
+      setError('Não foi possível colocar a foto no catálogo agora. Baixe a imagem e tente de novo.');
+    } finally {
+      setAplicandoCatalogo(false);
+    }
+  };
+
   const chipClass = (active: boolean) =>
     `px-4 py-2.5 rounded-2xl font-bold border transition cursor-pointer text-sm lg:text-[18px] ${
       active
@@ -686,7 +774,8 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
               <>
                 <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
                   A IA remodela a foto todinha, com luz bonita e cenário de acordo com o produto, sem mudar a peça.
-                  Saem 5 fotos em ângulos e cenários diferentes, em 1200 × 1200 pra postar. Você escolhe quais salvar.
+                  Saem 5 fotos em ângulos e cenários diferentes, em 1200 × 1200 pra postar. Você escolhe quais salvar
+                  e pode colocar direto no catálogo, que a foto sai também no PDF do catálogo.
                 </p>
                 <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Foto com pessoa?</h3>
                 <div className="flex flex-wrap gap-2.5">
@@ -721,6 +810,107 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 : 'Criar meu banner'}
           </button>
 
+          {/* Foto colocada no catálogo: confirmação */}
+          {catalogoOk && (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold inline-flex items-center gap-2 text-sm lg:text-[18px]">
+              <Check className="w-6 h-6 shrink-0" /> {catalogoOk}
+            </div>
+          )}
+
+          {/* Usar no catálogo: escolher o produto que recebe a foto */}
+          {catalogoFoto && (
+            <div ref={catalogoRef} className="bg-white rounded-3xl border-2 border-emerald-300 p-4 sm:p-5 shadow-sm space-y-4">
+              <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] flex items-center gap-2">
+                <BookOpen className="w-6 h-6 text-emerald-600 shrink-0" />
+                Colocar essa foto no catálogo
+              </h3>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <img
+                  src={catalogoFoto.image}
+                  alt="Foto escolhida para o catálogo"
+                  className="w-36 h-36 object-cover rounded-2xl border border-stone-200 shrink-0"
+                />
+                <div className="flex-1 space-y-3">
+                  {!catalogoProduto ? (
+                    <>
+                      <p className="text-stone-600 text-sm lg:text-[18px]">
+                        Escolha de qual produto essa foto é. Ela entra no catálogo, aparece na vitrine e sai no PDF do catálogo.
+                      </p>
+                      {products.length === 0 ? (
+                        <p className="text-stone-600 font-semibold text-sm lg:text-[18px]">
+                          Você ainda não tem produtos cadastrados. Feche aqui, cadastre o produto em Loja e Catálogo e depois coloque a foto nele.
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-80 overflow-y-auto pr-1">
+                          {products.map((p) => (
+                            <button
+                              key={p.id}
+                              onClick={() => setCatalogoProduto(p)}
+                              className="flex items-center gap-3 p-2.5 rounded-2xl bg-white border border-[#BA66F2]/40 hover:bg-[#F2E5FF] text-left cursor-pointer"
+                            >
+                              <img
+                                src={p.photo}
+                                alt={p.name}
+                                className="w-14 h-14 object-cover rounded-xl border border-stone-200 shrink-0"
+                              />
+                              <span className="min-w-0">
+                                <span className="block font-bold text-[#310B48] truncate text-sm lg:text-[18px]">{p.name}</span>
+                                <span className="block text-stone-600 text-sm lg:text-[18px]">
+                                  R$ {Number(p.promoPrice ?? p.price).toFixed(2).replace('.', ',')}
+                                </span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-stone-600 text-sm lg:text-[18px]">
+                        Produto escolhido: <strong className="text-[#310B48]">{catalogoProduto.name}</strong>. Como quer colocar a foto?
+                      </p>
+                      <div className="flex flex-col gap-2.5">
+                        <button
+                          onClick={() => aplicarNoCatalogo(true)}
+                          disabled={aplicandoCatalogo}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                        >
+                          {aplicandoCatalogo ? <Loader2 className="w-5 h-5 animate-spin" /> : <BookOpen className="w-5 h-5" />}
+                          Foto principal do produto (capa do catálogo)
+                        </button>
+                        <button
+                          onClick={() => aplicarNoCatalogo(false)}
+                          disabled={aplicandoCatalogo}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white border border-emerald-500 text-emerald-700 font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                        >
+                          {aplicandoCatalogo ? <Loader2 className="w-5 h-5 animate-spin" /> : <ImageIcon className="w-5 h-5" />}
+                          Adicionar junto das outras fotos do produto
+                        </button>
+                        <button
+                          onClick={() => setCatalogoProduto(null)}
+                          disabled={aplicandoCatalogo}
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                        >
+                          <ArrowLeft className="w-5 h-5" /> Escolher outro produto
+                        </button>
+                      </div>
+                    </>
+                  )}
+                  <button
+                    onClick={() => {
+                      setCatalogoFoto(null);
+                      setCatalogoProduto(null);
+                    }}
+                    disabled={aplicandoCatalogo}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-stone-600 font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                  >
+                    <X className="w-5 h-5" /> Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Resultados */}
           {resultados.length > 0 && (
             <div className="space-y-5">
@@ -735,6 +925,19 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                     }`}
                   />
                   <div className="flex flex-wrap gap-2.5 mt-4">
+                    {r.kind === 'produto' && (
+                      <button
+                        onClick={() => {
+                          setError('');
+                          setCatalogoOk('');
+                          setCatalogoProduto(null);
+                          setCatalogoFoto({ image: r.png, precisaConverter: true });
+                        }}
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        <BookOpen className="w-5 h-5" /> Usar no catálogo
+                      </button>
+                    )}
                     <button
                       onClick={() => baixar(r)}
                       className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#310B48] hover:bg-[#21072F] text-white font-bold cursor-pointer text-sm lg:text-[18px]"
@@ -782,7 +985,8 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
             <div>
               <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">Minhas imagens salvas</h3>
               <p className="text-stone-600 mb-3 text-sm lg:text-[18px]">
-                Ficam guardadas na sua conta. Banner salvo dá pra colocar na loja com um botão, sem baixar e subir de novo.
+                Ficam guardadas na sua conta. Banner salvo dá pra colocar na loja com um botão, e foto de produto salva
+                dá pra colocar no catálogo (e no PDF do catálogo), sem baixar e subir de novo.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {salvas.map((item) => (
@@ -796,13 +1000,25 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                     />
                     <p className="font-bold text-[#310B48] mt-2.5 text-sm lg:text-[18px]">{item.label}</p>
                     <div className="flex flex-wrap gap-2 mt-2.5">
-                      {item.kind !== 'produto' && (
+                      {item.kind !== 'produto' ? (
                         <button
                           onClick={() => usarSalvaNaLoja(item)}
                           disabled={applying}
                           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
                         >
                           <Store className="w-5 h-5" /> Usar na loja
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setError('');
+                            setCatalogoOk('');
+                            setCatalogoProduto(null);
+                            setCatalogoFoto({ image: item.image, precisaConverter: false });
+                          }}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer text-sm lg:text-[18px]"
+                        >
+                          <BookOpen className="w-5 h-5" /> Usar no catálogo
                         </button>
                       )}
                       <a
