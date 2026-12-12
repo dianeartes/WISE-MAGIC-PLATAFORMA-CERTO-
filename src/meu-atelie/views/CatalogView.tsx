@@ -47,11 +47,14 @@ interface CatalogViewProps {
   onOpenTutorial?: () => void;
 }
 
+// Foto do produto em 1200×1200 e JPEG de alta qualidade (0.92): a foto do
+// catálogo fica viva e nítida na vitrine e no PDF, sem apagar a cor da peça
+// e sem filtro que mude a cor real do produto.
 const compressImageFile = (
   file: File,
-  maxWidth = 1000,
-  maxHeight = 1000,
-  quality = 0.82
+  maxWidth = 1200,
+  maxHeight = 1200,
+  quality = 0.92
 ): Promise<string> => {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -77,6 +80,12 @@ const compressImageFile = (
           resolve((e.target?.result as string) || '');
           return;
         }
+        // Fundo branco antes de desenhar: foto PNG transparente não vira
+        // fundo preto no JPEG. Suavização em alta qualidade na redução.
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
@@ -195,33 +204,42 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
       );
       y += 8;
 
+      // Formato real da imagem (JPEG ou PNG) para o PDF embutir a foto sem
+      // recomprimir nem apagar a cor: foto viva e nítida no catálogo.
+      const imageFormat = (url: string): 'JPEG' | 'PNG' =>
+        url.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+
       // Iterate through products
       products.forEach((prod, idx) => {
-        if (y > pageHeight - 46) {
+        if (y > pageHeight - 54) {
           doc.addPage();
           y = 18;
         }
 
-        const cardHeight = 36;
+        const cardHeight = 44;
 
         // Product Card Box
         doc.setFillColor(250, 247, 242);
         doc.roundedRect(14, y, pageWidth - 28, cardHeight, 2, 2, 'F');
 
-        // Product Photo thumbnail (if available)
-        const photoUrl = prod.photo || (prod.photos && prod.photos[0]);
+        // Foto principal grande à esquerda (38×38 mm) e as outras fotos do
+        // produto em miniatura embaixo do texto — inclusive as fotos
+        // criadas na ferramenta Criar Banner e Fotos e colocadas no
+        // catálogo. A imagem entra no formato e na qualidade em que foi
+        // salva (1200×1200, JPEG 0.92), sem véu nem filtro por cima.
+        const allPhotos = prod.photos && prod.photos.length > 0 ? prod.photos : prod.photo ? [prod.photo] : [];
+        const photoUrl = allPhotos[0];
         if (photoUrl) {
           try {
-            // Render square thumbnail on the left inside the card
-            doc.addImage(photoUrl, 'JPEG', 17, y + 3, 30, 30);
+            doc.addImage(photoUrl, imageFormat(photoUrl), 17, y + 3, 38, 38);
             doc.setDrawColor(215, 205, 190);
-            doc.rect(17, y + 3, 30, 30);
+            doc.rect(17, y + 3, 38, 38);
           } catch (imgErr) {
             console.warn('Could not embed product image in PDF:', imgErr);
           }
         }
 
-        const textX = photoUrl ? 51 : 18;
+        const textX = photoUrl ? 59 : 18;
         const textWidth = pageWidth - textX - 18;
 
         // Product Name & Price
@@ -253,6 +271,18 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         const descText = prod.description || 'Peça artesanal feita sob encomenda com materiais de alta qualidade.';
         const splitDesc = doc.splitTextToSize(descText, textWidth);
         doc.text(splitDesc.slice(0, 2), textX, y + 18.5);
+
+        // Miniaturas das outras fotos do produto (até 4), embaixo do texto
+        allPhotos.slice(1, 5).forEach((extraPhoto, extraIdx) => {
+          try {
+            const thumbX = textX + extraIdx * 13;
+            doc.addImage(extraPhoto, imageFormat(extraPhoto), thumbX, y + 29, 11, 11);
+            doc.setDrawColor(215, 205, 190);
+            doc.rect(thumbX, y + 29, 11, 11);
+          } catch (imgErr) {
+            console.warn('Could not embed extra product image in PDF:', imgErr);
+          }
+        });
 
         y += cardHeight + 4;
       });
@@ -419,7 +449,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     setShowProductModal(true);
   };
 
-  // Photo handlers for up to 5 photos (1000x1000px compressed)
+  // Photo handlers for up to 5 photos (1200x1200px, alta qualidade)
   const handleAddPhotoFromUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -437,7 +467,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
     try {
       setUploadingPhoto(true);
       setPhotoError('');
-      const compressed = await compressImageFile(file, 1000, 1000, 0.82);
+      const compressed = await compressImageFile(file, 1200, 1200, 0.92);
       if (compressed) {
         setPhotos((prev) => [...prev, compressed].slice(0, 5));
       }
@@ -1408,6 +1438,8 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         onClose={() => setShowCriarBannerModal(false)}
         profile={profile}
         onUpdateProfile={onUpdateProfile}
+        products={products}
+        onUpdateProduct={onUpdateProduct}
       />
 
       {/* Modal Seguro de Confirmação de Exclusão de Peça */}
