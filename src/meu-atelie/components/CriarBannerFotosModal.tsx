@@ -86,19 +86,21 @@ type Pessoa = 'nenhuma' | 'mulher' | 'homem' | 'crianca';
 
 const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
   { id: 'nenhuma', label: 'Sem pessoa', prompt: 'Sem mãos e sem pessoas.' },
-  { id: 'mulher', label: 'Com mulher', prompt: 'Uma mulher brasileira sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
-  { id: 'homem', label: 'Com homem', prompt: 'Um homem brasileiro sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
-  { id: 'crianca', label: 'Com criança', prompt: 'Uma criança brasileira sorrindo, segurando e usando o produto com alegria, mostrando como ele é útil e divertido.' },
+  { id: 'mulher', label: 'Com mulher', prompt: 'Uma mulher brasileira sorrindo, segurando e usando o produto com naturalidade em ambiente limpo e claro, mostrando como ele é útil no dia a dia.' },
+  { id: 'homem', label: 'Com homem', prompt: 'Um homem brasileiro sorrindo, segurando e usando o produto com naturalidade em ambiente limpo e claro, mostrando como ele é útil no dia a dia.' },
+  { id: 'crianca', label: 'Com criança', prompt: 'Uma criança brasileira sorrindo, segurando e usando o produto com alegria em ambiente limpo e claro, mostrando como ele é útil e divertido.' },
 ];
 
-// As 5 fotos do produto: ângulos e cenários diferentes, mostrando o
-// benefício e a utilidade da peça. Ela escolhe quais salvar e usar.
+// As 5 fotos do produto: ângulos e cenários variados a partir do nome
+// do produto, sempre foto limpinha e profissional, com o produto como
+// estrela. Nada de cenário de ateliê cheio de carretéis, tesouras e
+// tecidos (a Artes não gostou). Ela escolhe quais salvar e usar.
 const VARIACOES_PRODUTO = [
-  'Foto de frente, peça inteira e bem destacada, cenário bonito e limpo, luz natural suave entrando pela janela.',
-  'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, cenário aconchegante de ateliê.',
-  'Vista de cima (flat lay), peça sobre mesa bonita com elementos que combinam ao redor, sem esconder o produto.',
-  'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, fundo desfocado.',
-  'Peça em uso no ambiente dela, mostrando o benefício e a utilidade no dia a dia, cenário real e acolhedor.',
+  'Foto de frente, peça inteira, grande e bem destacada no centro, cenário limpo e suave que combine com o produto, luz natural bonita.',
+  'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, outro cenário limpo que combine com o produto, luz natural bonita.',
+  'Vista de cima, peça sobre superfície simples e limpa que combine com o produto, sem bagunça de objetos ao redor, luz natural bonita.',
+  'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, fundo limpo e desfocado.',
+  'Peça em uso no cenário dela, mostrando o benefício e a utilidade no dia a dia, ambiente limpo e claro, sem bagunça ao redor.',
 ];
 
 const FALLBACK_THEME: StoreTheme = {
@@ -238,6 +240,10 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [error, setError] = useState('');
   const [pessoa, setPessoa] = useState<Pessoa>('nenhuma');
+  // Nome do produto: a IA monta cenários variados a partir dele (ex.:
+  // bolsa de praia em cenário de praia), sempre limpos. Editável; ela
+  // pode escolher um produto do catálogo para preencher sozinho.
+  const [nomeProduto, setNomeProduto] = useState('');
   const [progresso, setProgresso] = useState('');
   const [salvas, setSalvas] = useState<SavedBannerFoto[]>([]);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
@@ -340,15 +346,22 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     return partes.join(' ');
   };
 
-  const produtoPrompt = (variacao: string) =>
-    [
-      'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com luz bonita e um cenário bacana de acordo com o produto.',
-      'Preserve o produto exatamente como ele é: mesma peça, mesma estampa, mesmas cores, sem mudar o desenho.',
+  const produtoPrompt = (variacao: string) => {
+    const nome = nomeProduto.trim();
+    return [
+      'Remodele a foto enviada todinha: transforme numa foto de produto profissional, limpa e bonita para postar e vender, em formato quadrado (1200x1200).',
+      'O produto é a estrela da foto: grande, nítido, bem iluminado, com cores vivas, ocupando a maior parte da imagem.',
+      'Preserve o produto exatamente como ele é: mesma peça, mesma estampa, mesmas cores, mesmo formato, sem mudar o desenho.',
+      nome
+        ? `O produto é: "${nome}". Monte um cenário variado que combine com esse produto e mostre a utilidade dele (ex.: bolsa de praia em cenário de praia limpo, mochila escolar em cenário de escola limpo, necessaire de maquiagem numa penteadeira limpa).`
+        : 'Monte um cenário variado que combine com o tipo do produto e mostre a utilidade dele.',
       variacao,
-      `Cenário combinando com as cores da paleta da loja dela: ${palette.join(', ')}, sombra suave e clima de loja de artesanato premium.`,
+      `Fundo limpo e suave, claro ou em cor suave que combine com a paleta da loja dela (${palette.join(', ')}), superfície simples, sombra suave e luz natural bonita.`,
+      'Cenário sempre limpo, sem bagunça de elementos: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas, sem prateleiras e sem objetos de costura. No máximo poucos elementos discretos que combinem com o produto. O padrão é foto limpinha, só o produto em destaque.',
       (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
       'Sem texto e sem marca d’água.',
     ].join(' ');
+  };
 
   // Salva imagens na conta dela (galeria da ferramenta, separada por
   // cliente). Para a conta salva em JPEG leve no mesmo tamanho; o PNG
@@ -394,7 +407,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       let falhas = 0;
       let ultimoErro = '';
       if (mode === 'produto') {
-        // 5 fotos em ângulos e cenários diferentes (cada uma conta no
+        // 5 fotos limpas em ângulos diferentes (cada uma conta no
         // limite diário de imagens que já existe na plataforma).
         for (let i = 0; i < VARIACOES_PRODUTO.length; i++) {
           setProgresso(`Criando a foto ${i + 1} de ${VARIACOES_PRODUTO.length}...`);
@@ -404,7 +417,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
             const r: Resultado = {
               id: `produto-${Date.now()}-${i}`,
               kind: 'produto',
-              label: `Foto ${i + 1} do produto — 1200 × 1200`,
+              label: nomeProduto.trim()
+                ? `Foto ${i + 1} — ${nomeProduto.trim()} — 1200 × 1200`
+                : `Foto ${i + 1} do produto — 1200 × 1200`,
               width: 1200,
               height: 1200,
               png,
@@ -773,10 +788,43 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
             {mode === 'produto' && (
               <>
                 <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
-                  A IA remodela a foto todinha, com luz bonita e cenário de acordo com o produto, sem mudar a peça.
-                  Saem 5 fotos em ângulos e cenários diferentes, em 1200 × 1200 pra postar. Você escolhe quais salvar
-                  e pode colocar direto no catálogo, que a foto sai também no PDF do catálogo.
+                  A IA remodela a foto todinha: foto limpinha e profissional, só o produto em destaque, com luz
+                  bonita e fundo suave, sem mudar a peça. Saem 5 fotos em ângulos e cenários variados, em 1200 ×
+                  1200 pra postar. Você escolhe quais salvar e pode colocar direto no catálogo, que a foto sai
+                  também no PDF do catálogo.
                 </p>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Nome do produto</h3>
+                <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
+                  Escreva o nome do produto que a IA monta cenários que combinam com ele. Ex.: bolsa de praia,
+                  mochila escolar, necessaire de maquiagem.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    value={nomeProduto}
+                    onChange={(e) => setNomeProduto(e.target.value)}
+                    placeholder="Ex.: Bolsa de praia"
+                    maxLength={80}
+                    className="flex-1 px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+                  />
+                  {products.length > 0 && (
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        const escolhido = products.find((p) => p.id === e.target.value);
+                        if (escolhido) setNomeProduto(escolhido.name);
+                      }}
+                      className="px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] text-[#7219B6] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+                      aria-label="Escolher um produto do catálogo"
+                    >
+                      <option value="">Escolher do catálogo</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
                 <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Foto com pessoa?</h3>
                 <div className="flex flex-wrap gap-2.5">
                   {PESSOAS.map((p) => (
