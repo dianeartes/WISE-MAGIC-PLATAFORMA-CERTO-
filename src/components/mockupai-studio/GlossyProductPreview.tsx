@@ -141,18 +141,21 @@ function drawArtOnFront(
 ) {
   if (!art?.complete || !art.naturalWidth) return;
   const wrap = porcelainWrapLayout(printWidthCm, diameterCm);
-  // A faixa da arte tem a altura da impressão (9 cm), não a altura
-  // inteira do corpo (9,5 cm): desenhar a arte cobrindo o corpo todo
-  // esticava a arte na vertical. A faixa fica centrada no corpo.
-  const artH = h * Math.min(1, printHeightCm / Math.max(1, bodyHeightCm));
-  const artY = y + (h - artH) / 2;
-  // Zoom igual nos dois eixos: amostra só o meio da arte também na
-  // altura, para o motivo crescer sem deformar.
-  const srcY = (art.naturalHeight * (1 - 1 / PORCELAIN_ART_ZOOM)) / 2;
-  const srcH = art.naturalHeight / PORCELAIN_ART_ZOOM;
+  // A arte cobre a caneca TODA, de cima a baixo, sem faixinha branca.
+  // Para não esticar os motivos, a escala continua a mesma do zoom
+  // igual nos dois eixos: o que cresce é o recorte vertical amostrado
+  // da arte (mostra um pouco mais da arte em cima e embaixo), nunca a
+  // altura de cada motivo. Se a arte de impressão for baixa demais
+  // para alcançar o corpo inteiro nesse recorte, o zoom sobe igual
+  // nos dois eixos até cobrir — preencher cortando, sem deformar.
+  const safePrintHeightCm = Math.max(1, printHeightCm);
+  const safeBodyHeightCm = Math.max(1, bodyHeightCm);
+  const coverZoom = Math.max(PORCELAIN_ART_ZOOM, safeBodyHeightCm / safePrintHeightCm);
+  const srcH = art.naturalHeight * safeBodyHeightCm / (coverZoom * safePrintHeightCm);
+  const srcY = (art.naturalHeight - srcH) / 2;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, artY, w, artH);
+  ctx.rect(x, y, w, h);
   ctx.clip();
   for (let px = 0; px < w; px += 1.4) {
     const nx = Math.max(-1, Math.min(1, ((px + 0.7) / w) * 2 - 1));
@@ -174,17 +177,17 @@ function drawArtOnFront(
     // relação à altura do que a caneca real (diâmetro/altura), o
     // que comprimia os motivos na horizontal. O zoom horizontal da
     // foto é um pouco maior para o motivo sair redondo, sem deformar.
-    const zoomX = PORCELAIN_ART_ZOOM * (h / w) * (diameterCm / Math.max(1, bodyHeightCm));
+    const zoomX = coverZoom * (h / w) * (diameterCm / safeBodyHeightCm);
     const fZoom = 0.5 + (f - 0.5) / zoomX;
     const sx = Math.min(art.naturalWidth - 2, Math.floor(fZoom * (art.naturalWidth - 2)));
-    ctx.drawImage(art, sx, srcY, 2, srcH, x + px, artY, 2.2, artH);
+    ctx.drawImage(art, sx, srcY, 2, srcH, x + px, y, 2.2, h);
   }
   ctx.restore();
   // Volume do cilindro por cima da arte: escurece um pouco as bordas
   // para a arte parecer impressa na porcelana, não colada por cima.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, artY, w, artH);
+  ctx.rect(x, y, w, h);
   ctx.clip();
   // Volume bem suave: sombra forte nas bordas e luz no meio mudavam
   // a cor da arte em relação ao editor. Só um toque de cilindro,
@@ -196,7 +199,7 @@ function drawArtOnFront(
   volume.addColorStop(0.88, "#140a1903");
   volume.addColorStop(1, "#140a191f");
   ctx.fillStyle = volume;
-  ctx.fillRect(x, artY, w, artH);
+  ctx.fillRect(x, y, w, h);
   ctx.restore();
 }
 
@@ -404,21 +407,30 @@ export function paintFallbackProduct(
     }
     ctx.fillRect(-110, -117, 220, 275);
     if (art?.complete && art.naturalWidth) {
-      // Faixa da arte com a altura da impressão (9 cm de 9,5 cm do
-      // corpo), centrada — cobrir o corpo todo esticava a arte na
-      // vertical. Nos outros produtos a faixa continua como antes.
-      const bandH = kind === "porcelana" ? 261 * Math.min(1, opts.printHeightCm / Math.max(1, opts.bodyHeightCm)) : 261;
-      const bandY = -116 + (261 - bandH) / 2;
-      // Zoom igual nos dois eixos na porcelana: meio da arte também
-      // na altura, para o motivo crescer sem deformar.
-      const srcY = kind === "porcelana" ? (art.naturalHeight * (1 - 1 / PORCELAIN_ART_ZOOM)) / 2 : 0;
-      const srcH = kind === "porcelana" ? art.naturalHeight / PORCELAIN_ART_ZOOM : art.naturalHeight;
+      // A arte cobre o corpo TODO da porcelana, de cima a baixo, sem
+      // faixinha branca. A escala dos motivos não muda: o recorte
+      // vertical amostrado da arte cresce na mesma proporção do corpo
+      // (mostra mais arte em cima e embaixo), em vez de esticar cada
+      // motivo. Se a arte de impressão for baixa demais para alcançar
+      // o corpo inteiro, o zoom sobe igual nos dois eixos até cobrir.
+      // Nos outros produtos a faixa continua como antes.
+      const safePrintHeightCm = Math.max(1, opts.printHeightCm);
+      const safeBodyHeightCm = Math.max(1, opts.bodyHeightCm);
+      const coverZoom = kind === "porcelana"
+        ? Math.max(PORCELAIN_ART_ZOOM, safeBodyHeightCm / safePrintHeightCm * (266 / 261))
+        : 1;
+      const bandH = kind === "porcelana" ? 266 : 261;
+      const bandY = -116;
+      const srcH = kind === "porcelana"
+        ? art.naturalHeight * safeBodyHeightCm / (coverZoom * safePrintHeightCm) * (bandH / 261)
+        : art.naturalHeight;
+      const srcY = kind === "porcelana" ? (art.naturalHeight - srcH) / 2 : 0;
       for (let x = -105; x < 106; x += 1.4) {
         const theta = Math.asin(Math.max(-1, Math.min(1, x / 106)));
         const u = ((0.5 + (theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
         // Arte grande de novo na porcelana: amostra o meio da textura,
-        // ampliado 1,6× (mesmo zoom do caminho da foto, acima).
-        const uZoom = kind === "porcelana" ? 0.5 + (u - 0.5) / PORCELAIN_ART_ZOOM : u;
+        // ampliado no mesmo zoom do caminho da foto, acima.
+        const uZoom = kind === "porcelana" ? 0.5 + (u - 0.5) / coverZoom : u;
         const sx = Math.min(art.naturalWidth - 2, Math.floor(uZoom * (art.naturalWidth - 2)));
         ctx.drawImage(art, sx, srcY, 2, srcH, x, bandY, 2.2, bandH);
       }
@@ -1094,15 +1106,19 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         // These heights are proportional to the texture, never fixed pixels:
         // at 3072px the old 780px bottle image covered only half the body.
         // On the bottle, artwork now reaches both edges of its printable barrel.
-        // Porcelana: a faixa tem a altura da impressão (9 cm), não a do
-        // corpo inteiro (9,5 cm) — cobrir o cilindro todo esticava a
-        // arte na vertical. O cilindro do modelo tem 2,78 de altura
+        // Porcelana: a arte cobre o cilindro TODO, de cima a baixo,
+        // sem faixinha branca. O cilindro do modelo tem 2,78 de altura
         // para ~2,0 de diâmetro, ou seja ~11,4 cm na escala da caneca
-        // real (8,2 cm de diâmetro): a faixa é 9/11,4 da textura.
+        // real (8,2 cm de diâmetro). A altura de impressão (9 cm) só
+        // define a escala dos motivos (printBandHeight, abaixo): a
+        // imagem desenhada continua do mesmo tamanho e na mesma
+        // posição, e o recorte da textura é que abre até as bordas,
+        // mostrando mais arte em cima e embaixo sem esticar nada.
         const modelBodyHeightCm=bodyHeightCm>0?2.78*(diameterCm/2.005):0;
-        const artHeight=kind==="copo"?canvas.height*(760/1024)
-          :kind==="porcelana"&&modelBodyHeightCm>0?canvas.height*Math.min(1,printHeightCm/modelBodyHeightCm)
+        const printBandHeight=kind==="porcelana"&&modelBodyHeightCm>0
+          ?canvas.height*Math.min(1,printHeightCm/modelBodyHeightCm)
           :canvas.height;
+        const artHeight=kind==="copo"?canvas.height*(760/1024):canvas.height;
         const y=(canvas.height-artHeight)/2;
         const left=wrap?wrap.startU*canvas.width:canvas.width*.75-artWidth/2;
         ctx.save();
@@ -1112,15 +1128,23 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         ctx.filter = "none";
         if (kind === "porcelana" && wrap) {
           // Arte grande de novo também no 3D: desenha a textura ampliada
-          // 1,6× IGUAL nos dois eixos, centrada na faixa — o meio da
-          // arte cobre a faixa inteira sem deformar. Ampliar só a
-          // largura (como antes) esticava os motivos na horizontal.
+          // IGUAL nos dois eixos, centrada no corpo — o meio da arte
+          // cobre a caneca toda sem deformar. Ampliar só a largura
+          // (como antes) esticava os motivos na horizontal. A altura
+          // desenhada parte da faixa de impressão (printBandHeight),
+          // não da textura inteira: assim os motivos ficam do mesmo
+          // tamanho e a arte só aparece mais em cima e embaixo. Se a
+          // arte de impressão for baixa demais para alcançar o corpo
+          // inteiro, o zoom sobe igual nos dois eixos até cobrir.
           // A faixa cruza a costura, então pinta em duas partes
           // (a parte principal e a parte que volta para o começo), cada
           // uma recortada na sua faixa, para a emenda não vazar arte
           // para a folguinha da alça.
-          const drawW = artWidth * PORCELAIN_ART_ZOOM;
-          const drawH = artHeight * PORCELAIN_ART_ZOOM;
+          const coverZoom = modelBodyHeightCm>0
+            ? Math.max(PORCELAIN_ART_ZOOM, modelBodyHeightCm / Math.max(1, printHeightCm))
+            : PORCELAIN_ART_ZOOM;
+          const drawW = artWidth * coverZoom;
+          const drawH = printBandHeight * coverZoom;
           const bandCenterX = (wrap.startU + wrap.coverage / 2) * canvas.width;
           const drawX = bandCenterX - drawW / 2;
           const drawY = y + artHeight / 2 - drawH / 2;
