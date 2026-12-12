@@ -62,6 +62,7 @@ const AccountScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m)
 const TelefoneGateScreen = React.lazy(() => import('./auth/LoginScreen.tsx').then((m) => ({ default: m.TelefoneGateScreen })));
 const MagicGraftsApp = React.lazy(() => import('./components/apps/grafts/App.tsx').then((m) => ({ default: m.App })));
 const MagicConviteApp = React.lazy(() => import('./components/apps/convite/App.tsx').then((m) => ({ default: m.App })));
+const MascotinhoEscolarApp = React.lazy(() => import('./components/apps/mascotinho-escolar/App.tsx').then((m) => ({ default: m.MascotinhoEscolarApp })));
 const MagicCosturaApp = React.lazy(() => import('./components/apps/costura/App.tsx').then((m) => ({ default: m.App })));
 const EtiquetaMagicaApp = React.lazy(() => import('./components/apps/etiqueta-magica/App.tsx').then((m) => ({ default: m.App })));
 const AdminShell = React.lazy(() => import('./components/admin/AdminShell.tsx'));
@@ -149,6 +150,7 @@ function AppShell() {
   const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(() => savedPlace?.app === 'qr-magic-studio');
   const [isMagicGraftsOpen, setIsMagicGraftsOpen] = useState(() => savedPlace?.app === 'magic-grafts');
   const [isMagicConviteOpen, setIsMagicConviteOpen] = useState(() => savedPlace?.app === 'magic-convite');
+  const [isMascotinhoEscolarOpen, setIsMascotinhoEscolarOpen] = useState(() => savedPlace?.app === 'mascotinho-escolar');
   const [isMagicCosturaOpen, setIsMagicCosturaOpen] = useState(() => savedPlace?.app === 'magic-costura');
   const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(() => savedPlace?.app === 'etiqueta-magica');
   const [isAdminOpen, setIsAdminOpen] = useState(() => savedPlace?.app === 'admin');
@@ -406,6 +408,12 @@ function AppShell() {
     ) {
       setIsMagicConviteOpen(true);
     } else if (
+      tool === 'Mascotinho Escolar' ||
+      tool === 'mascotinho-escolar' ||
+      tool.toLowerCase().includes('mascotinho')
+    ) {
+      setIsMascotinhoEscolarOpen(true);
+    } else if (
       tool === 'Magic Costura' ||
       tool === 'magic-costura' ||
       tool.toLowerCase().includes('magic costura')
@@ -491,13 +499,14 @@ function AppShell() {
       else if (isGeradorThumbnailOpen) app = 'gerador-thumbnail';
       else if (isMagicGraftsOpen) app = 'magic-grafts';
       else if (isMagicConviteOpen) app = 'magic-convite';
+      else if (isMascotinhoEscolarOpen) app = 'mascotinho-escolar';
       else if (isMagicCosturaOpen) app = 'magic-costura';
       else if (isEtiquetaMagicaOpen) app = 'etiqueta-magica';
       else if (isAdminOpen) app = 'admin';
       else if (isAccountOpen) app = 'account';
       sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: activeScreen, app }));
     } catch { /* sessão indisponível */ }
-  }, [activeScreen, isRapportOpen, isAmorEmFocoOpen, isFabricaCriativosOpen, isMagicArtMakerOpen, isViralMotionOpen, isPostMagicOpen, isAdsStudioProOpen, isMagicSplitOpen, isQrMagicStudioOpen, isStudioMoldesOpen, isMoldesBoxOpen, isPrecifiqueBordadoOpen, isPrecifiqueArtesOpen, isMockupAiStudioOpen, isMockupNecessaireOpen, isMockupProOpen, isRemoveFundoOpen, isArteMagicaOpen, isImpulsoCriativoOpen, isInfluencerProOpen, isInfluencerElitePremiumOpen, isLuminaStudioOpen, isMagicIAOpen, isMagicStudioOpen, isMagicFlowStudioOpen, isMagicPromptsOpen, isGaleriaStoryOpen, isFigurinhasOpen, isGeradorThumbnailOpen, isMagicGraftsOpen, isMagicConviteOpen, isMagicCosturaOpen, isEtiquetaMagicaOpen, isAdminOpen, isAccountOpen]);
+  }, [activeScreen, isRapportOpen, isAmorEmFocoOpen, isFabricaCriativosOpen, isMagicArtMakerOpen, isViralMotionOpen, isPostMagicOpen, isAdsStudioProOpen, isMagicSplitOpen, isQrMagicStudioOpen, isStudioMoldesOpen, isMoldesBoxOpen, isPrecifiqueBordadoOpen, isPrecifiqueArtesOpen, isMockupAiStudioOpen, isMockupNecessaireOpen, isMockupProOpen, isRemoveFundoOpen, isArteMagicaOpen, isImpulsoCriativoOpen, isInfluencerProOpen, isInfluencerElitePremiumOpen, isLuminaStudioOpen, isMagicIAOpen, isMagicStudioOpen, isMagicFlowStudioOpen, isMagicPromptsOpen, isGaleriaStoryOpen, isFigurinhasOpen, isGeradorThumbnailOpen, isMagicGraftsOpen, isMagicConviteOpen, isMascotinhoEscolarOpen, isMagicCosturaOpen, isEtiquetaMagicaOpen, isAdminOpen, isAccountOpen]);
 
   // No celular, ao trocar de tela, voltar para o topo da página: sem isso
   // a tela nova abre na posição de rolagem da tela anterior, com a parte
@@ -1172,6 +1181,24 @@ function AppShell() {
           }
         >
           <MagicConviteApp onClose={() => setIsMagicConviteOpen(false)} />
+        </React.Suspense>
+      </FavoritesProvider>
+    );
+  }
+
+  // When Mascotinho Escolar is open (Papelaria), render the full application
+  if (isMascotinhoEscolarOpen) {
+    return (
+      <FavoritesProvider>
+        <React.Suspense
+          fallback={
+            <div className="min-h-screen bg-[#100420] flex flex-col items-center justify-center text-white gap-3">
+              <div className="size-10 rounded-full border-4 border-pink-500 border-t-transparent animate-spin" />
+              <p className="text-sm font-bold text-purple-300">Carregando Mascotinho Escolar...</p>
+            </div>
+          }
+        >
+          <MascotinhoEscolarApp onClose={() => setIsMascotinhoEscolarOpen(false)} />
         </React.Suspense>
       </FavoritesProvider>
     );

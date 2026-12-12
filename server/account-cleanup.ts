@@ -40,7 +40,7 @@ import { sanitizeUserKey } from "./space-compat";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const TIME_ZONE = "America/Sao_Paulo";
 const SITE_URL = "https://www.wisemagic.com.br/";
-const PER_USER_MODULES = ["costura", "grafts", "studio-moldes"] as const;
+const PER_USER_MODULES = ["costura", "grafts", "studio-moldes", "mascotinho-escolar"] as const;
 const ELIGIBLE_STATUSES = new Set(["active", "expired", "pending"]);
 
 export type CleanupNoticeStage = "vencimento" | "um-mes" | "final";

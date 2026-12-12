@@ -1,0 +1,24 @@
+/* Mascotinho Escolar — fonte grande no computador (padrão da casa:
+   texto 20 px, pequeno 18 px, seção 28 px, tela 34 px, nada abaixo de
+   18 px), só a partir de 1024 px. No celular, tudo continua como está. */
+@media (min-width: 1024px) {
+  .mascotinho-escolar-app {
+    font-size: 20px;
+  }
+  .mascotinho-escolar-app .me-title {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+  .mascotinho-escolar-app .me-section {
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .mascotinho-escolar-app .me-small {
+    font-size: 18px;
+  }
+  .mascotinho-escolar-app button,
+  .mascotinho-escolar-app input,
+  .mascotinho-escolar-app select {
+    font-size: 20px;
+  }
+}

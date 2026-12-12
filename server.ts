@@ -23,6 +23,7 @@ import { api_wisemagic_router } from './server/apps/api-wisemagic/routes';
 import { etiqueta_magica_router } from './server/apps/etiqueta-magica/routes';
 import { influencer_elite_premium_router } from './server/apps/influencer-elite-premium/routes';
 import { studio_moldes_router } from './server/apps/studio-moldes/routes';
+import { mascotinho_escolar_router } from './server/apps/mascotinho-escolar/routes';
 import { startAccountCleanupScheduler } from './server/account-cleanup';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,6 +94,7 @@ async function startServer() {
   app.use('/api/etiqueta-magica', etiqueta_magica_router);
   app.use('/api/influencer-elite-premium', influencer_elite_premium_router);
   app.use('/api/studio-moldes', studio_moldes_router);
+  app.use('/api/mascotinho-escolar', mascotinho_escolar_router);
   // Arquivos enviados pelos aplicativos (fotos, ZIPs) em data/uploads/.
   app.use('/api/files', filesRouter());
 
