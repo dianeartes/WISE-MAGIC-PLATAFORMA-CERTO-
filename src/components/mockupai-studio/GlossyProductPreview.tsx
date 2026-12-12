@@ -288,10 +288,14 @@ export function paintFallbackProduct(
       // O desenho antigo era uma curva com um trecho quase reto na
       // borda de fora e as pontas cortadas na diagonal — parecia um
       // anel fino quebrado. O arco redondo (centro 80, raio 95) tem a
-      // mesma curva da alça da foto: sai do corpo em cima e embaixo
-      // quase na horizontal, sem corte, e a sombra dá o volume.
+      // mesma curva da alça da foto. Ele vai até ±1,65 rad para as
+      // pontas (x≈72, y≈±95) ficarem bem DENTRO do corpo (meia-
+      // largura 108): o corpo, desenhado depois, cobre as pontas e
+      // os braços entram visivelmente nele, como alça soldada —
+      // com ±1,45 rad as pontas paravam rente à borda e o corpo
+      // cortava os braços num corte vertical chapado (alça cortada).
       ctx.beginPath();
-      ctx.arc(80, 0, 95, -1.45, 1.45);
+      ctx.arc(80, 0, 95, -1.65, 1.65);
       // Contorno suave para a alça se destacar do fundo claro.
       ctx.lineWidth = 35;
       ctx.strokeStyle = "#3c324426";
@@ -304,14 +308,24 @@ export function paintFallbackProduct(
       ctx.lineWidth = 31;
       ctx.strokeStyle = handleShade;
       ctx.stroke();
-      // Brilho da porcelana na alça: só onde já tem tinta, sem vazar.
+      // Sombra suave nos encaixes, onde os braços entram no corpo
+      // (só onde já tem tinta da alça, sem vazar): dá o volume da
+      // solda, igual à sombra da alça na foto real.
       ctx.globalCompositeOperation = "source-atop";
+      for (const jointY of [-91, 91]) {
+        const joint = ctx.createRadialGradient(102, jointY, 4, 102, jointY, 38);
+        joint.addColorStop(0, "#3c324447");
+        joint.addColorStop(1, "#3c324400");
+        ctx.fillStyle = joint;
+        ctx.fillRect(58, jointY - 44, 92, 88);
+      }
+      // Brilho da porcelana na alça: só onde já tem tinta, sem vazar.
       const handleGloss = ctx.createLinearGradient(80, -110, 195, 110);
       handleGloss.addColorStop(0, "#ffffff99");
       handleGloss.addColorStop(0.35, "#ffffff26");
       handleGloss.addColorStop(1, "#ffffff00");
       ctx.fillStyle = handleGloss;
-      ctx.fillRect(70, -130, 140, 270);
+      ctx.fillRect(50, -130, 160, 270);
       ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     };
@@ -669,9 +683,14 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       if(propsRef.current.kind!=="porcelana")return;
       const ready=photoReadyRef.current;
       if(!ready)return;
-      // Nunca trava o botão: se a foto demorar mais que 3 s, salva
-      // com o que tiver (a reserva redesenhada, com a alça inteira).
-      await Promise.race([ready,new Promise<void>((resolve)=>setTimeout(resolve,3000))]);
+      // Espera a foto real carregar de verdade, sem teto de tempo:
+      // a foto é um PNG embutido de ~265 KB, tem que carregar. O
+      // teto antigo de 3 s deixava o "Baixar foto" salvar o desenho
+      // de reserva — com a alça cortada — quando a foto demorava
+      // mais que isso no aparelho. Se a foto falhar mesmo depois de
+      // tentar de novo, a promessa resolve e salva com o desenho
+      // (que agora tem a alça inteira).
+      await ready;
     },
     capture(format) {
       const world=worldRef.current;
@@ -1098,18 +1117,23 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   // que a foto real aparece.)
   useEffect(()=>{
     let cancelled=false;
-    const pending:Promise<void>[]=[];
-    const load=(src:string,set:(img:HTMLImageElement|null)=>void)=>{
-      pending.push(new Promise<void>((resolve)=>{
-        const img=new Image();
-        img.onload=()=>{if(!cancelled){set(img);fallbackRef.current?.draw();}resolve();};
-        img.onerror=()=>{if(!cancelled)set(null);resolve();};
-        img.src=src;
-      }));
+    const loadOnce=(src:string)=>new Promise<HTMLImageElement|null>((resolve)=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>resolve(null);
+      img.src=src;
+    });
+    const load=async(src:string,set:(img:HTMLImageElement|null)=>void)=>{
+      let img=await loadOnce(src);
+      // Se der erro, tenta carregar de novo uma vez: a foto real
+      // tem que aparecer — sem ela, a caneca cai no desenho.
+      if(!img)img=await loadOnce(src);
+      if(!cancelled){set(img);fallbackRef.current?.draw();}
     };
-    load(MUG_PHOTO_SINGLE,(img)=>{photoImageRef.current=img;});
-    load(MUG_PHOTO_TWO,(img)=>{photoTwoImageRef.current=img;});
-    photoReadyRef.current=Promise.all(pending).then(()=>{});
+    photoReadyRef.current=Promise.all([
+      load(MUG_PHOTO_SINGLE,(img)=>{photoImageRef.current=img;}),
+      load(MUG_PHOTO_TWO,(img)=>{photoTwoImageRef.current=img;}),
+    ]).then(()=>{});
     return()=>{cancelled=true;};
   },[]);
 

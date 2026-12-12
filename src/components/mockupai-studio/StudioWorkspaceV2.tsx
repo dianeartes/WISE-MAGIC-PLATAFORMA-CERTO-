@@ -90,7 +90,11 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
   const [texture,setTexture]=useState("");
   const [selection,setSelection]=useState<ArtSelection|null>(null);
   const [history,setHistory]=useState({undo:false,redo:false});
-  const [fullEditor,setFullEditor]=useState(false);
+  // Editor já abre ampliado: a arte aparece maior para visualizar
+  // melhor enquanto edita (só exibição — a medida real da arte,
+  // 23,8 × 9 cm, a textura, a caneca e o download não mudam).
+  const [fullEditor,setFullEditor]=useState(true);
+  const [savingPhoto,setSavingPhoto]=useState(false);
   const [library,setLibrary]=useState<FileAsset[]>([]);
   const [sheetArts,setSheetArts]=useState<SheetArt[]>([]);
   const [selectedSheetIds,setSelectedSheetIds]=useState<string[]>([]);
@@ -320,12 +324,22 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
     });
   };
   const exportMockup=async()=>{
+    if(savingPhoto)return;
+    setSavingPhoto(true);
     try{
+      // Com o editor ampliado, o card do mockup não está na tela e
+      // o preview não existe: volta ao tamanho normal e espera o
+      // preview montar, para o download nunca falhar em silêncio.
+      if(!previewRef.current){
+        setFullEditor(false);
+        for(let i=0;i<120&&!previewRef.current;i++)await new Promise<void>((resolve)=>requestAnimationFrame(()=>resolve()));
+      }
       // Espera a foto da caneca terminar de carregar antes de salvar,
       // para a foto não sair com o desenho de reserva (alça cortada).
       await previewRef.current?.ensurePhotoReady();
       const data=previewRef.current?.capture(format);if(data){triggerDownload(data,`wise-magic-mockup-${format}.png`);setNotice("Foto do mockup salva!");}}
     catch(error){setNotice(error instanceof Error?error.message:"Aguarde a prévia carregar e tente novamente.");}
+    finally{setSavingPhoto(false);}
   };
   const createAudio=async()=>{
     if(!narrationText.trim()){setNotice("Digite o texto da narração primeiro.");return;}
@@ -409,9 +423,11 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
 
     <nav className="wm2-tabs" aria-label="Áreas do Studio">
       <button className={tab==="arte"?"active":""} onClick={()=>setTab("arte")}><Palette size={18}/> Criar arte</button>
-      <button className={tab==="mockup"?"active":""} onClick={()=>setTab("mockup")}><Sparkles size={18}/> Mockup 3D</button>
+      {/* Nas abas Mockup e Vídeo o preview precisa estar na tela:
+          sair do editor ampliado para a caneca aparecer. */}
+      <button className={tab==="mockup"?"active":""} onClick={()=>{setTab("mockup");setFullEditor(false);}}><Sparkles size={18}/> Mockup 3D</button>
       <button className={tab==="audio"?"active":""} onClick={()=>setTab("audio")}><Mic2 size={18}/> Narração com IA</button>
-      <button className={tab==="video"?"active":""} onClick={()=>setTab("video")}><Film size={18}/> Vídeo comercial</button>
+      <button className={tab==="video"?"active":""} onClick={()=>{setTab("video");setFullEditor(false);}}><Film size={18}/> Vídeo comercial</button>
     </nav>
 
     <div className={`wm2-layout ${tab==="arte"?"wm2-art-only":""} ${fullEditor?"wm2-expanded":""}`}>
@@ -424,7 +440,7 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
           <div className="wm2-field-group"><label>CENÁRIO DA FOTOGRAFIA</label><select value={scene} onChange={e=>choosePhotoPreset(e.target.value as PosterScene)}><option value="claro">Estúdio claro</option><option value="lilas">Lilás delicado</option><option value="escuro">Wise Magic escuro</option></select><button className="wm2-secondary wm2-block wm2-photo-upload" onClick={()=>sceneInputRef.current?.click()}><ImagePlus size={16}/> Enviar meu cenário</button>{sceneBackground&&<><p className="wm2-hint">Usando cenário {sceneOrigin==="ia"?"criado por IA":"enviado por você"}.</p><button className="wm2-scene-remove" onClick={()=>{setSceneBackground("");setSceneOrigin(null);}}>Remover foto do cenário</button></>}</div>
           <details className="wm2-scene-ai"><summary><Sparkles size={16}/> Criar cenário com IA</summary><div className="wm2-scene-ai-fields"><label>ESTILO DO CENÁRIO<select value={sceneStyle} onChange={e=>setSceneStyle(e.target.value as typeof sceneStyle)}><option value="cozinha">Cozinha aconchegante</option><option value="madeira">Mesa de madeira</option><option value="natal">Cenário de Natal</option><option value="atelie">Ateliê criativo</option><option value="luxo">Estúdio de luxo</option></select></label><label>DETALHES (OPCIONAL)<textarea rows={2} maxLength={180} placeholder="Ex.: flores delicadas e luz da manhã" value={sceneDetail} onChange={e=>setSceneDetail(e.target.value)}/></label><button className="wm2-primary wm2-block" disabled={sceneGenerating} onClick={()=>void createPhotoScene()}><Sparkles size={16}/>{sceneGenerating?"Criando cenário...":"Gerar cenário com IA"}</button><p className="wm2-hint">A IA cria somente o fundo. A caneca e sua estampa continuam iguais. Requer ativação segura da API.</p></div></details>
           <div className="wm2-field-group"><label>FORMATO PARA DIVULGAÇÃO</label><div className="wm2-toggle-row"><button className={format==="feed"?"selected":""} onClick={()=>setFormat("feed")}>Feed 1:1</button><button className={format==="story"?"selected":""} onClick={()=>setFormat("story")}>Story 9:16</button></div></div>
-          <button className="wm2-primary wm2-block" onClick={exportMockup}><FileImage size={16}/> Baixar foto do mockup</button>
+          <button className="wm2-primary wm2-block" onClick={exportMockup} disabled={savingPhoto}><FileImage size={16}/> {savingPhoto?"Carregando foto...":"Baixar foto do mockup"}</button>
         </>}
 
         {tab==="audio"&&<>
@@ -505,7 +521,7 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
           {!fullEditor&&<section className="wm2-card wm2-preview-card"><div className="wm2-card-title"><div><h2><Sparkles size={18}/> Mockup realista <span className="wm2-live">AO VIVO</span></h2><p>Porcelana brilhante, garrafa e squeeze com sua arte aplicada.</p></div><IconButton label="Reiniciar posição" onClick={()=>previewRef.current?.reset()}><RotateCcw size={18}/></IconButton></div>
             <div className={`wm2-preview-stage wm2-scene-${scene}`} style={sceneBackground?{backgroundImage:`url("${sceneBackground}")`,backgroundSize:"cover",backgroundPosition:"center"}:undefined}><GlossyProductPreview ref={previewRef} artUrl={texture} kind={kind} colors={colors} printWidthCm={spec.widthCm} diameterCm={product.body.diameterCm} two={two} spinning={spinning} scene={scene} backgroundUrl={sceneBackground}/><span className="wm2-drag-label">⤾ Arraste para girar</span></div>
             <div className="wm2-preview-switches"><div className="wm2-toggle-row"><button className={!two?"selected":""} onClick={()=>setTwo(false)}>1 produto</button><button className={two?"selected":""} onClick={()=>setTwo(true)}>Frente + verso</button></div><button className="wm2-spin" onClick={()=>setSpinning(v=>!v)}>{spinning?<Pause size={14}/>:<Play size={14}/>} Giro {spinning?"ativo":"parado"}</button></div>
-            <div className="wm2-preview-download"><div><b>Gostou do seu mockup?</b><p>Baixe uma foto bonita para divulgar.</p></div><button className="wm2-primary" onClick={exportMockup}><Download size={15}/> Baixar foto</button></div>
+            <div className="wm2-preview-download"><div><b>Gostou do seu mockup?</b><p>Baixe uma foto bonita para divulgar.</p></div><button className="wm2-primary" onClick={exportMockup} disabled={savingPhoto}><Download size={15}/> {savingPhoto?"Carregando foto...":"Baixar foto"}</button></div>
           </section>}
         </div>
         <p className="wm2-footer">As medidas são sugestões. Confira o tamanho imprimível do produto real antes de sublimar.</p>
