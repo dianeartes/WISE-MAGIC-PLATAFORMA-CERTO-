@@ -319,8 +319,12 @@ export function StudioWorkspaceV2({ onClose, onBackToWiseMagic }: { onClose?: ()
       return [...prev,id];
     });
   };
-  const exportMockup=()=>{
-    try{const data=previewRef.current?.capture(format);if(data){triggerDownload(data,`wise-magic-mockup-${format}.png`);setNotice("Foto do mockup salva!");}}
+  const exportMockup=async()=>{
+    try{
+      // Espera a foto da caneca terminar de carregar antes de salvar,
+      // para a foto não sair com o desenho de reserva (alça cortada).
+      await previewRef.current?.ensurePhotoReady();
+      const data=previewRef.current?.capture(format);if(data){triggerDownload(data,`wise-magic-mockup-${format}.png`);setNotice("Foto do mockup salva!");}}
     catch(error){setNotice(error instanceof Error?error.message:"Aguarde a prévia carregar e tente novamente.");}
   };
   const createAudio=async()=>{
