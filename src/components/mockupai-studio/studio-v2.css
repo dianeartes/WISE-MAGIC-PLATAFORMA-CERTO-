@@ -399,3 +399,50 @@
   .wm2-scene-remove, .wm2-scene-ai summary, .wm2-scene-ai-fields label, .wm2-scene-ai-fields select, .wm2-scene-ai-fields textarea { font-size: 14px; }
   .wm2-toast, .wm2-footer, .wm2-drag-label, .wm2-live, .wm2-spin, .wm2-field>small { font-size: 14px; }
 }
+
+/*
+ * Só a área da arte maior, sem tirar o mockup: no computador, o
+ * canvas ocupa melhor a coluna larga e a caneca continua visível ao
+ * lado, acompanhando a rolagem. Em telas menores, o mockup fica
+ * logo abaixo do editor. É só exibição: salvar e aplicar na caneca
+ * continuam na medida real de 23,8 × 9 cm.
+ */
+.wm2-expanded .wm2-panels {
+  grid-template-columns: minmax(0, 2.25fr) minmax(300px, .85fr);
+}
+.wm2-expanded .wm2-editor-card {
+  max-width: none;
+  margin: 0;
+}
+.wm2-expanded .wm2-preview-card {
+  position: sticky;
+  top: 17px;
+}
+.wm2-expanded .wm2-preview-card > .wm2-preview-stage {
+  height: 430px;
+}
+@media (min-width: 751px) {
+  .wm2-expanded .wm2-art-stage {
+    min-height: 0;
+    padding: 24px 14px;
+  }
+  .wm2-expanded .wm2-art-stage .wm-art-canvas-frame {
+    width: 100%;
+    max-width: 1050px;
+  }
+  .wm2-expanded .wm2-art-stage .canvas-container {
+    width: 100% !important;
+  }
+  .wm2-expanded .wm2-art-stage .canvas-container canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
+@media (max-width: 1220px) {
+  .wm2-expanded .wm2-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wm2-expanded .wm2-preview-card {
+    position: static;
+  }
+}
