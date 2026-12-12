@@ -217,6 +217,12 @@ export interface Variant {
   id: string;
   name: string;
   papers: [string | null, string | null, string | null];
+  /**
+   * Cor lisa de cada Papel Digital, desenhada por baixo da estampa do mesmo
+   * slot. Sozinha, preenche o molde; com estampa, aparece ao redor/atrás dela.
+   * Opcional para projetos salvos antes da caixinha de cor continuarem abrindo.
+   */
+  paperColors?: [string | null, string | null, string | null];
   /** Objects hidden only in this variation. */
   hiddenObjects: string[];
 }

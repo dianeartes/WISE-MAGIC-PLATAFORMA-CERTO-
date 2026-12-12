@@ -257,6 +257,7 @@ export function LayersPanel() {
         {Array.from({ length: n }, (_, i) => i as SlotId).map((slot) => {
           const sp = project.papers[slot];
           const id = variant.papers[slot];
+          const color = variant.paperColors?.[slot] ?? null;
           const active = selectedSlot === slot;
           return (
             <div
@@ -273,6 +274,12 @@ export function LayersPanel() {
               <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-lilac/40 bg-background/50 text-lilac">
                 {id && assetUrl(id) ? (
                   <img src={assetUrl(id)!} alt="" className="h-full w-full object-cover" />
+                ) : color ? (
+                  <span
+                    className="h-full w-full"
+                    style={{ backgroundColor: color }}
+                    aria-label={`Cor lisa ${color}`}
+                  />
                 ) : (
                   <Layers className="size-4" />
                 )}
@@ -281,10 +288,10 @@ export function LayersPanel() {
                 <div className="truncate text-sm font-semibold text-foreground">{sp.name}</div>
                 <div className="font-mono text-[11px] text-lilac">
                   {id
-                    ? sp.fit === "repeat"
-                      ? "Repetindo estampa"
-                      : `Cobrindo · ${Math.round(sp.scale * 100)}%`
-                    : "vazio"}
+                    ? `${sp.fit === "repeat" ? "Repetindo estampa" : `Cobrindo · ${Math.round(sp.scale * 100)}%`}${color ? ` · cor ${color}` : ""}`
+                    : color
+                      ? `Cor lisa ${color}`
+                      : "vazio"}
                 </div>
               </div>
               <div className="flex shrink-0 items-center" onClick={(e) => e.stopPropagation()}>
@@ -321,16 +328,16 @@ export function LayersPanel() {
                   <Type />
                 </IconBtn>
                 <IconBtn
-                  label="Remover estampa"
+                  label={id && color ? "Remover estampa e cor" : color ? "Remover cor" : "Remover estampa"}
                   className="text-destructive"
-                  disabled={!id}
+                  disabled={!id && !color}
                   onClick={() =>
-                    update(
-                      "Remover papel",
-                      (d) =>
-                        void (d.variants.find((v) => v.id === d.activeVariantId)!.papers[slot] =
-                          null),
-                    )
+                    update("Remover papel", (d) => {
+                      const v = d.variants.find((x) => x.id === d.activeVariantId)!;
+                      v.papers[slot] = null;
+                      v.paperColors ??= [null, null, null];
+                      v.paperColors[slot] = null;
+                    })
                   }
                 >
                   <Trash2 />

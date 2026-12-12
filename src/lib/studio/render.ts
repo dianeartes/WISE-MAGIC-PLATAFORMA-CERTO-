@@ -709,7 +709,8 @@ export function renderDesign(
       const slot = project.papers[region.slot];
       if (!slot.visible) continue;
       const img = getImage(opts.variant.papers[region.slot]);
-      if (!img) continue;
+      const color = opts.variant.paperColors?.[region.slot];
+      if (!img && !color) continue;
       l.save();
       clipPoly(l, region.poly);
       // Molde com áreas independentes (ex.: corpo e tampa da Frasqueira):
@@ -718,7 +719,25 @@ export function renderDesign(
         const part = project.template.parts[region.slot];
         if (part?.d) l.clip(partPath(part)!);
       }
-      drawPaper(l, img, slot, region, !!project.repeatSides?.[region.slot]);
+      // Cor lisa do Papel Digital: sozinha, preenche a região do molde;
+      // com estampa, fica por baixo dela (a arte transparente ou menor
+      // mostra a cor ao redor). Como este é o renderizador compartilhado,
+      // a mesma cor aparece no editor, na miniatura e no PDF/impressão.
+      if (color) {
+        let x0 = Infinity,
+          y0 = Infinity,
+          x1 = -Infinity,
+          y1 = -Infinity;
+        for (const [x, y] of region.poly) {
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+        l.fillStyle = color;
+        l.fillRect(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2);
+      }
+      if (img) drawPaper(l, img, slot, region, !!project.repeatSides?.[region.slot]);
       l.restore();
     }
   };

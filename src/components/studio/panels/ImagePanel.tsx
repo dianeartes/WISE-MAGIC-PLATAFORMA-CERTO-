@@ -12,6 +12,7 @@ import {
   Link2,
   Loader2,
   MessageSquareText,
+  Palette,
   Plus,
   ShieldCheck,
   Sparkles,
@@ -35,7 +36,15 @@ import { computeRegions, regionCount, resizeCenterFrame } from "@/lib/studio/geo
 import { importImageFiles, importImageUrl } from "@/lib/studio/importers";
 import { fmtCm } from "@/lib/studio/id";
 import { BEGINNER_TIPS, PHRASES } from "@/lib/studio/library";
-import { activeVariant, newImageObject, newTextObject, placeNewPaper, preservePaperWidth } from "@/lib/studio/project";
+import {
+  activeVariant,
+  canMovePaperOrder,
+  movePaperOrder,
+  newImageObject,
+  newTextObject,
+  placeNewPaper,
+  preservePaperWidth,
+} from "@/lib/studio/project";
 import { removeBackgroundFromAsset, shortBgStage } from "@/lib/studio/remove-bg";
 import { coverScale, paperBox } from "@/lib/studio/render";
 import { useEditor } from "@/lib/studio/store";
@@ -264,6 +273,144 @@ function SelectedPngTools() {
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Caixinha de cor de cada Papel Digital. A cor é uma camada lisa do próprio
+ * slot: sozinha preenche o molde; com estampa, fica por baixo dela e segue a
+ * ordem das camadas. Salva na variação, junto com os papéis digitais.
+ */
+function PaperColorBox({ slot }: { slot: SlotId }) {
+  const project = useEditor((s) => s.project)!;
+  const update = useEditor((s) => s.update);
+  const selectSlot = useEditor((s) => s.selectSlot);
+  const variant = activeVariant(project);
+  const savedColor = variant.paperColors?.[slot] ?? null;
+  const [draftColor, setDraftColor] = useState(savedColor ?? "#ec4899");
+  const locked = project.papers[slot].locked;
+
+  useEffect(() => {
+    if (savedColor) setDraftColor(savedColor);
+  }, [savedColor]);
+
+  const applyColor = (color: string) => {
+    if (locked) return;
+    setDraftColor(color);
+    update(
+      `Usar cor no Papel Digital ${slot + 1}`,
+      (d) => {
+        const v = d.variants.find((x) => x.id === d.activeVariantId)!;
+        v.paperColors ??= [null, null, null];
+        v.paperColors[slot] = color;
+        d.papers[slot].visible = true;
+      },
+      `paper-color-${slot}`,
+    );
+    selectSlot(slot);
+  };
+
+  const removeColor = () => {
+    if (locked) return;
+    update(`Tirar cor do Papel Digital ${slot + 1}`, (d) => {
+      const v = d.variants.find((x) => x.id === d.activeVariantId)!;
+      v.paperColors ??= [null, null, null];
+      v.paperColors[slot] = null;
+    });
+    selectSlot(slot);
+  };
+
+  return (
+    <div className="mt-2 rounded-2xl border border-purple-500/30 bg-[#16092b] p-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="flex items-center gap-1.5 text-xs font-bold text-white">
+          <Palette className="size-4 text-pink-400" />
+          Cor lisa no molde
+        </p>
+        {savedColor && (
+          <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink-200">
+            Aplicada
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+        Use só a cor, sem estampa, ou deixe a cor por baixo da estampa. Se a estampa for fechada,
+        deixe a cor no papel de baixo e a estampa no papel de cima.
+      </p>
+      <div className="mt-2.5 flex items-center gap-2">
+        <label
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-purple-500/30 bg-[#090312]/80 px-2 py-1.5",
+            locked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-pink-500/70",
+          )}
+        >
+          <input
+            type="color"
+            value={draftColor}
+            disabled={locked}
+            onChange={(event) => applyColor(event.target.value)}
+            aria-label={`Escolher cor lisa do Papel Digital ${slot + 1}`}
+            className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0 disabled:cursor-not-allowed"
+          />
+          <span className="min-w-0">
+            <span className="block font-mono text-xs font-bold uppercase text-white">{draftColor}</span>
+            <span className="block truncate text-[10px] text-zinc-400">
+              Clique na caixinha para escolher
+            </span>
+          </span>
+        </label>
+        {savedColor ? (
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            disabled={locked}
+            onClick={removeColor}
+            className="shrink-0"
+          >
+            Tirar cor
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="brand"
+            size="sm"
+            disabled={locked}
+            onClick={() => applyColor(draftColor)}
+            className="shrink-0"
+          >
+            Usar esta cor
+          </Button>
+        )}
+      </div>
+      {locked && (
+        <p className="mt-2 text-[11px] text-amber-200">
+          Este papel está travado — destrave para mudar ou tirar a cor.
+        </p>
+      )}
+      {savedColor && !variant.papers[slot] && (
+        <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <Button
+            type="button"
+            variant="soft"
+            size="xs"
+            disabled={locked || !canMovePaperOrder(project, slot, -1)}
+            onClick={() => update("Enviar cor para trás", (d) => movePaperOrder(d, slot, -1))}
+          >
+            <ArrowDown /> Para Trás
+          </Button>
+          <Button
+            type="button"
+            variant="brand"
+            size="xs"
+            disabled={locked || !canMovePaperOrder(project, slot, 1)}
+            onClick={() => update("Trazer cor para frente", (d) => movePaperOrder(d, slot, 1))}
+          >
+            <ArrowUp /> Para Frente
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -785,6 +932,7 @@ function PapersTab({ onAddElement }: { onAddElement: () => void }) {
               <FolderArchive className="size-3.5 text-pink-400" />
               Pegar do Drive de Arquivos
             </Button>
+            <PaperColorBox slot={slot} />
             {id && active && (
               <div className="mt-3">
                 <PaperControls slot={slot} />

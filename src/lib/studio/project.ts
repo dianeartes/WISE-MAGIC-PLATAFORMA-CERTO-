@@ -57,8 +57,18 @@ export function defaultPaper(i: number): PaperSlot {
   };
 }
 
-export function newVariant(name: string, papers: Variant["papers"] = [null, null, null]): Variant {
-  return { id: uid("var"), name, papers: [...papers] as Variant["papers"], hiddenObjects: [] };
+export function newVariant(
+  name: string,
+  papers: Variant["papers"] = [null, null, null],
+  paperColors: Variant["paperColors"] = [null, null, null],
+): Variant {
+  return {
+    id: uid("var"),
+    name,
+    papers: [...papers] as Variant["papers"],
+    paperColors: [...(paperColors ?? [null, null, null])] as Variant["paperColors"],
+    hiddenObjects: [],
+  };
 }
 
 export function newProject(template: Template, name?: string): Project {
@@ -184,6 +194,12 @@ export function paperOrderOf(p: Pick<Project, "paperOrder">): [SlotId, SlotId, S
   return p.paperOrder ?? [0, 1, 2];
 }
 
+/** Um slot está ocupado quando tem estampa, cor lisa ou os dois. */
+export function paperSlotOccupied(p: Project, slot: SlotId): boolean {
+  const variant = activeVariant(p);
+  return !!variant.papers[slot] || !!variant.paperColors?.[slot];
+}
+
 /**
  * Move um papel um passo para frente (dir = 1, por cima do vizinho) ou para
  * trás (dir = -1, por baixo do vizinho) na ordem das camadas, pulando
@@ -194,7 +210,7 @@ export function movePaperOrder(p: Project, slot: SlotId, dir: 1 | -1): void {
   const order = [...paperOrderOf(p)];
   const i = order.indexOf(slot);
   if (i < 0) return;
-  const occupied = (s: SlotId) => !!activeVariant(p).papers[s];
+  const occupied = (s: SlotId) => paperSlotOccupied(p, s);
   let j = i + dir;
   while (j >= 0 && j < order.length && !occupied(order[j]!)) j += dir;
   if (j < 0 || j >= order.length) return;
@@ -211,7 +227,7 @@ export function canMovePaperOrder(p: Project, slot: SlotId, dir: 1 | -1): boolea
   if (i < 0) return false;
   let j = i + dir;
   while (j >= 0 && j < order.length) {
-    if (activeVariant(p).papers[order[j]!]) return true;
+    if (paperSlotOccupied(p, order[j]!)) return true;
     j += dir;
   }
   return false;
@@ -288,6 +304,7 @@ export function createVariations(
       id: uid("var"),
       name: namer ? namer(i) : `Arte ${start + i + 1}`,
       papers,
+      paperColors: [...(base.paperColors ?? [null, null, null])] as Variant["paperColors"],
       hiddenObjects: [...base.hiddenObjects],
     };
   });
@@ -594,7 +611,14 @@ export function migrateProject(raw: Project): Project {
     mirrorUpSlot: raw.mirrorUpSlot ?? 0,
     repeatSides: [...(raw.repeatSides ?? [false, false, false])] as [boolean, boolean, boolean],
     variants: raw.variants?.length
-      ? raw.variants.map((v) => ({ ...v, hiddenObjects: v.hiddenObjects ?? [] }))
+      ? raw.variants.map((v) => ({
+          ...v,
+          paperColors: [0, 1, 2].map((slot) => {
+            const color = v.paperColors?.[slot];
+            return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color : null;
+          }) as Variant["paperColors"],
+          hiddenObjects: v.hiddenObjects ?? [],
+        }))
       : base.variants,
     activeVariantId: raw.activeVariantId ?? raw.variants?.[0]?.id ?? base.activeVariantId,
   };
