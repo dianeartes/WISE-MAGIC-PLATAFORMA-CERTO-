@@ -23,6 +23,7 @@ import { api_wisemagic_router } from './server/apps/api-wisemagic/routes';
 import { etiqueta_magica_router } from './server/apps/etiqueta-magica/routes';
 import { influencer_elite_premium_router } from './server/apps/influencer-elite-premium/routes';
 import { studio_moldes_router } from './server/apps/studio-moldes/routes';
+import { startAccountCleanupScheduler } from './server/account-cleanup';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -129,6 +130,10 @@ async function startServer() {
 
   server.listen(PORT, '0.0.0.0', () => {
     console.log(`[WISE MAGIC] Servidor rodando em http://0.0.0.0:${PORT}`);
+    // Limpeza automática de contas inadimplentes: avisos por e-mail no
+    // vencimento, com 1 mês e 7 dias antes; com 3 meses sem pagar, apaga
+    // a conta e os dados dela (nunca a dona, nunca quem pagou de novo).
+    startAccountCleanupScheduler();
   });
 }
 

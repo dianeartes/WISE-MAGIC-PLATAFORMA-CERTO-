@@ -1,9 +1,13 @@
-import fs from "fs";
-import path from "path";
 import { defineAction, z, type ActionsModule, type Ctx } from "../../space-compat";
 import { privileged } from "../../space-compat";
-import { and, desc, eq, isNull, sanitizeUserKey } from "../../space-compat";
-import { getEffectiveSettings, sanitizeId } from "../../db";
+import { and, desc, eq, isNull } from "../../space-compat";
+import { getEffectiveSettings } from "../../db";
+import {
+  deleteAccountAndData,
+  getAccountCleanupStatus,
+  readAccountCleanupState,
+  type AccountCleanupState,
+} from "../../account-cleanup";
 import { checkMercadoPagoPayment } from "../../mercadopago";
 import {
   recordSubscriptionPayment,
@@ -230,13 +234,6 @@ const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
 const ADMIN_UNLOCK_MAX_FAILS = 5;
 const ADMIN_UNLOCK_WINDOW_MS = 10 * 60 * 1000;
 
-// Pasta de dados da plataforma (mesma regra do server/db.ts e do
-// server/space-compat.ts): é de onde saem os arquivos por conta.
-const DATA_DIR = path.resolve(process.cwd(), "data");
-
-// Módulos com dados separados por conta (perUser): cada cliente usa o seu
-// próprio arquivo e a sua própria pasta de uploads.
-const PER_USER_MODULES = ["costura", "grafts", "studio-moldes"] as const;
 // Tentativas erradas da senha do admin, por conta, só em memória —
 // reiniciar o servidor zera a contagem. O limite geral de /api/auth (30
 // tentativas por IP a cada 10 minutos) continua valendo por cima.
@@ -1000,6 +997,17 @@ export const Actions = {
           subscriptionStatus: z.string(),
           currentPeriodEnd: z.string().nullable(),
           createdAt: z.string(),
+          // Limpeza automática: só aparece para conta vencida a caminho
+          // de ser apagada (3 meses sem pagar, com avisos antes).
+          cleanup: z
+            .object({
+              stage: z.string(),
+              expiredAt: z.string(),
+              deletionAt: z.string().nullable(),
+              daysUntilDeletion: z.number().nullable(),
+              finalNoticeSentAt: z.string().nullable(),
+            })
+            .nullable(),
         }),
       ),
     }),
@@ -1012,6 +1020,14 @@ export const Actions = {
         .select()
         .from(schema.users)
         .orderBy(desc(schema.users.id));
+      let cleanupState: AccountCleanupState | null = null;
+      try {
+        cleanupState = readAccountCleanupState();
+      } catch {
+        // Registro ilegível não derruba a lista de contas; a limpeza
+        // automática é que para sem apagar nada até ser conferido.
+        cleanupState = null;
+      }
       const accounts = [];
       for (const u of rows) {
         const sub = await effectiveSubscription(db, u.id);
@@ -1024,6 +1040,17 @@ export const Actions = {
           subscriptionStatus: sub.status,
           currentPeriodEnd: sub.currentPeriodEnd,
           createdAt: u.createdAt.toISOString(),
+          cleanup: getAccountCleanupStatus(
+            {
+              userId: u.id,
+              email: u.email,
+              role: u.role as string,
+              subscriptionStatus: sub.status,
+              currentPeriodEnd: sub.currentPeriodEnd,
+            },
+            Date.now(),
+            cleanupState,
+          ),
         });
       }
       return { accounts };
@@ -1052,37 +1079,10 @@ export const Actions = {
       if (!target) throw new Error("Conta não encontrada.");
       if (target.id === owner.id) throw new Error("Você não pode excluir a sua própria conta.");
       if (target.role === "owner") throw new Error("A conta da dona não pode ser excluída.");
-      const userId = target.id;
-      const email = target.email;
-      await db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
-      await db.delete(schema.recoveryCodes).where(eq(schema.recoveryCodes.userId, userId));
-      await db.delete(schema.adminSessions).where(eq(schema.adminSessions.userId, userId));
-      await db.delete(schema.subscriptions).where(eq(schema.subscriptions.userId, userId));
-      await db.delete(schema.users).where(eq(schema.users.id, userId));
-      // Arquivos por conta: sem apagar, os dados voltariam se o mesmo
-      // e-mail criasse outra conta depois.
-      const key = sanitizeUserKey(email);
-      const files = [path.join(DATA_DIR, `artisan_${sanitizeId(email)}.json`)];
-      for (const mod of PER_USER_MODULES) {
-        files.push(path.join(DATA_DIR, "apps", `${mod}_${key}.json`));
-      }
-      for (const f of files) {
-        try {
-          fs.unlinkSync(f);
-        } catch {
-          // já não existe
-        }
-      }
-      for (const mod of PER_USER_MODULES) {
-        try {
-          fs.rmSync(path.join(DATA_DIR, "uploads", `${mod}_${key}`), {
-            recursive: true,
-            force: true,
-          });
-        } catch {
-          // já não existe
-        }
-      }
+      // Mesmo caminho da limpeza automática (server/account-cleanup.ts):
+      // conta, assinatura, sessões, códigos e arquivos por conta, com
+      // registro da exclusão. O histórico do Financeiro não é apagado.
+      deleteAccountAndData(target.id, { source: "manual" });
       ctx.invalidateQueries();
       return { ok: true };
     },

@@ -213,6 +213,13 @@ export function OwnerPanel({
           cai no Mercado Pago, a conta dela confere sozinha e ativa — você não
           precisa confirmar nada aqui.
         </p>
+        <p className="mt-2 text-sm lg:text-base text-[var(--dim)]">
+          Limpeza automática: quem fica 3 meses sem pagar recebe avisos por
+          e-mail (no vencimento, com 1 mês e 7 dias antes) e depois a conta,
+          a loja e os dados dela são apagados para não pesarem no sistema. A
+          sua conta de dona nunca é apagada, quem paga de novo sai da limpeza
+          e o histórico do Financeiro fica guardado.
+        </p>
         <div className="mt-4 space-y-3">
           {accounts.isPending && <p className="text-sm lg:text-base text-[var(--dim)]">Carregando contas…</p>}
           {accounts.data?.accounts.map((a: Account) => (
@@ -262,6 +269,16 @@ export function OwnerPanel({
                   ? ` até ${fmtDate(a.currentPeriodEnd)}`
                   : ""}
               </p>
+              {a.cleanup && (
+                <p className="mt-2 rounded-xl bg-[var(--bad)]/10 px-3 py-2 text-sm lg:text-base text-[var(--bad)]">
+                  Limpeza automática: venceu em {fmtDate(a.cleanup.expiredAt)}.{" "}
+                  {a.cleanup.deletionAt
+                    ? a.cleanup.daysUntilDeletion === 0
+                      ? `Se não pagar, a conta e os dados serão apagados hoje (${fmtDate(a.cleanup.deletionAt)}).`
+                      : `Se não pagar, a conta e os dados serão apagados em ${fmtDate(a.cleanup.deletionAt)} (faltam ${a.cleanup.daysUntilDeletion} dia${a.cleanup.daysUntilDeletion === 1 ? "" : "s"}).`
+                    : "Aguardando o aviso final por e-mail; depois dele, ela ainda tem 7 dias para pagar antes de apagar."}
+                </p>
+              )}
             </div>
           ))}
           {accounts.data && accounts.data.accounts.length === 0 && (
