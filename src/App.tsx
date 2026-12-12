@@ -66,6 +66,33 @@ const MagicCosturaApp = React.lazy(() => import('./components/apps/costura/App.t
 const EtiquetaMagicaApp = React.lazy(() => import('./components/apps/etiqueta-magica/App.tsx').then((m) => ({ default: m.App })));
 const AdminShell = React.lazy(() => import('./components/admin/AdminShell.tsx'));
 
+// F5 sem voltar para o início: a tela e o aplicativo abertos ficam
+// guardados na sessão do navegador (a mesma marca que o PR #111 criou
+// só para o Mockup de Caneca, agora para a plataforma inteira). Fechar
+// a aba apaga a marca; os portões de login, WhatsApp e pagamento
+// continuam valendo antes de qualquer aplicativo aparecer.
+const PLACE_KEY = "wisemagic_open_app";
+const SCREEN_IDS: ScreenId[] = [
+  'inicio', 'tutoriais', 'meu-atelie', 'criar-moldes', 'criar-estampas',
+  'calcular-preco', 'criar-com-ia', 'design-divulgacao', 'papelaria',
+  'drive-arquivos', 'biblioteca-premium', 'meus-favoritos', 'ajuda-suporte',
+];
+type SavedPlace = { screen: ScreenId; app: string | null };
+function readSavedPlace(): SavedPlace | null {
+  try {
+    const raw = sessionStorage.getItem(PLACE_KEY);
+    if (!raw) return null;
+    // Formato antigo (PR #111): só o nome do Mockup de Caneca.
+    if (raw === "mockupai-studio") return { screen: 'inicio', app: 'mockupai-studio' };
+    const parsed = JSON.parse(raw);
+    const screen = SCREEN_IDS.includes(parsed?.screen) ? parsed.screen : 'inicio';
+    const app = typeof parsed?.app === 'string' ? parsed.app : null;
+    return { screen, app };
+  } catch {
+    return null;
+  }
+}
+
 function AppShell() {
   // Check if URL directly targets client storefront
   const isDirectStore = typeof window !== 'undefined' && (
@@ -75,52 +102,57 @@ function AppShell() {
     window.location.pathname.startsWith('/loja')
   );
 
-  // Set default activeScreen to 'meu-atelie' if URL requested store, otherwise 'inicio'
+  // Onde a pessoa estava antes do F5 (a vitrine pública da loja pelo
+  // link direto não usa a marca: abre a loja, como sempre).
+  const [savedPlace] = useState<SavedPlace | null>(() =>
+    isDirectStore ? null : readSavedPlace()
+  );
+
+  // Set default activeScreen to 'meu-atelie' if URL requested store,
+  // otherwise volta para a tela em que a pessoa estava antes do F5.
   const [activeScreen, setActiveScreen] = useState<ScreenId>(() => {
     if (isDirectStore) return 'meu-atelie';
-    return 'inicio';
+    return savedPlace?.screen ?? 'inicio';
   });
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [activeToolPreview, setActiveToolPreview] = useState<string | null>(null);
-  const [isRapportOpen, setIsRapportOpen] = useState(false);
-  const [isStudioMoldesOpen, setIsStudioMoldesOpen] = useState(false);
-  const [isMoldesBoxOpen, setIsMoldesBoxOpen] = useState(false);
-  const [isPrecifiqueArtesOpen, setIsPrecifiqueArtesOpen] = useState(false);
-  const [isPrecifiqueBordadoOpen, setIsPrecifiqueBordadoOpen] = useState(false);
-  // O F5 voltava para o início da plataforma: guarda o Mockup de Caneca
-  // aberto na sessão do navegador e volta para ele depois do F5.
-  const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(() => {
-    try { return sessionStorage.getItem("wisemagic_open_app") === "mockupai-studio"; } catch { return false; }
-  });
-  const [isMockupNecessaireOpen, setIsMockupNecessaireOpen] = useState(false);
-  const [isMockupProOpen, setIsMockupProOpen] = useState(false);
-  const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(false);
-  const [isArteMagicaOpen, setIsArteMagicaOpen] = useState(false);
-  const [isInfluencerProOpen, setIsInfluencerProOpen] = useState(false);
-  const [isInfluencerElitePremiumOpen, setIsInfluencerElitePremiumOpen] = useState(false);
-  const [isImpulsoCriativoOpen, setIsImpulsoCriativoOpen] = useState(false);
-  const [isLuminaStudioOpen, setIsLuminaStudioOpen] = useState(false);
-  const [isMagicIAOpen, setIsMagicIAOpen] = useState(false);
-  const [isMagicStudioOpen, setIsMagicStudioOpen] = useState(false);
-  const [isMagicFlowStudioOpen, setIsMagicFlowStudioOpen] = useState(false);
-  const [isMagicPromptsOpen, setIsMagicPromptsOpen] = useState(false);
-  const [isGaleriaStoryOpen, setIsGaleriaStoryOpen] = useState(false);
-  const [isFigurinhasOpen, setIsFigurinhasOpen] = useState(false);
-  const [isGeradorThumbnailOpen, setIsGeradorThumbnailOpen] = useState(false);
-  const [isAmorEmFocoOpen, setIsAmorEmFocoOpen] = useState(false);
-  const [isFabricaCriativosOpen, setIsFabricaCriativosOpen] = useState(false);
-  const [isMagicArtMakerOpen, setIsMagicArtMakerOpen] = useState(false);
-  const [isViralMotionOpen, setIsViralMotionOpen] = useState(false);
-  const [isPostMagicOpen, setIsPostMagicOpen] = useState(false);
-  const [isAdsStudioProOpen, setIsAdsStudioProOpen] = useState(false);
-  const [isMagicSplitOpen, setIsMagicSplitOpen] = useState(false);
-  const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(false);
-  const [isMagicGraftsOpen, setIsMagicGraftsOpen] = useState(false);
-  const [isMagicConviteOpen, setIsMagicConviteOpen] = useState(false);
-  const [isMagicCosturaOpen, setIsMagicCosturaOpen] = useState(false);
-  const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(false);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isRapportOpen, setIsRapportOpen] = useState(() => savedPlace?.app === 'rapport');
+  const [isStudioMoldesOpen, setIsStudioMoldesOpen] = useState(() => savedPlace?.app === 'studio-moldes');
+  const [isMoldesBoxOpen, setIsMoldesBoxOpen] = useState(() => savedPlace?.app === 'moldes-box');
+  const [isPrecifiqueArtesOpen, setIsPrecifiqueArtesOpen] = useState(() => savedPlace?.app === 'precifique-artes');
+  const [isPrecifiqueBordadoOpen, setIsPrecifiqueBordadoOpen] = useState(() => savedPlace?.app === 'precifique-bordado');
+  const [isMockupAiStudioOpen, setIsMockupAiStudioOpen] = useState(
+    () => savedPlace?.app === 'mockupai-studio'
+  );
+  const [isMockupNecessaireOpen, setIsMockupNecessaireOpen] = useState(() => savedPlace?.app === 'mockup-necessaire');
+  const [isMockupProOpen, setIsMockupProOpen] = useState(() => savedPlace?.app === 'mockup-pro');
+  const [isRemoveFundoOpen, setIsRemoveFundoOpen] = useState(() => savedPlace?.app === 'remove-fundo');
+  const [isArteMagicaOpen, setIsArteMagicaOpen] = useState(() => savedPlace?.app === 'arte-magica');
+  const [isInfluencerProOpen, setIsInfluencerProOpen] = useState(() => savedPlace?.app === 'influencer-pro');
+  const [isInfluencerElitePremiumOpen, setIsInfluencerElitePremiumOpen] = useState(() => savedPlace?.app === 'influencer-elite-premium');
+  const [isImpulsoCriativoOpen, setIsImpulsoCriativoOpen] = useState(() => savedPlace?.app === 'impulso-criativo');
+  const [isLuminaStudioOpen, setIsLuminaStudioOpen] = useState(() => savedPlace?.app === 'lumina-studio');
+  const [isMagicIAOpen, setIsMagicIAOpen] = useState(() => savedPlace?.app === 'magicia');
+  const [isMagicStudioOpen, setIsMagicStudioOpen] = useState(() => savedPlace?.app === 'magic-studio');
+  const [isMagicFlowStudioOpen, setIsMagicFlowStudioOpen] = useState(() => savedPlace?.app === 'magic-flow-studio');
+  const [isMagicPromptsOpen, setIsMagicPromptsOpen] = useState(() => savedPlace?.app === 'magic-prompts');
+  const [isGaleriaStoryOpen, setIsGaleriaStoryOpen] = useState(() => savedPlace?.app === 'galeria-story');
+  const [isFigurinhasOpen, setIsFigurinhasOpen] = useState(() => savedPlace?.app === 'figurinhas');
+  const [isGeradorThumbnailOpen, setIsGeradorThumbnailOpen] = useState(() => savedPlace?.app === 'gerador-thumbnail');
+  const [isAmorEmFocoOpen, setIsAmorEmFocoOpen] = useState(() => savedPlace?.app === 'amor-em-foco');
+  const [isFabricaCriativosOpen, setIsFabricaCriativosOpen] = useState(() => savedPlace?.app === 'fabrica-criativos');
+  const [isMagicArtMakerOpen, setIsMagicArtMakerOpen] = useState(() => savedPlace?.app === 'magic-art-maker');
+  const [isViralMotionOpen, setIsViralMotionOpen] = useState(() => savedPlace?.app === 'viral-motion');
+  const [isPostMagicOpen, setIsPostMagicOpen] = useState(() => savedPlace?.app === 'postmagic');
+  const [isAdsStudioProOpen, setIsAdsStudioProOpen] = useState(() => savedPlace?.app === 'ads-studio-pro');
+  const [isMagicSplitOpen, setIsMagicSplitOpen] = useState(() => savedPlace?.app === 'magic-split');
+  const [isQrMagicStudioOpen, setIsQrMagicStudioOpen] = useState(() => savedPlace?.app === 'qr-magic-studio');
+  const [isMagicGraftsOpen, setIsMagicGraftsOpen] = useState(() => savedPlace?.app === 'magic-grafts');
+  const [isMagicConviteOpen, setIsMagicConviteOpen] = useState(() => savedPlace?.app === 'magic-convite');
+  const [isMagicCosturaOpen, setIsMagicCosturaOpen] = useState(() => savedPlace?.app === 'magic-costura');
+  const [isEtiquetaMagicaOpen, setIsEtiquetaMagicaOpen] = useState(() => savedPlace?.app === 'etiqueta-magica');
+  const [isAdminOpen, setIsAdminOpen] = useState(() => savedPlace?.app === 'admin');
+  const [isAccountOpen, setIsAccountOpen] = useState(() => savedPlace?.app === 'account');
   // Página de apresentação: visitante sem login vê a landing primeiro;
   // ao clicar em "Criar minha conta" ou "Entrar", abre o login na aba
   // certa. Nulo = mostrar a landing; quem já está logado nem chega aqui.
@@ -417,15 +449,55 @@ function AppShell() {
     };
   }, []);
 
-  // Guarda o Mockup de Caneca aberto na sessão: o F5 volta para ele em vez
-  // do início da plataforma. A sessão morre ao fechar a aba; ao sair do
-  // aplicativo pelo botão Voltar, a marca é apagada.
+  // Guarda onde a pessoa está (tela + aplicativo aberto) na sessão: o
+  // F5 volta para o mesmo lugar em vez do início da plataforma. A
+  // ordem abaixo é a mesma da renderização (o primeiro aberto é o que
+  // aparece); Meu Ateliê, Biblioteca Premium e Drive são telas que
+  // aparecem antes dos aplicativos. A sessão morre ao fechar a aba.
   React.useEffect(() => {
     try {
-      if (isMockupAiStudioOpen) sessionStorage.setItem("wisemagic_open_app", "mockupai-studio");
-      else if (sessionStorage.getItem("wisemagic_open_app") === "mockupai-studio") sessionStorage.removeItem("wisemagic_open_app");
+      if (isDirectStore) return;
+      let app: string | null = null;
+      if (activeScreen === 'meu-atelie') app = null;
+      else if (isRapportOpen) app = 'rapport';
+      else if (isAmorEmFocoOpen) app = 'amor-em-foco';
+      else if (isFabricaCriativosOpen) app = 'fabrica-criativos';
+      else if (isMagicArtMakerOpen) app = 'magic-art-maker';
+      else if (isViralMotionOpen) app = 'viral-motion';
+      else if (isPostMagicOpen) app = 'postmagic';
+      else if (isAdsStudioProOpen) app = 'ads-studio-pro';
+      else if (isMagicSplitOpen) app = 'magic-split';
+      else if (isQrMagicStudioOpen) app = 'qr-magic-studio';
+      else if (isStudioMoldesOpen) app = 'studio-moldes';
+      else if (isMoldesBoxOpen) app = 'moldes-box';
+      else if (isPrecifiqueBordadoOpen) app = 'precifique-bordado';
+      else if (isPrecifiqueArtesOpen) app = 'precifique-artes';
+      else if (activeScreen === 'biblioteca-premium' || activeScreen === 'drive-arquivos') app = null;
+      else if (isMockupAiStudioOpen) app = 'mockupai-studio';
+      else if (isMockupNecessaireOpen) app = 'mockup-necessaire';
+      else if (isMockupProOpen) app = 'mockup-pro';
+      else if (isRemoveFundoOpen) app = 'remove-fundo';
+      else if (isArteMagicaOpen) app = 'arte-magica';
+      else if (isImpulsoCriativoOpen) app = 'impulso-criativo';
+      else if (isInfluencerProOpen) app = 'influencer-pro';
+      else if (isInfluencerElitePremiumOpen) app = 'influencer-elite-premium';
+      else if (isLuminaStudioOpen) app = 'lumina-studio';
+      else if (isMagicIAOpen) app = 'magicia';
+      else if (isMagicStudioOpen) app = 'magic-studio';
+      else if (isMagicFlowStudioOpen) app = 'magic-flow-studio';
+      else if (isMagicPromptsOpen) app = 'magic-prompts';
+      else if (isGaleriaStoryOpen) app = 'galeria-story';
+      else if (isFigurinhasOpen) app = 'figurinhas';
+      else if (isGeradorThumbnailOpen) app = 'gerador-thumbnail';
+      else if (isMagicGraftsOpen) app = 'magic-grafts';
+      else if (isMagicConviteOpen) app = 'magic-convite';
+      else if (isMagicCosturaOpen) app = 'magic-costura';
+      else if (isEtiquetaMagicaOpen) app = 'etiqueta-magica';
+      else if (isAdminOpen) app = 'admin';
+      else if (isAccountOpen) app = 'account';
+      sessionStorage.setItem(PLACE_KEY, JSON.stringify({ screen: activeScreen, app }));
     } catch { /* sessão indisponível */ }
-  }, [isMockupAiStudioOpen]);
+  }, [activeScreen, isRapportOpen, isAmorEmFocoOpen, isFabricaCriativosOpen, isMagicArtMakerOpen, isViralMotionOpen, isPostMagicOpen, isAdsStudioProOpen, isMagicSplitOpen, isQrMagicStudioOpen, isStudioMoldesOpen, isMoldesBoxOpen, isPrecifiqueBordadoOpen, isPrecifiqueArtesOpen, isMockupAiStudioOpen, isMockupNecessaireOpen, isMockupProOpen, isRemoveFundoOpen, isArteMagicaOpen, isImpulsoCriativoOpen, isInfluencerProOpen, isInfluencerElitePremiumOpen, isLuminaStudioOpen, isMagicIAOpen, isMagicStudioOpen, isMagicFlowStudioOpen, isMagicPromptsOpen, isGaleriaStoryOpen, isFigurinhasOpen, isGeradorThumbnailOpen, isMagicGraftsOpen, isMagicConviteOpen, isMagicCosturaOpen, isEtiquetaMagicaOpen, isAdminOpen, isAccountOpen]);
 
   // No celular, ao trocar de tela, voltar para o topo da página: sem isso
   // a tela nova abre na posição de rolagem da tela anterior, com a parte
