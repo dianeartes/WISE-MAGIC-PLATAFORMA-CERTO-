@@ -8,6 +8,10 @@ export type PosterScene = "claro" | "lilas" | "escuro";
 export type PreviewHandle = {
   capture: (format: PosterFormat) => string;
   reset: () => void;
+  // Espera as fotos da caneca de porcelana terminarem de carregar
+  // (ou falharem) antes de salvar, para a foto nunca sair com o
+  // desenho de reserva no lugar da foto real.
+  ensurePhotoReady: () => Promise<void>;
   record: (options: {
     format: PosterFormat;
     soundtrack: boolean;
@@ -90,6 +94,15 @@ const PHOTO_TWO_ART = { x: 0.541, y: 0.17, w: 0.265, h: 0.43 };
 // dando a volta inteira, o verso também tem arte.
 const PHOTO_TWO_ART_LEFT = { x: 0.18, y: 0.23, w: 0.294, h: 0.52 };
 
+// Zoom da arte só na caneca de porcelana: a volta inteira do PR #115
+// espalhou a textura pela circunferência e os motivos encolheram
+// (a flor do cacto caiu de ~12,6% para ~7,9% da largura do corpo).
+// Com 1,6× os motivos voltam ao tamanho de antes, grande e visível,
+// e a arte continua dando a volta inteira — só o meio da textura é
+// ampliado, a faixa e a folguinha da alça não mudam. Não mexe no
+// PDF/PNG de impressão, que usa a arte do editor direto.
+const PORCELAIN_ART_ZOOM = 1.6;
+
 // Desenha a arte dando a volta no corpo da caneca, com o mapeamento
 // cilíndrico: cada coluna da tela é um ângulo do cilindro e só é
 // pintada quando cai dentro da área da arte na textura. A arte cobre
@@ -126,7 +139,11 @@ function drawArtOnFront(
     // da arte some.
     const uWrapped = uTex < wrap.startU ? uTex + 1 : uTex;
     if (uWrapped > wrap.startU + wrap.coverage) continue;
-    const sx = Math.min(art.naturalWidth - 2, Math.floor(((uWrapped - wrap.startU) / wrap.coverage) * (art.naturalWidth - 2)));
+    // Arte grande de novo: amostra só o meio da textura, ampliado
+    // (o motivo fica 1,6× maior na caneca, como antes da volta inteira).
+    const f = (uWrapped - wrap.startU) / wrap.coverage;
+    const fZoom = 0.5 + (f - 0.5) / PORCELAIN_ART_ZOOM;
+    const sx = Math.min(art.naturalWidth - 2, Math.floor(fZoom * (art.naturalWidth - 2)));
     ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x + px, y, 1.4, h);
   }
   ctx.restore();
@@ -267,30 +284,34 @@ export function paintFallbackProduct(
     const drawHandle = () => {
       ctx.save();
       ctx.scale(handleSide * Math.cos(opts.angle), 1);
+      // Alça de porcelana de verdade: arco circular suave, sem cantos.
+      // O desenho antigo era uma curva com um trecho quase reto na
+      // borda de fora e as pontas cortadas na diagonal — parecia um
+      // anel fino quebrado. O arco redondo (centro 80, raio 95) tem a
+      // mesma curva da alça da foto: sai do corpo em cima e embaixo
+      // quase na horizontal, sem corte, e a sombra dá o volume.
       ctx.beginPath();
-      ctx.moveTo(101, -95);
-      ctx.bezierCurveTo(174, -103, 174, -10, 166, 37);
-      ctx.bezierCurveTo(158, 123, 119, 109, 99, 88);
+      ctx.arc(80, 0, 95, -1.45, 1.45);
       // Contorno suave para a alça se destacar do fundo claro.
       ctx.lineWidth = 35;
-      ctx.strokeStyle = "#3c32441f";
+      ctx.strokeStyle = "#3c324426";
       ctx.lineCap = "round";
       ctx.stroke();
-      const handleShade = ctx.createLinearGradient(100, -110, 175, 120);
+      const handleShade = ctx.createLinearGradient(80, -110, 195, 110);
       handleShade.addColorStop(0, "#ffffff");
-      handleShade.addColorStop(0.5, "#e9e9e9");
-      handleShade.addColorStop(1, "#b0b0b0");
+      handleShade.addColorStop(0.45, "#e3e3e3");
+      handleShade.addColorStop(1, "#8f8f8f");
       ctx.lineWidth = 31;
       ctx.strokeStyle = handleShade;
       ctx.stroke();
       // Brilho da porcelana na alça: só onde já tem tinta, sem vazar.
       ctx.globalCompositeOperation = "source-atop";
-      const handleGloss = ctx.createLinearGradient(100, -110, 175, 120);
+      const handleGloss = ctx.createLinearGradient(80, -110, 195, 110);
       handleGloss.addColorStop(0, "#ffffff99");
       handleGloss.addColorStop(0.35, "#ffffff26");
       handleGloss.addColorStop(1, "#ffffff00");
       ctx.fillStyle = handleGloss;
-      ctx.fillRect(90, -120, 100, 260);
+      ctx.fillRect(70, -130, 140, 270);
       ctx.globalCompositeOperation = "source-over";
       ctx.restore();
     };
@@ -326,7 +347,10 @@ export function paintFallbackProduct(
       for (let x = -105; x < 106; x += 1.4) {
         const theta = Math.asin(Math.max(-1, Math.min(1, x / 106)));
         const u = ((0.5 + (theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
-        const sx = Math.min(art.naturalWidth - 2, Math.floor(u * (art.naturalWidth - 2)));
+        // Arte grande de novo na porcelana: amostra o meio da textura,
+        // ampliado 1,6× (mesmo zoom do caminho da foto, acima).
+        const uZoom = kind === "porcelana" ? 0.5 + (u - 0.5) / PORCELAIN_ART_ZOOM : u;
+        const sx = Math.min(art.naturalWidth - 2, Math.floor(uZoom * (art.naturalWidth - 2)));
         ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x, -116, 1.4, 261);
       }
     }
@@ -612,6 +636,10 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   // abre no aparelho da Artes, então é a foto que ela vê no mockup).
   const photoImageRef=useRef<HTMLImageElement|null>(null);
   const photoTwoImageRef=useRef<HTMLImageElement|null>(null);
+  // Promessa que resolve quando as duas fotos da caneca terminam de
+  // carregar (ou falham): o "Baixar foto" espera por ela, para a foto
+  // salva nunca sair com o desenho de reserva no lugar da foto real.
+  const photoReadyRef=useRef<Promise<void>|null>(null);
   const propsRef=useRef(props);propsRef.current=props;
   const backgroundImageRef=useRef<HTMLImageElement|null>(null);
   const recordingRef=useRef(false);
@@ -636,6 +664,15 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   };
 
   useImperativeHandle(ref,()=>({
+    async ensurePhotoReady() {
+      // Só a porcelana usa foto: os outros produtos não esperam nada.
+      if(propsRef.current.kind!=="porcelana")return;
+      const ready=photoReadyRef.current;
+      if(!ready)return;
+      // Nunca trava o botão: se a foto demorar mais que 3 s, salva
+      // com o que tiver (a reserva redesenhada, com a alça inteira).
+      await Promise.race([ready,new Promise<void>((resolve)=>setTimeout(resolve,3000))]);
+    },
     capture(format) {
       const world=worldRef.current;
       if(!world){
@@ -960,11 +997,35 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         // Preserve the original colors of portraits, skin and digital papers.
         // Artificial contrast/saturation turned real photos orange and harsh.
         // Lighting and the porcelain material supply gloss, not a bitmap filter.
-        ctx.filter="none";
-        ctx.drawImage(image,left,y,artWidth,artHeight);
-        ctx.drawImage(image,left-canvas.width,y,artWidth,artHeight);
-        ctx.drawImage(image,left+canvas.width,y,artWidth,artHeight);
-        ctx.restore();
+        ctx.filter = "none";
+        if (kind === "porcelana" && wrap) {
+          // Arte grande de novo também no 3D: desenha a textura ampliada
+          // 1,6×, centrada na faixa — o meio da textura cobre a faixa
+          // inteira. A faixa cruza a costura, então pinta em duas partes
+          // (a parte principal e a parte que volta para o começo), cada
+          // uma recortada na sua faixa, para a emenda não vazar arte
+          // para a folguinha da alça.
+          const drawW = canvas.width * PORCELAIN_ART_ZOOM;
+          const bandCenterX = (wrap.startU + wrap.coverage / 2) * canvas.width;
+          const drawX = bandCenterX - drawW / 2;
+          ctx.beginPath();
+          ctx.rect(left, y, artWidth, artHeight);
+          ctx.clip();
+          ctx.drawImage(image, drawX, y, drawW, artHeight);
+          ctx.restore();
+          ctx.save();
+          ctx.filter = "none";
+          ctx.beginPath();
+          ctx.rect(left - canvas.width, y, artWidth, artHeight);
+          ctx.clip();
+          ctx.drawImage(image, drawX - canvas.width, y, drawW, artHeight);
+          ctx.restore();
+        } else {
+          ctx.drawImage(image, left, y, artWidth, artHeight);
+          ctx.drawImage(image, left - canvas.width, y, artWidth, artHeight);
+          ctx.drawImage(image, left + canvas.width, y, artWidth, artHeight);
+          ctx.restore();
+        }
       }
       // Do not paint white reflection streaks into the artwork texture:
       // they fade pinks, lilacs and other light colors. Gloss comes from the
@@ -1031,16 +1092,24 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
 
   // As fotos reais da caneca de porcelana para a reserva 2D: quando
   // carregam, a reserva redesenha com a foto no lugar do desenho.
+  // (Em PNG, que todo navegador decodifica — o WebP do PR #114 não
+  // carregava em algum aparelho e a caneca caía no desenho, com a
+  // alça fina e cortada. A foto em PNG é maior, mas é o que garante
+  // que a foto real aparece.)
   useEffect(()=>{
     let cancelled=false;
+    const pending:Promise<void>[]=[];
     const load=(src:string,set:(img:HTMLImageElement|null)=>void)=>{
-      const img=new Image();
-      img.onload=()=>{if(!cancelled){set(img);fallbackRef.current?.draw();}};
-      img.onerror=()=>{if(!cancelled)set(null);};
-      img.src=src;
+      pending.push(new Promise<void>((resolve)=>{
+        const img=new Image();
+        img.onload=()=>{if(!cancelled){set(img);fallbackRef.current?.draw();}resolve();};
+        img.onerror=()=>{if(!cancelled)set(null);resolve();};
+        img.src=src;
+      }));
     };
     load(MUG_PHOTO_SINGLE,(img)=>{photoImageRef.current=img;});
     load(MUG_PHOTO_TWO,(img)=>{photoTwoImageRef.current=img;});
+    photoReadyRef.current=Promise.all(pending).then(()=>{});
     return()=>{cancelled=true;};
   },[]);
 
