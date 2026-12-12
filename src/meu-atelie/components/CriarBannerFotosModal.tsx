@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { ArtisanProfile, Product, SavedBannerFoto, StoreBanner, StoreTheme } from '../types';
 import { sessionTokenHeaders } from '../../lib/space-client';
+import { PRESET_THEMES } from './StoreCustomizerModal';
 
 // ---------------------------------------------------------------------------
 // CRIAR BANNER E FOTOS (dentro de Loja e Catálogo do Meu Ateliê)
@@ -258,6 +259,19 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const [catalogoProduto, setCatalogoProduto] = useState<Product | null>(null);
   const [aplicandoCatalogo, setAplicandoCatalogo] = useState(false);
   const [catalogoOk, setCatalogoOk] = useState('');
+  // Cores do banner/foto: por padrão as cores da loja dela, mas ela pode
+  // escolher uma das paletas prontas ou montar as cores dela nas
+  // caixinhas de cor. A cor escolhida entra no pedido de geração.
+  const [corEscolha, setCorEscolha] = useState<string>('loja');
+  const [coresManuais, setCoresManuais] = useState<string[]>(() => {
+    const valida = (c: string | undefined, padrao: string) =>
+      c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : padrao;
+    return [
+      valida(profile?.storeTheme?.primaryColor, FALLBACK_THEME.primaryColor),
+      valida(profile?.storeTheme?.secondaryColor, FALLBACK_THEME.secondaryColor),
+      valida(profile?.storeTheme?.accentColor, FALLBACK_THEME.accentColor),
+    ];
+  });
 
   // Galeria salva na conta dela (separada por cliente, no perfil do ateliê).
   useEffect(() => {
@@ -285,6 +299,24 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     (c, i, arr) => c && arr.indexOf(c) === i
   );
   const storeName = profile?.name || 'minha loja';
+  const presetEscolhido = PRESET_THEMES.find((t) => t.id === corEscolha);
+  const paletteEscolhida =
+    corEscolha === 'minhas'
+      ? coresManuais.filter((c, i, arr) => c && arr.indexOf(c) === i)
+      : presetEscolhido
+        ? [
+            presetEscolhido.theme.primaryColor,
+            presetEscolhido.theme.secondaryColor,
+            presetEscolhido.theme.accentColor,
+            presetEscolhido.theme.backgroundColor,
+          ].filter((c, i, arr) => c && arr.indexOf(c) === i)
+        : palette;
+  const descricaoCores =
+    corEscolha === 'loja'
+      ? 'as cores da paleta da loja dela'
+      : presetEscolhido
+        ? `as cores da paleta ${presetEscolhido.name}, escolhidas por ela`
+        : 'as cores escolhidas por ela nas caixinhas de cor';
 
   const handlePhotoFile = (file: File | undefined) => {
     if (!file) return;
@@ -343,7 +375,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       );
     }
     partes.push(
-      `Use as cores da paleta da loja dela: ${palette.join(', ')} (fundo, ondas, formas e detalhes nessas cores, combinando com a vitrine).`,
+      `Use ${descricaoCores}: ${paletteEscolhida.join(', ')} (fundo, ondas, formas e detalhes nessas cores).`,
       `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}. Cenário bonito e organizado, com os elementos do uso do produto arrumadinhos, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura.`,
       photo
         ? 'Use a foto do produto enviada sem mudar o produto: preserve a peça exatamente como ela é, bem destacada de um lado do banner, com o texto do outro lado.'
@@ -368,7 +400,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
         ? `O produto é: "${nome}". Monte um cenário que combine com esse produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (ex.: necessaire com maquiagens, pente, óculos e revistas ao redor; bolsa ou mochila com caderno, carteira, chaves, óculos e celular — as coisas que vão dentro dela; caneca com café e um livro).`
         : 'Monte um cenário que combine com o tipo do produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (as coisas que vão dentro dele ou que combinam com o uso dele).',
       variacao,
-      `Cenário bonito e organizado, com sombra suave e luz natural bonita, em cores que combinem com a paleta da loja dela (${palette.join(', ')}).`,
+      `Cenário bonito e organizado, com sombra suave e luz natural bonita, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}).`,
       'Os elementos ao redor são só do uso do produto, arrumadinhos e sem bagunça. Nada de elementos de costura: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas e sem cenário de ateliê de costura.',
       (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
       'Sem texto e sem marca d’água.',
@@ -682,7 +714,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
               Criar Banner e Fotos
             </h2>
             <p className="text-stone-600 mt-1 text-sm lg:text-[18px]">
-              A IA faz o banner da sua loja e a foto do produto bonita pra postar, já no tamanho certo e com as cores da sua loja.
+              A IA faz o banner da sua loja e a foto do produto bonita pra postar, já no tamanho certo e com as cores que você escolher.
             </p>
           </div>
           <button
@@ -708,8 +740,8 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
               </span>
             </button>
             <span className="inline-flex items-center gap-2 ml-auto text-sm lg:text-[18px] text-stone-600">
-              Cores da sua loja:
-              {palette.map((c) => (
+              Cores escolhidas:
+              {paletteEscolhida.map((c) => (
                 <span
                   key={c}
                   className="w-6 h-6 rounded-full border border-stone-300 inline-block"
@@ -718,6 +750,61 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 />
               ))}
             </span>
+          </div>
+
+          {/* Cores: da loja (padrão), paleta pronta ou cores dela */}
+          <div>
+            <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">Cores</h3>
+            <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
+              O banner e a foto saem nas cores da sua loja. Se quiser outras cores, escolha uma paleta pronta ou
+              monte as suas nas caixinhas.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <button onClick={() => setCorEscolha('loja')} className={chipClass(corEscolha === 'loja')}>
+                <span className="inline-flex items-center gap-2">
+                  Cores da minha loja
+                  <span className="inline-flex gap-1">
+                    {palette.slice(0, 3).map((c) => (
+                      <span key={c} className="w-4 h-4 rounded-full border border-stone-300 inline-block" style={{ backgroundColor: c }} />
+                    ))}
+                  </span>
+                </span>
+              </button>
+              {PRESET_THEMES.map((t) => (
+                <button key={t.id} onClick={() => setCorEscolha(t.id)} className={chipClass(corEscolha === t.id)}>
+                  <span className="inline-flex items-center gap-2">
+                    {t.name}
+                    <span className="inline-flex gap-1">
+                      {[t.theme.primaryColor, t.theme.secondaryColor, t.theme.accentColor].map((c) => (
+                        <span key={c} className="w-4 h-4 rounded-full border border-stone-300 inline-block" style={{ backgroundColor: c }} />
+                      ))}
+                    </span>
+                  </span>
+                </button>
+              ))}
+              <button onClick={() => setCorEscolha('minhas')} className={chipClass(corEscolha === 'minhas')}>
+                Escolher minhas cores
+              </button>
+            </div>
+            {corEscolha === 'minhas' && (
+              <div className="flex flex-wrap gap-4 mt-4">
+                {coresManuais.map((c, i) => (
+                  <label key={i} className="flex flex-col items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="color"
+                      value={c}
+                      onChange={(e) =>
+                        setCoresManuais((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))
+                      }
+                      className="w-16 h-14 rounded-2xl border border-[#BA66F2]/40 bg-white cursor-pointer p-1"
+                      aria-label={`Cor ${i + 1}`}
+                    />
+                    <span className="font-bold text-[#310B48] text-sm lg:text-[18px]">Cor {i + 1}</span>
+                    <span className="text-stone-600 text-sm lg:text-[18px]">{c.toUpperCase()}</span>
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
           {mode === 'banner' && (
