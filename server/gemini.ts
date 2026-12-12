@@ -315,8 +315,11 @@ export async function handleGenerateImage(req: Request, res: Response) {
         config: {
           imageConfig: {
             // 4:5 e 5:4 também valem no modelo de imagem (o PostMagic AI usa
-            // 4:5 nos posts e carrosséis); o resto continua caindo em 1:1.
-            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '4:3' || aspectRatio === '3:4' || aspectRatio === '4:5' || aspectRatio === '5:4') ? aspectRatio : '1:1',
+            // 4:5 nos posts e carrosséis). 21:9 é o formato bem largo do
+            // banner do computador da loja (1920×600): gerando em 16:9, o
+            // recorte para o tamanho exato cortava o texto de cima e de
+            // baixo. O resto continua caindo em 1:1.
+            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '21:9' || aspectRatio === '4:3' || aspectRatio === '3:4' || aspectRatio === '4:5' || aspectRatio === '5:4') ? aspectRatio : '1:1',
           },
         },
       });
@@ -366,7 +369,12 @@ export async function handleGenerateImage(req: Request, res: Response) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ parts }],
-        generationConfig: { responseModalities: ['IMAGE'] },
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: {
+            aspectRatio: (aspectRatio === '9:16' || aspectRatio === '16:9' || aspectRatio === '21:9' || aspectRatio === '4:3' || aspectRatio === '3:4' || aspectRatio === '4:5' || aspectRatio === '5:4') ? aspectRatio : '1:1',
+          },
+        },
       }),
     });
 

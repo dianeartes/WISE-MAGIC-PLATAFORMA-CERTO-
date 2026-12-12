@@ -111,7 +111,7 @@ const TIPOS_BANNER: Array<{ id: TipoBanner; label: string; descricao: string }> 
 ];
 
 const FORMATOS: Record<'computador' | 'celular', { label: string; width: number; height: number; aspectRatio: string }> = {
-  computador: { label: 'Banner do computador', width: 1920, height: 600, aspectRatio: '16:9' },
+  computador: { label: 'Banner do computador', width: 1920, height: 600, aspectRatio: '21:9' },
   celular: { label: 'Banner do celular', width: 750, height: 900, aspectRatio: '4:5' },
 };
 
@@ -185,7 +185,74 @@ const FAMILIAS_LETTERING = [
 ];
 
 const REGRAS_LETTERING = (familia: string) =>
-  `DIREÇÃO DE ARTE OBRIGATÓRIA: acabamento de campanha autoral, com lettering elaborado, foto integrada e ornamentos elegantes. Use nesta geração ${familia} Lettering profissional é padrão automático. Lettering expressivo, legível, com boa hierarquia e respiro, no máximo dois estilos tipográficos coordenados; relevo, dourado, sombras, brilho e contornos só quando apropriados. Varie composição, letras e ornamentos: nunca replique uma arte anterior nem copie um modelo. PROIBIDO: texto comum sobre retângulos, cursiva genérica com sombra preta, fonte comum, faixas técnicas, tarjas grosseiras, gradiente pobre, letras deformadas, textos longos, círculos informativos, colagens e grades. Poucas palavras: uma chamada principal em lettering artístico, o nome da peça ou coleção quando couber e no máximo uma frase curta. Acentos certos, sem cortar nenhuma letra.`;
+  `DIREÇÃO DE ARTE OBRIGATÓRIA: acabamento de campanha autoral feita por designer, com lettering elaborado desenhado à mão, foto integrada ao cenário e ornamentos elegantes do tema. Use nesta geração ${familia} Lettering profissional é padrão automático, a cliente não precisa pedir. As letras têm que ser bonitas de verdade: caligrafia refinada ou serifas decorativas desenhadas, curvas bonitas, floreios delicados, volume e brilho suaves, contorno fino e acabamento dourado ou colorido combinando com o tema, como nas campanhas profissionais de e-commerce. Título em no máximo duas linhas, bem legível, com hierarquia clara e respiro ao redor. No máximo dois estilos tipográficos coordenados. Varie composição, letras e ornamentos: nunca replique uma arte anterior nem copie um modelo. PROIBIDO: fonte comum de computador, letra simples digitada, sans-serif comum, cursiva genérica com sombra preta, texto comum sobre retângulos, faixa, faixinha comprida, tarja, selo com texto longo, texto em caixa alta comprido, gradiente pobre, letras deformadas, textos longos, círculos informativos, colagens e grades. Poucas palavras: uma chamada principal curta em lettering artístico, o nome curtinho da peça ou coleção quando couber e no máximo uma frase curta. Acentos certos, sem cortar nenhuma letra.`;
+
+// Área segura: o banner do computador é gerado bem largo (21:9) e
+// recortado para 1920×600, então o recorte tira um pedaço de cima e de
+// baixo. Todo o texto e a peça inteira têm que nascer dentro da faixa
+// central, longe das bordas, para nenhuma letra ser cortada. No
+// celular o recorte é leve nas laterais; a margem vale igual.
+const AREA_SEGURA = (kind: 'computador' | 'celular') =>
+  kind === 'computador'
+    ? 'ÁREA SEGURA OBRIGATÓRIA: a arte final será recortada para o formato bem largo de 1920×600 e esse recorte tira um pedaço de cima e de baixo da imagem gerada. Por isso, TODO o texto e a peça INTEIRA têm que ficar dentro da faixa central da imagem, ocupando no máximo os 60% do meio da altura, com margem livre generosa de pelo menos 20% da altura em cima e 20% embaixo, onde só pode haver cenário e fundo continuando, sem nenhuma letra e sem nenhuma parte da peça. Nas laterais, deixe pelo menos 6% de margem livre. Nenhuma letra pode encostar nas bordas nem ficar perto delas. Antes de entregar, confira: se qualquer letra ou pedaço da peça estiver fora da faixa central, refaça a composição menor e centralizada.'
+    : 'ÁREA SEGURA OBRIGATÓRIA: a arte final será recortada para 750×900. TODO o texto e a peça INTEIRA têm que ficar bem longe das bordas, com margem livre generosa de pelo menos 8% em cima, embaixo e nas laterais, onde só pode haver cenário e fundo continuando, sem nenhuma letra e sem nenhuma parte da peça. Nenhuma letra pode encostar nas bordas. Antes de entregar, confira se está tudo inteiro e centralizado.';
+
+// Cenário de verdade (reclamação da Artes em 2026-12-12: o banner saiu
+// com fundo liso, parede branca e formas chapadas atrás do texto, sem
+// cenário nenhum). O cenário rico ocupa o banner inteiro, atrás da
+// peça e das letras, como no banner de exemplo dela.
+const CENARIO_RICO =
+  'CENÁRIO DE VERDADE, RICO E BONITO, ocupando o banner inteiro, atrás da peça e também atrás das letras: um ambiente real e aconchegante que combine com o produto e com o tema da campanha, com profundidade, luz bonita, sombras suaves e elementos do tema arrumadinhos ao redor (ex.: pano de prato de Natal numa cozinha natalina aconchegante com guirlanda, luzinhas e enfeites; bolsa casinha infantil num quartinho de criança encantador com pelúcia, livrinhos e luzinhas; necessaire numa penteadeira elegante com maquiagens e flores; bolsa de praia na praia com mar e areia ao fundo). O texto entra integrado a esse cenário, como campanha feita por designer, com ornamentos do tema ao redor das letras e contraste suficiente para ler tudo com facilidade, sem precisar de retângulo, faixa ou fundo chapado atrás do texto. PROIBIDO: fundo liso, parede branca vazia, metade do banner chapada de uma cor só, formas geométricas chapadas atrás do texto, fundo de estúdio vazio e cenário pobre ou esquisito.';
+
+// Poucas palavras de verdade: a descrição que a pessoa escreve na
+// caixinha do produto serve SÓ para montar o cenário. Imprimir a
+// descrição inteira no banner (como saiu: faixa comprida em caixa alta
+// com a descrição toda) é proibido pelo prompt mestre da Artes.
+const DESCRICAO_SO_CENARIO =
+  'A descrição do produto escrita pela cliente serve SOMENTE para você montar o cenário certo: é proibido imprimir essa descrição no banner, proibido transformar a descrição em texto, lista ou faixa comprida, e proibido escrever qualquer palavra além dos textos listados neste pedido.';
+
+// Nome curtinho da peça para imprimir no banner: só o começo da
+// descrição, poucas palavras. A descrição longa inteira nunca vai
+// impressa (prompt mestre: poucas palavras).
+const nomeCurtoPeca = (descricao: string): string => {
+  const primeiraParte = descricao.split(/[,;|•\n]/)[0].split(/\s+-\s+/)[0].trim();
+  const semArtigo = primeiraParte.replace(/^(um|uma|uns|umas|o|a|os|as)\s+/i, '');
+  const palavras = semArtigo.split(/\s+/).filter(Boolean).slice(0, 4);
+  let nome = '';
+  for (const palavra of palavras) {
+    if (nome && nome.length + 1 + palavra.length > 34) break;
+    nome = nome ? `${nome} ${palavra}` : palavra;
+  }
+  return nome ? nome.charAt(0).toUpperCase() + nome.slice(1) : '';
+};
+
+// Frase curta de verdade: no máximo 6 palavras. Texto longo (ex.: a
+// frase de apresentação da loja inteira) entra só com a primeira parte
+// curtinha, para não virar textão cortado no banner.
+const fraseCurtaBanner = (texto: string): string => {
+  const limpo = texto.trim();
+  if (!limpo) return '';
+  const palavras = limpo.split(/\s+/).filter(Boolean);
+  if (palavras.length <= 6 && limpo.length <= 48) return limpo;
+  const primeiraParte = limpo.split(/[,;|•\n]/)[0].split(/\s+&\s+/)[0].trim();
+  const partePalavras = primeiraParte.split(/\s+/).filter(Boolean);
+  if (partePalavras.length >= 2 && partePalavras.length <= 6 && primeiraParte.length <= 48) {
+    return primeiraParte;
+  }
+  return palavras.slice(0, 6).join(' ');
+};
+
+// Título curto: chamada principal com poucas palavras, para caber
+// grande e inteira na área segura, sem cortar.
+const tituloCurtoBanner = (texto: string): string => {
+  const palavras = texto.trim().split(/\s+/).filter(Boolean);
+  let titulo = '';
+  for (const palavra of palavras.slice(0, 6)) {
+    if (titulo && titulo.length + 1 + palavra.length > 42) break;
+    titulo = titulo ? `${titulo} ${palavra}` : palavra;
+  }
+  return titulo;
+};
 
 const FALLBACK_THEME: StoreTheme = {
   primaryColor: '#7219B6',
@@ -463,86 +530,90 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   };
 
   const bannerPrompt = (kind: 'computador' | 'celular') => {
-    const fraseFinal = frase.trim() || tema.label;
+    const fraseFinal = tituloCurtoBanner(frase.trim() || tema.label);
     const produto = nomeProduto.trim();
+    // Só o nome curtinho da peça pode ser impresso; a descrição longa
+    // da caixinha serve só para montar o cenário (prompt mestre:
+    // poucas palavras, nada de faixa comprida com a descrição inteira).
+    const nomePeca = nomeCurtoPeca(produto);
+    const fraseCurta = fraseCurtaBanner(textoMenor);
 
     // Tipo "Produto em destaque": o estilo do prompt mestre da Artes.
     // A peça dela fica grande, inteira e bem visível de um lado, num
-    // cenário que combina com o tema e com o produto; do outro lado vão
-    // os textos com letras bonitas e decoradas (título grande, selo com
-    // o nome do produto, nome da loja e a frase dela), nas cores
-    // escolhidas. O produto continua igualzinho ao da foto enviada.
+    // cenário rico que ocupa o banner inteiro; do outro lado vão só
+    // poucas palavras com lettering bonito. O produto continua
+    // igualzinho ao da foto enviada.
     if (tipoBanner === 'produto-destaque') {
       const nomeLoja = profile?.name?.trim();
-      const rodapeLoja = (profile?.tagline || profile?.bannerTagline || '').trim();
-      // Poucas palavras (prompt mestre): chamada principal, nome da peça
-      // e no máximo UMA frase curta — a frase dela ou, se ela não
-      // escreveu, a frase de apresentação da loja dela. O nome da loja
-      // entra pequeno, como assinatura, e é só o da própria cliente.
-      const fraseCurta =
-        textoMenor.trim() || (rodapeLoja !== fraseFinal ? rodapeLoja : '');
+      const rodapeLoja = fraseCurtaBanner(profile?.tagline || profile?.bannerTagline || '');
+      // No máximo três textos: chamada principal, nome curtinho da
+      // peça e UMA frase curta (a dela ou a apresentação curtinha da
+      // loja). Sem frase, entra o nome da loja como assinatura. Nunca
+      // os quatro juntos: textão é o que sai cortado e feio.
+      const fraseOuAssinatura = fraseCurta || (rodapeLoja !== fraseFinal ? rodapeLoja : '');
       const textos = [
-        `1) chamada principal bem grande em lettering artístico, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}"`,
-        produto
-          ? `2) logo abaixo da chamada, o nome da peça ou coleção numa faixinha elegante e delicada (nunca tarja grosseira nem faixa técnica), em letras maiúsculas, escrito exatamente assim: "${produto.toUpperCase()}"`
+        `1) chamada principal curta e bem grande em lettering artístico desenhado, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}"`,
+        nomePeca
+          ? `2) logo abaixo da chamada, só o nome curtinho da peça em letras menores e elegantes, integrado ao lettering e ao cenário, sem faixa, sem faixinha, sem selo, sem tarja e sem retângulo atrás, escrito exatamente assim: "${nomePeca}"`
           : '',
-        fraseCurta ? `3) uma única frase curta menor, escrita exatamente assim: "${fraseCurta}"` : '',
-        nomeLoja
-          ? `4) o nome da loja pequeno, como assinatura elegante, escrito exatamente assim: "${nomeLoja}"`
-          : '',
+        fraseOuAssinatura
+          ? `3) uma única frase curta menor, escrita exatamente assim: "${fraseOuAssinatura}"`
+          : nomeLoja
+            ? `3) o nome da loja pequeno, como assinatura elegante, escrito exatamente assim: "${nomeLoja}"`
+            : '',
       ].filter(Boolean);
       return [
-        `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para a loja virtual de artesanato "${storeName}", formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+        `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para uma loja virtual de artesanato, formato ${kind === 'computador' ? 'bem largo e horizontal, faixa larga de banner (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+        CENARIO_RICO,
         kind === 'computador'
-          ? 'COMPOSIÇÃO: o produto enviado ocupa GRANDE a metade direita do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner. A metade esquerda é só para os textos, com fundo decorativo bonito combinando com o tema. Nada de texto por cima do produto e nada escondendo a peça.'
-          : 'COMPOSIÇÃO: o produto enviado ocupa GRANDE a parte de cima do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner. A parte de baixo é só para os textos, com fundo decorativo bonito combinando com o tema. Nada de texto por cima do produto e nada escondendo a peça.',
+          ? 'COMPOSIÇÃO: o produto enviado fica GRANDE do lado direito do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner, dentro do cenário e sem encostar em nenhuma borda. Os textos ficam do lado esquerdo, integrados ao mesmo cenário. Nada de texto por cima do produto e nada escondendo a peça.'
+          : 'COMPOSIÇÃO: o produto enviado fica GRANDE na parte de cima do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner, dentro do cenário e sem encostar em nenhuma borda. Os textos ficam na parte de baixo, integrados ao mesmo cenário. Nada de texto por cima do produto e nada escondendo a peça.',
         PRESERVAR_PRODUTO,
         produto
-          ? `O produto é: "${produto}". Ao redor da peça, monte um cenário coerente com esse produto e com o tema ${tema.label}, bonito e organizado, com elementos do uso do produto arrumadinhos (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado), sem esconder nem cobrir a peça.`
-          : `Ao redor da peça, monte um cenário coerente com o produto da foto e com o tema ${tema.label}, bonito e organizado, com elementos do uso do produto arrumadinhos, sem esconder nem cobrir a peça.`,
+          ? `Descrição do produto, só para montar o cenário: "${produto}". Ao redor da peça, monte o cenário coerente com esse produto e com o tema ${tema.label}, com elementos do uso do produto arrumadinhos (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado), sem esconder nem cobrir a peça.`
+          : `Ao redor da peça, monte o cenário coerente com o produto da foto e com o tema ${tema.label}, com elementos do uso do produto arrumadinhos, sem esconder nem cobrir a peça.`,
+        DESCRICAO_SO_CENARIO,
         `Visual da campanha: ${tema.visual}. Cenário bonito e organizado, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura. Nenhuma roupa. Não acrescente pessoa, modelo ou mãos.`,
         NAO_ILUSTRAR_DESCRICOES,
         ORNAMENTOS_AO_REDOR,
-        `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} nas letras, na faixinha elegante, nos enfeites e no fundo do lado dos textos, combinando com o tema — sem mudar as cores do produto.`,
+        `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} nas letras, nos enfeites e nos detalhes do cenário, combinando com o tema — sem mudar as cores do produto e sem pintar metade do banner de uma cor chapada.`,
         REGRAS_LETTERING(familiaLetteringRef.current),
-        `TEXTOS DO BANNER, somente estes, todos do lado dos textos, com hierarquia clara de tamanho e enfeites delicados combinando com o tema: ${textos.join('; ')}.`,
-        kind === 'computador'
-          ? 'IMPORTANTE: deixe o produto inteiro e todos os textos bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo e o cenário continuam até as bordas.'
-          : 'IMPORTANTE: deixe o produto inteiro e todos os textos bem no meio da imagem, sem encostar nas bordas e sem cortar nenhuma letra.',
-        'Nenhum outro texto além dos pedidos, nenhuma letra inventada e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido.',
+        `TEXTOS DO BANNER, somente estes ${textos.length}, poucas palavras, todos do lado dos textos, com hierarquia clara de tamanho e enfeites delicados do tema ao redor das letras: ${textos.join('; ')}.`,
+        AREA_SEGURA(kind),
+        'Nenhum outro texto além dos pedidos, nenhuma letra inventada, nenhum nome de loja além do pedido e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido, inteiro, sem cortar nenhuma letra.',
       ].join(' ');
     }
 
     const partes = [
-      `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para a loja virtual de artesanato "${storeName}", formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+      `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para uma loja virtual de artesanato, formato ${kind === 'computador' ? 'bem largo e horizontal, faixa larga de banner (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+      CENARIO_RICO,
       REGRAS_LETTERING(familiaLetteringRef.current),
-      `Chamada principal grande em lettering artístico, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
+      `TEXTOS DO BANNER, somente os pedidos abaixo, poucas palavras. Chamada principal curta e grande em lettering artístico desenhado, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
     ];
-    if (produto) {
+    if (nomePeca) {
       partes.push(
-        `Quando couber sem poluir, inclua o nome da peça ou coleção em letras menores e elegantes, escrito exatamente assim: "${produto}".`
+        `Logo abaixo da chamada, só o nome curtinho da peça em letras menores e elegantes, integrado ao lettering e ao cenário, sem faixa, sem faixinha, sem selo, sem tarja e sem retângulo atrás, escrito exatamente assim: "${nomePeca}".`
       );
     }
-    if (textoMenor.trim()) {
-      partes.push(`Uma única frase curta menor, escrita exatamente assim: "${textoMenor.trim()}".`);
+    if (fraseCurta) {
+      partes.push(`Uma única frase curta menor, escrita exatamente assim: "${fraseCurta}".`);
     }
     if (produto) {
       partes.push(
-        `O produto dela é: "${produto}". Monte um cenário coerente com esse produto e com o tema ${tema.label}, mostrando a utilidade dele com elementos do uso do produto arrumadinhos ao redor (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado).`
+        `Descrição do produto, só para montar o cenário: "${produto}". Monte o cenário coerente com esse produto e com o tema ${tema.label}, mostrando a utilidade dele com elementos do uso do produto arrumadinhos ao redor (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado).`,
+        DESCRICAO_SO_CENARIO
       );
     }
     partes.push(
-      `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} no fundo, nas letras, nos enfeites e nos detalhes, combinando com o tema — sem mudar as cores do produto.`,
-      `Visual da campanha: ${tema.visual}. Composição autoral e organizada, foto integrada ao layout quando houver foto, ornamentos elegantes e brilhos refinados, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura. Nenhuma roupa. Não acrescente pessoa, modelo ou mãos.`,
+      `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} nas letras, nos enfeites e nos detalhes do cenário, combinando com o tema — sem mudar as cores do produto e sem pintar o fundo de uma cor chapada.`,
+      `Visual da campanha: ${tema.visual}. Composição autoral e organizada, foto integrada ao cenário quando houver foto, ornamentos elegantes e brilhos refinados, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura. Nenhuma roupa. Não acrescente pessoa, modelo ou mãos.`,
       NAO_ILUSTRAR_DESCRICOES,
       ORNAMENTOS_AO_REDOR,
       photo
-        ? `Use o produto da foto enviada como protagonista, grande, inteiro e bem visível de um lado do banner, com os textos do outro lado e sem cobrir detalhes da peça. ${PRESERVAR_PRODUTO}`
-        : 'Como não foi enviada foto de produto, não invente nenhuma peça nem produto: faça a arte só com o cenário da campanha, os ornamentos elegantes e o lettering.',
-      kind === 'computador'
-        ? 'IMPORTANTE: deixe os textos e os elementos principais bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo e o cenário continuam até as bordas.'
-        : 'IMPORTANTE: deixe os textos e os elementos principais bem no meio da imagem, sem encostar nas bordas e sem cortar nenhuma letra.',
-      'Somente os textos pedidos, nenhum outro texto, nenhuma letra inventada e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido.'
+        ? `Use o produto da foto enviada como protagonista, grande, inteiro e bem visível de um lado do banner, dentro do cenário, sem encostar em nenhuma borda, com os textos do outro lado e sem cobrir detalhes da peça. ${PRESERVAR_PRODUTO}`
+        : 'Como não foi enviada foto de produto, não invente nenhuma peça nem produto: faça a arte só com o cenário rico da campanha, os ornamentos elegantes e o lettering.',
+      AREA_SEGURA(kind),
+      'Somente os textos pedidos, nenhum outro texto, nenhuma letra inventada, nenhum nome de loja e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido, inteiro, sem cortar nenhuma letra.'
     );
     return partes.join(' ');
   };
@@ -618,7 +689,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       return;
     }
     if (mode === 'banner' && tipoBanner === 'produto-destaque' && !nomeProduto.trim()) {
-      setError('Escreva o que é o seu produto: o nome dele vai no selinho do banner e ajuda a montar o cenário.');
+      setError('Escreva o que é o seu produto: só o nome curtinho dele vai no banner e a descrição ajuda a montar o cenário.');
       return;
     }
     setGenerating(true);
@@ -907,7 +978,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     <>
       <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
         {mode === 'banner' && tipoBanner === 'produto-destaque'
-          ? 'Escreva o que é o seu produto: o nome dele vai no selinho do banner e a IA monta o cenário combinando com ele. Ex.: pano de prato, necessaire de maquiagem, bolsa de praia.'
+          ? 'Escreva o que é o seu produto: só o nome curtinho dele vai no banner, e a descrição serve para a IA montar o cenário combinando com ele. Ex.: pano de prato, necessaire de maquiagem, bolsa de praia.'
           : 'Escreva o que é o seu produto que a IA monta cenários com as coisinhas do uso dele ao redor. Ex.: necessaire de maquiagem, mochila escolar, bolsa de praia.'}
       </p>
       <div className="flex flex-col sm:flex-row gap-2.5">
