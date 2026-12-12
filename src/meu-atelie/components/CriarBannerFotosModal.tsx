@@ -85,12 +85,25 @@ const FORMATOS: Record<'computador' | 'celular', { label: string; width: number;
 
 type Pessoa = 'nenhuma' | 'mulher' | 'homem' | 'crianca';
 
-const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
-  { id: 'nenhuma', label: 'Sem pessoa', prompt: 'Sem mãos e sem pessoas.' },
-  { id: 'mulher', label: 'Com mulher', prompt: 'Uma mulher brasileira sorrindo, segurando e usando o produto com naturalidade num cenário bonito e organizado, com elementos do uso do produto ao redor, mostrando como ele é útil no dia a dia.' },
-  { id: 'homem', label: 'Com homem', prompt: 'Um homem brasileiro sorrindo, segurando e usando o produto com naturalidade num cenário bonito e organizado, com elementos do uso do produto ao redor, mostrando como ele é útil no dia a dia.' },
-  { id: 'crianca', label: 'Com criança', prompt: 'Uma criança brasileira sorrindo, segurando e usando o produto com alegria num cenário bonito e organizado, com elementos do uso do produto ao redor, mostrando como ele é útil e divertido.' },
+const PESSOAS: Array<{ id: Pessoa; label: string; sujeito: string }> = [
+  { id: 'nenhuma', label: 'Sem pessoa', sujeito: '' },
+  { id: 'mulher', label: 'Com mulher', sujeito: 'uma mulher brasileira' },
+  { id: 'homem', label: 'Com homem', sujeito: 'um homem brasileiro' },
+  { id: 'crianca', label: 'Com criança', sujeito: 'uma criança brasileira' },
 ];
+
+// Pedido da Artes em 2026-12-12: escolhendo foto com pessoa (mulher,
+// homem ou criança), NÃO são todas as 5 fotos com a pessoa — só 1 ou 2,
+// em poses e cenários diferentes; as outras são sem pessoa, só o
+// produto no cenário com os elementos do uso ao redor.
+const POSES_COM_PESSOA = [
+  (sujeito: string) =>
+    `Nesta foto aparece ${sujeito} sorrindo, de frente para a câmera, segurando o produto com as duas mãos na altura da cintura e mostrando ele bem para a câmera, num cenário bonito e organizado que combine com o produto, com elementos do uso dele ao redor. O produto continua grande, nítido e em destaque.`,
+  (sujeito: string) =>
+    `Nesta foto aparece ${sujeito} sorrindo, de lado, em pose bem diferente da outra foto com pessoa, usando o produto com naturalidade no dia a dia (carregando, vestindo no ombro ou usando do jeito certo para esse produto), num OUTRO cenário bonito e organizado, diferente do cenário da outra foto com pessoa, com elementos do uso do produto ao redor, mostrando como ele é útil. O produto continua grande, nítido e em destaque.`,
+];
+
+const SEM_PESSOA = 'Nesta foto NÃO aparece nenhuma pessoa e nenhuma mão: só o produto no cenário, com os elementos do uso dele ao redor.';
 
 // As 5 fotos do produto: ângulos e cenários variados a partir do nome
 // do produto, com elementos do USO do produto ao redor dele, tudo
@@ -100,12 +113,16 @@ const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
 // de costura com carretéis, tesouras e tecidos (a Artes não gostou).
 // Cada foto pronta já entra salva sozinha em "Minhas imagens salvas",
 // para nenhuma se perder; ela escolhe depois quais usar.
-const VARIACOES_PRODUTO = [
-  'Foto de frente, peça inteira, grande e bem destacada no centro, cenário bonito que combine com o produto, com elementos do uso dele arrumadinhos ao redor, luz natural bonita.',
-  'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, outro cenário que combine com o produto, com elementos do uso dele ao redor, luz natural bonita.',
-  'Vista de cima (flat lay): peça no centro sobre uma superfície bonita, com os elementos do uso dela arrumadinhos ao redor, tudo organizado e bonito, luz natural bonita.',
-  'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, com o cenário e os elementos do uso desfocados ao fundo.',
-  'Peça em uso no cenário dela, mostrando o benefício e a utilidade no dia a dia, com os elementos do uso ao redor, tudo arrumadinho.',
+// comPessoa: índice da pose em POSES_COM_PESSOA. Só 2 das 5 fotos levam
+// a pessoa escolhida (a de três quartos e a peça em uso, em poses e
+// cenários diferentes); as outras 3 são sem pessoa. Sem pessoa
+// escolhida, nenhuma foto leva pessoa.
+const VARIACOES_PRODUTO: Array<{ texto: string; comPessoa?: number }> = [
+  { texto: 'Foto de frente, peça inteira, grande e bem destacada no centro, cenário bonito que combine com o produto, com elementos do uso dele arrumadinhos ao redor, luz natural bonita.' },
+  { texto: 'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, outro cenário que combine com o produto, com elementos do uso dele ao redor, luz natural bonita.', comPessoa: 0 },
+  { texto: 'Vista de cima (flat lay): peça no centro sobre uma superfície bonita, com os elementos do uso dela arrumadinhos ao redor, tudo organizado e bonito, luz natural bonita.' },
+  { texto: 'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, com o cenário e os elementos do uso desfocados ao fundo.' },
+  { texto: 'Peça em uso no cenário dela, mostrando o benefício e a utilidade no dia a dia, com os elementos do uso ao redor, tudo arrumadinho.', comPessoa: 1 },
 ];
 
 // Preservação do produto (pedido da Artes em 2026-12-12): a IA estava
@@ -411,8 +428,13 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     return partes.join(' ');
   };
 
-  const produtoPrompt = (variacao: string) => {
+  const produtoPrompt = (variacao: (typeof VARIACOES_PRODUTO)[number]) => {
     const nome = nomeProduto.trim();
+    const sujeito = (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).sujeito;
+    // Só 1 ou 2 das 5 fotos com a pessoa escolhida (poses e cenários
+    // diferentes); as outras sem pessoa. Sem pessoa escolhida, nenhuma.
+    const pessoaNaFoto =
+      sujeito && variacao.comPessoa !== undefined ? POSES_COM_PESSOA[variacao.comPessoa](sujeito) : SEM_PESSOA;
     return [
       'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com o produto num cenário bonito e organizado, com elementos do uso dele ao redor.',
       'O produto é a estrela da foto: grande, nítido, bem iluminado, com cores vivas, ocupando a maior parte da imagem.',
@@ -420,10 +442,10 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       nome
         ? `O produto é: "${nome}". Monte um cenário que combine com esse produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (ex.: necessaire com maquiagens, pente, óculos e revistas ao redor; bolsa ou mochila com caderno, carteira, chaves, óculos e celular — as coisas que vão dentro dela; caneca com café e um livro).`
         : 'Monte um cenário que combine com o tipo do produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (as coisas que vão dentro dele ou que combinam com o uso dele).',
-      variacao,
-      `Cenário bonito e organizado, com sombra suave e luz natural bonita, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}).`,
+      variacao.texto,
+      `Cenário bonito e organizado, diferente dos cenários das outras fotos, com sombra suave e luz natural bonita, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}).`,
       'Os elementos ao redor são só do uso do produto, arrumadinhos e sem bagunça. Nada de elementos de costura: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas e sem cenário de ateliê de costura.',
-      (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
+      pessoaNaFoto,
       'Lembrete final: confira a peça gerada com a foto enviada — tem que ser o mesmo produto, igualzinho, com a alça do mesmo lado. Se algo da peça mudou, corrija antes de entregar.',
       'Sem texto e sem marca d’água.',
     ].join(' ');
@@ -1023,6 +1045,12 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                     </button>
                   ))}
                 </div>
+                {pessoa !== 'nenhuma' && (
+                  <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
+                    Só 2 das 5 fotos saem com a pessoa, em poses e cenários diferentes. As outras 3 saem sem
+                    pessoa, só o produto no cenário.
+                  </p>
+                )}
               </>
             )}
           </div>
