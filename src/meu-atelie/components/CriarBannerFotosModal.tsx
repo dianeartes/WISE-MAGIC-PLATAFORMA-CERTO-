@@ -98,7 +98,8 @@ const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
 // pente, óculos e revistas; bolsa/mochila com caderno, carteira, chaves
 // e óculos — as coisas que vão dentro dela). Nada de cenário de ateliê
 // de costura com carretéis, tesouras e tecidos (a Artes não gostou).
-// Ela escolhe quais salvar e usar.
+// Cada foto pronta já entra salva sozinha em "Minhas imagens salvas",
+// para nenhuma se perder; ela escolhe depois quais usar.
 const VARIACOES_PRODUTO = [
   'Foto de frente, peça inteira, grande e bem destacada no centro, cenário bonito que combine com o produto, com elementos do uso dele arrumadinhos ao redor, luz natural bonita.',
   'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, outro cenário que combine com o produto, com elementos do uso dele ao redor, luz natural bonita.',
@@ -106,6 +107,14 @@ const VARIACOES_PRODUTO = [
   'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, com o cenário e os elementos do uso desfocados ao fundo.',
   'Peça em uso no cenário dela, mostrando o benefício e a utilidade no dia a dia, com os elementos do uso ao redor, tudo arrumadinho.',
 ];
+
+// Preservação do produto (pedido da Artes em 2026-12-12): a IA estava
+// modificando a peça — numa carteirinha de mão, a alça aparecia de um
+// lado numa foto e do outro lado na outra. O produto tem que sair
+// EXATAMENTE como na foto enviada; só o cenário e os elementos do uso
+// ao redor podem mudar.
+const PRESERVAR_PRODUTO =
+  'REGRA MAIS IMPORTANTE — NÃO MODIFIQUE O PRODUTO: o produto tem que aparecer EXATAMENTE como na foto enviada, a mesma peça, sem nenhuma alteração. Mesma estampa, mesmas cores, mesmo formato, mesmos detalhes. A alça (ou asa) continua presa DO MESMO LADO da peça, do mesmo jeito que está na foto enviada — nunca troque a alça de lado. Zíperes, cursores, bolsos, botões, fechos e costuras nos mesmos lugares. NUNCA espelhe a imagem, nunca vire o produto do avesso, nunca invente, apague, acrescente ou mude nenhum detalhe da peça. Só o cenário, a luz e os elementos do uso ao redor podem mudar; o produto em si fica igualzinho à foto enviada.';
 
 const FALLBACK_THEME: StoreTheme = {
   primaryColor: '#7219B6',
@@ -251,8 +260,19 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const [nomeProduto, setNomeProduto] = useState('');
   const [progresso, setProgresso] = useState('');
   const [salvas, setSalvas] = useState<SavedBannerFoto[]>([]);
+  // Espelho da lista salva para salvar uma imagem de cada vez durante a
+  // geração sem uma salvar por cima da outra (o estado sozinho estaria
+  // desatualizado dentro do laço das 5 fotos).
+  const salvasRef = useRef<SavedBannerFoto[]>([]);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [savingId, setSavingId] = useState('');
+  // Lixeirinha das imagens salvas: como toda imagem gerada salva
+  // sozinha, ela apaga as que não quiser para não encher. Apagar daqui
+  // mexe SÓ nesta lista — não apaga o produto do catálogo nem o banner
+  // já colocado na loja.
+  const [selecionadas, setSelecionadas] = useState<Record<string, boolean>>({});
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState<string[] | null>(null);
+  const [excluindo, setExcluindo] = useState(false);
   // Foto escolhida para ir ao catálogo (resultado novo ou imagem salva) e
   // produto escolhido para receber a foto.
   const [catalogoFoto, setCatalogoFoto] = useState<{ image: string; precisaConverter: boolean } | null>(null);
@@ -277,6 +297,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setSalvas(profile?.savedBannerFotos || []);
+      salvasRef.current = profile?.savedBannerFotos || [];
       setCatalogoFoto(null);
       setCatalogoProduto(null);
       setCatalogoOk('');
@@ -378,7 +399,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       `Use ${descricaoCores}: ${paletteEscolhida.join(', ')} (fundo, ondas, formas e detalhes nessas cores).`,
       `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}. Cenário bonito e organizado, com os elementos do uso do produto arrumadinhos, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura.`,
       photo
-        ? 'Use a foto do produto enviada sem mudar o produto: preserve a peça exatamente como ela é, bem destacada de um lado do banner, com o texto do outro lado.'
+        ? `Use a foto do produto enviada bem destacada de um lado do banner, com o texto do outro lado. ${PRESERVAR_PRODUTO}`
         : produto
           ? `Mostre o produto dela (${produto}) bem bonito e em destaque de um lado do banner, com o texto do outro lado, sem nenhuma roupa.`
           : 'Mostre peças de artesanato de sublimação e costura criativa (bolsa, necessaire, estojo, caneca personalizada), sem nenhuma roupa.',
@@ -395,7 +416,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     return [
       'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com o produto num cenário bonito e organizado, com elementos do uso dele ao redor.',
       'O produto é a estrela da foto: grande, nítido, bem iluminado, com cores vivas, ocupando a maior parte da imagem.',
-      'Preserve o produto exatamente como ele é: mesma peça, mesma estampa, mesmas cores, mesmo formato, sem mudar o desenho.',
+      PRESERVAR_PRODUTO,
       nome
         ? `O produto é: "${nome}". Monte um cenário que combine com esse produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (ex.: necessaire com maquiagens, pente, óculos e revistas ao redor; bolsa ou mochila com caderno, carteira, chaves, óculos e celular — as coisas que vão dentro dela; caneca com café e um livro).`
         : 'Monte um cenário que combine com o tipo do produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (as coisas que vão dentro dele ou que combinam com o uso dele).',
@@ -403,17 +424,21 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       `Cenário bonito e organizado, com sombra suave e luz natural bonita, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}).`,
       'Os elementos ao redor são só do uso do produto, arrumadinhos e sem bagunça. Nada de elementos de costura: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas e sem cenário de ateliê de costura.',
       (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
+      'Lembrete final: confira a peça gerada com a foto enviada — tem que ser o mesmo produto, igualzinho, com a alça do mesmo lado. Se algo da peça mudou, corrija antes de entregar.',
       'Sem texto e sem marca d’água.',
     ].join(' ');
   };
 
   // Salva imagens na conta dela (galeria da ferramenta, separada por
   // cliente). Para a conta salva em JPEG leve no mesmo tamanho; o PNG
-  // exato continua no botão Baixar.
+  // exato continua no botão Baixar. Toda imagem gerada entra aqui assim
+  // que fica pronta (foto de produto e banner), para nenhuma se perder
+  // se a tela fechar antes de ela apertar qualquer botão.
   const salvarNaConta = async (itens: Resultado[]): Promise<boolean> => {
-    if (!itens.length) return true;
+    const pendentes = itens.filter((r) => !salvasRef.current.some((x) => x.id === r.id));
+    if (!pendentes.length) return true;
     const novas: SavedBannerFoto[] = [];
-    for (const r of itens) {
+    for (const r of pendentes) {
       // Foto de produto salva em qualidade alta (0.92) para ficar viva e
       // nítida no catálogo e no PDF, sem apagar a cor da peça.
       const jpeg = await fitExactSize(r.png, r.width, r.height, 'image/jpeg', r.kind === 'produto' ? 0.92 : 0.85);
@@ -426,8 +451,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
         createdAt: new Date().toISOString(),
       });
     }
-    const lista = [...novas, ...salvas].slice(0, 30);
+    const lista = [...novas, ...salvasRef.current].slice(0, 30);
     await onUpdateProfile({ savedBannerFotos: lista });
+    salvasRef.current = lista;
     setSalvas(lista);
     setSavedIds((prev) => {
       const next = { ...prev };
@@ -450,10 +476,14 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       const novos: Resultado[] = [];
       let falhas = 0;
       let ultimoErro = '';
+      let naoSalvas = 0;
       if (mode === 'produto') {
         // 5 fotos em ângulos e cenários diferentes, com elementos do
         // uso do produto ao redor (cada uma conta no limite diário de
-        // imagens que já existe na plataforma).
+        // imagens que já existe na plataforma). Cada foto pronta já
+        // entra salva sozinha na conta dela, para nenhuma se perder se
+        // a tela fechar no meio — ela escolhe depois quais usar no
+        // catálogo, baixar ou excluir na lixeirinha.
         for (let i = 0; i < VARIACOES_PRODUTO.length; i++) {
           setProgresso(`Criando a foto ${i + 1} de ${VARIACOES_PRODUTO.length}...`);
           try {
@@ -471,6 +501,11 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
             };
             novos.push(r);
             setResultados([...novos]);
+            try {
+              await salvarNaConta([r]);
+            } catch {
+              naoSalvas++;
+            }
           } catch (err: any) {
             falhas++;
             ultimoErro = err?.message || '';
@@ -478,9 +513,18 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           }
         }
         if (!novos.length) throw new Error(ultimoErro || 'Não foi possível gerar agora. Tente novamente.');
+        const avisos: string[] = [];
         if (falhas > 0) {
-          setError(`Ficaram prontas ${novos.length} de ${VARIACOES_PRODUTO.length} fotos. ${ultimoErro}`);
+          avisos.push(`Ficaram prontas ${novos.length} de ${VARIACOES_PRODUTO.length} fotos. ${ultimoErro}`.trim());
         }
+        if (naoSalvas > 0) {
+          avisos.push(
+            naoSalvas === 1
+              ? 'Uma foto não conseguiu salvar sozinha na sua conta. Aperte "Salvar na minha conta" nela ou baixe a imagem aqui.'
+              : `${naoSalvas} fotos não conseguiram salvar sozinhas na sua conta. Aperte "Salvar na minha conta" nelas ou baixe as imagens aqui.`
+          );
+        }
+        if (avisos.length) setError(avisos.join(' '));
       } else {
         const kinds: Array<'computador' | 'celular'> =
           formato === 'os-dois' ? ['computador', 'celular'] : [formato];
@@ -489,21 +533,26 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           setProgresso(`Criando o ${f.label.toLowerCase()}...`);
           const raw = await generateImageViaServer(bannerPrompt(kind), f.aspectRatio, photo || undefined);
           const png = await fitExactSize(raw, f.width, f.height, 'image/png');
-          novos.push({
+          const r: Resultado = {
             id: `${kind}-${Date.now()}`,
             kind,
             label: `${f.label} — ${f.width} × ${f.height}`,
             width: f.width,
             height: f.height,
             png,
-          });
+          };
+          novos.push(r);
           setResultados([...novos]);
+          // Banner pronto já fica SALVO direto na conta dela, sem
+          // baixar e subir de novo. Depois é só apertar "Usar na
+          // minha loja".
+          try {
+            await salvarNaConta([r]);
+          } catch {
+            naoSalvas++;
+          }
         }
-        // Banner gerado fica SALVO direto na conta dela, sem baixar e
-        // subir de novo. Depois é só apertar "Usar na minha loja".
-        try {
-          await salvarNaConta(novos);
-        } catch {
+        if (naoSalvas > 0) {
           setError('O banner ficou pronto, mas não consegui salvar na sua conta agora. Baixe a imagem aqui.');
         }
       }
@@ -527,13 +576,36 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     }
   };
 
-  const excluirSalva = async (id: string) => {
-    const lista = salvas.filter((x) => x.id !== id);
+  // Apaga imagens da lista "Minhas imagens salvas" (uma ou várias de
+  // uma vez, sempre com confirmação antes). Mexe SÓ nesta lista: o
+  // produto do catálogo continua com as fotos dele e o banner já
+  // colocado na loja continua na loja.
+  const excluirSalvas = async (ids: string[]) => {
+    if (!ids.length) return;
+    const anteriores = salvasRef.current;
+    const lista = anteriores.filter((x) => !ids.includes(x.id));
+    setExcluindo(true);
+    salvasRef.current = lista;
     setSalvas(lista);
     try {
       await onUpdateProfile({ savedBannerFotos: lista });
+      setSavedIds((prev) => {
+        const next = { ...prev };
+        ids.forEach((id) => delete next[id]);
+        return next;
+      });
+      setSelecionadas((prev) => {
+        const next = { ...prev };
+        ids.forEach((id) => delete next[id]);
+        return next;
+      });
+      setConfirmandoExclusao(null);
     } catch {
+      salvasRef.current = anteriores;
+      setSalvas(anteriores);
       setError('Não foi possível excluir agora. Tente novamente.');
+    } finally {
+      setExcluindo(false);
     }
   };
 
@@ -935,8 +1007,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
                   A IA remodela a foto todinha: o produto em destaque num cenário bonito, com as coisinhas do uso
                   dele arrumadinhas ao redor e luz bonita, sem mudar a peça. Saem 5 fotos em ângulos e cenários
-                  variados, em 1200 × 1200 pra postar. Você escolhe quais salvar e pode colocar direto no
-                  catálogo, que a foto sai também no PDF do catálogo.
+                  variados, em 1200 × 1200 pra postar. As fotos já ficam salvas sozinhas na sua conta, em "Minhas
+                  imagens salvas", pra nenhuma se perder: depois você escolhe quais colocar no catálogo (a foto sai
+                  também no PDF do catálogo), baixar ou apagar na lixeirinha.
                 </p>
                 <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Nome do produto</h3>
                 {campoNomeProduto}
@@ -1149,11 +1222,79 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
               <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">Minhas imagens salvas</h3>
               <p className="text-stone-600 mb-3 text-sm lg:text-[18px]">
                 Ficam guardadas na sua conta. Banner salvo dá pra colocar na loja com um botão, e foto de produto salva
-                dá pra colocar no catálogo (e no PDF do catálogo), sem baixar e subir de novo.
+                dá pra colocar no catálogo (e no PDF do catálogo), sem baixar e subir de novo. Pra não encher, apague
+                as que não quiser na lixeirinha — apagar daqui não apaga o produto do catálogo nem o banner já
+                colocado na loja.
               </p>
+              <div className="flex flex-wrap gap-2.5 mb-4">
+                <button
+                  onClick={() => {
+                    const todas = salvas.every((x) => selecionadas[x.id]);
+                    setSelecionadas(todas ? {} : Object.fromEntries(salvas.map((x) => [x.id, true])));
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#BA66F2]/50 text-[#7219B6] font-bold cursor-pointer text-sm lg:text-[18px]"
+                >
+                  <Check className="w-5 h-5" />
+                  {salvas.every((x) => selecionadas[x.id]) ? 'Desmarcar todas' : 'Selecionar todas'}
+                </button>
+                <button
+                  onClick={() => setConfirmandoExclusao(salvas.filter((x) => selecionadas[x.id]).map((x) => x.id))}
+                  disabled={!salvas.some((x) => selecionadas[x.id]) || excluindo}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer disabled:opacity-40 text-sm lg:text-[18px]"
+                >
+                  <Trash2 className="w-5 h-5" />
+                  Apagar selecionadas ({salvas.filter((x) => selecionadas[x.id]).length})
+                </button>
+              </div>
+              {confirmandoExclusao && confirmandoExclusao.length > 0 && (
+                <div className="p-4 sm:p-5 rounded-3xl bg-red-50 border-2 border-red-300 mb-4 space-y-3">
+                  <p className="font-bold text-red-900 text-base lg:text-[20px]">
+                    {confirmandoExclusao.length === 1
+                      ? 'Apagar essa imagem das suas imagens salvas?'
+                      : `Apagar ${confirmandoExclusao.length} imagens das suas imagens salvas?`}
+                  </p>
+                  <p className="text-red-800 text-sm lg:text-[18px]">
+                    Isso apaga só daqui, desta lista. O produto do catálogo continua com as fotos dele e o banner já
+                    colocado na loja continua na loja.
+                  </p>
+                  <div className="flex flex-wrap gap-2.5">
+                    <button
+                      onClick={() => excluirSalvas(confirmandoExclusao)}
+                      disabled={excluindo}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                    >
+                      {excluindo ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trash2 className="w-5 h-5" />}
+                      Sim, apagar
+                    </button>
+                    <button
+                      onClick={() => setConfirmandoExclusao(null)}
+                      disabled={excluindo}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border border-stone-300 text-stone-700 font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                    >
+                      <X className="w-5 h-5" /> Cancelar
+                    </button>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {salvas.map((item) => (
-                  <div key={item.id} className="bg-white rounded-3xl border border-stone-200 p-3 shadow-sm">
+                  <div
+                    key={item.id}
+                    className={`bg-white rounded-3xl border p-3 shadow-sm ${
+                      selecionadas[item.id] ? 'border-red-400 ring-2 ring-red-200' : 'border-stone-200'
+                    }`}
+                  >
+                    <label className="flex items-center gap-2.5 mb-2.5 cursor-pointer font-bold text-[#310B48] text-sm lg:text-[18px]">
+                      <input
+                        type="checkbox"
+                        checked={!!selecionadas[item.id]}
+                        onChange={(e) =>
+                          setSelecionadas((prev) => ({ ...prev, [item.id]: e.target.checked }))
+                        }
+                        className="w-6 h-6 accent-[#E615A8] cursor-pointer"
+                      />
+                      Selecionar para apagar
+                    </label>
                     <img
                       src={item.image}
                       alt={item.label}
@@ -1192,10 +1333,12 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                         <Download className="w-5 h-5" /> Baixar
                       </a>
                       <button
-                        onClick={() => excluirSalva(item.id)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-stone-600 font-bold cursor-pointer text-sm lg:text-[18px]"
+                        onClick={() => setConfirmandoExclusao([item.id])}
+                        disabled={excluindo}
+                        aria-label="Apagar essa imagem salva"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-red-50 border-2 border-red-400 text-red-700 hover:bg-red-100 font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
                       >
-                        <Trash2 className="w-5 h-5" /> Excluir
+                        <Trash2 className="w-6 h-6" /> Excluir
                       </button>
                     </div>
                   </div>
