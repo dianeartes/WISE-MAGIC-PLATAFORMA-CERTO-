@@ -69,6 +69,18 @@ function restRotation(kind: ProductKind, two: boolean, i: number) {
   return two ? REST_ROTATION_TWO[i]! : REST_ROTATION_SINGLE;
 }
 
+// Distância da câmera na tela: em painel estreito (celular) ou com
+// duas canecas, a distância de antes cortava a alça nas bordas do
+// painel. A câmera afasta o bastante para o conjunto corpo+alça
+// caber inteiro na largura; em painel largo, nada muda.
+function previewCameraZ(kind: ProductKind, two: boolean, aspect: number) {
+  const tall = kind !== "porcelana";
+  const base = two ? 7.6 : tall ? 7.0 : 5.6;
+  const halfWidth = two ? (tall ? 3.35 : 3.75) : tall ? 1.7 : 2.15;
+  const needed = halfWidth / (Math.tan(Math.PI / 10) * Math.max(0.4, aspect));
+  return Math.min(12, Math.max(base, needed));
+}
+
 type FallbackWorld = {
   canvas: HTMLCanvasElement;
   angle: number;
@@ -179,6 +191,9 @@ function paintPhotoMug(
   if (two) {
     pw = Math.min(w * 0.96, h * 1.5) * zoom;
     ph = pw / aspect;
+    // A foto das duas canecas tem as alças nas bordas: nunca deixar a
+    // largura passar da área, senão a alça sai cortada na foto salva.
+    if (pw > w * 0.96) { pw = w * 0.96; ph = pw / aspect; }
     if (ph > h * 0.92) { ph = h * 0.92; pw = ph * aspect; }
   } else {
     ph = Math.min(h * 0.86, w * 0.86) * zoom;
@@ -264,7 +279,9 @@ export function paintFallbackProduct(
     const handleSide = two ? (i === 0 ? -1 : 1) : 1;
     const cx = two ? w * (i === 0 ? 0.27 : 0.73) : w * 0.5;
     const cy = h * 0.5;
-    const base = Math.min(w / 440, h / 390) * opts.zoom * (two ? 0.58 : 1);
+    // Com duas canecas o fator é 0,54 (não 0,58): com 0,58 a borda de
+    // fora das alças passava da largura da área e saía cortada.
+    const base = Math.min(w / 440, h / 390) * opts.zoom * (two ? 0.54 : 1);
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(base, base * (tall ? 1.32 : 1));
@@ -308,25 +325,30 @@ export function paintFallbackProduct(
       ctx.lineWidth = 31;
       ctx.strokeStyle = handleShade;
       ctx.stroke();
-      // Sombra suave nos encaixes, onde os braços entram no corpo
-      // (só onde já tem tinta da alça, sem vazar): dá o volume da
-      // solda, igual à sombra da alça na foto real.
-      ctx.globalCompositeOperation = "source-atop";
+      // Sombra suave nos encaixes, onde os braços entram no corpo:
+      // dá o volume da solda, igual à sombra da alça na foto real.
+      // Redesenha o arco por cima com o degradê — usar source-atop
+      // vazava um retângulo claro sobre o fundo na foto salva,
+      // porque lá o fundo do pôster já está pintado (opaco).
+      ctx.lineWidth = 31;
       for (const jointY of [-91, 91]) {
         const joint = ctx.createRadialGradient(102, jointY, 4, 102, jointY, 38);
         joint.addColorStop(0, "#3c324447");
         joint.addColorStop(1, "#3c324400");
-        ctx.fillStyle = joint;
-        ctx.fillRect(58, jointY - 44, 92, 88);
+        ctx.strokeStyle = joint;
+        ctx.beginPath();
+        ctx.arc(80, 0, 95, -1.65, 1.65);
+        ctx.stroke();
       }
-      // Brilho da porcelana na alça: só onde já tem tinta, sem vazar.
+      // Brilho da porcelana na alça, redesenhando o arco por cima.
       const handleGloss = ctx.createLinearGradient(80, -110, 195, 110);
       handleGloss.addColorStop(0, "#ffffff99");
       handleGloss.addColorStop(0.35, "#ffffff26");
       handleGloss.addColorStop(1, "#ffffff00");
-      ctx.fillStyle = handleGloss;
-      ctx.fillRect(50, -130, 160, 270);
-      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = handleGloss;
+      ctx.beginPath();
+      ctx.arc(80, 0, 95, -1.65, 1.65);
+      ctx.stroke();
       ctx.restore();
     };
     // A alça é sempre desenhada atrás do corpo: a frente da caneca (e a
@@ -716,18 +738,27 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         const {kind,two}=propsRef.current;
         const tall=kind!=="porcelana";
         world.controls.target.set(0,0,0);
+        // Enquadramento da foto salva: a alça de porcelana vai até
+        // x≈2,04, mas a captura é quadrada e com a câmera da tela
+        // (z=5,6) a meia-largura visível é só 1,82 — a alça saía
+        // CORTADA reta na foto baixada, mesmo aparecendo inteira na
+        // tela (painel mais largo). Aqui a caneca é deslocada para a
+        // esquerda para o conjunto corpo+alça ficar centrado e caber
+        // inteiro, com margem, sem encolher a caneca.
         if(!two) {
           world.mugs.forEach((mug)=>{
-            mug.position.set(0,0,0);
+            mug.position.set(tall?0:-0.51,0,0);
             mug.rotation.y=restRotation(kind,false,0); // Posição de descanso: alça do lado, visível, como quando para
           });
-          world.camera.position.set(0, tall?0.95:0.38, tall?7.0:5.6);
+          world.camera.position.set(0, tall?0.95:0.38, tall?7.0:5.05);
         } else {
           world.mugs.forEach((mug,i)=>{
-            mug.position.set(i===0?-1.45:1.45, 0, i===0?0.15:-0.15);
+            mug.position.set(i===0?(tall?-1.45:-1.2):(tall?1.45:1.2), 0, i===0?0.15:-0.15);
             mug.rotation.y=restRotation(kind,true,i); // Foto salva na mesma posição de descanso: alças para fora, como quando para
           });
-          world.camera.position.set(0, tall?1.05:0.45, tall?9.0:7.6);
+          // Duas canecas com as alças para fora são bem largas: a
+          // câmera afasta para as duas alças caberem inteiras.
+          world.camera.position.set(0, tall?1.05:0.45, tall?9.4:9.9);
         }
         world.controls.update();
         world.renderer.setPixelRatio(1);
@@ -756,7 +787,8 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
           g.rotation.y=restRotation(propsRef.current.kind,propsRef.current.two,i);
         });
         const tall=propsRef.current.kind!=="porcelana";
-        w.camera.position.set(0, tall?1.05:0.38, propsRef.current.two?7.6:(tall?7.0:5.6));
+        const aspect=(hostRef.current?.clientWidth??600)/Math.max(1,hostRef.current?.clientHeight??350);
+        w.camera.position.set(0, tall?1.05:0.38, previewCameraZ(propsRef.current.kind,propsRef.current.two,aspect));
         w.controls.update();
         return;
       }
@@ -777,12 +809,22 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       const priorSize=new world.three.Vector2();world.renderer.getSize(priorSize);
       const prevAspect=world.camera.aspect;
       const oldAngles=world.mugs.map(g=>g.rotation.y);
+      const oldCameraPosition=world.camera.position.clone();
+      const oldTarget=world.controls.target.clone();
       let soundContext:AudioContext|null=null;
       let soundSource:AudioBufferSourceNode|null=null;
       let musicNodes:OscillatorNode[]=[];
       let raf=0;
       try{
         world.renderer.setSize(900,900,false);world.camera.aspect=1;world.camera.updateProjectionMatrix();
+        // O vídeo é quadrado e a caneca gira: a câmera afasta para a
+        // alça caber inteira durante o giro todo (com a câmera da
+        // tela ela saía cortada, igual à foto baixada).
+        const {kind:recordKind,two:recordTwo}=propsRef.current;
+        const recordTall=recordKind!=="porcelana";
+        world.controls.target.set(0,0,0);
+        world.camera.position.set(0,recordTall?1.05:0.42,recordTwo?(recordTall?10.4:11.7):(recordTall?7.0:6.7));
+        world.controls.update();
         const poster=withPoster(format,1080,()=>{});
         const context=poster.getContext("2d");if(!context)throw Error("Não foi possível criar o vídeo.");
         const media=poster.captureStream(30);
@@ -835,7 +877,10 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         cancelAnimationFrame(raf);try{soundSource?.stop();}catch{}musicNodes.forEach(osc=>{try{osc.stop();}catch{}});
         if(soundContext)void soundContext.close();
         world.mugs.forEach((g,i)=>g.rotation.y=oldAngles[i]!);
+        world.camera.position.copy(oldCameraPosition);
+        world.controls.target.copy(oldTarget);
         world.renderer.setSize(priorSize.x,priorSize.y,false);world.camera.aspect=prevAspect;world.camera.updateProjectionMatrix();
+        world.controls.update();
         recordingRef.current=false;
       }
     },
@@ -874,7 +919,12 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         angle:0,
         zoom:1.125,
         draw:()=>{},
-        drawInto:(c,w,h)=>paintFallbackProduct(c,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:0,zoom:fb.zoom,two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm}),
+        drawInto:(c,w,h)=>paintFallbackProduct(c,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:0,
+          // Na foto salva o zoom da tela é limitado para a alça nunca
+          // sair cortada: com o zoom cheio da pré-visualização a
+          // borda de fora da alça passava da largura da foto.
+          zoom:Math.min(fb.zoom,propsRef.current.two?0.98:1.1),
+          two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm}),
       };
       fb.draw=()=>{
         const dpr=Math.min(2,window.devicePixelRatio||1),w=host.clientWidth,h=host.clientHeight;
@@ -968,9 +1018,9 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
       if(two)group.scale.setScalar(.90);
       w.scene.add(group);w.mugs.push(group);w.ceramic.push(materials);
     }
-    const narrow=(hostRef.current?.clientWidth??600)/Math.max(1,hostRef.current?.clientHeight??350)<1.4;
+    const aspect=(hostRef.current?.clientWidth??600)/Math.max(1,hostRef.current?.clientHeight??350);
     const tall=kind!=="porcelana";
-    w.camera.position.set(0,tall?1.05:0.38,two?(narrow?9.2:7.6):tall?7.0:5.6);
+    w.camera.position.set(0,tall?1.05:0.38,previewCameraZ(kind,two,aspect));
     w.controls.target.set(0,0,0);w.controls.update();
     updateColors();updateTexture();
   };
