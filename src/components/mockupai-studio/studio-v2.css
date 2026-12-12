@@ -446,3 +446,34 @@
     position: static;
   }
 }
+
+/*
+ * Só a parte da edição, sem a margem clara dos lados: o retângulo da
+ * arte ocupa a largura toda do editor, maior para visualizar e
+ * editar. É só exibição: a medida real continua 23,8 × 9 cm e salva
+ * no tamanho da caneca.
+ */
+.wm2-art-stage,
+.wm2-expanded .wm2-art-stage {
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.wm2-art-stage .wm-art-canvas-frame,
+.wm2-expanded .wm2-art-stage .wm-art-canvas-frame {
+  width: 100%;
+  max-width: none;
+}
+.wm2-art-stage .canvas-container,
+.wm2-expanded .wm2-art-stage .canvas-container {
+  width: 100% !important;
+  height: auto !important;
+}
+.wm2-art-stage .canvas-container canvas,
+.wm2-expanded .wm2-art-stage .canvas-container canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+.wm2-art-stage canvas.lower-canvas {
+  box-shadow: none;
+}
