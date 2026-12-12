@@ -4,11 +4,14 @@
 // Ideia da Artes: a mãe envia a foto da criança, escolhe um tema
 // infantil e o estilo do desenho (3D caricatura realista ou cartoon), e
 // a IA transforma a criança num mascotinho naquele tema, mantendo o
-// rostinho parecido com a foto. Aí monta o kit escolar com o
-// mascotinho: etiquetas de caderno, de livro e de lápis, capa de
-// caderno, chaveiro redondinho e capa para garrafinha — cada peça com
-// quantidade e tamanho certinho em cm, montado nas folhas A4 para
-// baixar/imprimir em PNG e PDF. O projeto salva na conta da cliente.
+// rostinho parecido com a foto, no estilo do prompt da Artes (fundo
+// branco, sem cenário atrás do personagem). Aí monta o kit escolar:
+// etiquetas de caderno, de livro e de lápis, capa de caderno,
+// chaveiro redondinho e capa para garrafinha — cada peça com
+// quantidade e tamanho certinho em cm. Cada modelo sai SEPARADO:
+// um arquivo PDF/PNG só daquele modelo, montado nas folhas A4 dele,
+// com elementos bonitos do tema e o nome da criança. O projeto salva
+// na conta da cliente.
 //
 // Geração pelo servidor (POST /api/gemini/generate-image), com a chave
 // do Gemini salva no Admin API — nunca no navegador — e os mesmos
@@ -41,7 +44,9 @@ type PieceId =
   | "etiqueta-lapis"
   | "capa-caderno"
   | "chaveiro"
-  | "garrafinha";
+  | "garrafinha"
+  | "folha-dados"
+  | "bottons";
 
 interface Piece {
   id: PieceId;
@@ -54,24 +59,25 @@ interface Piece {
 interface Theme {
   id: string;
   label: string;
-  outfit: string;
+  outfit: string; // só a roupinha/acessórios — sem cenário atrás
   colors: [string, string, string]; // fundo claro, fundo escuro, destaque
+  decor: string[]; // elementinhos do tema desenhados nas peças
 }
 
 const THEMES: Theme[] = [
-  { id: "cowboy", label: "Cowboy / Fazenda", outfit: "cowboy outfit with brown hat, yellow plaid shirt, cow-print vest, red bandana and boots, farm background with wooden fence", colors: ["#fff7e6", "#f3d9a4", "#b45309"] },
-  { id: "princesa", label: "Princesa", outfit: "princess dress with tiara and magic wand, castle background with sparkles", colors: ["#fdf2f8", "#fbcfe8", "#db2777"] },
-  { id: "super-heroi", label: "Super-herói", outfit: "superhero suit with cape and mask, city skyline background", colors: ["#eff6ff", "#bfdbfe", "#1d4ed8"] },
-  { id: "sereia", label: "Sereia", outfit: "mermaid tail and seashell top, under-the-sea background with bubbles and coral", colors: ["#ecfeff", "#a5f3fc", "#0891b2"] },
-  { id: "dinossauro", label: "Dinossauro", outfit: "cute dinosaur costume with spikes and tail, prehistoric jungle background", colors: ["#f0fdf4", "#bbf7d0", "#16a34a"] },
-  { id: "astronauta", label: "Astronauta", outfit: "astronaut spacesuit with helmet, outer space background with planets and stars", colors: ["#eef2ff", "#c7d2fe", "#4338ca"] },
-  { id: "unicornio", label: "Unicórnio", outfit: "unicorn costume with horn and rainbow mane, rainbow and clouds background", colors: ["#faf5ff", "#e9d5ff", "#9333ea"] },
-  { id: "futebol", label: "Futebol", outfit: "soccer player uniform holding a soccer ball, stadium background", colors: ["#f0fdf4", "#86efac", "#15803d"] },
-  { id: "bailarina", label: "Bailarina", outfit: "ballet tutu dress and ballet shoes, theater stage background", colors: ["#fff1f2", "#fecdd3", "#e11d48"] },
-  { id: "pirata", label: "Pirata", outfit: "pirate outfit with hat, eye patch and treasure map, ship and sea background", colors: ["#fffbeb", "#fde68a", "#92400e"] },
-  { id: "bombeiro", label: "Bombeiro", outfit: "firefighter uniform with helmet and hose, fire truck background", colors: ["#fef2f2", "#fecaca", "#dc2626"] },
-  { id: "medico", label: "Médica / Médico", outfit: "doctor coat with stethoscope, friendly hospital background", colors: ["#f0fdfa", "#99f6e4", "#0f766e"] },
-  { id: "outro", label: "Outro tema…", outfit: "", colors: ["#fdf4ff", "#f5d0fe", "#a21caf"] },
+  { id: "cowboy", label: "Cowboy / Fazenda", outfit: "cowboy outfit with brown hat, yellow plaid shirt, cow-print vest, red bandana and boots", colors: ["#fff7e6", "#f3d9a4", "#b45309"], decor: ["★", "♥", "✿"] },
+  { id: "princesa", label: "Princesa", outfit: "princess dress with tiara and magic wand", colors: ["#fdf2f8", "#fbcfe8", "#db2777"], decor: ["♛", "♥", "✦"] },
+  { id: "super-heroi", label: "Super-herói", outfit: "superhero suit with cape and mask", colors: ["#eff6ff", "#bfdbfe", "#1d4ed8"], decor: ["★", "⚡", "✦"] },
+  { id: "sereia", label: "Sereia", outfit: "mermaid tail and seashell top", colors: ["#ecfeff", "#a5f3fc", "#0891b2"], decor: ["✿", "♥", "✦"] },
+  { id: "dinossauro", label: "Dinossauro", outfit: "cute dinosaur costume with spikes and tail", colors: ["#f0fdf4", "#bbf7d0", "#16a34a"], decor: ["✿", "★", "♥"] },
+  { id: "astronauta", label: "Astronauta", outfit: "astronaut spacesuit with helmet", colors: ["#eef2ff", "#c7d2fe", "#4338ca"], decor: ["★", "☾", "✦"] },
+  { id: "unicornio", label: "Unicórnio", outfit: "unicorn costume with horn and rainbow mane", colors: ["#faf5ff", "#e9d5ff", "#9333ea"], decor: ["♥", "✦", "✿"] },
+  { id: "futebol", label: "Futebol", outfit: "soccer player uniform holding a soccer ball", colors: ["#f0fdf4", "#86efac", "#15803d"], decor: ["★", "⚽", "✦"] },
+  { id: "bailarina", label: "Bailarina", outfit: "ballet tutu dress and ballet shoes", colors: ["#fff1f2", "#fecdd3", "#e11d48"], decor: ["♥", "✿", "✦"] },
+  { id: "pirata", label: "Pirata", outfit: "pirate outfit with hat and eye patch", colors: ["#fffbeb", "#fde68a", "#92400e"], decor: ["★", "⚓", "✦"] },
+  { id: "bombeiro", label: "Bombeiro", outfit: "firefighter uniform with helmet", colors: ["#fef2f2", "#fecaca", "#dc2626"], decor: ["★", "♥", "✦"] },
+  { id: "medico", label: "Médica / Médico", outfit: "doctor coat with stethoscope", colors: ["#f0fdfa", "#99f6e4", "#0f766e"], decor: ["✚", "♥", "✦"] },
+  { id: "outro", label: "Outro tema…", outfit: "", colors: ["#fdf4ff", "#f5d0fe", "#a21caf"], decor: ["♥", "✦", "✿"] },
 ];
 
 const PIECE_DEFS: { id: PieceId; label: string; hint: string; quantity: number; widthCm: number; heightCm: number }[] = [
@@ -81,6 +87,17 @@ const PIECE_DEFS: { id: PieceId; label: string; hint: string; quantity: number; 
   { id: "capa-caderno", label: "Capa de caderno", hint: "folha própria, mascotinho bem grande", quantity: 1, widthCm: 20, heightCm: 28 },
   { id: "chaveiro", label: "Chaveiro redondinho", hint: "círculo, o tamanho é o diâmetro", quantity: 2, widthCm: 5, heightCm: 5 },
   { id: "garrafinha", label: "Capa para garrafinha", hint: "envolve a garrafinha de água", quantity: 1, widthCm: 20, heightCm: 8 },
+  { id: "folha-dados", label: "Folha de dados pessoais", hint: "página com nome, escola, turma e telefone", quantity: 1, widthCm: 20, heightCm: 28 },
+  { id: "bottons", label: "Bottons", hint: "redondinhos, o tamanho é o diâmetro", quantity: 6, widthCm: 5.5, heightCm: 5.5 },
+];
+
+const NOTEBOOK_TYPES: { label: string; widthCm: number; heightCm: number }[] = [
+  { label: "Universitário / espiral grande", widthCm: 20, heightCm: 28 },
+  { label: "Brochura", widthCm: 20, heightCm: 27.5 },
+  { label: "Caderno pequeno", widthCm: 14, heightCm: 20 },
+  { label: "Desenho", widthCm: 27.5, heightCm: 20 },
+  { label: "Meia pauta", widthCm: 20, heightCm: 27.5 },
+  { label: "Caligrafia", widthCm: 20, heightCm: 27.5 },
 ];
 
 const defaultPieces = (): Piece[] =>
@@ -107,20 +124,21 @@ interface PlacedPiece {
   yCm: number;
 }
 
-/** Arruma as peças nas folhas A4 (prateleiras, da esquerda para a
- *  direita). A capa de caderno vai sempre em folha própria. */
-function packSheets(pieces: Piece[]): PlacedPiece[][] {
+/** Arruma UM modelo só nas folhas A4 dele (prateleiras, da esquerda
+ *  para a direita). Cada modelo sai separado, no arquivo dele: nada
+ *  de peças misturadas na mesma folha. A capa de caderno vai sempre
+ *  em folha própria. */
+function packSheets(piece: Piece): PlacedPiece[][] {
   const sheets: PlacedPiece[][] = [];
   const usableW = A4_W_CM - MARGIN_CM * 2;
   const usableH = A4_H_CM - MARGIN_CM * 2;
 
-  const items: Piece[] = [];
-  for (const p of pieces) {
-    if (!p.enabled || p.id === "capa-caderno") continue;
-    for (let i = 0; i < p.quantity; i++) items.push(p);
+  if (piece.id === "capa-caderno" || piece.id === "folha-dados") {
+    for (let i = 0; i < piece.quantity; i++) {
+      sheets.push([{ piece, xCm: 0, yCm: 0 }]);
+    }
+    return sheets;
   }
-  // Peças maiores primeiro: a folha aproveita melhor.
-  items.sort((a, b) => b.heightCm * b.widthCm - a.heightCm * a.widthCm);
 
   let sheet: PlacedPiece[] = [];
   let x = 0;
@@ -133,27 +151,20 @@ function packSheets(pieces: Piece[]): PlacedPiece[][] {
     y = 0;
     rowH = 0;
   };
-  for (const item of items) {
-    const w = Math.min(item.widthCm, usableW);
-    const h = Math.min(item.heightCm, usableH);
+  for (let i = 0; i < piece.quantity; i++) {
+    const w = Math.min(piece.widthCm, usableW);
+    const h = Math.min(piece.heightCm, usableH);
     if (x + w > usableW + 0.001) {
       x = 0;
       y += rowH + GAP_CM;
       rowH = 0;
     }
     if (y + h > usableH + 0.001) flush();
-    sheet.push({ piece: item, xCm: MARGIN_CM + x, yCm: MARGIN_CM + y });
+    sheet.push({ piece, xCm: MARGIN_CM + x, yCm: MARGIN_CM + y });
     x += w + GAP_CM;
     rowH = Math.max(rowH, h);
   }
   flush();
-
-  const capa = pieces.find((p) => p.id === "capa-caderno" && p.enabled);
-  if (capa) {
-    for (let i = 0; i < capa.quantity; i++) {
-      sheets.push([{ piece: capa, xCm: 0, yCm: 0 }]);
-    }
-  }
   return sheets;
 }
 
@@ -207,16 +218,226 @@ interface KitInfo {
   grade: string;
   school: string;
   theme: Theme;
+  edit: EditState;
+  dataFields: { turma: string; endereco: string; telefone: string; responsavel: string };
+}
+
+/** Edição do jeitinho dela: cores, plaquinha, elementinhos, fundo da
+ *  capa e onde ficam mascotinho, nome e elementinhos (arrastando). */
+interface EditState {
+  bgColor: string; // "" = cor do tema
+  accentColor: string; // "" = cor do tema
+  plaque: "branca" | "colorida" | "sem";
+  decorOn: boolean;
+  decorSymbol: string; // "" = elementinhos do tema
+  capaBg: "tema" | "claro" | "escuro" | "branco";
+  mascotScale: number; // 0.6 a 1.5
+  mascotDx: number; // fração da largura da peça
+  mascotDy: number;
+  nameDx: number;
+  nameDy: number;
+  decorDx: number;
+  decorDy: number;
+}
+
+const defaultEdit = (): EditState => ({
+  bgColor: "",
+  accentColor: "",
+  plaque: "branca",
+  decorOn: true,
+  decorSymbol: "",
+  capaBg: "tema",
+  mascotScale: 1,
+  mascotDx: 0,
+  mascotDy: 0,
+  nameDx: 0,
+  nameDy: 0,
+  decorDx: 0,
+  decorDy: 0,
+});
+
+/** Elementinhos do tema (estrelinhas, corações, brilhos) espalhados
+ *  ao redor da peça, bem clarinhos, sem cobrir o mascotinho. */
+function drawDecor(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  theme: Theme,
+  count: number,
+  dxOff = 0,
+  dyOff = 0,
+) {
+  const accent = theme.colors[2];
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i < count; i++) {
+    const symbol = theme.decor[i % theme.decor.length];
+    // Posições fixas (sem sorteio): a prévia sai sempre igual.
+    const dx = x + dxOff + (((i * 41 + 13) % 100) / 100) * w;
+    const dy = y + dyOff + (((i * 59 + 7) % 100) / 100) * h;
+    const size = Math.min(w, h) * (0.07 + ((i * 17) % 5) * 0.014);
+    ctx.font = `${size}px Arial, sans-serif`;
+    ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.85)" : accent;
+    ctx.globalAlpha = i % 3 === 0 ? 0.9 : 0.32;
+    ctx.fillText(symbol, dx, dy);
+  }
+  ctx.restore();
+}
+
+/** Nome bonito: letra grossa com contorno branco e sombrinha. */
+function drawPrettyName(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  maxWidth: number,
+  startPx: number,
+  color: string,
+) {
+  const px = fitText(ctx, text, maxWidth, startPx);
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(0,0,0,0.22)";
+  ctx.shadowBlur = px * 0.08;
+  ctx.shadowOffsetY = px * 0.05;
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = Math.max(3, px * 0.22);
+  ctx.strokeText(text, cx, cy);
+  ctx.shadowColor = "transparent";
+  ctx.fillStyle = color;
+  ctx.fillText(text, cx, cy);
+  ctx.restore();
+  return px;
+}
+
+/** Plaquinha arredondada com o ano/escola dentro. */
+function drawPill(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  cy: number,
+  maxWidth: number,
+  heightPx: number,
+  accent: string,
+) {
+  if (!text) return;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const px = fitText(ctx, text, maxWidth, heightPx * 0.62, 800);
+  const tw = Math.min(maxWidth + heightPx * 0.9, ctx.measureText(text).width + heightPx * 0.9);
+  roundRect(ctx, cx - tw / 2, cy - heightPx / 2, tw, heightPx, heightPx / 2);
+  ctx.fillStyle = "rgba(255,255,255,0.94)";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, heightPx * 0.05);
+  ctx.strokeStyle = accent;
+  ctx.stroke();
+  ctx.fillStyle = "#44403c";
+  ctx.font = `800 ${px}px "Arial Rounded MT Bold", Arial, sans-serif`;
+  ctx.fillText(text, cx, cy + 1);
+  ctx.restore();
+}
+
+interface MascotArt {
+  canvas: HTMLCanvasElement;
+  silhouette: HTMLCanvasElement;
+}
+
+/** Recorta o fundo branco da geração (só o branco ligado às bordas,
+ *  sem comer o branco da roupinha) e prepara a silhueta para o
+ *  contorno branco de adesivo ao redor do personagem. */
+function processMascot(img: HTMLImageElement): MascotArt | null {
+  const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+  const w = Math.max(2, Math.round(img.width * scale));
+  const h = Math.max(2, Math.round(img.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h);
+  try {
+    const data = ctx.getImageData(0, 0, w, h);
+    const px = data.data;
+    const isWhite = (i: number) => {
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      return Math.min(r, g, b) > 240 && Math.max(r, g, b) - Math.min(r, g, b) < 20;
+    };
+    const seen = new Uint8Array(w * h);
+    const stack: number[] = [];
+    for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+    while (stack.length) {
+      const pos = stack.pop() as number;
+      if (seen[pos]) continue;
+      seen[pos] = 1;
+      if (!isWhite(pos * 4)) continue;
+      px[pos * 4 + 3] = 0;
+      const x = pos % w;
+      const y = (pos / w) | 0;
+      if (x > 0) stack.push(pos - 1);
+      if (x < w - 1) stack.push(pos + 1);
+      if (y > 0) stack.push(pos - w);
+      if (y < h - 1) stack.push(pos + w);
+    }
+    ctx.putImageData(data, 0, 0);
+  } catch {
+    // Se não der para recortar, usa a imagem como veio.
+  }
+  const silhouette = document.createElement("canvas");
+  silhouette.width = w;
+  silhouette.height = h;
+  const sctx = silhouette.getContext("2d");
+  if (sctx) {
+    sctx.drawImage(canvas, 0, 0);
+    sctx.globalCompositeOperation = "source-in";
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, w, h);
+  }
+  return { canvas, silhouette };
+}
+
+/** Mascotinho como adesivo: corpo inteiro, contorno branco ao redor,
+ *  sobre o fundo do tema da peça. */
+function drawMascotSticker(
+  ctx: CanvasRenderingContext2D,
+  art: MascotArt,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  const scale = Math.min(w / art.canvas.width, h / art.canvas.height);
+  const dw = art.canvas.width * scale;
+  const dh = art.canvas.height * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + (h - dh) / 2;
+  const r = Math.max(3, Math.min(dw, dh) * 0.022);
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.25)";
+  ctx.shadowBlur = r * 1.4;
+  ctx.shadowOffsetY = r * 0.7;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    ctx.drawImage(art.silhouette, dx + Math.cos(a) * r, dy + Math.sin(a) * r, dw, dh);
+  }
+  ctx.restore();
+  ctx.drawImage(art.canvas, dx, dy, dw, dh);
 }
 
 function drawPiece(
   ctx: CanvasRenderingContext2D,
   placed: PlacedPiece,
-  mascot: HTMLImageElement | null,
+  mascot: MascotArt | null,
   info: KitInfo,
 ) {
   const { piece } = placed;
-  const isCapa = piece.id === "capa-caderno";
+  const isCapa = piece.id === "capa-caderno" || piece.id === "folha-dados";
   // A capa ocupa a folha inteira (no tamanho escolhido, centralizada);
   // se passar da folha, encolhe proporcional para caber.
   let wCm = piece.widthCm;
@@ -234,15 +455,28 @@ function drawPiece(
   const y = yCm * PX_PER_CM;
   const w = wCm * PX_PER_CM;
   const h = hCm * PX_PER_CM;
-  const [bgLight, bgDark, accent] = info.theme.colors;
+  const edit = info.edit;
+  const accent = edit.accentColor || info.theme.colors[2];
+  const bgDark = edit.bgColor || info.theme.colors[1];
+  const bgLight = edit.bgColor ? "#ffffff" : info.theme.colors[0];
+  const decorTheme: Theme = edit.decorSymbol
+    ? { ...info.theme, decor: [edit.decorSymbol] }
+    : info.theme;
+  const mDx = edit.mascotDx * w;
+  const mDy = edit.mascotDy * h;
+  const nDx = edit.nameDx * w;
+  const nDy = edit.nameDy * h;
+  const dDx = edit.decorDx * w;
+  const dDy = edit.decorDy * h;
   const name = (info.name || "NOME DA CRIANÇA").toUpperCase();
   const grade = info.grade.trim();
   const school = info.school.trim();
 
   ctx.save();
 
-  if (piece.id === "chaveiro") {
-    // Círculo: fundo do tema, mascotinho no meio, nome embaixo.
+  if (piece.id === "chaveiro" || piece.id === "bottons") {
+    // Círculo: fundo do tema com elementinhos, mascotinho no meio,
+    // nome bonito e plaquinha do ano embaixo.
     const cx = x + w / 2;
     const cy = y + h / 2;
     const r = Math.min(w, h) / 2;
@@ -254,131 +488,213 @@ function drawPiece(
     grad.addColorStop(1, bgDark);
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
-    if (mascot) drawCover(ctx, mascot, x, y - h * 0.08, w, h * 1.05);
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.fillRect(x, y + h * 0.74, w, h * 0.26);
-    ctx.fillStyle = accent;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    fitText(ctx, name, w * 0.86, h * 0.15);
-    ctx.fillText(name, cx, y + h * 0.83);
-    if (grade) {
-      ctx.fillStyle = "#44403c";
-      fitText(ctx, grade, w * 0.7, h * 0.1, 700);
-      ctx.fillText(grade, cx, y + h * 0.93);
-    }
+    if (edit.decorOn) drawDecor(ctx, x, y, w, h * 0.72, decorTheme, 9, dDx, dDy);
+    if (mascot) drawMascotSticker(ctx, mascot, x + w * 0.08 + mDx - (w * 0.84 * (edit.mascotScale - 1)) / 2, y - h * 0.06 + mDy - (h * 0.82 * (edit.mascotScale - 1)) / 2, w * 0.84 * edit.mascotScale, h * 0.82 * edit.mascotScale);
+    drawPrettyName(ctx, name, cx + nDx, y + h * 0.82 + nDy, w * 0.84, h * 0.15, accent);
+    if (grade) drawPill(ctx, grade, cx + nDx, y + h * 0.93 + nDy, w * 0.6, h * 0.09, accent);
     ctx.restore();
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
-    ctx.lineWidth = Math.max(3, w * 0.012);
+    ctx.lineWidth = Math.max(3, w * 0.014);
     ctx.strokeStyle = accent;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - Math.max(7, w * 0.035), 0, Math.PI * 2);
+    ctx.lineWidth = Math.max(2, w * 0.007);
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.stroke();
     ctx.restore();
     return;
   }
 
   // Peças retangulares (etiquetas, capa, garrafinha).
-  const radius = Math.min(w, h) * (isCapa ? 0.03 : 0.14);
+  const radius = Math.min(w, h) * (isCapa ? 0.035 : 0.14);
   roundRect(ctx, x, y, w, h, radius);
   ctx.clip();
   const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, bgLight);
-  grad.addColorStop(1, bgDark);
+  if (isCapa && edit.capaBg === "branco") {
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#ffffff");
+  } else if (isCapa && edit.capaBg === "claro") {
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, bgLight);
+  } else if (isCapa && edit.capaBg === "escuro") {
+    grad.addColorStop(0, accent);
+    grad.addColorStop(1, bgDark);
+  } else {
+    grad.addColorStop(0, bgLight);
+    grad.addColorStop(0.55, bgDark);
+    grad.addColorStop(1, bgLight);
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(x, y, w, h);
-  // Bolinhas decorativas do tema, bem clarinhas.
-  ctx.fillStyle = "rgba(255,255,255,0.35)";
-  const dots = isCapa ? 26 : 8;
-  for (let i = 0; i < dots; i++) {
-    const dx = x + ((i * 37) % 100) / 100 * w;
-    const dy = y + ((i * 53) % 100) / 100 * h;
+  // Bolhas suaves do tema ao fundo.
+  ctx.fillStyle = "rgba(255,255,255,0.4)";
+  const bubbles = isCapa ? 14 : 5;
+  for (let i = 0; i < bubbles; i++) {
+    const dx = x + (((i * 37 + 9) % 100) / 100) * w;
+    const dy = y + (((i * 53 + 15) % 100) / 100) * h;
     ctx.beginPath();
-    ctx.arc(dx, dy, Math.min(w, h) * 0.035, 0, Math.PI * 2);
+    ctx.arc(dx, dy, Math.min(w, h) * (0.05 + ((i * 13) % 4) * 0.02), 0, Math.PI * 2);
     ctx.fill();
   }
 
-  if (isCapa) {
-    // Nome grande em cima, mascotinho bem grande embaixo.
+  if (piece.id === "folha-dados") {
+    // Folha de dados pessoais: mascotinho, título bonito e campos
+    // com linhazinha para preencher (o que ela digitar já vem escrito).
+    if (edit.decorOn) drawDecor(ctx, x, y, w, h, decorTheme, 26, dDx, dDy);
+    if (mascot) {
+      const mh = h * 0.34 * edit.mascotScale;
+      const mw = w * 0.52 * edit.mascotScale;
+      drawMascotSticker(ctx, mascot, x + w * 0.04 + mDx, y + h * 0.03 + mDy, mw, mh);
+    }
+    drawPrettyName(ctx, "MEUS DADOS", x + w * 0.72 + nDx, y + h * 0.13 + nDy, w * 0.5, h * 0.055, accent);
+    if (name) drawPill(ctx, name, x + w * 0.72 + nDx, y + h * 0.21 + nDy, w * 0.46, h * 0.045, accent);
+    const fields: [string, string][] = [
+      ["Nome", info.name],
+      ["Escola", school],
+      ["Ano / Série", grade],
+      ["Turma", info.dataFields.turma],
+      ["Endereço", info.dataFields.endereco],
+      ["Telefone", info.dataFields.telefone],
+      ["Mãe / Pai / Responsável", info.dataFields.responsavel],
+    ];
+    const fx = x + w * 0.08;
+    const fw = w * 0.84;
+    let fy = y + h * 0.42;
+    const fh = h * 0.078;
+    for (const [label, value] of fields) {
+      ctx.save();
+      roundRect(ctx, fx, fy, fw, fh, fh * 0.28);
+      ctx.fillStyle = "rgba(255,255,255,0.94)";
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, w * 0.004);
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = accent;
+      fitText(ctx, `${label}:`, fw * 0.42, fh * 0.42, 900);
+      ctx.fillText(`${label}:`, fx + fw * 0.035, fy + fh / 2);
+      const labelW = ctx.measureText(`${label}:`).width;
+      if (value.trim()) {
+        ctx.fillStyle = "#292524";
+        fitText(ctx, value.trim(), fw - labelW - fw * 0.1, fh * 0.44, 700);
+        ctx.fillText(value.trim(), fx + labelW + fw * 0.06, fy + fh / 2);
+      } else {
+        ctx.strokeStyle = "rgba(120,113,108,0.6)";
+        ctx.setLineDash([8, 7]);
+        ctx.beginPath();
+        ctx.moveTo(fx + labelW + fw * 0.06, fy + fh * 0.68);
+        ctx.lineTo(fx + fw * 0.96, fy + fh * 0.68);
+        ctx.stroke();
+      }
+      ctx.restore();
+      fy += fh + h * 0.014;
+    }
+  } else if (isCapa) {
+    // Capa bonita: elementos do tema ao redor, nome bem grande e
+    // bonito em cima, mascotinho grande no meio, ano e escola em
+    // plaquinhas. Nada de fundo liso com nome simples.
+    if (edit.decorOn) drawDecor(ctx, x, y, w, h, decorTheme, 34, dDx, dDy);
+    if (mascot) {
+      const mh = h * 0.8 * edit.mascotScale;
+      const mw = w * 0.96 * edit.mascotScale;
+      drawMascotSticker(ctx, mascot, x + (w - mw) / 2 + mDx, y + h * 0.03 + mDy - (mh - h * 0.8) / 2, mw, mh);
+    }
+    // Plaquinha do nome com moldura dupla e elementinhos nas pontas.
+    const plaqueW = w * 0.88;
+    const plaqueH = h * (grade ? 0.185 : 0.15);
+    const plaqueX = x + (w - plaqueW) / 2 + nDx;
+    const plaqueY = y + h - plaqueH - h * 0.045 + nDy;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.18)";
+    ctx.shadowBlur = h * 0.012;
+    ctx.shadowOffsetY = h * 0.006;
+    if (edit.plaque !== "sem") {
+      roundRect(ctx, plaqueX, plaqueY, plaqueW, plaqueH, plaqueH * 0.3);
+      ctx.fillStyle = edit.plaque === "colorida" ? accent : "rgba(255,255,255,0.95)";
+      ctx.fill();
+    }
+    ctx.restore();
+    if (edit.plaque !== "sem") {
+      roundRect(ctx, plaqueX, plaqueY, plaqueW, plaqueH, plaqueH * 0.3);
+      ctx.lineWidth = Math.max(3, w * 0.007);
+      ctx.strokeStyle = edit.plaque === "colorida" ? "#ffffff" : accent;
+      ctx.stroke();
+      roundRect(ctx, plaqueX + w * 0.014, plaqueY + h * 0.01, plaqueW - w * 0.028, plaqueH - h * 0.02, plaqueH * 0.24);
+      ctx.lineWidth = Math.max(2, w * 0.0035);
+      ctx.strokeStyle = edit.plaque === "colorida" ? "rgba(255,255,255,0.75)" : bgDark;
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.font = `${plaqueH * 0.34}px Arial, sans-serif`;
+    ctx.fillStyle = accent;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    const plaqueH = h * 0.17;
-    roundRect(ctx, x + w * 0.07, y + h * 0.045, w * 0.86, plaqueH, plaqueH * 0.32);
-    ctx.fill();
-    ctx.lineWidth = Math.max(3, w * 0.006);
-    ctx.strokeStyle = accent;
-    ctx.stroke();
-    ctx.fillStyle = accent;
-    fitText(ctx, name, w * 0.78, h * 0.085);
-    ctx.fillText(name, x + w / 2, y + h * 0.045 + plaqueH * (grade ? 0.4 : 0.52));
+    ctx.fillText(decorTheme.decor[0], plaqueX + plaqueW * 0.055, plaqueY + plaqueH / 2);
+    ctx.fillText(decorTheme.decor[0], plaqueX + plaqueW * 0.945, plaqueY + plaqueH / 2);
+    ctx.restore();
+    drawPrettyName(
+      ctx, name, x + w / 2 + nDx,
+      plaqueY + plaqueH * (grade ? 0.38 : 0.52),
+      plaqueW * 0.8, h * 0.088, edit.plaque === "colorida" ? "#ffffff" : accent,
+    );
     if (grade) {
-      ctx.fillStyle = "#44403c";
-      fitText(ctx, grade, w * 0.6, h * 0.045, 700);
-      ctx.fillText(grade, x + w / 2, y + h * 0.045 + plaqueH * 0.78);
-    }
-    if (mascot) {
-      const mh = h * 0.74;
-      const mw = w * 0.94;
       ctx.save();
-      roundRect(ctx, x + (w - mw) / 2, y + h - mh - h * 0.03, mw, mh, mw * 0.05);
-      ctx.clip();
-      drawCover(ctx, mascot, x + (w - mw) / 2, y + h - mh - h * 0.03, mw, mh);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = edit.plaque === "colorida" ? "#ffffff" : "#44403c";
+      fitText(ctx, grade, plaqueW * 0.6, h * 0.042, 800);
+      ctx.fillText(grade, x + w / 2 + nDx, plaqueY + plaqueH * 0.8);
       ctx.restore();
     }
-    if (school) {
-      ctx.fillStyle = accent;
-      fitText(ctx, school, w * 0.8, h * 0.035, 700);
-      ctx.fillText(school, x + w / 2, y + h * 0.975);
-    }
+    if (school) drawPill(ctx, school, x + w / 2, y + h * 0.045, w * 0.72, h * 0.045, accent);
   } else {
-    // Etiquetas e garrafinha: mascotinho de um lado, nome do outro.
+    // Etiquetas e garrafinha: elementinhos do tema ao redor,
+    // mascotinho de um lado, nome bonito do outro, ano em plaquinha.
+    // Painel branco por dentro da moldura, como nas referências.
+    roundRect(ctx, x + w * 0.025, y + h * 0.07, w * 0.95, h * 0.86, Math.min(w, h) * 0.1);
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.fill();
+    if (edit.decorOn) drawDecor(ctx, x + w * 0.62, y, w * 0.36, h, decorTheme, piece.id === "etiqueta-lapis" ? 2 : 5, dDx, dDy);
     const small = piece.id === "etiqueta-lapis";
-    const mascotW = w * (small ? 0.34 : 0.38);
+    const mascotW = w * (small ? 0.36 : 0.4);
     if (mascot) {
-      ctx.save();
-      roundRect(ctx, x + w * 0.02, y + h * 0.06, mascotW, h * 0.88, Math.min(w, h) * 0.12);
-      ctx.clip();
-      drawCover(ctx, mascot, x + w * 0.02, y + h * 0.06, mascotW, h * 0.88);
-      ctx.restore();
+      drawMascotSticker(ctx, mascot, x + w * 0.01 + mDx - (mascotW * (edit.mascotScale - 1)) / 2, y + h * 0.03 + mDy - (h * 0.94 * (edit.mascotScale - 1)) / 2, mascotW * edit.mascotScale, h * 0.94 * edit.mascotScale);
     }
-    const textX = x + mascotW + w * 0.07;
-    const textW = x + w - textX - w * 0.04;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = accent;
-    const namePx = fitText(ctx, name, textW, h * (small ? 0.42 : 0.34));
-    const lines = [name];
-    if (grade && !small) lines.push(grade);
-    if (school && !small && piece.id !== "etiqueta-livro") lines.push(school);
-    const lineH = namePx * 1.18;
-    let ty = y + h / 2 - ((lines.length - 1) * lineH) / 2;
-    lines.forEach((line, i) => {
-      if (i === 0) {
-        ctx.fillStyle = accent;
-        fitText(ctx, line, textW, h * (small ? 0.42 : 0.34));
-      } else {
-        ctx.fillStyle = "#44403c";
-        fitText(ctx, line, textW, h * 0.24, 700);
-      }
-      ctx.fillText(line, textX, ty);
-      ty += lineH;
-    });
-    if (small && grade) {
+    const textCx = x + mascotW + (w - mascotW) / 2 + w * 0.015 + nDx;
+    const textW = w - mascotW - w * 0.09;
+    const showGrade = Boolean(grade);
+    const showSchool = Boolean(school) && !small && piece.id !== "etiqueta-livro";
+    const nameY = y + h * (showGrade || showSchool ? 0.36 : 0.5) + nDy;
+    drawPrettyName(ctx, name, textCx, nameY, textW, h * (small ? 0.4 : 0.36), accent);
+    if (showGrade) {
+      drawPill(ctx, grade, textCx, y + h * (small ? 0.78 : 0.68) + nDy, textW * 0.85, h * (small ? 0.34 : 0.26), accent);
+    }
+    if (showSchool) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
       ctx.fillStyle = "#44403c";
-      fitText(ctx, grade, textW, h * 0.3, 700);
-      // Ano pequenininho no cantinho da etiqueta de lápis.
-      ctx.textAlign = "right";
-      ctx.fillText(grade, x + w - w * 0.04, y + h * 0.8);
+      fitText(ctx, school, textW, h * 0.2, 700);
+      ctx.fillText(school, textCx, y + h * 0.88 + nDy);
+      ctx.restore();
     }
   }
   ctx.restore();
 
-  // Moldura da peça + linha de corte discreta.
+  // Moldura dupla da peça + linha de corte discreta.
   ctx.save();
   roundRect(ctx, x + 1, y + 1, w - 2, h - 2, radius);
-  ctx.lineWidth = Math.max(2.5, Math.min(w, h) * 0.012);
+  ctx.lineWidth = Math.max(2.5, Math.min(w, h) * (isCapa ? 0.008 : 0.014));
   ctx.strokeStyle = accent;
+  ctx.stroke();
+  const inset = Math.max(5, Math.min(w, h) * 0.03);
+  roundRect(ctx, x + inset, y + inset, w - inset * 2, h - inset * 2, Math.max(2, radius - inset));
+  ctx.lineWidth = Math.max(1.8, Math.min(w, h) * 0.006);
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
   ctx.stroke();
   if (!isCapa) {
     ctx.setLineDash([10, 8]);
@@ -392,7 +708,7 @@ function drawPiece(
 
 async function renderSheet(
   sheet: PlacedPiece[],
-  mascot: HTMLImageElement | null,
+  mascot: MascotArt | null,
   info: KitInfo,
 ): Promise<string> {
   const canvas = document.createElement("canvas");
@@ -448,6 +764,11 @@ interface SavedProject {
     grade: string;
     school: string;
     pieces: Piece[];
+    edit?: EditState;
+    turma?: string;
+    endereco?: string;
+    telefone?: string;
+    responsavel?: string;
   };
   updatedAt: string;
 }
@@ -463,14 +784,20 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
   const [childName, setChildName] = useState("");
   const [grade, setGrade] = useState("");
   const [school, setSchool] = useState("");
+  const [turma, setTurma] = useState("");
+  const [endereco, setEndereco] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [responsavel, setResponsavel] = useState("");
   const [pieces, setPieces] = useState<Piece[]>(defaultPieces);
+  const [edit, setEdit] = useState<EditState>(defaultEdit);
+  const [editPieceId, setEditPieceId] = useState<PieceId>("capa-caderno");
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [projects, setProjects] = useState<SavedProject[]>([]);
   const [projectId, setProjectId] = useState<number | null>(null);
-  const [sheetImages, setSheetImages] = useState<string[]>([]);
+  const [modelImages, setModelImages] = useState<Partial<Record<PieceId, string[]>>>({});
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -492,30 +819,34 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
     void refreshProjects();
   }, [refreshProjects]);
 
-  // Prévia das folhas: igualzinha ao que baixa/imprime.
+  // Prévia separada por modelo: igualzinha ao arquivo que baixa.
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const sheets = packSheets(pieces);
-        if (!sheets.length) {
-          if (!cancelled) setSheetImages([]);
-          return;
+        const mascotImg = mascot
+          ? await loadImage(mascot).then(processMascot).catch(() => null)
+          : null;
+        const info: KitInfo = { name: childName, grade, school, theme, edit, dataFields: { turma, endereco, telefone, responsavel } };
+        const byModel: Partial<Record<PieceId, string[]>> = {};
+        for (const piece of pieces) {
+          if (!piece.enabled) continue;
+          const images: string[] = [];
+          for (const sheet of packSheets(piece)) {
+            images.push(await renderSheet(sheet, mascotImg, info));
+          }
+          byModel[piece.id] = images;
         }
-        const mascotImg = mascot ? await loadImage(mascot).catch(() => null) : null;
-        const info: KitInfo = { name: childName, grade, school, theme };
-        const images: string[] = [];
-        for (const sheet of sheets) images.push(await renderSheet(sheet, mascotImg, info));
-        if (!cancelled) setSheetImages(images);
+        if (!cancelled) setModelImages(byModel);
       } catch {
-        if (!cancelled) setSheetImages([]);
+        if (!cancelled) setModelImages({});
       }
     }, 350);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [pieces, mascot, childName, grade, school, theme]);
+  }, [pieces, mascot, childName, grade, school, theme, edit, turma, endereco, telefone, responsavel]);
 
   const handlePhoto = async (file: File | undefined) => {
     if (!file) return;
@@ -544,18 +875,19 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
     try {
       const outfit =
         themeId === "outro"
-          ? `costume and background of this children's theme: ${themeText.trim()}`
+          ? `roupinha e acessórios deste tema infantil: ${themeText.trim()}`
           : theme.outfit;
-      const styleText =
+      // Prompt de estilo da Artes, igualzinho, adaptando só o que
+      // diferencia o 3D caricatura realista do desenho cartoon.
+      const stylePrompt =
         style === "3d"
-          ? "3D realistic caricature style, like a cute 3D animated movie character, soft studio light, detailed and adorable"
-          : "cute cartoon drawing style, bold clean outlines, flat vibrant colors, children's book illustration";
+          ? "Ilustração infantil em estilo 3D cartoon, personagem criança muito fofa, com aparência de animação digital de alta qualidade. Caricatura realista fofa: o rostinho tem que ser MUITO parecido com a foto enviada, reconhecível na hora, com a cabeçinha um pouco maior que o corpo, como adesivo colecionável. Rosto arredondado, olhos grandes e brilhantes, bochechas delicadas, sorriso alegre mostrando os dentinhos, proporções infantis e expressão encantadora. Contornos delicados em estilo ilustração digital, cores vibrantes, iluminação suave, acabamento limpo, textura levemente pintada, detalhes bem definidos nas roupas e acessórios. Personagem com aparência de desenho animado colecionável, mistura de ilustração 3D com desenho digital infantil, estética de livro ilustrado para crianças."
+          : "Ilustração infantil em estilo desenho cartoon, personagem criança muito fofa, com aparência de desenho animado de alta qualidade. O rostinho tem que ser MUITO parecido com a foto enviada, reconhecível na hora, com a cabeçinha um pouco maior que o corpo, como adesivo colecionável. Rosto arredondado, olhos grandes e brilhantes, bochechas delicadas, sorriso alegre mostrando os dentinhos, proporções infantis e expressão encantadora. Contornos marcados e delicados em estilo ilustração digital, cores vibrantes e chapadas, iluminação suave, acabamento limpo, detalhes bem definidos nas roupas e acessórios. Personagem com aparência de desenho animado colecionável, estética de livro ilustrado para crianças.";
       const prompt = [
-        "Transform the child in the reference photo into an adorable full-body mascot character for school labels.",
-        `Style: ${styleText}.`,
-        `Theme: the child wearing ${outfit}.`,
-        "Keep the child's face clearly recognizable from the photo: same face shape, same eyes, same smile, same hair color and hairstyle, same skin tone.",
-        "Full body visible from head to feet, standing, happy pose, looking at the camera, centered, clean simple background matching the theme, bright cheerful colors, high quality, no text, no letters, no watermark.",
+        stylePrompt,
+        `A criança vestindo ${outfit}, corpo inteiro, em pé, pose alegre olhando para a câmera.`,
+        "Manter o rostinho da criança da foto: mesmo formato de rosto, mesmos olhos, mesmo sorriso, mesma cor e mesmo penteado do cabelo, mesmo tom de pele. Não trocar a criança por outra.",
+        "Contorno branco grosso de adesivo ao redor de todo o personagem. Fundo branco puro ou transparente, personagem centralizado, corpo inteiro, alta resolução. SEM cenário atrás: nada de castelo, paisagem, cidade, chão ou ambiente, só o personagem no fundo branco. Sem texto, sem letras, sem marca d'água.",
       ].join(" ");
       const base64 = photo.split(",")[1] ?? "";
       const response = await fetch("/api/gemini/generate-image", {
@@ -618,6 +950,11 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
         grade,
         school,
         pieces,
+        edit,
+        turma,
+        endereco,
+        telefone,
+        responsavel,
       };
       const name = childName.trim() || "Mascotinho Escolar";
       if (projectId) {
@@ -651,6 +988,11 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
         (def) => d.pieces?.find((p) => p.id === def.id) ?? def,
       );
       setPieces(merged);
+      setEdit({ ...defaultEdit(), ...(d.edit ?? {}) });
+      setTurma(d.turma || "");
+      setEndereco(d.endereco || "");
+      setTelefone(d.telefone || "");
+      setResponsavel(d.responsavel || "");
       setPhotoKey(d.photoKey);
       setMascotKey(d.mascotKey);
       setPhoto(d.photoKey ? (await api.imageUrl({ key: d.photoKey })).url : "");
@@ -674,6 +1016,11 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
     setGrade("");
     setSchool("");
     setPieces(defaultPieces());
+    setEdit(defaultEdit());
+    setTurma("");
+    setEndereco("");
+    setTelefone("");
+    setResponsavel("");
     setError("");
     setNotice("");
   };
@@ -689,28 +1036,63 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
     }
   };
 
-  const downloadPng = () => {
-    sheetImages.forEach((src, i) => {
+  const modelFileName = (id: PieceId) =>
+    `mascotinho-escolar-${id}${childName.trim() ? `-${childName.trim().toLowerCase().replace(/\s+/g, "-")}` : ""}`;
+
+  const downloadPng = (id: PieceId) => {
+    (modelImages[id] ?? []).forEach((src, i, all) => {
       const a = document.createElement("a");
       a.href = src;
-      a.download = `mascotinho-escolar-folha-${i + 1}.png`;
+      a.download = all.length > 1 ? `${modelFileName(id)}-folha-${i + 1}.png` : `${modelFileName(id)}.png`;
       a.click();
     });
   };
 
-  const downloadPdf = async () => {
-    if (!sheetImages.length) return;
+  const downloadPdf = async (id: PieceId) => {
+    const images = modelImages[id] ?? [];
+    if (!images.length) return;
     const { jsPDF } = await import("jspdf");
     const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-    sheetImages.forEach((src, i) => {
+    images.forEach((src, i) => {
       if (i > 0) pdf.addPage("a4", "portrait");
       pdf.addImage(src, "PNG", 0, 0, 210, 297);
     });
-    pdf.save("mascotinho-escolar.pdf");
+    pdf.save(`${modelFileName(id)}.pdf`);
   };
 
   const updatePiece = (id: PieceId, patch: Partial<Piece>) =>
     setPieces((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+
+  const updateEdit = (patch: Partial<EditState>) =>
+    setEdit((prev) => ({ ...prev, ...patch }));
+
+  // Arrastar livremente: mascotinho, nome e elementinhos vão para
+  // onde ela quiser dentro da peça; o que ela posicionar imprime.
+  const dragRef = useRef<{ kind: "mascot" | "name" | "decor"; startX: number; startY: number; dx: number; dy: number; w: number; h: number } | null>(null);
+  const startDrag = (kind: "mascot" | "name" | "decor") => (e: React.PointerEvent<HTMLButtonElement>) => {
+    const box = (e.currentTarget.parentElement as HTMLElement).getBoundingClientRect();
+    dragRef.current = {
+      kind,
+      startX: e.clientX,
+      startY: e.clientY,
+      dx: kind === "mascot" ? edit.mascotDx : kind === "name" ? edit.nameDx : edit.decorDx,
+      dy: kind === "mascot" ? edit.mascotDy : kind === "name" ? edit.nameDy : edit.decorDy,
+      w: box.width,
+      h: box.height,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const moveDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const clamp = (v: number) => Math.max(-0.6, Math.min(0.6, v));
+    const dx = clamp(d.dx + (e.clientX - d.startX) / d.w);
+    const dy = clamp(d.dy + (e.clientY - d.startY) / d.h);
+    if (d.kind === "mascot") updateEdit({ mascotDx: dx, mascotDy: dy });
+    else if (d.kind === "name") updateEdit({ nameDx: dx, nameDy: dy });
+    else updateEdit({ decorDx: dx, decorDy: dy });
+  };
+  const endDrag = () => { dragRef.current = null; };
 
   const inputCls =
     "w-full rounded-xl border border-purple-500/40 bg-[#1b0838] px-4 py-3 text-white placeholder:text-purple-300/60 outline-none focus:border-pink-400";
@@ -929,20 +1311,41 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
               <input id="me-school" className={inputCls} value={school} onChange={(e) => setSchool(e.target.value)} placeholder="Ex.: Escola Girassol" />
             </div>
           </div>
+          <p className="me-small mb-3 mt-5 font-bold text-purple-200">
+            Para a folha de dados pessoais (preencha só o que quiser; o resto sai com linhazinha para escrever à mão):
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelCls} htmlFor="me-turma">Turma</label>
+              <input id="me-turma" className={inputCls} value={turma} onChange={(e) => setTurma(e.target.value)} placeholder="Ex.: Turma A" />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="me-telefone">Telefone</label>
+              <input id="me-telefone" className={inputCls} value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="Ex.: (86) 99999-9999" />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="me-endereco">Endereço</label>
+              <input id="me-endereco" className={inputCls} value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Ex.: Rua das Flores, 123" />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="me-responsavel">Mãe / Pai / Responsável</label>
+              <input id="me-responsavel" className={inputCls} value={responsavel} onChange={(e) => setResponsavel(e.target.value)} placeholder="Ex.: Maria Silva" />
+            </div>
+          </div>
         </section>
 
         {/* Passo 3: peças do kit */}
         <section className="mb-6 rounded-3xl border border-purple-500/40 bg-[#140628] p-5 sm:p-6">
           <h2 className="me-section mb-1 text-2xl font-black">3. Peças do kit</h2>
           <p className="me-small mb-4 text-purple-200">
-            Ligue só as peças que você quer e ajuste a quantidade e o tamanho certinho em centímetros.
+            Ligue só as peças que você quer e ajuste a quantidade e o tamanho certinho em centímetros. Cada modelo sai separado, no arquivo dele.
           </p>
           <div className="grid gap-4 lg:grid-cols-2">
             {PIECE_DEFS.map((def) => {
               const piece = pieces.find((p) => p.id === def.id) ?? {
                 id: def.id, enabled: true, quantity: def.quantity, widthCm: def.widthCm, heightCm: def.heightCm,
               };
-              const isChaveiro = def.id === "chaveiro";
+              const isChaveiro = def.id === "chaveiro" || def.id === "bottons";
               return (
                 <div
                   key={def.id}
@@ -960,6 +1363,26 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
                       <span className="me-small block text-purple-300">{def.hint}</span>
                     </span>
                   </label>
+                  {piece.enabled && def.id === "capa-caderno" && (
+                    <div className="mt-3">
+                      <span className={labelCls}>Tipo de caderno</span>
+                      <div className="flex flex-wrap gap-2">
+                        {NOTEBOOK_TYPES.map((t) => (
+                          <button
+                            key={t.label}
+                            onClick={() => updatePiece(def.id, { widthCm: t.widthCm, heightCm: t.heightCm })}
+                            className={`rounded-full px-3 py-1.5 font-bold ${
+                              piece.widthCm === t.widthCm && piece.heightCm === t.heightCm
+                                ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white"
+                                : "border border-purple-500/50 text-purple-100 hover:border-pink-400"
+                            }`}
+                          >
+                            {t.label} ({String(t.widthCm).replace(".", ",")} × {String(t.heightCm).replace(".", ",")} cm)
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {piece.enabled && (
                     <div className="mt-3 grid grid-cols-3 gap-3">
                       <div>
@@ -999,42 +1422,202 @@ export const MascotinhoEscolarApp: React.FC<{ onClose: () => void }> = ({ onClos
           </div>
         </section>
 
-        {/* Passo 4: folhas e impressão */}
+        {/* Passo 4: editar do jeitinho dela, arrastando */}
         <section className="mb-6 rounded-3xl border border-purple-500/40 bg-[#140628] p-5 sm:p-6">
-          <h2 className="me-section mb-1 text-2xl font-black">4. Folhas prontas para imprimir</h2>
+          <h2 className="me-section mb-1 text-2xl font-black">4. Editar do seu jeitinho</h2>
           <p className="me-small mb-4 text-purple-200">
-            As peças já vêm arrumadinhas nas folhas A4, nos tamanhos que você escolheu, com a linhazinha de corte.
+            Arraste o mascotinho, o nome e os elementinhos para onde você quiser dentro da peça.
+            Mude as cores, a plaquinha e o fundo da capa. O que você editar é o que sai no PDF e no PNG.
+          </p>
+          <span className={labelCls}>Modelo que você está vendo</span>
+          <div className="mb-4 flex flex-wrap gap-2">
+            {PIECE_DEFS.filter((def) => pieces.find((piece) => piece.id === def.id)?.enabled).map((def) => (
+              <button
+                key={def.id}
+                onClick={() => setEditPieceId(def.id)}
+                className={`rounded-full px-4 py-2 font-bold ${
+                  editPieceId === def.id
+                    ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white"
+                    : "border border-purple-500/50 bg-[#1b0838] text-purple-100 hover:border-pink-400"
+                }`}
+              >
+                {def.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+            <div className="relative mx-auto w-full max-w-[520px] select-none overflow-hidden rounded-2xl border border-purple-500/40 bg-white">
+              {modelImages[editPieceId]?.[0] ? (
+                <img src={modelImages[editPieceId][0]} alt="Prévia para editar" className="w-full" draggable={false} />
+              ) : (
+                <p className="p-8 text-center font-semibold text-purple-300">Ligue uma peça e gere o mascotinho para editar aqui.</p>
+              )}
+              {([
+                { kind: "mascot" as const, label: "✋ Mascotinho", left: 18, top: 42, dx: edit.mascotDx, dy: edit.mascotDy },
+                { kind: "name" as const, label: "✋ Nome", left: 62, top: 78, dx: edit.nameDx, dy: edit.nameDy },
+                { kind: "decor" as const, label: "✋ Elementinhos", left: 72, top: 14, dx: edit.decorDx, dy: edit.decorDy },
+              ]).map((chip) => (
+                <button
+                  key={chip.kind}
+                  onPointerDown={startDrag(chip.kind)}
+                  onPointerMove={moveDrag}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-full bg-purple-700/90 px-3 py-1.5 font-black text-white shadow-lg active:cursor-grabbing"
+                  style={{
+                    left: `${Math.max(6, Math.min(94, chip.left + chip.dx * 60))}%`,
+                    top: `${Math.max(5, Math.min(95, chip.top + chip.dy * 60))}%`,
+                  }}
+                  title="Arraste para onde você quiser"
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+            <div className="grid content-start gap-4">
+              <div>
+                <label className={labelCls}>Tamanho do mascotinho</label>
+                <input
+                  type="range" min={0.6} max={1.5} step={0.05} className="w-full accent-pink-500"
+                  value={edit.mascotScale}
+                  onChange={(e) => updateEdit({ mascotScale: Number(e.target.value) })}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={labelCls}>Cor do fundo</label>
+                  <input
+                    type="color" className="h-12 w-full cursor-pointer rounded-xl border border-purple-500/40 bg-[#1b0838] p-1"
+                    value={edit.bgColor || theme.colors[1]}
+                    onChange={(e) => updateEdit({ bgColor: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Cor da moldura</label>
+                  <input
+                    type="color" className="h-12 w-full cursor-pointer rounded-xl border border-purple-500/40 bg-[#1b0838] p-1"
+                    value={edit.accentColor || theme.colors[2]}
+                    onChange={(e) => updateEdit({ accentColor: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div>
+                <span className={labelCls}>Plaquinha do nome (na capa)</span>
+                <div className="flex flex-wrap gap-2">
+                  {([["branca", "Branca"], ["colorida", "Colorida"], ["sem", "Sem plaquinha"]] as const).map(([v, label]) => (
+                    <button
+                      key={v}
+                      onClick={() => updateEdit({ plaque: v })}
+                      className={`rounded-full px-3 py-1.5 font-bold ${edit.plaque === v ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white" : "border border-purple-500/50 text-purple-100 hover:border-pink-400"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className={labelCls}>Fundo da capa</span>
+                <div className="flex flex-wrap gap-2">
+                  {([["tema", "Do tema"], ["claro", "Clarinho"], ["escuro", "Colorido forte"], ["branco", "Branco"]] as const).map(([v, label]) => (
+                    <button
+                      key={v}
+                      onClick={() => updateEdit({ capaBg: v })}
+                      className={`rounded-full px-3 py-1.5 font-bold ${edit.capaBg === v ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white" : "border border-purple-500/50 text-purple-100 hover:border-pink-400"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <span className={labelCls}>Elementinhos</span>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => updateEdit({ decorOn: true, decorSymbol: "" })}
+                    className={`rounded-full px-3 py-1.5 font-bold ${edit.decorOn && !edit.decorSymbol ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white" : "border border-purple-500/50 text-purple-100 hover:border-pink-400"}`}
+                  >
+                    Do tema
+                  </button>
+                  {["♥", "★", "✿", "✦", "☁"].map((symbol) => (
+                    <button
+                      key={symbol}
+                      onClick={() => updateEdit({ decorOn: true, decorSymbol: symbol })}
+                      className={`rounded-full px-3 py-1.5 font-bold ${edit.decorOn && edit.decorSymbol === symbol ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white" : "border border-purple-500/50 text-purple-100 hover:border-pink-400"}`}
+                    >
+                      {symbol}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => updateEdit({ decorOn: false })}
+                    className={`rounded-full px-3 py-1.5 font-bold ${!edit.decorOn ? "bg-gradient-to-r from-purple-600 to-pink-500 text-white" : "border border-purple-500/50 text-purple-100 hover:border-pink-400"}`}
+                  >
+                    Sem elementinhos
+                  </button>
+                </div>
+              </div>
+              <button
+                onClick={() => setEdit(defaultEdit())}
+                className="rounded-2xl border-2 border-purple-400 px-5 py-3 font-black text-purple-100 hover:bg-purple-500/10"
+              >
+                Voltar ao jeitinho original
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Passo 5: cada modelo separado, no arquivo dele */}
+        <section className="mb-6 rounded-3xl border border-purple-500/40 bg-[#140628] p-5 sm:p-6">
+          <h2 className="me-section mb-1 text-2xl font-black">5. Baixar cada modelo separado</h2>
+          <p className="me-small mb-4 text-purple-200">
+            Cada modelo sai no arquivo dele: o PDF das etiquetas de caderno só tem etiquetas de caderno,
+            o da capa só tem a capa, e assim por diante. Baixe um de cada vez, do jeitinho que você escolheu.
             {mascot ? "" : " Gere o mascotinho no passo 1 para ele aparecer nas peças."}
           </p>
-          {sheetImages.length === 0 ? (
-            <p className="font-semibold text-purple-200">Ligue pelo menos uma peça do kit para montar as folhas.</p>
+          {pieces.every((piece) => !piece.enabled) ? (
+            <p className="font-semibold text-purple-200">Ligue pelo menos uma peça do kit para montar os modelos.</p>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2">
-              {sheetImages.map((src, i) => (
-                <figure key={i} className="overflow-hidden rounded-2xl border border-purple-500/40 bg-white">
-                  <img src={src} alt={`Folha ${i + 1} do kit`} className="w-full" />
-                  <figcaption className="me-small bg-[#1b0838] px-4 py-2 font-bold text-purple-200">
-                    Folha {i + 1} de {sheetImages.length} (A4)
-                  </figcaption>
-                </figure>
-              ))}
+            <div className="grid gap-6">
+              {PIECE_DEFS.filter((def) => pieces.find((piece) => piece.id === def.id)?.enabled).map((def) => {
+                const images = modelImages[def.id] ?? [];
+                return (
+                  <div key={def.id} className="rounded-2xl border border-purple-500/40 bg-[#1b0838] p-4">
+                    <h3 className="mb-3 font-black">{def.label}</h3>
+                    {images.length === 0 ? (
+                      <p className="me-small font-semibold text-purple-300">Montando as folhas…</p>
+                    ) : (
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        {images.map((src, i) => (
+                          <figure key={i} className="overflow-hidden rounded-2xl border border-purple-500/40 bg-white">
+                            <img src={src} alt={`${def.label} — folha ${i + 1}`} className="w-full" />
+                            <figcaption className="me-small bg-[#140628] px-4 py-2 font-bold text-purple-200">
+                              {def.label} — folha {i + 1} de {images.length} (A4)
+                            </figcaption>
+                          </figure>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        onClick={() => void downloadPdf(def.id)}
+                        disabled={!images.length}
+                        className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-500 px-5 py-3 font-black text-white shadow-[0_10px_30px_rgba(236,72,153,0.45)] transition hover:brightness-110 disabled:opacity-50"
+                      >
+                        <FileDown className="h-6 w-6" /> Baixar PDF só de {def.label.toLowerCase()}
+                      </button>
+                      <button
+                        onClick={() => downloadPng(def.id)}
+                        disabled={!images.length}
+                        className="flex items-center gap-2 rounded-2xl border-2 border-pink-400 px-5 py-3 font-black text-pink-200 transition hover:bg-pink-500/10 disabled:opacity-50"
+                      >
+                        <Download className="h-6 w-6" /> Baixar PNG só de {def.label.toLowerCase()}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
           <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              onClick={downloadPdf}
-              disabled={!sheetImages.length}
-              className="flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-500 px-6 py-3.5 font-black text-white shadow-[0_10px_30px_rgba(236,72,153,0.45)] transition hover:brightness-110 disabled:opacity-50"
-            >
-              <FileDown className="h-6 w-6" /> Baixar PDF
-            </button>
-            <button
-              onClick={downloadPng}
-              disabled={!sheetImages.length}
-              className="flex items-center gap-2 rounded-2xl border-2 border-pink-400 px-6 py-3.5 font-black text-pink-200 transition hover:bg-pink-500/10 disabled:opacity-50"
-            >
-              <Download className="h-6 w-6" /> Baixar PNG
-            </button>
             <button
               onClick={() => void saveProject()}
               disabled={saving}
