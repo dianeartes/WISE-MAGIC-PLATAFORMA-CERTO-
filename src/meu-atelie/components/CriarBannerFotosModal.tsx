@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   X,
   Sparkles,
@@ -13,8 +13,10 @@ import {
   LayoutGrid,
   Store,
   Trash2,
+  Save,
+  User,
 } from 'lucide-react';
-import { ArtisanProfile, StoreBanner, StoreTheme } from '../types';
+import { ArtisanProfile, SavedBannerFoto, StoreBanner, StoreTheme } from '../types';
 import { sessionTokenHeaders } from '../../lib/space-client';
 
 // ---------------------------------------------------------------------------
@@ -69,6 +71,25 @@ const FORMATOS: Record<'computador' | 'celular', { label: string; width: number;
   computador: { label: 'Banner do computador', width: 1920, height: 600, aspectRatio: '16:9' },
   celular: { label: 'Banner do celular', width: 750, height: 900, aspectRatio: '4:5' },
 };
+
+type Pessoa = 'nenhuma' | 'mulher' | 'homem' | 'crianca';
+
+const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
+  { id: 'nenhuma', label: 'Sem pessoa', prompt: 'Sem mãos e sem pessoas.' },
+  { id: 'mulher', label: 'Com mulher', prompt: 'Uma mulher brasileira sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
+  { id: 'homem', label: 'Com homem', prompt: 'Um homem brasileiro sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
+  { id: 'crianca', label: 'Com criança', prompt: 'Uma criança brasileira sorrindo, segurando e usando o produto com alegria, mostrando como ele é útil e divertido.' },
+];
+
+// As 5 fotos do produto: ângulos e cenários diferentes, mostrando o
+// benefício e a utilidade da peça. Ela escolhe quais salvar e usar.
+const VARIACOES_PRODUTO = [
+  'Foto de frente, peça inteira e bem destacada, cenário bonito e limpo, luz natural suave entrando pela janela.',
+  'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, cenário aconchegante de ateliê.',
+  'Vista de cima (flat lay), peça sobre mesa bonita com elementos que combinam ao redor, sem esconder o produto.',
+  'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, fundo desfocado.',
+  'Peça em uso no ambiente dela, mostrando o benefício e a utilidade no dia a dia, cenário real e acolhedor.',
+];
 
 const FALLBACK_THEME: StoreTheme = {
   primaryColor: '#7219B6',
@@ -196,6 +217,17 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const [applied, setApplied] = useState(false);
   const [resultados, setResultados] = useState<Resultado[]>([]);
   const [error, setError] = useState('');
+  const [pessoa, setPessoa] = useState<Pessoa>('nenhuma');
+  const [progresso, setProgresso] = useState('');
+  const [salvas, setSalvas] = useState<SavedBannerFoto[]>([]);
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [savingId, setSavingId] = useState('');
+
+  // Galeria salva na conta dela (separada por cliente, no perfil do ateliê).
+  useEffect(() => {
+    if (isOpen) setSalvas(profile?.savedBannerFotos || []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   if (!isOpen) return null;
@@ -271,40 +303,91 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     return partes.join(' ');
   };
 
-  const produtoPrompt = () =>
+  const produtoPrompt = (variacao: string) =>
     [
-      'Transforme a foto enviada numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200).',
+      'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com luz bonita e um cenário bacana de acordo com o produto.',
       'Preserve o produto exatamente como ele é: mesma peça, mesma estampa, mesmas cores, sem mudar o desenho.',
-      `Coloque a peça num cenário bonito e limpo, com fundo suave usando as cores da paleta da loja dela: ${palette.join(', ')}, luz natural, sombra suave e clima de loja de artesanato premium.`,
-      'Sem texto, sem marca d’água, sem mãos e sem pessoas.',
+      variacao,
+      `Cenário combinando com as cores da paleta da loja dela: ${palette.join(', ')}, sombra suave e clima de loja de artesanato premium.`,
+      (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
+      'Sem texto e sem marca d’água.',
     ].join(' ');
+
+  // Salva imagens na conta dela (galeria da ferramenta, separada por
+  // cliente). Para a conta salva em JPEG leve no mesmo tamanho; o PNG
+  // exato continua no botão Baixar.
+  const salvarNaConta = async (itens: Resultado[]): Promise<boolean> => {
+    if (!itens.length) return true;
+    const novas: SavedBannerFoto[] = [];
+    for (const r of itens) {
+      const jpeg = await fitExactSize(r.png, r.width, r.height, 'image/jpeg');
+      novas.push({
+        id: r.id,
+        kind: r.kind,
+        label: r.label,
+        image: jpeg,
+        subtitle: r.kind === 'produto' ? undefined : frase.trim() || tema.label,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    const lista = [...novas, ...salvas].slice(0, 30);
+    await onUpdateProfile({ savedBannerFotos: lista });
+    setSalvas(lista);
+    setSavedIds((prev) => {
+      const next = { ...prev };
+      itens.forEach((r) => (next[r.id] = true));
+      return next;
+    });
+    return true;
+  };
 
   const gerar = async () => {
     setError('');
     setApplied(false);
     if (mode === 'produto' && !photo) {
-      setError('Envie a foto do seu produto primeiro, aí a IA deixa ela bonita pra postar.');
+      setError('Envie a foto do seu produto primeiro, aí a IA remodela ela todinha.');
       return;
     }
     setGenerating(true);
+    setResultados([]);
     try {
       const novos: Resultado[] = [];
+      let falhas = 0;
+      let ultimoErro = '';
       if (mode === 'produto') {
-        const raw = await generateImageViaServer(produtoPrompt(), '1:1', photo);
-        const png = await fitExactSize(raw, 1200, 1200, 'image/png');
-        novos.push({
-          id: `produto-${Date.now()}`,
-          kind: 'produto',
-          label: 'Foto do produto — 1200 × 1200',
-          width: 1200,
-          height: 1200,
-          png,
-        });
+        // 5 fotos em ângulos e cenários diferentes (cada uma conta no
+        // limite diário de imagens que já existe na plataforma).
+        for (let i = 0; i < VARIACOES_PRODUTO.length; i++) {
+          setProgresso(`Criando a foto ${i + 1} de ${VARIACOES_PRODUTO.length}...`);
+          try {
+            const raw = await generateImageViaServer(produtoPrompt(VARIACOES_PRODUTO[i]), '1:1', photo);
+            const png = await fitExactSize(raw, 1200, 1200, 'image/png');
+            const r: Resultado = {
+              id: `produto-${Date.now()}-${i}`,
+              kind: 'produto',
+              label: `Foto ${i + 1} do produto — 1200 × 1200`,
+              width: 1200,
+              height: 1200,
+              png,
+            };
+            novos.push(r);
+            setResultados([...novos]);
+          } catch (err: any) {
+            falhas++;
+            ultimoErro = err?.message || '';
+            if (/limite|429/i.test(ultimoErro)) break;
+          }
+        }
+        if (!novos.length) throw new Error(ultimoErro || 'Não foi possível gerar agora. Tente novamente.');
+        if (falhas > 0) {
+          setError(`Ficaram prontas ${novos.length} de ${VARIACOES_PRODUTO.length} fotos. ${ultimoErro}`);
+        }
       } else {
         const kinds: Array<'computador' | 'celular'> =
           formato === 'os-dois' ? ['computador', 'celular'] : [formato];
         for (const kind of kinds) {
           const f = FORMATOS[kind];
+          setProgresso(`Criando o ${f.label.toLowerCase()}...`);
           const raw = await generateImageViaServer(bannerPrompt(kind), f.aspectRatio, photo || undefined);
           const png = await fitExactSize(raw, f.width, f.height, 'image/png');
           novos.push({
@@ -315,13 +398,43 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
             height: f.height,
             png,
           });
+          setResultados([...novos]);
+        }
+        // Banner gerado fica SALVO direto na conta dela, sem baixar e
+        // subir de novo. Depois é só apertar "Usar na minha loja".
+        try {
+          await salvarNaConta(novos);
+        } catch {
+          setError('O banner ficou pronto, mas não consegui salvar na sua conta agora. Baixe a imagem aqui.');
         }
       }
-      setResultados(novos);
     } catch (err: any) {
       setError(err?.message || 'Não foi possível gerar agora. Tente novamente.');
     } finally {
       setGenerating(false);
+      setProgresso('');
+    }
+  };
+
+  const salvarResultado = async (r: Resultado) => {
+    setError('');
+    setSavingId(r.id);
+    try {
+      await salvarNaConta([r]);
+    } catch {
+      setError('Não foi possível salvar agora. Baixe a imagem e tente de novo.');
+    } finally {
+      setSavingId('');
+    }
+  };
+
+  const excluirSalva = async (id: string) => {
+    const lista = salvas.filter((x) => x.id !== id);
+    setSalvas(lista);
+    try {
+      await onUpdateProfile({ savedBannerFotos: lista });
+    } catch {
+      setError('Não foi possível excluir agora. Tente novamente.');
     }
   };
 
@@ -337,10 +450,13 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     a.click();
   };
 
-  const usarNaLoja = async () => {
-    const desktop = resultados.find((r) => r.kind === 'computador');
-    const mobile = resultados.find((r) => r.kind === 'celular');
-    if (!desktop && !mobile) return;
+  // Aplica direto como banner da loja (carrossel), sem baixar e subir.
+  const aplicarBanner = async (
+    desktopImg: string | undefined,
+    mobileImg: string | undefined,
+    subtitle: string
+  ) => {
+    if (!desktopImg && !mobileImg) return;
     const atuais = profile?.banners || [];
     if (atuais.length >= 5) {
       setError(
@@ -351,26 +467,18 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     setError('');
     setApplying(true);
     try {
-      // Para a vitrine salva em JPEG leve no mesmo tamanho; o PNG exato
-      // continua disponível no botão Baixar.
-      const desktopJpeg = desktop
-        ? await fitExactSize(desktop.png, desktop.width, desktop.height, 'image/jpeg')
-        : await fitExactSize(mobile!.png, mobile!.width, mobile!.height, 'image/jpeg');
-      const mobileJpeg = mobile
-        ? await fitExactSize(mobile.png, mobile.width, mobile.height, 'image/jpeg')
-        : undefined;
       const novo: StoreBanner = {
         id: `banner-ia-${Date.now()}`,
-        desktop: desktopJpeg,
-        mobile: mobileJpeg,
+        desktop: desktopImg || mobileImg!,
+        mobile: mobileImg,
         title: tema.label,
-        subtitle: frase.trim() || tema.label,
+        subtitle,
       };
       const banners = [...atuais, novo];
       await onUpdateProfile({
         banners,
         ...(atuais.length === 0
-          ? { banner: desktopJpeg, mobileBanner: mobileJpeg || desktopJpeg, bannerTagline: novo.subtitle }
+          ? { banner: novo.desktop, mobileBanner: mobileImg || novo.desktop, bannerTagline: subtitle }
           : {}),
       });
       setApplied(true);
@@ -378,6 +486,26 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
       setError('Não foi possível colocar o banner na loja agora. Baixe a imagem e tente de novo.');
     } finally {
       setApplying(false);
+    }
+  };
+
+  const usarNaLoja = async () => {
+    const desktop = resultados.find((r) => r.kind === 'computador');
+    const mobile = resultados.find((r) => r.kind === 'celular');
+    const desktopJpeg = desktop
+      ? await fitExactSize(desktop.png, desktop.width, desktop.height, 'image/jpeg')
+      : undefined;
+    const mobileJpeg = mobile
+      ? await fitExactSize(mobile.png, mobile.width, mobile.height, 'image/jpeg')
+      : undefined;
+    await aplicarBanner(desktopJpeg, mobileJpeg, frase.trim() || tema.label);
+  };
+
+  const usarSalvaNaLoja = async (item: SavedBannerFoto) => {
+    if (item.kind === 'computador') {
+      await aplicarBanner(item.image, undefined, item.subtitle || item.label);
+    } else if (item.kind === 'celular') {
+      await aplicarBanner(undefined, item.image, item.subtitle || item.label);
     }
   };
 
@@ -555,9 +683,22 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
               </button>
             )}
             {mode === 'produto' && (
-              <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
-                A IA coloca sua peça num cenário bonito, sem mudar o produto, em 1200 × 1200 pra postar.
-              </p>
+              <>
+                <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
+                  A IA remodela a foto todinha, com luz bonita e cenário de acordo com o produto, sem mudar a peça.
+                  Saem 5 fotos em ângulos e cenários diferentes, em 1200 × 1200 pra postar. Você escolhe quais salvar.
+                </p>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Foto com pessoa?</h3>
+                <div className="flex flex-wrap gap-2.5">
+                  {PESSOAS.map((p) => (
+                    <button key={p.id} onClick={() => setPessoa(p.id)} className={chipClass(pessoa === p.id)}>
+                      <span className="inline-flex items-center gap-2">
+                        <User className="w-5 h-5" /> {p.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
 
@@ -574,9 +715,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           >
             {generating ? <Loader2 className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
             {generating
-              ? 'A IA está criando... pode demorar um pouquinho'
+              ? progresso || 'A IA está criando... pode demorar um pouquinho'
               : mode === 'produto'
-                ? 'Criar foto bonita do produto'
+                ? 'Criar 5 fotos bonitas do produto'
                 : 'Criar meu banner'}
           </button>
 
@@ -600,6 +741,20 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                     >
                       <Download className="w-5 h-5" /> Baixar imagem
                     </button>
+                    {savedIds[r.id] ? (
+                      <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm lg:text-[18px]">
+                        <Check className="w-5 h-5" /> Salva na sua conta
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => salvarResultado(r)}
+                        disabled={savingId === r.id}
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border border-[#BA66F2]/50 text-[#7219B6] font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                      >
+                        {savingId === r.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                        Salvar na minha conta
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -619,6 +774,59 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                     Usar na minha loja
                   </button>
                 ))}
+            </div>
+          )}
+
+          {/* Minhas imagens salvas na conta */}
+          {salvas.length > 0 && (
+            <div>
+              <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">Minhas imagens salvas</h3>
+              <p className="text-stone-600 mb-3 text-sm lg:text-[18px]">
+                Ficam guardadas na sua conta. Banner salvo dá pra colocar na loja com um botão, sem baixar e subir de novo.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {salvas.map((item) => (
+                  <div key={item.id} className="bg-white rounded-3xl border border-stone-200 p-3 shadow-sm">
+                    <img
+                      src={item.image}
+                      alt={item.label}
+                      className={`w-full rounded-2xl object-cover ${
+                        item.kind === 'celular' ? 'aspect-[750/900]' : item.kind === 'produto' ? 'aspect-square' : 'aspect-[1920/600]'
+                      }`}
+                    />
+                    <p className="font-bold text-[#310B48] mt-2.5 text-sm lg:text-[18px]">{item.label}</p>
+                    <div className="flex flex-wrap gap-2 mt-2.5">
+                      {item.kind !== 'produto' && (
+                        <button
+                          onClick={() => usarSalvaNaLoja(item)}
+                          disabled={applying}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                        >
+                          <Store className="w-5 h-5" /> Usar na loja
+                        </button>
+                      )}
+                      <a
+                        href={item.image}
+                        download={item.kind === 'produto' ? 'foto-produto.jpg' : 'banner-loja.jpg'}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#310B48] hover:bg-[#21072F] text-white font-bold cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        <Download className="w-5 h-5" /> Baixar
+                      </a>
+                      <button
+                        onClick={() => excluirSalva(item.id)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-stone-600 font-bold cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        <Trash2 className="w-5 h-5" /> Excluir
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {applied && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold inline-flex items-center gap-2 mt-4 text-sm lg:text-[18px]">
+                  <Check className="w-6 h-6" /> Banner colocado na sua loja! Veja em "Ver Vitrine da Cliente".
+                </div>
+              )}
             </div>
           )}
         </div>
