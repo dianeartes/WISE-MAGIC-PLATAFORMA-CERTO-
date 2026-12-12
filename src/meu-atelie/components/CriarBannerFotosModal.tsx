@@ -325,19 +325,27 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
 
   const bannerPrompt = (kind: 'computador' | 'celular') => {
     const fraseFinal = frase.trim() || tema.label;
+    const produto = nomeProduto.trim();
     const partes = [
-      `Crie um banner profissional e bonito para a loja virtual de artesanato "${storeName}", tema ${tema.label}, formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}.`,
+      `Crie um banner profissional, limpo e bonito para a loja virtual de artesanato "${storeName}", tema ${tema.label}, formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}.`,
       `Texto principal grande, em destaque, escrito exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
     ];
     if (textoMenor.trim()) {
       partes.push(`Texto menor logo abaixo, escrito exatamente assim: "${textoMenor.trim()}".`);
     }
+    if (produto) {
+      partes.push(
+        `O produto dela é: "${produto}". Monte o cenário e os elementos do banner de acordo com esse produto, combinando com o tema ${tema.label} e mostrando a utilidade dele (ex.: bolsa de praia com clima de praia, mochila escolar com clima de escola, necessaire de maquiagem com clima de beleza).`
+      );
+    }
     partes.push(
       `Use as cores da paleta da loja dela: ${palette.join(', ')} (fundo, ondas, formas e detalhes nessas cores, combinando com a vitrine).`,
-      `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}.`,
+      `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}. Banner limpo, sem bagunça de elementos: poucos elementos bem escolhidos, nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura.`,
       photo
         ? 'Use a foto do produto enviada sem mudar o produto: preserve a peça exatamente como ela é, bem destacada de um lado do banner, com o texto do outro lado.'
-        : 'Mostre peças de artesanato de sublimação e costura criativa (bolsa, necessaire, estojo, caneca personalizada), sem nenhuma roupa.',
+        : produto
+          ? `Mostre o produto dela (${produto}) bem bonito e em destaque de um lado do banner, com o texto do outro lado, sem nenhuma roupa.`
+          : 'Mostre peças de artesanato de sublimação e costura criativa (bolsa, necessaire, estojo, caneca personalizada), sem nenhuma roupa.',
       kind === 'computador'
         ? 'IMPORTANTE: deixe o texto e os elementos principais bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo continua até as bordas.'
         : 'IMPORTANTE: deixe o texto e os elementos principais bem no meio da imagem, sem encostar nas bordas.',
@@ -619,6 +627,45 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
         : 'bg-white text-[#310B48] border-[#BA66F2]/40 hover:bg-[#F2E5FF]'
     }`;
 
+  // Campinho compartilhado entre as abas: o que é o produto dela. A IA usa
+  // esse texto para montar cenários que combinam com o produto, tanto na
+  // foto de produto quanto no banner da loja.
+  const campoNomeProduto = (
+    <>
+      <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
+        Escreva o que é o seu produto que a IA monta cenários que combinam com ele. Ex.: bolsa de praia, mochila
+        escolar, necessaire de maquiagem.
+      </p>
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <input
+          value={nomeProduto}
+          onChange={(e) => setNomeProduto(e.target.value)}
+          placeholder="Ex.: Bolsa de praia"
+          maxLength={80}
+          className="flex-1 px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+        />
+        {products.length > 0 && (
+          <select
+            value=""
+            onChange={(e) => {
+              const escolhido = products.find((p) => p.id === e.target.value);
+              if (escolhido) setNomeProduto(escolhido.name);
+            }}
+            className="px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] text-[#7219B6] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+            aria-label="Escolher um produto do catálogo"
+          >
+            <option value="">Escolher do catálogo</option>
+            {products.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
       <div className="w-full max-w-6xl bg-[#FFF9FD] rounded-3xl shadow-2xl border border-[#BA66F2]/30 my-auto">
@@ -724,9 +771,15 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 />
               </div>
 
+              {/* O que ela vende: o banner sai de acordo com o produto */}
+              <div>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">3. O que você vende?</h3>
+                {campoNomeProduto}
+              </div>
+
               {/* Formato */}
               <div>
-                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">3. Qual tamanho?</h3>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">4. Qual tamanho?</h3>
                 <div className="flex flex-wrap gap-2.5">
                   <button onClick={() => setFormato('computador')} className={chipClass(formato === 'computador')}>
                     <span className="inline-flex items-center gap-2">
@@ -749,7 +802,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           {/* Foto do produto (obrigatória no modo produto, opcional no banner) */}
           <div>
             <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">
-              {mode === 'produto' ? 'Envie a foto do seu produto' : '4. Foto do seu produto no banner (opcional)'}
+              {mode === 'produto' ? 'Envie a foto do seu produto' : '5. Foto do seu produto no banner (opcional)'}
             </h3>
             <input
               ref={fileRef}
@@ -794,37 +847,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                   também no PDF do catálogo.
                 </p>
                 <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Nome do produto</h3>
-                <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
-                  Escreva o nome do produto que a IA monta cenários que combinam com ele. Ex.: bolsa de praia,
-                  mochila escolar, necessaire de maquiagem.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2.5">
-                  <input
-                    value={nomeProduto}
-                    onChange={(e) => setNomeProduto(e.target.value)}
-                    placeholder="Ex.: Bolsa de praia"
-                    maxLength={80}
-                    className="flex-1 px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
-                  />
-                  {products.length > 0 && (
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        const escolhido = products.find((p) => p.id === e.target.value);
-                        if (escolhido) setNomeProduto(escolhido.name);
-                      }}
-                      className="px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] text-[#7219B6] font-bold cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
-                      aria-label="Escolher um produto do catálogo"
-                    >
-                      <option value="">Escolher do catálogo</option>
-                      {products.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                {campoNomeProduto}
                 <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Foto com pessoa?</h3>
                 <div className="flex flex-wrap gap-2.5">
                   {PESSOAS.map((p) => (
