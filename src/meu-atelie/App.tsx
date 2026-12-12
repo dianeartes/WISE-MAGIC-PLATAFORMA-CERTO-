@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { api, getActiveArtisanId } from './api';
 import {
   ArtisanProfile,
@@ -90,10 +90,18 @@ export default function App({ onBackToWiseMagic, storefrontOnly = false }: MeuAt
     localStorage.setItem('meu_atelie_font_size', fontSizeLevel);
   }, [fontSizeLevel]);
 
+  // A tela de "Sincronizando" só aparece na primeira entrada. Nas
+  // recargas seguintes (salvar perfil, produto, imagem gerada etc.) os
+  // dados atualizam por baixo, sem trocar a tela: se mostrasse o
+  // carregando de novo, a tela aberta desmontava e qualquer ferramenta
+  // aberta nela (ex.: Criar Banner e Fotos) fechava sozinha no meio do
+  // uso, piscando e voltando para o início da loja.
+  const loadedOnceRef = useRef(false);
+
   // Fetch all artisan data from backend
   const loadAllData = useCallback(async () => {
     try {
-      setLoading(true);
+      if (!loadedOnceRef.current) setLoading(true);
       const [
         profileRes,
         productsRes,
@@ -131,6 +139,7 @@ export default function App({ onBackToWiseMagic, storefrontOnly = false }: MeuAt
       setFinance(financeRes);
       setAlerts(notificationsRes.alerts || []);
       setTechSheets(techSheetsRes || []);
+      loadedOnceRef.current = true;
     } catch (err) {
       console.error('Error loading MEU ATELIÊ data:', err);
     } finally {
