@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import jsPDF from 'jspdf';
 import { StoreCustomizerModal } from '../components/StoreCustomizerModal';
+import { CriarBannerFotosModal } from '../components/CriarBannerFotosModal';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 
 interface CatalogViewProps {
@@ -106,6 +107,7 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
   const [showProductModal, setShowProductModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [showCustomizerModal, setShowCustomizerModal] = useState(false);
+  const [showCriarBannerModal, setShowCriarBannerModal] = useState(false);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
 
   // Product form state
@@ -551,6 +553,15 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
           >
             <Palette className="w-4.5 h-4.5 text-white" />
             <span>Personalizar Minha Loja</span>
+          </button>
+
+          {/* Criar Banner e Fotos: banner da loja e foto de produto com IA */}
+          <button
+            onClick={() => setShowCriarBannerModal(true)}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#E615A8] via-[#BA137A] to-[#7219B6] hover:opacity-95 text-white text-sm font-bold shadow-md hover:shadow-lg transition cursor-pointer"
+          >
+            <Sparkles className="w-4.5 h-4.5 text-white" />
+            <span>Criar Banner e Fotos</span>
           </button>
 
           <button
@@ -1389,6 +1400,14 @@ export const CatalogView: React.FC<CatalogViewProps> = ({
         onSaveProfile={onUpdateProfile}
         onUpdateProduct={onUpdateProduct}
         onOpenStorefront={onOpenStorefront}
+      />
+
+      {/* Criar Banner e Fotos (banner da loja e foto de produto com IA) */}
+      <CriarBannerFotosModal
+        isOpen={showCriarBannerModal}
+        onClose={() => setShowCriarBannerModal(false)}
+        profile={profile}
+        onUpdateProfile={onUpdateProfile}
       />
 
       {/* Modal Seguro de Confirmação de Exclusão de Peça */}

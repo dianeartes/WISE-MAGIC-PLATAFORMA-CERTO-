@@ -24,6 +24,15 @@ export interface StoreBanner {
   link?: string;
 }
 
+export interface SavedBannerFoto {
+  id: string;
+  kind: 'computador' | 'celular' | 'produto';
+  label: string;
+  image: string; // JPEG no tamanho certo, salvo na conta da artesã
+  subtitle?: string;
+  createdAt: string;
+}
+
 export interface ArtisanProfile {
   id: string;
   name: string; // Nome comercial do ateliê
@@ -48,6 +57,7 @@ export interface ArtisanProfile {
   mobileBanner?: string; // Banner principal para celular (750x900px)
   bannerTagline?: string; // Frase em destaque no banner
   banners?: StoreBanner[]; // Carrossel de banners (até 5 banners para deslizar para os lados)
+  savedBannerFotos?: SavedBannerFoto[]; // Banners e fotos criados na ferramenta Criar Banner e Fotos (só na conta dela)
   fontSizePreference?: 'normal' | 'large' | 'xlarge'; // Tamanho de fonte ampliado para facilitar leitura
   primaryColor: string;
   storeTheme?: StoreTheme;

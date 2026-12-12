@@ -1,0 +1,836 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  X,
+  Sparkles,
+  Wand2,
+  Download,
+  Check,
+  Loader2,
+  Upload,
+  Image as ImageIcon,
+  Monitor,
+  Smartphone,
+  LayoutGrid,
+  Store,
+  Trash2,
+  Save,
+  User,
+} from 'lucide-react';
+import { ArtisanProfile, SavedBannerFoto, StoreBanner, StoreTheme } from '../types';
+import { sessionTokenHeaders } from '../../lib/space-client';
+
+// ---------------------------------------------------------------------------
+// CRIAR BANNER E FOTOS (dentro de Loja e Catálogo do Meu Ateliê)
+//
+// A cliente escolhe o tema (promoção, Natal, Dia das Mães...), escreve a
+// frase ou pede sugestões de IA, e a IA gera o banner da loja já nos
+// tamanhos certos (computador 1920×600, celular 750×900) com as cores da
+// paleta que ela escolheu para a vitrine. Também faz a foto do produto
+// bonita pra postar (1200×1200) a partir da foto dela.
+//
+// Geração pelo servidor (POST /api/gemini/generate-image e
+// /api/gemini/generate-content), com a chave do Gemini salva no Admin API —
+// nunca no navegador — e os mesmos limites diários dos outros aplicativos
+// de IA. Erro real da IA aparece em português, sem imagem falsa.
+// ---------------------------------------------------------------------------
+
+interface CriarBannerFotosModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  profile: ArtisanProfile | null;
+  onUpdateProfile: (profile: Partial<ArtisanProfile>) => Promise<void>;
+}
+
+interface Tema {
+  id: string;
+  label: string;
+  visual: string;
+}
+
+const TEMAS: Tema[] = [
+  { id: 'promocao', label: 'Promoção', visual: 'selo de desconto chamativo, confetes e brilhos de oferta' },
+  { id: 'novidades', label: 'Novidades', visual: 'brilhos de lançamento, estrelas e sensação de novidade chegando' },
+  { id: 'ofertas', label: 'Ofertas', visual: 'etiquetas de preço bonitas, selo de oferta e cores vibrantes' },
+  { id: 'black-friday', label: 'Black Friday', visual: 'fundo escuro elegante com dourado, selo Black Friday e brilho premium' },
+  { id: 'natal', label: 'Natal', visual: 'pinheiro, bolinhas vermelhas e douradas, neve suave e luzes de Natal' },
+  { id: 'ano-novo', label: 'Ano Novo', visual: 'fogos dourados, taças, brilhos e clima de recomeço' },
+  { id: 'dia-das-maes', label: 'Dia das Mães', visual: 'flores delicadas, corações e clima carinhoso de mãe' },
+  { id: 'dia-dos-pais', label: 'Dia dos Pais', visual: 'tons elegantes, gravata e clima de homenagem ao pai' },
+  { id: 'dia-dos-namorados', label: 'Dia dos Namorados', visual: 'corações, flores vermelhas e clima romântico' },
+  { id: 'pascoa', label: 'Páscoa', visual: 'ovos de Páscoa coloridos, coelhinho fofo e flores da estação' },
+  { id: 'dia-das-criancas', label: 'Dia das Crianças', visual: 'balões coloridos, brinquedos e clima alegre e divertido' },
+  { id: 'volta-as-aulas', label: 'Volta às Aulas', visual: 'cadernos, lápis coloridos, mochila e clima escolar alegre' },
+  { id: 'festa-junina', label: 'Festa Junina', visual: 'bandeirinhas coloridas, fogueira e clima de arraiá' },
+  { id: 'dia-da-mulher', label: 'Dia da Mulher', visual: 'flores, força e delicadeza em homenagem às mulheres' },
+  { id: 'aniversario', label: 'Aniversário da Loja', visual: 'bolo de aniversário, balões, confetes e clima de festa da loja' },
+];
+
+type FormatoId = 'computador' | 'celular' | 'os-dois';
+
+const FORMATOS: Record<'computador' | 'celular', { label: string; width: number; height: number; aspectRatio: string }> = {
+  computador: { label: 'Banner do computador', width: 1920, height: 600, aspectRatio: '16:9' },
+  celular: { label: 'Banner do celular', width: 750, height: 900, aspectRatio: '4:5' },
+};
+
+type Pessoa = 'nenhuma' | 'mulher' | 'homem' | 'crianca';
+
+const PESSOAS: Array<{ id: Pessoa; label: string; prompt: string }> = [
+  { id: 'nenhuma', label: 'Sem pessoa', prompt: 'Sem mãos e sem pessoas.' },
+  { id: 'mulher', label: 'Com mulher', prompt: 'Uma mulher brasileira sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
+  { id: 'homem', label: 'Com homem', prompt: 'Um homem brasileiro sorrindo, segurando e usando o produto com naturalidade, mostrando como ele é útil no dia a dia.' },
+  { id: 'crianca', label: 'Com criança', prompt: 'Uma criança brasileira sorrindo, segurando e usando o produto com alegria, mostrando como ele é útil e divertido.' },
+];
+
+// As 5 fotos do produto: ângulos e cenários diferentes, mostrando o
+// benefício e a utilidade da peça. Ela escolhe quais salvar e usar.
+const VARIACOES_PRODUTO = [
+  'Foto de frente, peça inteira e bem destacada, cenário bonito e limpo, luz natural suave entrando pela janela.',
+  'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, cenário aconchegante de ateliê.',
+  'Vista de cima (flat lay), peça sobre mesa bonita com elementos que combinam ao redor, sem esconder o produto.',
+  'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, fundo desfocado.',
+  'Peça em uso no ambiente dela, mostrando o benefício e a utilidade no dia a dia, cenário real e acolhedor.',
+];
+
+const FALLBACK_THEME: StoreTheme = {
+  primaryColor: '#7219B6',
+  secondaryColor: '#E615A8',
+  buttonColor: '#E615A8',
+  accentColor: '#BA66F2',
+  backgroundColor: '#FFF7FB',
+  titleColor: '#310B48',
+  textColor: '#33243E',
+};
+
+interface Resultado {
+  id: string;
+  kind: 'computador' | 'celular' | 'produto';
+  label: string;
+  width: number;
+  height: number;
+  png: string; // imagem exata no tamanho certo, para baixar
+}
+
+// Lê a mensagem de erro do servidor em português.
+const readServerError = async (response: Response): Promise<string> => {
+  let message = response.statusText || `Erro ${response.status}`;
+  try {
+    const data = await response.json();
+    if (typeof data.error === 'string' && data.error) message = data.error;
+    else if (data.error && data.error.message) message = data.error.message;
+    else if (data.message) message = data.message;
+  } catch {
+    /* mantém a mensagem padrão */
+  }
+  return message;
+};
+
+// Reduz a foto enviada para no máximo 1024 px em JPEG (formato que o
+// servidor/Google aceita nesse campo).
+const photoToJpegBase64 = (dataUrl: string): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1024;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Não foi possível preparar a foto.'));
+        return;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.9).split(',')[1]);
+    };
+    img.onerror = () => reject(new Error('Não foi possível ler a foto enviada.'));
+    img.src = dataUrl;
+  });
+
+// Recorta/redimensiona a imagem gerada para o tamanho exato pedido
+// (1920×600, 750×900 ou 1200×1200), cobrindo o quadro sem distorcer.
+const fitExactSize = (dataUrl: string, width: number, height: number, type: 'image/png' | 'image/jpeg'): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Não foi possível ajustar o tamanho da imagem.'));
+        return;
+      }
+      const scale = Math.max(width / img.width, height / img.height);
+      const drawW = img.width * scale;
+      const drawH = img.height * scale;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+      resolve(type === 'image/png' ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => reject(new Error('Não foi possível ler a imagem gerada.'));
+    img.src = dataUrl;
+  });
+
+const generateImageViaServer = async (
+  prompt: string,
+  aspectRatio: string,
+  photoDataUrl?: string
+): Promise<string> => {
+  const payload: Record<string, unknown> = { prompt, aspectRatio };
+  if (photoDataUrl) {
+    const jpeg = await photoToJpegBase64(photoDataUrl);
+    payload.imageParts = [{ inlineData: { mimeType: 'image/jpeg', data: jpeg } }];
+  }
+  const response = await fetch('/api/gemini/generate-image', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error(await readServerError(response));
+  const result = await response.json();
+  if (result.imageUrl) return result.imageUrl;
+  const imagePart = result?.candidates?.[0]?.content?.parts?.find((p: any) => p.inlineData);
+  if (imagePart) return `data:${imagePart.inlineData.mimeType || 'image/png'};base64,${imagePart.inlineData.data}`;
+  throw new Error('A IA não retornou a imagem. Tente gerar novamente.');
+};
+
+export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
+  isOpen,
+  onClose,
+  profile,
+  onUpdateProfile,
+}) => {
+  const [mode, setMode] = useState<'banner' | 'produto'>('banner');
+  const [temaId, setTemaId] = useState('promocao');
+  const [frase, setFrase] = useState('');
+  const [textoMenor, setTextoMenor] = useState('');
+  const [formato, setFormato] = useState<FormatoId>('os-dois');
+  const [photo, setPhoto] = useState('');
+  const [sugestoes, setSugestoes] = useState<string[]>([]);
+  const [loadingSugestoes, setLoadingSugestoes] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [resultados, setResultados] = useState<Resultado[]>([]);
+  const [error, setError] = useState('');
+  const [pessoa, setPessoa] = useState<Pessoa>('nenhuma');
+  const [progresso, setProgresso] = useState('');
+  const [salvas, setSalvas] = useState<SavedBannerFoto[]>([]);
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
+  const [savingId, setSavingId] = useState('');
+
+  // Galeria salva na conta dela (separada por cliente, no perfil do ateliê).
+  useEffect(() => {
+    if (isOpen) setSalvas(profile?.savedBannerFotos || []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  if (!isOpen) return null;
+
+  const tema = TEMAS.find((t) => t.id === temaId) || TEMAS[0];
+  const theme = profile?.storeTheme || FALLBACK_THEME;
+  const palette = [theme.primaryColor, theme.secondaryColor, theme.accentColor, theme.buttonColor].filter(
+    (c, i, arr) => c && arr.indexOf(c) === i
+  );
+  const storeName = profile?.name || 'minha loja';
+
+  const handlePhotoFile = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => setPhoto((e.target?.result as string) || '');
+    reader.readAsDataURL(file);
+  };
+
+  const pedirSugestoes = async () => {
+    setError('');
+    setLoadingSugestoes(true);
+    try {
+      const prompt = [
+        `Crie 6 frases de impacto curtas e chamativas, em português brasileiro, para o banner da loja de artesanato "${storeName}" com o tema ${tema.label}.`,
+        'Cada frase com no máximo 6 palavras, alegre e vendedora, para artesãs de sublimação e costura criativa.',
+        'Responda somente com as 6 frases, uma por linha, sem números, sem aspas e sem explicações.',
+      ].join(' ');
+      const response = await fetch('/api/gemini/generate-content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...sessionTokenHeaders() },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+      });
+      if (!response.ok) throw new Error(await readServerError(response));
+      const result = await response.json();
+      const raw =
+        result.text ||
+        result.candidates?.[0]?.content?.parts?.map((part: any) => part.text || '').join('') ||
+        '';
+      const lines = String(raw)
+        .split('\n')
+        .map((l: string) => l.replace(/^\s*[-•\d.)]+\s*/, '').replace(/^["“]+|["”]+$/g, '').trim())
+        .filter((l: string) => l.length > 2)
+        .slice(0, 6);
+      if (!lines.length) throw new Error('A IA não retornou sugestões agora. Tente de novo.');
+      setSugestoes(lines);
+    } catch (err: any) {
+      setError(err?.message || 'Não foi possível pedir sugestões agora. Tente novamente.');
+    } finally {
+      setLoadingSugestoes(false);
+    }
+  };
+
+  const bannerPrompt = (kind: 'computador' | 'celular') => {
+    const fraseFinal = frase.trim() || tema.label;
+    const partes = [
+      `Crie um banner profissional e bonito para a loja virtual de artesanato "${storeName}", tema ${tema.label}, formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}.`,
+      `Texto principal grande, em destaque, escrito exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
+    ];
+    if (textoMenor.trim()) {
+      partes.push(`Texto menor logo abaixo, escrito exatamente assim: "${textoMenor.trim()}".`);
+    }
+    partes.push(
+      `Use as cores da paleta da loja dela: ${palette.join(', ')} (fundo, ondas, formas e detalhes nessas cores, combinando com a vitrine).`,
+      `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}.`,
+      photo
+        ? 'Use a foto do produto enviada sem mudar o produto: preserve a peça exatamente como ela é, bem destacada de um lado do banner, com o texto do outro lado.'
+        : 'Mostre peças de artesanato de sublimação e costura criativa (bolsa, necessaire, estojo, caneca personalizada), sem nenhuma roupa.',
+      kind === 'computador'
+        ? 'IMPORTANTE: deixe o texto e os elementos principais bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo continua até as bordas.'
+        : 'IMPORTANTE: deixe o texto e os elementos principais bem no meio da imagem, sem encostar nas bordas.',
+      'Nenhum outro texto além dos pedidos. Nada de marca d’água.'
+    );
+    return partes.join(' ');
+  };
+
+  const produtoPrompt = (variacao: string) =>
+    [
+      'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com luz bonita e um cenário bacana de acordo com o produto.',
+      'Preserve o produto exatamente como ele é: mesma peça, mesma estampa, mesmas cores, sem mudar o desenho.',
+      variacao,
+      `Cenário combinando com as cores da paleta da loja dela: ${palette.join(', ')}, sombra suave e clima de loja de artesanato premium.`,
+      (PESSOAS.find((p) => p.id === pessoa) || PESSOAS[0]).prompt,
+      'Sem texto e sem marca d’água.',
+    ].join(' ');
+
+  // Salva imagens na conta dela (galeria da ferramenta, separada por
+  // cliente). Para a conta salva em JPEG leve no mesmo tamanho; o PNG
+  // exato continua no botão Baixar.
+  const salvarNaConta = async (itens: Resultado[]): Promise<boolean> => {
+    if (!itens.length) return true;
+    const novas: SavedBannerFoto[] = [];
+    for (const r of itens) {
+      const jpeg = await fitExactSize(r.png, r.width, r.height, 'image/jpeg');
+      novas.push({
+        id: r.id,
+        kind: r.kind,
+        label: r.label,
+        image: jpeg,
+        subtitle: r.kind === 'produto' ? undefined : frase.trim() || tema.label,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    const lista = [...novas, ...salvas].slice(0, 30);
+    await onUpdateProfile({ savedBannerFotos: lista });
+    setSalvas(lista);
+    setSavedIds((prev) => {
+      const next = { ...prev };
+      itens.forEach((r) => (next[r.id] = true));
+      return next;
+    });
+    return true;
+  };
+
+  const gerar = async () => {
+    setError('');
+    setApplied(false);
+    if (mode === 'produto' && !photo) {
+      setError('Envie a foto do seu produto primeiro, aí a IA remodela ela todinha.');
+      return;
+    }
+    setGenerating(true);
+    setResultados([]);
+    try {
+      const novos: Resultado[] = [];
+      let falhas = 0;
+      let ultimoErro = '';
+      if (mode === 'produto') {
+        // 5 fotos em ângulos e cenários diferentes (cada uma conta no
+        // limite diário de imagens que já existe na plataforma).
+        for (let i = 0; i < VARIACOES_PRODUTO.length; i++) {
+          setProgresso(`Criando a foto ${i + 1} de ${VARIACOES_PRODUTO.length}...`);
+          try {
+            const raw = await generateImageViaServer(produtoPrompt(VARIACOES_PRODUTO[i]), '1:1', photo);
+            const png = await fitExactSize(raw, 1200, 1200, 'image/png');
+            const r: Resultado = {
+              id: `produto-${Date.now()}-${i}`,
+              kind: 'produto',
+              label: `Foto ${i + 1} do produto — 1200 × 1200`,
+              width: 1200,
+              height: 1200,
+              png,
+            };
+            novos.push(r);
+            setResultados([...novos]);
+          } catch (err: any) {
+            falhas++;
+            ultimoErro = err?.message || '';
+            if (/limite|429/i.test(ultimoErro)) break;
+          }
+        }
+        if (!novos.length) throw new Error(ultimoErro || 'Não foi possível gerar agora. Tente novamente.');
+        if (falhas > 0) {
+          setError(`Ficaram prontas ${novos.length} de ${VARIACOES_PRODUTO.length} fotos. ${ultimoErro}`);
+        }
+      } else {
+        const kinds: Array<'computador' | 'celular'> =
+          formato === 'os-dois' ? ['computador', 'celular'] : [formato];
+        for (const kind of kinds) {
+          const f = FORMATOS[kind];
+          setProgresso(`Criando o ${f.label.toLowerCase()}...`);
+          const raw = await generateImageViaServer(bannerPrompt(kind), f.aspectRatio, photo || undefined);
+          const png = await fitExactSize(raw, f.width, f.height, 'image/png');
+          novos.push({
+            id: `${kind}-${Date.now()}`,
+            kind,
+            label: `${f.label} — ${f.width} × ${f.height}`,
+            width: f.width,
+            height: f.height,
+            png,
+          });
+          setResultados([...novos]);
+        }
+        // Banner gerado fica SALVO direto na conta dela, sem baixar e
+        // subir de novo. Depois é só apertar "Usar na minha loja".
+        try {
+          await salvarNaConta(novos);
+        } catch {
+          setError('O banner ficou pronto, mas não consegui salvar na sua conta agora. Baixe a imagem aqui.');
+        }
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Não foi possível gerar agora. Tente novamente.');
+    } finally {
+      setGenerating(false);
+      setProgresso('');
+    }
+  };
+
+  const salvarResultado = async (r: Resultado) => {
+    setError('');
+    setSavingId(r.id);
+    try {
+      await salvarNaConta([r]);
+    } catch {
+      setError('Não foi possível salvar agora. Baixe a imagem e tente de novo.');
+    } finally {
+      setSavingId('');
+    }
+  };
+
+  const excluirSalva = async (id: string) => {
+    const lista = salvas.filter((x) => x.id !== id);
+    setSalvas(lista);
+    try {
+      await onUpdateProfile({ savedBannerFotos: lista });
+    } catch {
+      setError('Não foi possível excluir agora. Tente novamente.');
+    }
+  };
+
+  const baixar = (r: Resultado) => {
+    const a = document.createElement('a');
+    a.href = r.png;
+    a.download =
+      r.kind === 'produto'
+        ? 'foto-produto-1200x1200.png'
+        : r.kind === 'computador'
+          ? 'banner-computador-1920x600.png'
+          : 'banner-celular-750x900.png';
+    a.click();
+  };
+
+  // Aplica direto como banner da loja (carrossel), sem baixar e subir.
+  const aplicarBanner = async (
+    desktopImg: string | undefined,
+    mobileImg: string | undefined,
+    subtitle: string
+  ) => {
+    if (!desktopImg && !mobileImg) return;
+    const atuais = profile?.banners || [];
+    if (atuais.length >= 5) {
+      setError(
+        'O carrossel da sua loja já tem 5 banners. Apague um em "Personalizar Minha Loja" para colocar este, ou baixe a imagem aqui.'
+      );
+      return;
+    }
+    setError('');
+    setApplying(true);
+    try {
+      const novo: StoreBanner = {
+        id: `banner-ia-${Date.now()}`,
+        desktop: desktopImg || mobileImg!,
+        mobile: mobileImg,
+        title: tema.label,
+        subtitle,
+      };
+      const banners = [...atuais, novo];
+      await onUpdateProfile({
+        banners,
+        ...(atuais.length === 0
+          ? { banner: novo.desktop, mobileBanner: mobileImg || novo.desktop, bannerTagline: subtitle }
+          : {}),
+      });
+      setApplied(true);
+    } catch {
+      setError('Não foi possível colocar o banner na loja agora. Baixe a imagem e tente de novo.');
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const usarNaLoja = async () => {
+    const desktop = resultados.find((r) => r.kind === 'computador');
+    const mobile = resultados.find((r) => r.kind === 'celular');
+    const desktopJpeg = desktop
+      ? await fitExactSize(desktop.png, desktop.width, desktop.height, 'image/jpeg')
+      : undefined;
+    const mobileJpeg = mobile
+      ? await fitExactSize(mobile.png, mobile.width, mobile.height, 'image/jpeg')
+      : undefined;
+    await aplicarBanner(desktopJpeg, mobileJpeg, frase.trim() || tema.label);
+  };
+
+  const usarSalvaNaLoja = async (item: SavedBannerFoto) => {
+    if (item.kind === 'computador') {
+      await aplicarBanner(item.image, undefined, item.subtitle || item.label);
+    } else if (item.kind === 'celular') {
+      await aplicarBanner(undefined, item.image, item.subtitle || item.label);
+    }
+  };
+
+  const chipClass = (active: boolean) =>
+    `px-4 py-2.5 rounded-2xl font-bold border transition cursor-pointer text-sm lg:text-[18px] ${
+      active
+        ? 'bg-gradient-to-r from-[#7219B6] to-[#E615A8] text-white border-transparent shadow-md'
+        : 'bg-white text-[#310B48] border-[#BA66F2]/40 hover:bg-[#F2E5FF]'
+    }`;
+
+  return (
+    <div className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="w-full max-w-6xl bg-[#FFF9FD] rounded-3xl shadow-2xl border border-[#BA66F2]/30 my-auto">
+        {/* Cabeçalho */}
+        <div className="flex items-start justify-between gap-4 p-5 sm:p-7 pb-0">
+          <div>
+            <h2 className="font-serif font-black text-[#310B48] text-2xl lg:text-[34px] leading-tight flex items-center gap-2">
+              <Sparkles className="w-7 h-7 text-[#E615A8] shrink-0" />
+              Criar Banner e Fotos
+            </h2>
+            <p className="text-stone-600 mt-1 text-sm lg:text-[18px]">
+              A IA faz o banner da sua loja e a foto do produto bonita pra postar, já no tamanho certo e com as cores da sua loja.
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 cursor-pointer shrink-0"
+            aria-label="Fechar"
+          >
+            <X className="w-6 h-6" />
+          </button>
+        </div>
+
+        <div className="p-5 sm:p-7 space-y-6">
+          {/* O que criar */}
+          <div className="flex flex-wrap gap-2.5">
+            <button onClick={() => setMode('banner')} className={chipClass(mode === 'banner')}>
+              <span className="inline-flex items-center gap-2">
+                <LayoutGrid className="w-5 h-5" /> Banner da loja
+              </span>
+            </button>
+            <button onClick={() => setMode('produto')} className={chipClass(mode === 'produto')}>
+              <span className="inline-flex items-center gap-2">
+                <ImageIcon className="w-5 h-5" /> Foto de produto bonita
+              </span>
+            </button>
+            <span className="inline-flex items-center gap-2 ml-auto text-sm lg:text-[18px] text-stone-600">
+              Cores da sua loja:
+              {palette.map((c) => (
+                <span
+                  key={c}
+                  className="w-6 h-6 rounded-full border border-stone-300 inline-block"
+                  style={{ backgroundColor: c }}
+                  title={c}
+                />
+              ))}
+            </span>
+          </div>
+
+          {mode === 'banner' && (
+            <>
+              {/* Temas */}
+              <div>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">1. Escolha o tema</h3>
+                <div className="flex flex-wrap gap-2.5">
+                  {TEMAS.map((t) => (
+                    <button key={t.id} onClick={() => setTemaId(t.id)} className={chipClass(temaId === t.id)}>
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Frase */}
+              <div>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">2. Escreva a frase do banner</h3>
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    value={frase}
+                    onChange={(e) => setFrase(e.target.value)}
+                    placeholder={`Ex.: ${tema.label} imperdível!`}
+                    maxLength={60}
+                    className="flex-1 px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+                  />
+                  <button
+                    onClick={pedirSugestoes}
+                    disabled={loadingSugestoes || generating}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#310B48] hover:bg-[#21072F] text-white font-bold text-sm lg:text-[18px] cursor-pointer disabled:opacity-50"
+                  >
+                    {loadingSugestoes ? <Loader2 className="w-5 h-5 animate-spin" /> : <Wand2 className="w-5 h-5 text-[#BA66F2]" />}
+                    Sugestões de IA
+                  </button>
+                </div>
+                {sugestoes.length > 0 && (
+                  <div className="flex flex-wrap gap-2.5 mt-3">
+                    {sugestoes.map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setFrase(s)}
+                        className="px-4 py-2.5 rounded-2xl bg-[#F2E5FF] hover:bg-[#EBD6FF] text-[#7219B6] font-bold border border-[#BA66F2]/30 cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <input
+                  value={textoMenor}
+                  onChange={(e) => setTextoMenor(e.target.value)}
+                  placeholder="Texto menor embaixo (opcional). Ex.: Peças feitas à mão com carinho"
+                  maxLength={80}
+                  className="w-full mt-2.5 px-4 py-3 rounded-2xl border border-stone-200 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
+                />
+              </div>
+
+              {/* Formato */}
+              <div>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">3. Qual tamanho?</h3>
+                <div className="flex flex-wrap gap-2.5">
+                  <button onClick={() => setFormato('computador')} className={chipClass(formato === 'computador')}>
+                    <span className="inline-flex items-center gap-2">
+                      <Monitor className="w-5 h-5" /> Computador 1920 × 600
+                    </span>
+                  </button>
+                  <button onClick={() => setFormato('celular')} className={chipClass(formato === 'celular')}>
+                    <span className="inline-flex items-center gap-2">
+                      <Smartphone className="w-5 h-5" /> Celular 750 × 900
+                    </span>
+                  </button>
+                  <button onClick={() => setFormato('os-dois')} className={chipClass(formato === 'os-dois')}>
+                    Os dois
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Foto do produto (obrigatória no modo produto, opcional no banner) */}
+          <div>
+            <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">
+              {mode === 'produto' ? 'Envie a foto do seu produto' : '4. Foto do seu produto no banner (opcional)'}
+            </h3>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => handlePhotoFile(e.target.files?.[0])}
+            />
+            {photo ? (
+              <div className="flex items-center gap-4">
+                <img src={photo} alt="Foto do produto" className="w-24 h-24 object-cover rounded-2xl border border-stone-200" />
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    onClick={() => fileRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-[#BA66F2]/40 text-[#7219B6] font-bold cursor-pointer text-sm lg:text-[18px]"
+                  >
+                    <Upload className="w-5 h-5" /> Trocar foto
+                  </button>
+                  <button
+                    onClick={() => setPhoto('')}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-stone-600 font-bold cursor-pointer text-sm lg:text-[18px]"
+                  >
+                    <Trash2 className="w-5 h-5" /> Tirar foto
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border-2 border-dashed border-[#BA66F2]/50 text-[#7219B6] font-bold cursor-pointer hover:bg-[#F2E5FF] text-sm lg:text-[18px]"
+              >
+                <Upload className="w-5 h-5" />
+                {mode === 'produto' ? 'Enviar foto do produto' : 'Enviar foto do produto (se quiser)'}
+              </button>
+            )}
+            {mode === 'produto' && (
+              <>
+                <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
+                  A IA remodela a foto todinha, com luz bonita e cenário de acordo com o produto, sem mudar a peça.
+                  Saem 5 fotos em ângulos e cenários diferentes, em 1200 × 1200 pra postar. Você escolhe quais salvar.
+                </p>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mt-5 mb-2.5">Foto com pessoa?</h3>
+                <div className="flex flex-wrap gap-2.5">
+                  {PESSOAS.map((p) => (
+                    <button key={p.id} onClick={() => setPessoa(p.id)} className={chipClass(pessoa === p.id)}>
+                      <span className="inline-flex items-center gap-2">
+                        <User className="w-5 h-5" /> {p.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {error && (
+            <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 font-semibold text-sm lg:text-[18px]">
+              {error}
+            </div>
+          )}
+
+          <button
+            onClick={gerar}
+            disabled={generating}
+            className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#7219B6] via-[#BA137A] to-[#E615A8] hover:opacity-95 text-white font-black shadow-lg cursor-pointer disabled:opacity-60 text-base lg:text-[20px] inline-flex items-center justify-center gap-2"
+          >
+            {generating ? <Loader2 className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
+            {generating
+              ? progresso || 'A IA está criando... pode demorar um pouquinho'
+              : mode === 'produto'
+                ? 'Criar 5 fotos bonitas do produto'
+                : 'Criar meu banner'}
+          </button>
+
+          {/* Resultados */}
+          {resultados.length > 0 && (
+            <div className="space-y-5">
+              {resultados.map((r) => (
+                <div key={r.id} className="bg-white rounded-3xl border border-stone-200 p-4 sm:p-5 shadow-sm">
+                  <p className="font-bold text-[#310B48] mb-3 text-base lg:text-[20px]">{r.label}</p>
+                  <img
+                    src={r.png}
+                    alt={r.label}
+                    className={`w-full rounded-2xl border border-stone-100 object-cover ${
+                      r.kind === 'celular' ? 'max-w-sm mx-auto aspect-[750/900]' : r.kind === 'produto' ? 'max-w-md mx-auto aspect-square' : 'aspect-[1920/600]'
+                    }`}
+                  />
+                  <div className="flex flex-wrap gap-2.5 mt-4">
+                    <button
+                      onClick={() => baixar(r)}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#310B48] hover:bg-[#21072F] text-white font-bold cursor-pointer text-sm lg:text-[18px]"
+                    >
+                      <Download className="w-5 h-5" /> Baixar imagem
+                    </button>
+                    {savedIds[r.id] ? (
+                      <span className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-sm lg:text-[18px]">
+                        <Check className="w-5 h-5" /> Salva na sua conta
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => salvarResultado(r)}
+                        disabled={savingId === r.id}
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border border-[#BA66F2]/50 text-[#7219B6] font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                      >
+                        {savingId === r.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+                        Salvar na minha conta
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+
+              {mode === 'banner' &&
+                (applied ? (
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold inline-flex items-center gap-2 text-sm lg:text-[18px]">
+                    <Check className="w-6 h-6" /> Banner colocado na sua loja! Veja em "Ver Vitrine da Cliente".
+                  </div>
+                ) : (
+                  <button
+                    onClick={usarNaLoja}
+                    disabled={applying}
+                    className="w-full py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-md cursor-pointer disabled:opacity-60 text-base lg:text-[20px] inline-flex items-center justify-center gap-2"
+                  >
+                    {applying ? <Loader2 className="w-6 h-6 animate-spin" /> : <Store className="w-6 h-6" />}
+                    Usar na minha loja
+                  </button>
+                ))}
+            </div>
+          )}
+
+          {/* Minhas imagens salvas na conta */}
+          {salvas.length > 0 && (
+            <div>
+              <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">Minhas imagens salvas</h3>
+              <p className="text-stone-600 mb-3 text-sm lg:text-[18px]">
+                Ficam guardadas na sua conta. Banner salvo dá pra colocar na loja com um botão, sem baixar e subir de novo.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {salvas.map((item) => (
+                  <div key={item.id} className="bg-white rounded-3xl border border-stone-200 p-3 shadow-sm">
+                    <img
+                      src={item.image}
+                      alt={item.label}
+                      className={`w-full rounded-2xl object-cover ${
+                        item.kind === 'celular' ? 'aspect-[750/900]' : item.kind === 'produto' ? 'aspect-square' : 'aspect-[1920/600]'
+                      }`}
+                    />
+                    <p className="font-bold text-[#310B48] mt-2.5 text-sm lg:text-[18px]">{item.label}</p>
+                    <div className="flex flex-wrap gap-2 mt-2.5">
+                      {item.kind !== 'produto' && (
+                        <button
+                          onClick={() => usarSalvaNaLoja(item)}
+                          disabled={applying}
+                          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 text-sm lg:text-[18px]"
+                        >
+                          <Store className="w-5 h-5" /> Usar na loja
+                        </button>
+                      )}
+                      <a
+                        href={item.image}
+                        download={item.kind === 'produto' ? 'foto-produto.jpg' : 'banner-loja.jpg'}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#310B48] hover:bg-[#21072F] text-white font-bold cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        <Download className="w-5 h-5" /> Baixar
+                      </a>
+                      <button
+                        onClick={() => excluirSalva(item.id)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-stone-200 text-stone-600 font-bold cursor-pointer text-sm lg:text-[18px]"
+                      >
+                        <Trash2 className="w-5 h-5" /> Excluir
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {applied && (
+                <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold inline-flex items-center gap-2 mt-4 text-sm lg:text-[18px]">
+                  <Check className="w-6 h-6" /> Banner colocado na sua loja! Veja em "Ver Vitrine da Cliente".
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
