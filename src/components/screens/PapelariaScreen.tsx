@@ -25,6 +25,12 @@ export const PapelariaScreen: React.FC<PapelariaScreenProps> = ({ onClose, onOpe
       gradient: 'bg-gradient-to-r from-[#6929df] via-[#7d3bf5] to-[#914df7]',
       shadow: 'shadow-[0_12px_32px_rgba(105,41,223,0.55)] hover:shadow-[0_16px_44px_rgba(105,41,223,0.8)]',
     },
+    {
+      id: 'mascotinho-escolar',
+      title: 'Mascotinho Escolar',
+      gradient: 'bg-gradient-to-r from-[#7c3aed] via-[#c026d3] to-[#ec4899]',
+      shadow: 'shadow-[0_12px_32px_rgba(192,38,211,0.55)] hover:shadow-[0_16px_44px_rgba(192,38,211,0.8)]',
+    },
   ];
 
   return (
