@@ -25,11 +25,13 @@ import { PRESET_THEMES } from './StoreCustomizerModal';
 // ---------------------------------------------------------------------------
 // CRIAR BANNER E FOTOS (dentro de Loja e Catálogo do Meu Ateliê)
 //
-// A cliente escolhe o tema (promoção, Natal, Dia das Mães...), escreve a
-// frase ou pede sugestões de IA, e a IA gera o banner da loja já nos
-// tamanhos certos (computador 1920×600, celular 750×900) com as cores da
-// paleta que ela escolheu para a vitrine. Também faz a foto do produto
-// bonita pra postar (1200×1200) a partir da foto dela.
+// A cliente escolhe o tipo de banner, o tema (promoção, Natal, Dia das
+// Mães...), escreve a frase ou pede sugestões de IA, e a IA gera o banner
+// da loja já nos tamanhos certos (computador 1920×600, celular 750×900)
+// com as cores escolhidas. No tipo "Produto em destaque" (o estilo do
+// prompt mestre da Artes), a peça dela aparece grande e bem visível de um
+// lado e os textos com letras bonitas e decoradas ficam do outro. Também
+// faz a foto do produto bonita pra postar (1200×1200) a partir da foto dela.
 //
 // Geração pelo servidor (POST /api/gemini/generate-image e
 // /api/gemini/generate-content), com a chave do Gemini salva no Admin API —
@@ -58,11 +60,22 @@ interface Tema {
   visual: string;
 }
 
+// Campanhas do prompt mestre da Artes primeiro (Lançamento, Promoção,
+// Black Friday, Oferta do dia, Novidades, Queima de estoque, Coleção
+// especial, Data comemorativa, Destaque da loja e Frete grátis), depois
+// as datas comemorativas específicas que a ferramenta já tinha.
 const TEMAS: Tema[] = [
-  { id: 'promocao', label: 'Promoção', visual: 'selo de desconto chamativo, confetes e brilhos de oferta' },
+  { id: 'lancamento', label: 'Lançamento', visual: 'brilho de estreia, estrelas delicadas e clima premium de novidade chegando' },
+  { id: 'promocao', label: 'Promoção', visual: 'clima alegre de oportunidade, brilhos elegantes e cores vivas sem parecer panfleto' },
+  { id: 'black-friday', label: 'Black Friday', visual: 'fundo escuro elegante com dourado e brilho premium' },
+  { id: 'oferta-do-dia', label: 'Oferta do dia', visual: 'luz quente de oportunidade do dia, brilhos dourados discretos e urgência elegante' },
   { id: 'novidades', label: 'Novidades', visual: 'brilhos de lançamento, estrelas e sensação de novidade chegando' },
-  { id: 'ofertas', label: 'Ofertas', visual: 'etiquetas de preço bonitas, selo de oferta e cores vibrantes' },
-  { id: 'black-friday', label: 'Black Friday', visual: 'fundo escuro elegante com dourado, selo Black Friday e brilho premium' },
+  { id: 'queima-de-estoque', label: 'Queima de estoque', visual: 'energia comercial elegante, contraste refinado e presença forte sem parecer panfleto' },
+  { id: 'colecao-especial', label: 'Coleção especial', visual: 'composição editorial refinada, ornamentos delicados e clima de coleção autoral' },
+  { id: 'data-comemorativa', label: 'Data comemorativa', visual: 'ornamentos festivos elegantes combinando com o produto e com a data celebrada' },
+  { id: 'destaque-da-loja', label: 'Destaque da loja', visual: 'vitrine elegante, luz de destaque suave e clima premium de produto protagonista' },
+  { id: 'frete-gratis', label: 'Frete grátis', visual: 'clima leve e alegre de entrega, caminho delicado e brilhos suaves' },
+  { id: 'ofertas', label: 'Ofertas', visual: 'clima vibrante e elegante de oportunidade, com brilhos refinados' },
   { id: 'natal', label: 'Natal', visual: 'pinheiro, bolinhas vermelhas e douradas, neve suave e luzes de Natal' },
   { id: 'ano-novo', label: 'Ano Novo', visual: 'fogos dourados, taças, brilhos e clima de recomeço' },
   { id: 'dia-das-maes', label: 'Dia das Mães', visual: 'flores delicadas, corações e clima carinhoso de mãe' },
@@ -77,6 +90,25 @@ const TEMAS: Tema[] = [
 ];
 
 type FormatoId = 'computador' | 'celular' | 'os-dois';
+
+// Tipos de banner que a pessoa escolhe antes de gerar. O padrão é o
+// "Produto em destaque", no estilo do prompt mestre da Artes: peça grande
+// e bem visível de um lado, textos com letras bonitas do outro. O outro
+// tipo é o banner que já existia, nas cores escolhidas e com a frase.
+type TipoBanner = 'produto-destaque' | 'cores-frase';
+
+const TIPOS_BANNER: Array<{ id: TipoBanner; label: string; descricao: string }> = [
+  {
+    id: 'produto-destaque',
+    label: 'Produto em destaque',
+    descricao: 'Sua peça grande e bem visível de um lado, com letras bonitas e decoradas do outro.',
+  },
+  {
+    id: 'cores-frase',
+    label: 'Cores e frase',
+    descricao: 'Banner nas cores escolhidas, com a sua frase em destaque.',
+  },
+];
 
 const FORMATOS: Record<'computador' | 'celular', { label: string; width: number; height: number; aspectRatio: string }> = {
   computador: { label: 'Banner do computador', width: 1920, height: 600, aspectRatio: '16:9' },
@@ -98,9 +130,9 @@ const PESSOAS: Array<{ id: Pessoa; label: string; sujeito: string }> = [
 // produto no cenário com os elementos do uso ao redor.
 const POSES_COM_PESSOA = [
   (sujeito: string) =>
-    `Nesta foto aparece ${sujeito} sorrindo, de frente para a câmera, segurando o produto com as duas mãos na altura da cintura e mostrando ele bem para a câmera, num cenário bonito e organizado que combine com o produto, com elementos do uso dele ao redor. O produto continua grande, nítido e em destaque.`,
+    `Nesta foto aparece ${sujeito} sorrindo, de frente para a câmera, segurando o produto pelas bordas, sem cobrir a estampa nem os detalhes, e mostrando a mesma face visível da foto enviada bem para a câmera, num cenário bonito e organizado que combine com o produto, com elementos do uso dele ao redor. O produto continua grande, nítido e em destaque.`,
   (sujeito: string) =>
-    `Nesta foto aparece ${sujeito} sorrindo, de lado, em pose bem diferente da outra foto com pessoa, usando o produto com naturalidade no dia a dia (carregando, vestindo no ombro ou usando do jeito certo para esse produto), num OUTRO cenário bonito e organizado, diferente do cenário da outra foto com pessoa, com elementos do uso do produto ao redor, mostrando como ele é útil. O produto continua grande, nítido e em destaque.`,
+    `Nesta foto aparece ${sujeito} sorrindo, em pose bem diferente da outra foto com pessoa, usando o produto com naturalidade no dia a dia (carregando, vestindo no ombro ou usando do jeito certo para esse produto), num OUTRO cenário bonito e organizado, diferente do cenário da outra foto com pessoa, com elementos do uso do produto ao redor, mostrando como ele é útil. Mesmo em uso, mostre só a face visível na foto enviada: não vire a peça para inventar lateral, verso ou interior que não aparecem na referência. O produto continua grande, nítido e em destaque.`,
 ];
 
 const SEM_PESSOA = 'Nesta foto NÃO aparece nenhuma pessoa e nenhuma mão: só o produto no cenário, com os elementos do uso dele ao redor.';
@@ -118,11 +150,11 @@ const SEM_PESSOA = 'Nesta foto NÃO aparece nenhuma pessoa e nenhuma mão: só o
 // cenários diferentes); as outras 3 são sem pessoa. Sem pessoa
 // escolhida, nenhuma foto leva pessoa.
 const VARIACOES_PRODUTO: Array<{ texto: string; comPessoa?: number }> = [
-  { texto: 'Foto de frente, peça inteira, grande e bem destacada no centro, cenário bonito que combine com o produto, com elementos do uso dele arrumadinhos ao redor, luz natural bonita.' },
-  { texto: 'Ângulo de lado, três quartos, mostrando a profundidade e o acabamento da peça, outro cenário que combine com o produto, com elementos do uso dele ao redor, luz natural bonita.', comPessoa: 0 },
-  { texto: 'Vista de cima (flat lay): peça no centro sobre uma superfície bonita, com os elementos do uso dela arrumadinhos ao redor, tudo organizado e bonito, luz natural bonita.' },
-  { texto: 'Close nos detalhes: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, com o cenário e os elementos do uso desfocados ao fundo.' },
-  { texto: 'Peça em uso no cenário dela, mostrando o benefício e a utilidade no dia a dia, com os elementos do uso ao redor, tudo arrumadinho.', comPessoa: 1 },
+  { texto: 'Foto de frente, peça inteira, grande e bem destacada no centro, fiel à foto original, cenário bonito que combine com o produto, com elementos do uso dele arrumadinhos ao redor, luz e sombra realistas.' },
+  { texto: 'Outro enquadramento comercial da mesma face visível da peça, um pouco mais perto, em outro cenário que combine com o produto, com elementos do uso dele ao redor, luz e sombra realistas. Não invente lateral, verso ou interior que não aparecem na foto enviada.', comPessoa: 0 },
+  { texto: 'Apresentação deitada (flat lay) da mesma face visível da peça sobre uma superfície bonita, com os elementos do uso dela arrumadinhos ao redor, tudo organizado e bonito, luz e sombra realistas. Não mostre face oculta nem abra a peça.' },
+  { texto: 'Close somente nos detalhes visíveis na foto enviada: aproxime para mostrar a qualidade da estampa, da costura e do acabamento, com o cenário e os elementos do uso desfocados ao fundo. Não invente detalhe novo.' },
+  { texto: 'Peça no cenário de uso dela, em enquadramento mais aberto, mostrando o benefício e a utilidade no dia a dia, com os elementos do uso ao redor, tudo arrumadinho e sem inventar faces ocultas.', comPessoa: 1 },
 ];
 
 // Preservação do produto (pedido da Artes em 2026-12-12): a IA estava
@@ -131,7 +163,29 @@ const VARIACOES_PRODUTO: Array<{ texto: string; comPessoa?: number }> = [
 // EXATAMENTE como na foto enviada; só o cenário e os elementos do uso
 // ao redor podem mudar.
 const PRESERVAR_PRODUTO =
-  'REGRA MAIS IMPORTANTE — NÃO MODIFIQUE O PRODUTO: o produto tem que aparecer EXATAMENTE como na foto enviada, a mesma peça, sem nenhuma alteração. Mesma estampa, mesmas cores, mesmo formato, mesmos detalhes. A alça (ou asa) continua presa DO MESMO LADO da peça, do mesmo jeito que está na foto enviada — nunca troque a alça de lado. Zíperes, cursores, bolsos, botões, fechos e costuras nos mesmos lugares. NUNCA espelhe a imagem, nunca vire o produto do avesso, nunca invente, apague, acrescente ou mude nenhum detalhe da peça. Só o cenário, a luz e os elementos do uso ao redor podem mudar; o produto em si fica igualzinho à foto enviada.';
+  'REGRA MAIS IMPORTANTE — FIDELIDADE ABSOLUTA AO PRODUTO: a fotografia enviada é a verdade. Recorte e reutilize o produto da foto original sem redesenhá-lo; componha cenário, luz, sombra e texto ao redor. O produto tem que aparecer EXATAMENTE como na foto enviada, a mesma peça, sem nenhuma alteração: mesma quantidade, formato, proporção, material, transparência, estampa, cores, frases, ilustrações, personagens, bordados, viés, acabamento e todos os detalhes visíveis. A alça (ou asa) continua presa DO MESMO LADO da peça, do mesmo jeito que está na foto enviada — nunca troque a alça de lado. Zíperes, cursores, bolsos, botões, fechos e costuras nos mesmos lugares. NUNCA espelhe a imagem, nunca vire o produto do avesso, nunca abra uma peça fechada, nunca crie outra versão, nunca troque a arte aplicada e nunca invente faces ocultas, lateral, verso ou interior que não aparecem na referência. Se já houver uma pessoa na foto enviada, não altere essa pessoa; não acrescente modelos ou mãos automaticamente — pessoa ou mãos só quando a cliente escolheu essa opção na ferramenta. Só o cenário, a luz e os elementos do uso ao redor podem mudar; o produto em si fica igualzinho à foto enviada.';
+
+// Regras do prompt mestre da Artes: termos como "moldes e artes",
+// "kit digital" e "PNG" são descrições do que ela vende, não ordem para
+// ilustrar esses itens. Ornamentos só ao redor, nunca sobre a estampa.
+const NAO_ILUSTRAR_DESCRICOES =
+  'Termos como "moldes e artes", "kit digital" e "PNG" são apenas descrições, não ordem para ilustrar: é proibido inventar moldes, desenhos técnicos, cartelas, estampas soltas, mockups, outras peças, arquivos ou listas de conteúdos. Não crie peças extras nem outra versão do produto.';
+
+const ORNAMENTOS_AO_REDOR =
+  'Flores, laços, estrelas, folhas e brilhos só ao redor da peça ou das letras, nunca sobre a estampa, sobre os detalhes do produto ou escondendo a peça.';
+
+// Três famílias de lettering do prompt mestre. A família é escolhida
+// automaticamente a cada geração (variando, nunca repetindo a mesma
+// arte); a cliente não escolhe nem precisa pedir estilo de fonte —
+// lettering profissional é o padrão automático.
+const FAMILIAS_LETTERING = [
+  'FAMÍLIA A — LETTERING ELEGANTE E PREMIUM: letras desenhadas com sofisticação, serifas especiais ou caligrafia refinada, composição editorial, luz suave e acabamentos delicados.',
+  'FAMÍLIA B — LETTERING ARTÍSTICO E ENCANTADOR: letras personalizadas, curvas bonitas, camadas e ornamentos do tema, com volume, contorno e detalhes equilibrados, visual de campanha comemorativa feita por designer.',
+  'FAMÍLIA C — LETTERING COMERCIAL IMPACTANTE: título marcante com tipografia personalizada, profundidade sutil, contraste refinado e forte presença visual, sem parecer panfleto.',
+];
+
+const REGRAS_LETTERING = (familia: string) =>
+  `DIREÇÃO DE ARTE OBRIGATÓRIA: acabamento de campanha autoral, com lettering elaborado, foto integrada e ornamentos elegantes. Use nesta geração ${familia} Lettering profissional é padrão automático. Lettering expressivo, legível, com boa hierarquia e respiro, no máximo dois estilos tipográficos coordenados; relevo, dourado, sombras, brilho e contornos só quando apropriados. Varie composição, letras e ornamentos: nunca replique uma arte anterior nem copie um modelo. PROIBIDO: texto comum sobre retângulos, cursiva genérica com sombra preta, fonte comum, faixas técnicas, tarjas grosseiras, gradiente pobre, letras deformadas, textos longos, círculos informativos, colagens e grades. Poucas palavras: uma chamada principal em lettering artístico, o nome da peça ou coleção quando couber e no máximo uma frase curta. Acentos certos, sem cortar nenhuma letra.`;
 
 const FALLBACK_THEME: StoreTheme = {
   primaryColor: '#7219B6',
@@ -257,6 +311,7 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   onUpdateProduct,
 }) => {
   const [mode, setMode] = useState<'banner' | 'produto'>('banner');
+  const [tipoBanner, setTipoBanner] = useState<TipoBanner>('produto-destaque');
   const [temaId, setTemaId] = useState('promocao');
   const [frase, setFrase] = useState('');
   const [textoMenor, setTextoMenor] = useState('');
@@ -281,6 +336,10 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   // geração sem uma salvar por cima da outra (o estado sozinho estaria
   // desatualizado dentro do laço das 5 fotos).
   const salvasRef = useRef<SavedBannerFoto[]>([]);
+  // Família de lettering desta geração de banner: escolhida sozinha a
+  // cada geração, diferente da anterior, para nunca repetir a mesma arte.
+  const familiaLetteringRef = useRef(FAMILIAS_LETTERING[0]);
+  const ultimaFamiliaLetteringRef = useRef(-1);
   const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
   const [savingId, setSavingId] = useState('');
   // Lixeirinha das imagens salvas: como toda imagem gerada salva
@@ -367,9 +426,15 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     setError('');
     setLoadingSugestoes(true);
     try {
+      const produto = nomeProduto.trim();
       const prompt = [
-        `Crie 6 frases de impacto curtas e chamativas, em português brasileiro, para o banner da loja de artesanato "${storeName}" com o tema ${tema.label}.`,
-        'Cada frase com no máximo 6 palavras, alegre e vendedora, para artesãs de sublimação e costura criativa.',
+        tipoBanner === 'produto-destaque'
+          ? `Crie 6 títulos grandes, curtos e chamativos, em português brasileiro, para um banner de produto em destaque da loja de artesanato "${storeName}", tema ${tema.label}${produto ? `, produto "${produto}"` : ''}.`
+          : `Crie 6 frases de impacto curtas e chamativas, em português brasileiro, para o banner da loja de artesanato "${storeName}" com o tema ${tema.label}${produto ? ` e o produto "${produto}"` : ''}.`,
+        tipoBanner === 'produto-destaque'
+          ? 'Cada título com no máximo 4 palavras, alegre e vendedor, no estilo "Novo Lançamento", para artesãs de sublimação e costura criativa.'
+          : 'Cada frase com no máximo 6 palavras, alegre e vendedora, para artesãs de sublimação e costura criativa.',
+        'Poucas palavras, acentos certos e nenhuma lista. Não invente preço, porcentagem de desconto, prazo nem condição de oferta.',
         'Responda somente com as 6 frases, uma por linha, sem números, sem aspas e sem explicações.',
       ].join(' ');
       const response = await fetch('/api/gemini/generate-content', {
@@ -400,30 +465,84 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const bannerPrompt = (kind: 'computador' | 'celular') => {
     const fraseFinal = frase.trim() || tema.label;
     const produto = nomeProduto.trim();
+
+    // Tipo "Produto em destaque": o estilo do prompt mestre da Artes.
+    // A peça dela fica grande, inteira e bem visível de um lado, num
+    // cenário que combina com o tema e com o produto; do outro lado vão
+    // os textos com letras bonitas e decoradas (título grande, selo com
+    // o nome do produto, nome da loja e a frase dela), nas cores
+    // escolhidas. O produto continua igualzinho ao da foto enviada.
+    if (tipoBanner === 'produto-destaque') {
+      const nomeLoja = profile?.name?.trim();
+      const rodapeLoja = (profile?.tagline || profile?.bannerTagline || '').trim();
+      // Poucas palavras (prompt mestre): chamada principal, nome da peça
+      // e no máximo UMA frase curta — a frase dela ou, se ela não
+      // escreveu, a frase de apresentação da loja dela. O nome da loja
+      // entra pequeno, como assinatura, e é só o da própria cliente.
+      const fraseCurta =
+        textoMenor.trim() || (rodapeLoja !== fraseFinal ? rodapeLoja : '');
+      const textos = [
+        `1) chamada principal bem grande em lettering artístico, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}"`,
+        produto
+          ? `2) logo abaixo da chamada, o nome da peça ou coleção numa faixinha elegante e delicada (nunca tarja grosseira nem faixa técnica), em letras maiúsculas, escrito exatamente assim: "${produto.toUpperCase()}"`
+          : '',
+        fraseCurta ? `3) uma única frase curta menor, escrita exatamente assim: "${fraseCurta}"` : '',
+        nomeLoja
+          ? `4) o nome da loja pequeno, como assinatura elegante, escrito exatamente assim: "${nomeLoja}"`
+          : '',
+      ].filter(Boolean);
+      return [
+        `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para a loja virtual de artesanato "${storeName}", formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+        kind === 'computador'
+          ? 'COMPOSIÇÃO: o produto enviado ocupa GRANDE a metade direita do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner. A metade esquerda é só para os textos, com fundo decorativo bonito combinando com o tema. Nada de texto por cima do produto e nada escondendo a peça.'
+          : 'COMPOSIÇÃO: o produto enviado ocupa GRANDE a parte de cima do banner, inteiro, bem visível, nítido e em destaque, como a estrela do banner. A parte de baixo é só para os textos, com fundo decorativo bonito combinando com o tema. Nada de texto por cima do produto e nada escondendo a peça.',
+        PRESERVAR_PRODUTO,
+        produto
+          ? `O produto é: "${produto}". Ao redor da peça, monte um cenário coerente com esse produto e com o tema ${tema.label}, bonito e organizado, com elementos do uso do produto arrumadinhos (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado), sem esconder nem cobrir a peça.`
+          : `Ao redor da peça, monte um cenário coerente com o produto da foto e com o tema ${tema.label}, bonito e organizado, com elementos do uso do produto arrumadinhos, sem esconder nem cobrir a peça.`,
+        `Visual da campanha: ${tema.visual}. Cenário bonito e organizado, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura. Nenhuma roupa. Não acrescente pessoa, modelo ou mãos.`,
+        NAO_ILUSTRAR_DESCRICOES,
+        ORNAMENTOS_AO_REDOR,
+        `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} nas letras, na faixinha elegante, nos enfeites e no fundo do lado dos textos, combinando com o tema — sem mudar as cores do produto.`,
+        REGRAS_LETTERING(familiaLetteringRef.current),
+        `TEXTOS DO BANNER, somente estes, todos do lado dos textos, com hierarquia clara de tamanho e enfeites delicados combinando com o tema: ${textos.join('; ')}.`,
+        kind === 'computador'
+          ? 'IMPORTANTE: deixe o produto inteiro e todos os textos bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo e o cenário continuam até as bordas.'
+          : 'IMPORTANTE: deixe o produto inteiro e todos os textos bem no meio da imagem, sem encostar nas bordas e sem cortar nenhuma letra.',
+        'Nenhum outro texto além dos pedidos, nenhuma letra inventada e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido.',
+      ].join(' ');
+    }
+
     const partes = [
-      `Crie um banner profissional, bonito e organizado para a loja virtual de artesanato "${storeName}", tema ${tema.label}, formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}.`,
-      `Texto principal grande, em destaque, escrito exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
+      `Você é diretor de arte de e-commerce. Crie UM banner profissional de campanha "${tema.label}" para a loja virtual de artesanato "${storeName}", formato ${kind === 'computador' ? 'bem largo e horizontal (1920x600)' : 'vertical de celular (750x900)'}, com criatividade alta no design e fidelidade total ao produto. Sem montagem em celular, computador ou moldura.`,
+      REGRAS_LETTERING(familiaLetteringRef.current),
+      `Chamada principal grande em lettering artístico, escrita exatamente assim, sem erro de ortografia: "${fraseFinal}".`,
     ];
+    if (produto) {
+      partes.push(
+        `Quando couber sem poluir, inclua o nome da peça ou coleção em letras menores e elegantes, escrito exatamente assim: "${produto}".`
+      );
+    }
     if (textoMenor.trim()) {
-      partes.push(`Texto menor logo abaixo, escrito exatamente assim: "${textoMenor.trim()}".`);
+      partes.push(`Uma única frase curta menor, escrita exatamente assim: "${textoMenor.trim()}".`);
     }
     if (produto) {
       partes.push(
-        `O produto dela é: "${produto}". Monte o cenário e os elementos do banner de acordo com esse produto, combinando com o tema ${tema.label} e mostrando a utilidade dele, com elementos do uso do produto arrumadinhos ao redor (ex.: necessaire com maquiagens, pente, óculos e revistas; bolsa ou mochila com caderno, carteira, chaves e óculos; caneca com café e um livro).`
+        `O produto dela é: "${produto}". Monte um cenário coerente com esse produto e com o tema ${tema.label}, mostrando a utilidade dele com elementos do uso do produto arrumadinhos ao redor (ex.: necessaire com maquiagens, pente, óculos e revistas, com elegância; bolsa de praia na praia; mochila com caderno, carteira, chaves e óculos; caneca com café e um livro; pano de prato numa cozinha bonita e temática; peça de maternidade num quarto delicado).`
       );
     }
     partes.push(
-      `Use ${descricaoCores}: ${paletteEscolhida.join(', ')} (fundo, ondas, formas e detalhes nessas cores).`,
-      `Visual de banner de loja de verdade: ondas suaves, formas arredondadas, gráficos decorativos, brilhos e efeitos bonitos, com ${tema.visual}. Cenário bonito e organizado, com os elementos do uso do produto arrumadinhos, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura.`,
+      `Respeite ${descricaoCores}: ${paletteEscolhida.join(', ')} no fundo, nas letras, nos enfeites e nos detalhes, combinando com o tema — sem mudar as cores do produto.`,
+      `Visual da campanha: ${tema.visual}. Composição autoral e organizada, foto integrada ao layout quando houver foto, ornamentos elegantes e brilhos refinados, sem bagunça: nada de carretéis de linha, tesouras, novelos, tecidos empilhados nem objetos de costura. Nenhuma roupa. Não acrescente pessoa, modelo ou mãos.`,
+      NAO_ILUSTRAR_DESCRICOES,
+      ORNAMENTOS_AO_REDOR,
       photo
-        ? `Use a foto do produto enviada bem destacada de um lado do banner, com o texto do outro lado. ${PRESERVAR_PRODUTO}`
-        : produto
-          ? `Mostre o produto dela (${produto}) bem bonito e em destaque de um lado do banner, com o texto do outro lado, sem nenhuma roupa.`
-          : 'Mostre peças de artesanato de sublimação e costura criativa (bolsa, necessaire, estojo, caneca personalizada), sem nenhuma roupa.',
+        ? `Use o produto da foto enviada como protagonista, grande, inteiro e bem visível de um lado do banner, com os textos do outro lado e sem cobrir detalhes da peça. ${PRESERVAR_PRODUTO}`
+        : 'Como não foi enviada foto de produto, não invente nenhuma peça nem produto: faça a arte só com o cenário da campanha, os ornamentos elegantes e o lettering.',
       kind === 'computador'
-        ? 'IMPORTANTE: deixe o texto e os elementos principais bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo continua até as bordas.'
-        : 'IMPORTANTE: deixe o texto e os elementos principais bem no meio da imagem, sem encostar nas bordas.',
-      'Nenhum outro texto além dos pedidos. Nada de marca d’água.'
+        ? 'IMPORTANTE: deixe os textos e os elementos principais bem no meio, na faixa central horizontal da imagem, porque as bordas de cima e de baixo serão cortadas. O fundo decorativo e o cenário continuam até as bordas.'
+        : 'IMPORTANTE: deixe os textos e os elementos principais bem no meio da imagem, sem encostar nas bordas e sem cortar nenhuma letra.',
+      'Somente os textos pedidos, nenhum outro texto, nenhuma letra inventada e nenhuma marca d’água. Confira cada texto antes de entregar: tem que estar escrito exatamente como foi pedido.'
     );
     return partes.join(' ');
   };
@@ -436,18 +555,20 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     const pessoaNaFoto =
       sujeito && variacao.comPessoa !== undefined ? POSES_COM_PESSOA[variacao.comPessoa](sujeito) : SEM_PESSOA;
     return [
-      'Remodele a foto enviada todinha: transforme numa foto de produto profissional e bonita para postar e vender, em formato quadrado (1200x1200), com o produto num cenário bonito e organizado, com elementos do uso dele ao redor.',
-      'O produto é a estrela da foto: grande, nítido, bem iluminado, com cores vivas, ocupando a maior parte da imagem.',
+      'Você é diretor de arte de e-commerce. Crie UMA foto profissional de produto para a loja, em formato quadrado (1200x1200), compondo cenário, luz e sombra ao redor do produto original enviado. Imagem individual, nunca colagem nem grade.',
+      'O produto é o protagonista da foto: grande, inteiro, nítido, bem iluminado, com cores vivas e fiéis, ocupando a maior parte da imagem, sem texto cobrindo detalhes.',
       PRESERVAR_PRODUTO,
       nome
-        ? `O produto é: "${nome}". Monte um cenário que combine com esse produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (ex.: necessaire com maquiagens, pente, óculos e revistas ao redor; bolsa ou mochila com caderno, carteira, chaves, óculos e celular — as coisas que vão dentro dela; caneca com café e um livro).`
-        : 'Monte um cenário que combine com o tipo do produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (as coisas que vão dentro dele ou que combinam com o uso dele).',
+        ? `O produto é: "${nome}". Monte um cenário coerente com esse produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (ex.: necessaire com maquiagens, pente, óculos e revistas ao redor, com elegância; bolsa de praia na praia; bolsa ou mochila com caderno, carteira, chaves, óculos e celular — as coisas que vão dentro dela; caneca com café e um livro; pano de prato numa cozinha bonita; peça de maternidade num quarto delicado).`
+        : 'Monte um cenário coerente com o tipo do produto, com elementos do uso dele arrumadinhos ao redor, mostrando a utilidade dele (as coisas que vão dentro dele ou que combinam com o uso dele).',
       variacao.texto,
-      `Cenário bonito e organizado, diferente dos cenários das outras fotos, com sombra suave e luz natural bonita, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}).`,
-      'Os elementos ao redor são só do uso do produto, arrumadinhos e sem bagunça. Nada de elementos de costura: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas e sem cenário de ateliê de costura.',
+      `Cenário natural, profissional e organizado, diferente dos cenários das outras fotos, sem fundo branco liso por padrão, com iluminação e sombras realistas, em cores que combinem com ${descricaoCores} (${paletteEscolhida.join(', ')}) — sem mudar as cores do produto.`,
+      'Os elementos ao redor são só do uso do produto, arrumadinhos e sem bagunça. Nada de elementos de costura: sem carretéis de linha, sem tesouras, sem novelos, sem tecidos empilhados, sem fitas métricas e sem cenário de ateliê de costura. Nenhuma roupa.',
+      NAO_ILUSTRAR_DESCRICOES,
+      ORNAMENTOS_AO_REDOR,
       pessoaNaFoto,
-      'Lembrete final: confira a peça gerada com a foto enviada — tem que ser o mesmo produto, igualzinho, com a alça do mesmo lado. Se algo da peça mudou, corrija antes de entregar.',
-      'Sem texto e sem marca d’água.',
+      'Lembrete final: confira a peça gerada com a foto enviada — tem que ser o mesmo produto, igualzinho, com a alça do mesmo lado e sem face oculta inventada. Se algo da peça mudou, corrija antes de entregar.',
+      'Sem texto, sem preço e sem marca d’água.',
     ].join(' ');
   };
 
@@ -490,6 +611,14 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
     setApplied(false);
     if (mode === 'produto' && !photo) {
       setError('Envie a foto do seu produto primeiro, aí a IA remodela ela todinha.');
+      return;
+    }
+    if (mode === 'banner' && tipoBanner === 'produto-destaque' && !photo) {
+      setError('No tipo "Produto em destaque", envie a foto do seu produto primeiro: é a sua peça que aparece grande no banner.');
+      return;
+    }
+    if (mode === 'banner' && tipoBanner === 'produto-destaque' && !nomeProduto.trim()) {
+      setError('Escreva o que é o seu produto: o nome dele vai no selinho do banner e ajuda a montar o cenário.');
       return;
     }
     setGenerating(true);
@@ -548,6 +677,16 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
         }
         if (avisos.length) setError(avisos.join(' '));
       } else {
+        // Família de lettering automática desta geração, diferente da
+        // geração anterior, para nunca replicar a mesma arte. Quando são
+        // os dois tamanhos, computador e celular usam a mesma família.
+        const familiasPossiveis = FAMILIAS_LETTERING.map((_, i) => i).filter(
+          (i) => i !== ultimaFamiliaLetteringRef.current
+        );
+        const familiaEscolhida =
+          familiasPossiveis[Math.floor(Math.random() * familiasPossiveis.length)];
+        ultimaFamiliaLetteringRef.current = familiaEscolhida;
+        familiaLetteringRef.current = FAMILIAS_LETTERING[familiaEscolhida];
         const kinds: Array<'computador' | 'celular'> =
           formato === 'os-dois' ? ['computador', 'celular'] : [formato];
         for (const kind of kinds) {
@@ -558,7 +697,10 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           const r: Resultado = {
             id: `${kind}-${Date.now()}`,
             kind,
-            label: `${f.label} — ${f.width} × ${f.height}`,
+            label:
+              tipoBanner === 'produto-destaque'
+                ? `${f.label} — produto em destaque — ${f.width} × ${f.height}`
+                : `${f.label} — ${f.width} × ${f.height}`,
             width: f.width,
             height: f.height,
             png,
@@ -764,8 +906,9 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
   const campoNomeProduto = (
     <>
       <p className="text-stone-600 mb-2.5 text-sm lg:text-[18px]">
-        Escreva o que é o seu produto que a IA monta cenários com as coisinhas do uso dele ao redor. Ex.:
-        necessaire de maquiagem, mochila escolar, bolsa de praia.
+        {mode === 'banner' && tipoBanner === 'produto-destaque'
+          ? 'Escreva o que é o seu produto: o nome dele vai no selinho do banner e a IA monta o cenário combinando com ele. Ex.: pano de prato, necessaire de maquiagem, bolsa de praia.'
+          : 'Escreva o que é o seu produto que a IA monta cenários com as coisinhas do uso dele ao redor. Ex.: necessaire de maquiagem, mochila escolar, bolsa de praia.'}
       </p>
       <div className="flex flex-col sm:flex-row gap-2.5">
         <input
@@ -903,9 +1046,38 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
 
           {mode === 'banner' && (
             <>
+              {/* Tipo de banner */}
+              <div>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">1. Escolha o tipo de banner</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {TIPOS_BANNER.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setTipoBanner(t.id)}
+                      className={`${chipClass(tipoBanner === t.id)} text-left`}
+                    >
+                      <span className="block font-black text-base lg:text-[20px]">{t.label}</span>
+                      <span
+                        className={`block mt-1 font-semibold text-sm lg:text-[18px] ${
+                          tipoBanner === t.id ? 'text-white/90' : 'text-stone-600'
+                        }`}
+                      >
+                        {t.descricao}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {tipoBanner === 'produto-destaque' && (
+                  <p className="text-stone-600 mt-2.5 text-sm lg:text-[18px]">
+                    Nesse tipo, envie a foto do seu produto no passo 6: a sua peça aparece grande e bem visível no
+                    banner, sem mudar nadinha, e as letras bonitas ficam do outro lado.
+                  </p>
+                )}
+              </div>
+
               {/* Temas */}
               <div>
-                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">1. Escolha o tema</h3>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">2. Escolha o tema</h3>
                 <div className="flex flex-wrap gap-2.5">
                   {TEMAS.map((t) => (
                     <button key={t.id} onClick={() => setTemaId(t.id)} className={chipClass(temaId === t.id)}>
@@ -917,12 +1089,16 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
 
               {/* Frase */}
               <div>
-                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">2. Escreva a frase do banner</h3>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">
+                  {tipoBanner === 'produto-destaque' ? '3. Escreva o título grande do banner' : '3. Escreva a frase do banner'}
+                </h3>
                 <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     value={frase}
                     onChange={(e) => setFrase(e.target.value)}
-                    placeholder={`Ex.: ${tema.label} imperdível!`}
+                    placeholder={
+                      tipoBanner === 'produto-destaque' ? 'Ex.: Novo Lançamento' : `Ex.: ${tema.label} imperdível!`
+                    }
                     maxLength={60}
                     className="flex-1 px-4 py-3 rounded-2xl border border-[#BA66F2]/40 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
                   />
@@ -951,7 +1127,11 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 <input
                   value={textoMenor}
                   onChange={(e) => setTextoMenor(e.target.value)}
-                  placeholder="Texto menor embaixo (opcional). Ex.: Peças feitas à mão com carinho"
+                  placeholder={
+                    tipoBanner === 'produto-destaque'
+                      ? 'Frasezinha menor embaixo (opcional). Ex.: Deixe sua cozinha ainda mais especial!'
+                      : 'Texto menor embaixo (opcional). Ex.: Peças feitas à mão com carinho'
+                  }
                   maxLength={80}
                   className="w-full mt-2.5 px-4 py-3 rounded-2xl border border-stone-200 bg-white text-base lg:text-[20px] focus:outline-none focus:ring-2 focus:ring-[#E615A8]/40"
                 />
@@ -959,13 +1139,15 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
 
               {/* O que ela vende: o banner sai de acordo com o produto */}
               <div>
-                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">3. O que você vende?</h3>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">
+                  {tipoBanner === 'produto-destaque' ? '4. Qual é o produto do banner?' : '4. O que você vende?'}
+                </h3>
                 {campoNomeProduto}
               </div>
 
               {/* Formato */}
               <div>
-                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">4. Qual tamanho?</h3>
+                <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">5. Qual tamanho?</h3>
                 <div className="flex flex-wrap gap-2.5">
                   <button onClick={() => setFormato('computador')} className={chipClass(formato === 'computador')}>
                     <span className="inline-flex items-center gap-2">
@@ -988,7 +1170,11 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
           {/* Foto do produto (obrigatória no modo produto, opcional no banner) */}
           <div>
             <h3 className="font-bold text-[#310B48] text-lg lg:text-[28px] mb-2.5">
-              {mode === 'produto' ? 'Envie a foto do seu produto' : '5. Foto do seu produto no banner (opcional)'}
+              {mode === 'produto'
+                ? 'Envie a foto do seu produto'
+                : tipoBanner === 'produto-destaque'
+                  ? '6. Envie a foto do seu produto'
+                  : '6. Foto do seu produto no banner (opcional)'}
             </h3>
             <input
               ref={fileRef}
@@ -1021,8 +1207,16 @@ export const CriarBannerFotosModal: React.FC<CriarBannerFotosModalProps> = ({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white border-2 border-dashed border-[#BA66F2]/50 text-[#7219B6] font-bold cursor-pointer hover:bg-[#F2E5FF] text-sm lg:text-[18px]"
               >
                 <Upload className="w-5 h-5" />
-                {mode === 'produto' ? 'Enviar foto do produto' : 'Enviar foto do produto (se quiser)'}
+                {mode === 'produto' || tipoBanner === 'produto-destaque'
+                  ? 'Enviar foto do produto'
+                  : 'Enviar foto do produto (se quiser)'}
               </button>
+            )}
+            {mode === 'banner' && tipoBanner === 'produto-destaque' && (
+              <p className="text-stone-600 mt-2 text-sm lg:text-[18px]">
+                A sua peça aparece grande e bem visível de um lado do banner, igualzinha à foto enviada, e os textos
+                com letras bonitas ficam do outro lado. O banner já fica salvo sozinho em "Minhas imagens salvas".
+              </p>
             )}
             {mode === 'produto' && (
               <>
