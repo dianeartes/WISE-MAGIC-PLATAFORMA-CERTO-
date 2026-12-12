@@ -25,6 +25,8 @@ type Props = {
   kind: ProductKind;
   colors: MugColors;
   printWidthCm: number;
+  printHeightCm: number;
+  bodyHeightCm: number;
   diameterCm: number;
   two: boolean;
   spinning: boolean;
@@ -113,6 +115,9 @@ const PHOTO_TWO_ART_LEFT = { x: 0.18, y: 0.23, w: 0.294, h: 0.52 };
 // e a arte continua dando a volta inteira — só o meio da textura é
 // ampliado, a faixa e a folguinha da alça não mudam. Não mexe no
 // PDF/PNG de impressão, que usa a arte do editor direto.
+// O zoom é IGUAL nos dois eixos (largura e altura): ampliar só a
+// largura, como antes, esticava os motivos na horizontal e a arte
+// ficava deformada na caneca, diferente do editor.
 const PORCELAIN_ART_ZOOM = 1.6;
 
 // Desenha a arte dando a volta no corpo da caneca, com o mapeamento
@@ -131,12 +136,23 @@ function drawArtOnFront(
   angle: number,
   printWidthCm: number,
   diameterCm: number,
+  printHeightCm: number,
+  bodyHeightCm: number,
 ) {
   if (!art?.complete || !art.naturalWidth) return;
   const wrap = porcelainWrapLayout(printWidthCm, diameterCm);
+  // A faixa da arte tem a altura da impressão (9 cm), não a altura
+  // inteira do corpo (9,5 cm): desenhar a arte cobrindo o corpo todo
+  // esticava a arte na vertical. A faixa fica centrada no corpo.
+  const artH = h * Math.min(1, printHeightCm / Math.max(1, bodyHeightCm));
+  const artY = y + (h - artH) / 2;
+  // Zoom igual nos dois eixos: amostra só o meio da arte também na
+  // altura, para o motivo crescer sem deformar.
+  const srcY = (art.naturalHeight * (1 - 1 / PORCELAIN_ART_ZOOM)) / 2;
+  const srcH = art.naturalHeight / PORCELAIN_ART_ZOOM;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  ctx.rect(x, artY, w, artH);
   ctx.clip();
   for (let px = 0; px < w; px += 1.4) {
     const nx = Math.max(-1, Math.min(1, ((px + 0.7) / w) * 2 - 1));
@@ -154,25 +170,33 @@ function drawArtOnFront(
     // Arte grande de novo: amostra só o meio da textura, ampliado
     // (o motivo fica 1,6× maior na caneca, como antes da volta inteira).
     const f = (uWrapped - wrap.startU) / wrap.coverage;
-    const fZoom = 0.5 + (f - 0.5) / PORCELAIN_ART_ZOOM;
+    // Compensação da foto: o corpo na foto é mais estreito em
+    // relação à altura do que a caneca real (diâmetro/altura), o
+    // que comprimia os motivos na horizontal. O zoom horizontal da
+    // foto é um pouco maior para o motivo sair redondo, sem deformar.
+    const zoomX = PORCELAIN_ART_ZOOM * (h / w) * (diameterCm / Math.max(1, bodyHeightCm));
+    const fZoom = 0.5 + (f - 0.5) / zoomX;
     const sx = Math.min(art.naturalWidth - 2, Math.floor(fZoom * (art.naturalWidth - 2)));
-    ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x + px, y, 1.4, h);
+    ctx.drawImage(art, sx, srcY, 2, srcH, x + px, artY, 2.2, artH);
   }
   ctx.restore();
   // Volume do cilindro por cima da arte: escurece um pouco as bordas
   // para a arte parecer impressa na porcelana, não colada por cima.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  ctx.rect(x, artY, w, artH);
   ctx.clip();
+  // Volume bem suave: sombra forte nas bordas e luz no meio mudavam
+  // a cor da arte em relação ao editor. Só um toque de cilindro,
+  // sem lavar nem escurecer as cores.
   const volume = ctx.createLinearGradient(x, 0, x + w, 0);
-  volume.addColorStop(0, "#140a1940");
-  volume.addColorStop(0.12, "#ffffff08");
-  volume.addColorStop(0.5, "#ffffff10");
-  volume.addColorStop(0.88, "#140a1908");
-  volume.addColorStop(1, "#140a194d");
+  volume.addColorStop(0, "#140a191a");
+  volume.addColorStop(0.12, "#ffffff03");
+  volume.addColorStop(0.5, "#ffffff06");
+  volume.addColorStop(0.88, "#140a1903");
+  volume.addColorStop(1, "#140a191f");
   ctx.fillStyle = volume;
-  ctx.fillRect(x, y, w, h);
+  ctx.fillRect(x, artY, w, artH);
   ctx.restore();
 }
 
@@ -182,10 +206,10 @@ function paintPhotoMug(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  opts: { art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; printWidthCm: number; diameterCm: number },
+  opts: { art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; printWidthCm: number; diameterCm: number; printHeightCm: number; bodyHeightCm: number },
   photo: HTMLImageElement,
 ) {
-  const { art, angle, zoom, two, printWidthCm, diameterCm } = opts;
+  const { art, angle, zoom, two, printWidthCm, diameterCm, printHeightCm, bodyHeightCm } = opts;
   const aspect = photo.naturalWidth / photo.naturalHeight;
   let pw: number, ph: number;
   if (two) {
@@ -224,10 +248,10 @@ function paintPhotoMug(
     // A caneca da esquerda mostra o verso: com a arte dando a volta
     // inteira, o verso também tem arte — desenha com o ângulo do verso
     // (angle + π), e a da direita mostra a frente com a arte.
-    drawArtOnFront(ctx, px + PHOTO_TWO_ART_LEFT.x * pw, py + PHOTO_TWO_ART_LEFT.y * ph, PHOTO_TWO_ART_LEFT.w * pw, PHOTO_TWO_ART_LEFT.h * ph, art, angle + Math.PI, printWidthCm, diameterCm);
+    drawArtOnFront(ctx, px + PHOTO_TWO_ART_LEFT.x * pw, py + PHOTO_TWO_ART_LEFT.y * ph, PHOTO_TWO_ART_LEFT.w * pw, PHOTO_TWO_ART_LEFT.h * ph, art, angle + Math.PI, printWidthCm, diameterCm, printHeightCm, bodyHeightCm);
   }
   const rect = two ? PHOTO_TWO_ART : PHOTO_SINGLE_ART;
-  drawArtOnFront(ctx, px + rect.x * pw, py + rect.y * ph, rect.w * pw, rect.h * ph, art, angle, printWidthCm, diameterCm);
+  drawArtOnFront(ctx, px + rect.x * pw, py + rect.y * ph, rect.w * pw, rect.h * ph, art, angle, printWidthCm, diameterCm, printHeightCm, bodyHeightCm);
 }
 
 // Retângulo com cantos arredondados sem depender de ctx.roundRect
@@ -255,7 +279,7 @@ export function paintFallbackProduct(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
-  opts: { kind: ProductKind; colors: MugColors; art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; photo: HTMLImageElement | null; photoTwo: HTMLImageElement | null; printWidthCm: number; diameterCm: number },
+  opts: { kind: ProductKind; colors: MugColors; art: HTMLImageElement | null; angle: number; zoom: number; two: boolean; photo: HTMLImageElement | null; photoTwo: HTMLImageElement | null; printWidthCm: number; diameterCm: number; printHeightCm: number; bodyHeightCm: number },
 ) {
   const { kind, colors, art, two } = opts;
   // Caneca de porcelana: a foto real é a base. Se a foto ainda não
@@ -263,7 +287,7 @@ export function paintFallbackProduct(
   if (kind === "porcelana") {
     const photo = two ? opts.photoTwo : opts.photo;
     if (photo?.complete && photo.naturalWidth) {
-      paintPhotoMug(ctx, w, h, { art, angle: opts.angle, zoom: opts.zoom, two, printWidthCm: opts.printWidthCm, diameterCm: opts.diameterCm }, photo);
+      paintPhotoMug(ctx, w, h, { art, angle: opts.angle, zoom: opts.zoom, two, printWidthCm: opts.printWidthCm, diameterCm: opts.diameterCm, printHeightCm: opts.printHeightCm, bodyHeightCm: opts.bodyHeightCm }, photo);
       return;
     }
   }
@@ -380,6 +404,15 @@ export function paintFallbackProduct(
     }
     ctx.fillRect(-110, -117, 220, 275);
     if (art?.complete && art.naturalWidth) {
+      // Faixa da arte com a altura da impressão (9 cm de 9,5 cm do
+      // corpo), centrada — cobrir o corpo todo esticava a arte na
+      // vertical. Nos outros produtos a faixa continua como antes.
+      const bandH = kind === "porcelana" ? 261 * Math.min(1, opts.printHeightCm / Math.max(1, opts.bodyHeightCm)) : 261;
+      const bandY = -116 + (261 - bandH) / 2;
+      // Zoom igual nos dois eixos na porcelana: meio da arte também
+      // na altura, para o motivo crescer sem deformar.
+      const srcY = kind === "porcelana" ? (art.naturalHeight * (1 - 1 / PORCELAIN_ART_ZOOM)) / 2 : 0;
+      const srcH = kind === "porcelana" ? art.naturalHeight / PORCELAIN_ART_ZOOM : art.naturalHeight;
       for (let x = -105; x < 106; x += 1.4) {
         const theta = Math.asin(Math.max(-1, Math.min(1, x / 106)));
         const u = ((0.5 + (theta - angle) / (2 * Math.PI)) % 1 + 1) % 1;
@@ -387,18 +420,20 @@ export function paintFallbackProduct(
         // ampliado 1,6× (mesmo zoom do caminho da foto, acima).
         const uZoom = kind === "porcelana" ? 0.5 + (u - 0.5) / PORCELAIN_ART_ZOOM : u;
         const sx = Math.min(art.naturalWidth - 2, Math.floor(uZoom * (art.naturalWidth - 2)));
-        ctx.drawImage(art, sx, 0, 2, art.naturalHeight, x, -116, 1.4, 261);
+        ctx.drawImage(art, sx, srcY, 2, srcH, x, bandY, 2.2, bandH);
       }
     }
     if (kind === "porcelana") {
       // Volume do cilindro por cima da arte: bordas escurecem, meio clareia.
+      // Volume bem suave: sombra/brilho fortes mudavam a cor da
+      // arte em relação ao editor. Só um toque de cilindro.
       const volume = ctx.createLinearGradient(-108, 0, 108, 0);
-      volume.addColorStop(0, "#140a1947");
-      volume.addColorStop(0.1, "#ffffff0d");
-      volume.addColorStop(0.3, "#ffffff14");
-      volume.addColorStop(0.55, "#ffffff05");
-      volume.addColorStop(0.8, "#140a190a");
-      volume.addColorStop(1, "#140a1957");
+      volume.addColorStop(0, "#140a191f");
+      volume.addColorStop(0.1, "#ffffff05");
+      volume.addColorStop(0.3, "#ffffff08");
+      volume.addColorStop(0.55, "#ffffff02");
+      volume.addColorStop(0.8, "#140a1905");
+      volume.addColorStop(1, "#140a1926");
       ctx.fillStyle = volume;
       ctx.fillRect(-110, -116, 220, 270);
       // Sombra suave no pé da caneca.
@@ -411,21 +446,21 @@ export function paintFallbackProduct(
       // esquerda do meio, como na foto de referência, sem apagar a arte.
       const gloss = ctx.createLinearGradient(-78, 0, 18, 0);
       gloss.addColorStop(0, "#ffffff00");
-      gloss.addColorStop(0.5, "#ffffff73");
+      gloss.addColorStop(0.5, "#ffffff38");
       gloss.addColorStop(1, "#ffffff00");
       ctx.fillStyle = gloss;
       ctx.fillRect(-78, -116, 96, 270);
       // Núcleo do brilho: faixa fina e forte no meio da luz.
       const core = ctx.createLinearGradient(-46, 0, -18, 0);
       core.addColorStop(0, "#ffffff00");
-      core.addColorStop(0.5, "#ffffffa6");
+      core.addColorStop(0.5, "#ffffff59");
       core.addColorStop(1, "#ffffff00");
       ctx.fillStyle = core;
       ctx.fillRect(-46, -116, 28, 270);
       // Luz suave na borda direita.
       const edge = ctx.createLinearGradient(78, 0, 108, 0);
       edge.addColorStop(0, "#ffffff00");
-      edge.addColorStop(1, "#ffffff2e");
+      edge.addColorStop(1, "#ffffff17");
       ctx.fillStyle = edge;
       ctx.fillRect(78, -116, 30, 270);
     } else {
@@ -924,7 +959,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
           // sair cortada: com o zoom cheio da pré-visualização a
           // borda de fora da alça passava da largura da foto.
           zoom:Math.min(fb.zoom,propsRef.current.two?0.98:1.1),
-          two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm}),
+          two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm,printHeightCm:propsRef.current.printHeightCm,bodyHeightCm:propsRef.current.bodyHeightCm}),
       };
       fb.draw=()=>{
         const dpr=Math.min(2,window.devicePixelRatio||1),w=host.clientWidth,h=host.clientHeight;
@@ -932,7 +967,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";}
         ctx.setTransform(dpr,0,0,dpr,0,0);
         ctx.clearRect(0,0,w,h);
-        paintFallbackProduct(ctx,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:fb.angle,zoom:fb.zoom,two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm});
+        paintFallbackProduct(ctx,w,h,{kind:propsRef.current.kind,colors:propsRef.current.colors,art:artImageRef.current,angle:fb.angle,zoom:fb.zoom,two:propsRef.current.two,photo:photoImageRef.current,photoTwo:photoTwoImageRef.current,printWidthCm:propsRef.current.printWidthCm,diameterCm:propsRef.current.diameterCm,printHeightCm:propsRef.current.printHeightCm,bodyHeightCm:propsRef.current.bodyHeightCm});
       };
       fallbackRef.current=fb;
       observer=new ResizeObserver(fb.draw);observer.observe(host);
@@ -1034,7 +1069,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
 
   const updateTexture=()=>{
     const w=worldRef.current;if(!w)return;
-    const {artUrl,colors,kind,printWidthCm,diameterCm}=propsRef.current;
+    const {artUrl,colors,kind,printWidthCm,printHeightCm,bodyHeightCm,diameterCm}=propsRef.current;
     const requestId=++loadingRef.current;
     const paint=(image?:HTMLImageElement)=>{
       if(requestId!==loadingRef.current||worldRef.current!==w)return;
@@ -1059,7 +1094,15 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         // These heights are proportional to the texture, never fixed pixels:
         // at 3072px the old 780px bottle image covered only half the body.
         // On the bottle, artwork now reaches both edges of its printable barrel.
-        const artHeight=kind==="copo"?canvas.height*(760/1024):canvas.height;
+        // Porcelana: a faixa tem a altura da impressão (9 cm), não a do
+        // corpo inteiro (9,5 cm) — cobrir o cilindro todo esticava a
+        // arte na vertical. O cilindro do modelo tem 2,78 de altura
+        // para ~2,0 de diâmetro, ou seja ~11,4 cm na escala da caneca
+        // real (8,2 cm de diâmetro): a faixa é 9/11,4 da textura.
+        const modelBodyHeightCm=bodyHeightCm>0?2.78*(diameterCm/2.005):0;
+        const artHeight=kind==="copo"?canvas.height*(760/1024)
+          :kind==="porcelana"&&modelBodyHeightCm>0?canvas.height*Math.min(1,printHeightCm/modelBodyHeightCm)
+          :canvas.height;
         const y=(canvas.height-artHeight)/2;
         const left=wrap?wrap.startU*canvas.width:canvas.width*.75-artWidth/2;
         ctx.save();
@@ -1069,25 +1112,29 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
         ctx.filter = "none";
         if (kind === "porcelana" && wrap) {
           // Arte grande de novo também no 3D: desenha a textura ampliada
-          // 1,6×, centrada na faixa — o meio da textura cobre a faixa
-          // inteira. A faixa cruza a costura, então pinta em duas partes
+          // 1,6× IGUAL nos dois eixos, centrada na faixa — o meio da
+          // arte cobre a faixa inteira sem deformar. Ampliar só a
+          // largura (como antes) esticava os motivos na horizontal.
+          // A faixa cruza a costura, então pinta em duas partes
           // (a parte principal e a parte que volta para o começo), cada
           // uma recortada na sua faixa, para a emenda não vazar arte
           // para a folguinha da alça.
-          const drawW = canvas.width * PORCELAIN_ART_ZOOM;
+          const drawW = artWidth * PORCELAIN_ART_ZOOM;
+          const drawH = artHeight * PORCELAIN_ART_ZOOM;
           const bandCenterX = (wrap.startU + wrap.coverage / 2) * canvas.width;
           const drawX = bandCenterX - drawW / 2;
+          const drawY = y + artHeight / 2 - drawH / 2;
           ctx.beginPath();
           ctx.rect(left, y, artWidth, artHeight);
           ctx.clip();
-          ctx.drawImage(image, drawX, y, drawW, artHeight);
+          ctx.drawImage(image, drawX, drawY, drawW, drawH);
           ctx.restore();
           ctx.save();
           ctx.filter = "none";
           ctx.beginPath();
           ctx.rect(left - canvas.width, y, artWidth, artHeight);
           ctx.clip();
-          ctx.drawImage(image, drawX - canvas.width, y, drawW, artHeight);
+          ctx.drawImage(image, drawX - canvas.width, drawY, drawW, drawH);
           ctx.restore();
         } else {
           ctx.drawImage(image, left, y, artWidth, artHeight);
@@ -1124,10 +1171,11 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
           m.body.emissive.set("#ffffff");
           m.body.emissiveMap=tex;
           m.body.emissiveIntensity=1;
-          // Brilho da porcelana também na área da arte: o reflexo do
-          // ambiente e o verniz voltam a aparecer sem apagar as cores
-          // (a arte continua no canal emissivo, com as cores originais).
-          m.body.envMapIntensity=1.1;
+          // Brilho da porcelana também na área da arte, mas suave: o
+          // reflexo forte do ambiente lavava as cores e a arte ficava
+          // com cor diferente da do editor. A arte continua no canal
+          // emissivo, com as cores originais, e o verniz dá o brilho.
+          m.body.envMapIntensity=0.45;
           m.body.roughness=0.14;
           m.body.clearcoat=1;
           m.body.clearcoatRoughness=0.035;
@@ -1188,7 +1236,7 @@ export const GlossyProductPreview = forwardRef<PreviewHandle, Props>(function Gl
   },[]);
 
   useEffect(()=>{rebuild();fallbackRef.current?.draw();},[props.kind,props.two]);
-  useEffect(()=>{updateTexture();fallbackRef.current?.draw();},[props.artUrl,props.colors.body,props.printWidthCm,props.diameterCm]);
+  useEffect(()=>{updateTexture();fallbackRef.current?.draw();},[props.artUrl,props.colors.body,props.printWidthCm,props.printHeightCm,props.bodyHeightCm,props.diameterCm]);
   useEffect(()=>{updateColors();fallbackRef.current?.draw();},[props.colors]);
 
   return <div ref={hostRef} className="wm2-product-canvas" role="img" aria-label="Mockup giratório de produto brilhante com a arte aplicada"/>;
