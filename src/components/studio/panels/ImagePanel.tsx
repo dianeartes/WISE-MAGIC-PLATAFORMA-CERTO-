@@ -335,7 +335,8 @@ function PaperColorBox({ slot }: { slot: SlotId }) {
         )}
       </div>
       <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-        Use só a cor, sem estampa, ou deixe a cor por baixo da estampa deste papel.
+        Use só a cor, sem estampa, ou deixe a cor por baixo da estampa. Se a estampa for fechada,
+        deixe a cor no papel de baixo e a estampa no papel de cima.
       </p>
       <div className="mt-2.5 flex items-center gap-2">
         <label
