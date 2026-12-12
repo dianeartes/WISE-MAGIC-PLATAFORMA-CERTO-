@@ -323,40 +323,48 @@ function PaperColorBox({ slot }: { slot: SlotId }) {
 
   return (
     <div className="mt-2 rounded-2xl border border-purple-500/30 bg-[#16092b] p-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-xs font-bold text-white">
-          <Palette className="size-4 text-pink-400" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-center gap-2 text-sm font-bold text-white">
+          <Palette className="size-5 shrink-0 text-pink-400" />
           Cor lisa no molde
         </p>
         {savedColor && (
-          <span className="rounded-full bg-pink-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pink-200">
+          <span className="rounded-full bg-pink-500/20 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-pink-200">
             Aplicada
           </span>
         )}
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+      <p className="mt-1.5 text-sm leading-relaxed text-zinc-300">
         Use só a cor, sem estampa, ou deixe a cor por baixo da estampa. Se a estampa for fechada,
         deixe a cor no papel de baixo e a estampa no papel de cima.
       </p>
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-3 flex flex-col gap-2.5">
         <label
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-purple-500/30 bg-[#090312]/80 px-2 py-1.5",
+            "flex w-full min-w-0 items-center gap-3 rounded-2xl border border-purple-500/40 bg-[#090312]/80 px-3 py-3 transition-colors focus-within:border-pink-400 focus-within:ring-2 focus-within:ring-pink-500/40",
             locked ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-pink-500/70",
           )}
         >
-          <input
-            type="color"
-            value={draftColor}
-            disabled={locked}
-            onChange={(event) => applyColor(event.target.value)}
-            aria-label={`Escolher cor lisa do Papel Digital ${slot + 1}`}
-            className="h-9 w-12 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0 disabled:cursor-not-allowed"
-          />
-          <span className="min-w-0">
-            <span className="block font-mono text-xs font-bold uppercase text-white">{draftColor}</span>
-            <span className="block truncate text-[10px] text-zinc-400">
-              Clique na caixinha para escolher
+          <span
+            className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 border-white/50 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.35)]"
+            style={{ backgroundColor: draftColor }}
+          >
+            <input
+              type="color"
+              value={draftColor}
+              disabled={locked}
+              onChange={(event) => applyColor(event.target.value)}
+              aria-label={`Escolher cor lisa do Papel Digital ${slot + 1}`}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+            />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold leading-snug text-white">Cor escolhida</span>
+            <span className="block font-mono text-base font-bold uppercase leading-snug text-white">
+              {draftColor}
+            </span>
+            <span className="block text-sm leading-snug text-zinc-300">
+              Clique na caixinha para escolher a cor
             </span>
           </span>
         </label>
@@ -367,7 +375,7 @@ function PaperColorBox({ slot }: { slot: SlotId }) {
             size="sm"
             disabled={locked}
             onClick={removeColor}
-            className="shrink-0"
+            className="w-full"
           >
             Tirar cor
           </Button>
@@ -378,14 +386,14 @@ function PaperColorBox({ slot }: { slot: SlotId }) {
             size="sm"
             disabled={locked}
             onClick={() => applyColor(draftColor)}
-            className="shrink-0"
+            className="w-full"
           >
             Usar esta cor
           </Button>
         )}
       </div>
       {locked && (
-        <p className="mt-2 text-[11px] text-amber-200">
+        <p className="mt-2 text-sm leading-relaxed text-amber-200">
           Este papel está travado — destrave para mudar ou tirar a cor.
         </p>
       )}
